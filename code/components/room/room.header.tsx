@@ -376,7 +376,7 @@ export function RoomHeader() {
     sessionStorage.removeItem(`weave.js_${room}`);
     await instance?.getStore().disconnect();
     setMenuOpen(false);
-    navigate({ to: "/" });
+    navigate({ to: "/rooms" });
   }, [instance, room, navigate]);
 
   const handlePrintToConsoleState = React.useCallback(() => {

@@ -9,7 +9,8 @@ type AppProvidersProps = {
   children: React.ReactNode;
 };
 
-const queryClient = new QueryClient();
+/** One for the whole app, so that signing out can make it forget the user. */
+export const queryClient = new QueryClient();
 
 export function AppProviders({ children }: Readonly<AppProvidersProps>) {
   return (

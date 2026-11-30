@@ -12,23 +12,28 @@ import { cn } from "@/lib/utils";
 type LogoProps = {
   kind?: "landscape" | "only-logo" | "large" | "small";
   variant?: "no-text" | "text";
+  /** Scales the landscape logo. */
+  scale?: number;
 };
 
 export function Logo({
   kind = "large",
   variant = "text",
+  scale = 1,
 }: Readonly<LogoProps>) {
   const width = React.useMemo(() => {
-    if (kind === "landscape") return 345 * 0.6;
+    if (kind === "landscape") return 345 * 0.6 * scale;
+    if (kind === "only-logo") return 54 * 0.6;
     if (kind === "large") return 64;
     if (kind === "small") return 40;
-  }, [kind]);
+  }, [kind, scale]);
 
   const height = React.useMemo(() => {
-    if (kind === "landscape") return 40 * 0.6;
+    if (kind === "landscape") return 40 * 0.6 * scale;
+    if (kind === "only-logo") return 40 * 0.6;
     if (kind === "large") return 64;
     if (kind === "small") return 40;
-  }, [kind]);
+  }, [kind, scale]);
 
   const src = React.useMemo(() => {
     if (kind === "landscape") return logoLandscapeSrc;
@@ -44,7 +49,8 @@ export function Logo({
         height={height ?? 0}
         // priority="true"
         className={cn(`object-cover`, {
-          ["w-[calc(345px*0.6)] h-[calc(40px*0.6)]"]: kind === "landscape",
+          ["w-[calc(345px*0.6)] h-[calc(40px*0.6)]"]:
+            kind === "landscape" && scale === 1,
           ["w-11 h-11"]: kind === "large",
           ["w-[calc(54px*0.6)] h-[calc(40px*0.6)]"]: kind === "only-logo",
           ["w-[40px] h-[40px]"]: kind === "small",

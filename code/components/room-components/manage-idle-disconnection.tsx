@@ -52,7 +52,7 @@ export const ManageIdleDisconnection = () => {
         sessionStorage.removeItem(`weave.js_${room}`);
         console.log("Idle disconnect");
         await instance?.getStore().disconnect();
-        navigate({ to: "/" });
+        navigate({ to: "/rooms" });
       }, TIME_UNTIL_DISCONNECTION_SECONDS * 1000);
       timeElapsedIntervalRef.current = setInterval(() => {
         setDisconnectionCounter((prev) => prev - 1);

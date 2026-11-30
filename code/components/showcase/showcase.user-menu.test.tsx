@@ -11,10 +11,24 @@ import {
   it,
   vi,
 } from "vitest";
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import {
+  cleanup,
+  fireEvent,
+  render as baseRender,
+  screen,
+} from "@testing-library/react";
+import type { ReactElement } from "react";
+import { TooltipProvider } from "@/components/ui/tooltip";
 import { toast } from "sonner";
 import { authClient } from "@/lib/auth.client";
+import { useSignOut } from "@/store/sign-out";
 import { ShowcaseUserMenu } from "./showcase.user-menu";
+
+// The sidebar gives the menu its tooltips; here the provider stands in for it.
+const render = (ui: ReactElement) =>
+  baseRender(ui, {
+    wrapper: ({ children }) => <TooltipProvider>{children}</TooltipProvider>,
+  });
 
 vi.mock("sonner", () => ({
   toast: { success: vi.fn(), error: vi.fn() },
@@ -52,6 +66,11 @@ describe("ShowcaseUserMenu", () => {
     vi.mocked(toast.success).mockClear();
     vi.mocked(toast.error).mockClear();
     vi.mocked(authClient.signOut).mockReset();
+    useSignOut.setState({
+      confirmOpen: false,
+      signingOut: false,
+      prepare: null,
+    });
     Object.defineProperty(navigator, "clipboard", {
       value: { writeText },
       configurable: true,
@@ -76,7 +95,7 @@ describe("ShowcaseUserMenu", () => {
     render(<ShowcaseUserMenu user={user} showCopyUserId />);
     openMenu();
     fireEvent.click(
-      await screen.findByRole("menuitem", { name: /COPY USER ID/ }),
+      await screen.findByRole("menuitem", { name: /Copy user ID/ }),
     );
     await vi.waitFor(() => expect(toast.success).toHaveBeenCalledTimes(1));
     expect(writeText).toHaveBeenCalledWith("user-123");
@@ -87,32 +106,24 @@ describe("ShowcaseUserMenu", () => {
     render(<ShowcaseUserMenu user={user} showCopyUserId />);
     openMenu();
     fireEvent.click(
-      await screen.findByRole("menuitem", { name: /COPY USER ID/ }),
+      await screen.findByRole("menuitem", { name: /Copy user ID/ }),
     );
     await vi.waitFor(() => expect(toast.error).toHaveBeenCalledTimes(1));
     expect(toast.success).not.toHaveBeenCalled();
   });
 
-  it("omits COPY USER ID when not enabled", async () => {
+  it("omits Copy user ID when not enabled", async () => {
     render(<ShowcaseUserMenu user={user} />);
     openMenu();
-    await screen.findByRole("menuitem", { name: /SIGN OUT/ });
-    expect(screen.queryByRole("menuitem", { name: /COPY USER ID/ })).toBeNull();
+    await screen.findByRole("menuitem", { name: /Sign out/ });
+    expect(screen.queryByRole("menuitem", { name: /Copy user ID/ })).toBeNull();
   });
 
-  it("signs out from the menu", async () => {
-    vi.mocked(authClient.signOut).mockResolvedValue(undefined as never);
+  it("asks before signing out", async () => {
     render(<ShowcaseUserMenu user={user} />);
     openMenu();
-    fireEvent.click(await screen.findByRole("menuitem", { name: /SIGN OUT/ }));
-    await vi.waitFor(() => expect(authClient.signOut).toHaveBeenCalledTimes(1));
-  });
-
-  it("shows an error toast when sign out fails", async () => {
-    vi.mocked(authClient.signOut).mockRejectedValue(new Error("nope"));
-    render(<ShowcaseUserMenu user={user} />);
-    openMenu();
-    fireEvent.click(await screen.findByRole("menuitem", { name: /SIGN OUT/ }));
-    await vi.waitFor(() => expect(toast.error).toHaveBeenCalledTimes(1));
+    fireEvent.click(await screen.findByRole("menuitem", { name: /Sign out/ }));
+    expect(useSignOut.getState().confirmOpen).toBe(true);
+    expect(authClient.signOut).not.toHaveBeenCalled();
   });
 });

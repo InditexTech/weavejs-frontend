@@ -120,7 +120,7 @@ export const useHandleRoomEvents = () => {
       refreshRoomData(payload.roomId);
       sessionStorage.removeItem(`weave.js_${payload.roomId}`);
       await instance?.getStore().disconnect();
-      navigate({ to: "/" });
+      navigate({ to: "/rooms" });
     };
 
     const emmiter = getEmmiter();

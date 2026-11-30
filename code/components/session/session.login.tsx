@@ -6,8 +6,12 @@ import React from "react";
 import { Button } from "../ui/button";
 import { Lineicons } from "@lineiconshq/react-lineicons";
 import { GoogleOutlined, GithubOutlined } from "@lineiconshq/free-icons";
-import { authClient } from "@/lib/auth.client";
+import { signInWith } from "@/lib/sign-in";
 import { cn } from "@/lib/utils";
+import { Logo } from "@/components/utils/logo";
+import { Link } from "@tanstack/react-router";
+import { destinationTitle } from "@/lib/use-cases";
+import { LEGAL_PAGES } from "@/lib/legal-pages";
 import { useCollaborationRoom } from "@/store/store";
 import { LegalConsentCheckbox } from "../legal/legal-consent-checkbox";
 import { SessionHeroDemo } from "./session.hero-demo";
@@ -16,18 +20,25 @@ import { SessionHeroFrame } from "./session.hero-frame";
 type SessionLoginProps = {
   hideTitle?: boolean;
   showIntro?: boolean;
+  /** A page of a use case to go to once signed in. */
+  redirectTo?: string;
 };
 
 export const SessionLogin = ({
   hideTitle = false,
   showIntro = false,
+  redirectTo,
 }: Readonly<SessionLoginProps>) => {
   const setLoggingIn = useCollaborationRoom((state) => state.setSigningIn);
   const [accepted, setAccepted] = React.useState(false);
+  const callbackURL = redirectTo
+    ? window.location.origin + redirectTo
+    : window.location.href;
+  const destination = redirectTo ? destinationTitle(redirectTo) : undefined;
 
   const bold = !hideTitle;
   const buttonClass = cn("cursor-pointer font-inter font-light rounded-none", {
-    ["h-10 w-[65%] min-w-[16rem] justify-start gap-3 px-4 text-sm uppercase tracking-wider border-black/10 bg-white text-neutral-800 shadow-none transition-colors duration-150 ease-out hover:bg-neutral-50 hover:border-black/30 focus-visible:outline focus-visible:outline-1 focus-visible:outline-offset-2 focus-visible:outline-black"]:
+    ["h-10 min-w-0 flex-1 justify-center gap-3 px-4 text-sm uppercase tracking-wider border-black/10 bg-white text-neutral-800 shadow-none transition-colors duration-150 ease-out hover:bg-neutral-50 hover:border-black/30 focus-visible:outline focus-visible:outline-1 focus-visible:outline-offset-2 focus-visible:outline-black"]:
       bold,
   });
   const iconClass = "!w-[20px] !h-[20px]";
@@ -53,16 +64,30 @@ export const SessionLogin = ({
     >
       {bold && (
         <div className="@container flex w-[calc(var(--demo-w)*0.6)] min-w-[17rem] flex-col gap-3">
+          {showIntro && (
+            <div className="mb-2 [@media(max-height:52rem)]:hidden">
+              <Logo kind="landscape" variant="no-text" scale={1.35} />
+            </div>
+          )}
           <h1 className="font-inter font-light text-neutral-900 text-[clamp(1.375rem,6.4cqw,2.25rem)] leading-[1.15] tracking-tight">
-            Welcome to
-            <br />
-            <span className="font-normal">Weave.js</span>
+            {showIntro ? (
+              <>
+                Draw, design and
+                <br />
+                <span className="font-normal">build together.</span>
+              </>
+            ) : (
+              <>
+                Welcome to
+                <br />
+                <span className="font-normal">Weave.js</span>
+              </>
+            )}
           </h1>
           {showIntro && (
             <p className="text-[clamp(0.8125rem,3.3cqw,0.9375rem)] text-neutral-700 leading-relaxed text-pretty">
               Weave.js is an open-source framework for building collaborative,
-              real-time visual canvases on the web. Draw, design and build
-              together.
+              real-time visual canvases on the web.
             </p>
           )}
         </div>
@@ -83,7 +108,9 @@ export const SessionLogin = ({
       >
         {bold && (
           <p className="text-[clamp(0.75rem,3cqw,0.875rem)] text-[#757575]">
-            Sign in and your first room is a few seconds away.
+            {destination
+              ? `Sign in to open ${destination}. You'll go straight there.`
+              : "Sign in and your first room is a few seconds away."}
           </p>
         )}
         <LegalConsentCheckbox
@@ -91,18 +118,20 @@ export const SessionLogin = ({
           onCheckedChange={setAccepted}
           className={cn({ ["w-full max-w-none text-xs"]: bold })}
         />
-        <div className="flex flex-col items-center gap-2">
+        <div
+          className={cn("flex items-center justify-center", {
+            "w-full flex-row gap-3": bold,
+            "flex-col gap-2": !bold,
+          })}
+        >
           <Button
             variant="outline"
             disabled={!accepted}
             className={buttonClass}
+            aria-label="Sign in with Google"
             onClick={async () => {
               if (!accepted) return;
-              setLoggingIn(true);
-              await authClient.signIn.social({
-                provider: "google",
-                callbackURL: window.location.href,
-              });
+              await signInWith("google", callbackURL, setLoggingIn);
             }}
           >
             <Lineicons
@@ -110,19 +139,16 @@ export const SessionLogin = ({
               strokeWidth={1}
               className={iconClass}
             />
-            Sign in with Google
+            {bold ? "Google" : "Sign in with Google"}
           </Button>
           <Button
             variant="outline"
             disabled={!accepted}
             className={buttonClass}
+            aria-label="Sign in with GitHub"
             onClick={async () => {
               if (!accepted) return;
-              setLoggingIn(true);
-              await authClient.signIn.social({
-                provider: "github",
-                callbackURL: window.location.href,
-              });
+              await signInWith("github", callbackURL, setLoggingIn);
             }}
           >
             <Lineicons
@@ -130,10 +156,32 @@ export const SessionLogin = ({
               strokeWidth={1}
               className={iconClass}
             />
-            Sign in with GitHub
+            {bold ? "GitHub" : "Sign in with GitHub"}
           </Button>
         </div>
       </div>
+      {bold && showIntro && (
+        <nav
+          aria-label="Legal"
+          className="mt-[16px] flex w-[calc(var(--demo-w)*0.6)] min-w-[17rem] flex-wrap items-center justify-center gap-x-3 gap-y-1 whitespace-nowrap border-t-[0.5px] border-[#c9c9c9] pt-[16px] font-inter text-xs font-light text-neutral-500"
+        >
+          {LEGAL_PAGES.map((page, i) => (
+            <React.Fragment key={page.to}>
+              {i > 0 && (
+                <span aria-hidden="true" className="text-neutral-300">
+                  ·
+                </span>
+              )}
+              <Link
+                to={page.to}
+                className="underline-offset-4 transition-colors duration-150 hover:text-black hover:underline focus-visible:outline focus-visible:outline-1 focus-visible:outline-offset-2 focus-visible:outline-black"
+              >
+                {page.title}
+              </Link>
+            </React.Fragment>
+          ))}
+        </nav>
+      )}
     </div>
   );
 };

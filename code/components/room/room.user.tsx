@@ -18,9 +18,8 @@ import {
 } from "@/components/ui/avatar";
 import { useGetSession } from "../room-components/hooks/use-get-session";
 import { cn } from "@/lib/utils";
-import { authClient } from "@/lib/auth.client";
+import { useSignOut } from "@/store/sign-out";
 import { useWeave } from "@inditextech/weave-react";
-import { useNavigate } from "@tanstack/react-router";
 import { WEAVE_STORE_CONNECTION_STATUS } from "@inditextech/weave-types";
 import { LogOut } from "lucide-react";
 
@@ -55,7 +54,7 @@ const PRESENCE: Record<string, { label: string; dot: string }> = {
 };
 
 export function RoomUser() {
-  const navigate = useNavigate();
+  const ask = useSignOut((state) => state.ask);
 
   const instance = useWeave((state) => state.instance);
   const connectionStatus = useWeave((state) => state.connection.status);
@@ -138,12 +137,12 @@ export function RoomUser() {
             >
               <DropdownMenuItem
                 className="text-foreground cursor-pointer hover:rounded-none w-full"
-                onPointerDown={async () => {
-                  sessionStorage.removeItem(`weave.js_${room}`);
-                  await instance?.getStore().disconnect();
-                  await authClient.signOut();
-                  navigate({ to: "/" });
-                }}
+                onSelect={() =>
+                  ask(async () => {
+                    sessionStorage.removeItem(`weave.js_${room}`);
+                    await instance?.getStore().disconnect();
+                  })
+                }
               >
                 <LogOut strokeWidth={1} /> Sign out
               </DropdownMenuItem>

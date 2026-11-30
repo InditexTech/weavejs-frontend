@@ -9,6 +9,8 @@ export function getRouter() {
   const router = createRouter({
     routeTree,
     scrollRestoration: true,
+    // Pages cross-fade instead of cutting; the sidebar stays put (see globals.css).
+    defaultViewTransition: true,
   });
 
   return router;

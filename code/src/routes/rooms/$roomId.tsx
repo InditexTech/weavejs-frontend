@@ -2,6 +2,9 @@
 //
 // SPDX-License-Identifier: Apache-2.0
 
+import React from "react";
+import { useGetSession } from "@/components/room-components/hooks/use-get-session";
+import { rememberRoom } from "@/lib/recent-rooms";
 import { createFileRoute } from "@tanstack/react-router";
 import { NoSsr } from "@/components/room-components/no-ssr";
 import { Room } from "@/components/room/room";
@@ -22,6 +25,14 @@ export const Route = createFileRoute("/rooms/$roomId")({
 });
 
 function RoomPage() {
+  const { roomId } = Route.useParams();
+  const { session } = useGetSession();
+  const userId = session?.user?.id;
+  // For the "back to" of the home.
+  React.useEffect(() => {
+    if (userId) rememberRoom(userId, roomId);
+  }, [userId, roomId]);
+
   return (
     <NoSsr>
       <div className="hidden lg:block w-full h-full">

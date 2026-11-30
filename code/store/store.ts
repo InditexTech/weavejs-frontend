@@ -69,9 +69,6 @@ interface CollaborationRoomState {
     };
   };
   backgroundColor: BackgroundColor;
-  dependencies: {
-    visible: boolean;
-  };
   configuration: {
     open: boolean;
     upscale: {
@@ -366,7 +363,6 @@ interface CollaborationRoomState {
   setRoomsEditVisible: (newRoom: boolean) => void;
   setRoomsDeleteVisible: (newRoom: boolean) => void;
   setRoomsAccessVisible: (newRoom: boolean) => void;
-  setDependenciesVisible: (newVisible: boolean) => void;
   setRoomsPageEditVisible: (newPageEdit: boolean) => void;
   setRoomsPageDeleteVisible: (newPageDelete: boolean) => void;
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -444,9 +440,6 @@ export const useCollaborationRoom = create<CollaborationRoomState>()((set) => {
       },
     },
     backgroundColor: BACKGROUND_COLOR.GRAY,
-    dependencies: {
-      visible: false,
-    },
     measurement: {
       units: "cms",
       referenceMeasureUnits: 10,
@@ -1205,13 +1198,6 @@ export const useCollaborationRoom = create<CollaborationRoomState>()((set) => {
         rooms: {
           ...state.rooms,
           pageId: newPageId,
-        },
-      })),
-    setDependenciesVisible: (newVisible) =>
-      set((state) => ({
-        ...state,
-        dependencies: {
-          visible: newVisible,
         },
       })),
     setRoomInfoData: (newRoomInfo) =>

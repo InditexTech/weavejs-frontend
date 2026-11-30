@@ -21,6 +21,8 @@ import { getAppEnv } from "../../lib/onetrust";
 import { OneTrustScripts } from "@/components/consent/onetrust-scripts";
 import { ComingSoonPage } from "@/components/coming-soon/coming-soon-page";
 import { NotFound } from "@/components/not-found/not-found";
+import { SignOverlay } from "@/components/sign-overlay/sign-overlay";
+import { SIDEBAR_BOOT_SCRIPT } from "@/store/sidebar";
 
 export const Route = createRootRoute({
   head: () => ({
@@ -74,15 +76,23 @@ function RootLayout() {
 
   const blocked = gated && preview !== "granted";
 
-  let content: React.ReactNode = <Outlet />;
+  // Above the pages, so that it stays put while the user is taken from one to
+  // another, instead of being rebuilt, and flashing, with each of them.
+  let content: React.ReactNode = (
+    <>
+      <Outlet />
+      <SignOverlay />
+    </>
+  );
   if (blocked) {
     // While validating a preview key/token render nothing (no flash).
     content = preview === "checking" ? null : <ComingSoonPage />;
   }
 
   return (
-    <html lang="en">
+    <html lang="en" suppressHydrationWarning>
       <head>
+        <script dangerouslySetInnerHTML={{ __html: SIDEBAR_BOOT_SCRIPT }} />
         <OneTrustScripts env={getAppEnv()} />
         <link rel="icon" href="/favicon.ico" sizes="any" />
         <HeadContent />

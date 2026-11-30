@@ -25,7 +25,6 @@ import { useNavigate } from "@tanstack/react-router";
 import { Badge } from "@/components/ui/badge";
 import { ImageToolbar } from "../toolbars/image.toolbar";
 import { ToolbarButton } from "@/components/room-components/toolbar/toolbar-button";
-import { SignOverlay } from "@/components/sign-overlay/sign-overlay";
 
 export const StandalonePage = () => {
   const navigate = useNavigate();
@@ -186,7 +185,6 @@ export const StandalonePage = () => {
             </div>
           </div>
         </div>
-        <SignOverlay />
       </>
     );
   }
@@ -210,7 +208,6 @@ export const StandalonePage = () => {
             </div>
           </div>
         </div>
-        <SignOverlay />
       </>
     );
   }

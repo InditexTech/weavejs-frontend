@@ -8,7 +8,7 @@ type SectionTitleProps = {
 
 export function SectionTitle({ children }: Readonly<SectionTitleProps>) {
   return (
-    <h2 className="font-inter font-semibold text-xs uppercase tracking-widest text-neutral-600">
+    <h2 className="font-inter font-medium text-[11px] uppercase tracking-widest text-neutral-500">
       {children}
     </h2>
   );

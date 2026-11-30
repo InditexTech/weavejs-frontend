@@ -11,8 +11,9 @@ import { useNavigate } from "@tanstack/react-router";
 import { Divider } from "../overlay/divider";
 import useHandleRouteParams from "../hooks/use-handle-route-params";
 import { Logo } from "@/components/utils/logo";
-import { Ban, LoaderCircle } from "lucide-react";
+import { Ban } from "lucide-react";
 import { SessionLogin } from "@/components/session/session.login";
+import { RoomLoadingScreen } from "./room-loading-screen";
 import { useWeave } from "@inditextech/weave-react";
 
 const STATES_MAP = {
@@ -25,7 +26,9 @@ const STATES_MAP = {
   ROOM_LOADED: "room loaded",
 };
 
-export function RoomLoader() {
+export function RoomLoader({
+  leaving = false,
+}: Readonly<{ leaving?: boolean }>) {
   const navigate = useNavigate();
 
   const status = useWeave((state) => state.status);
@@ -68,8 +71,19 @@ export function RoomLoader() {
     return STATES_MAP.ROOM_LOADED;
   }, [status, roomImageFallbackLoading, roomDataStatus, roomInfoLoading]);
 
-  if (isPending) {
-    return null;
+  // Someone signed in, or who may be, goes into the loader from the first moment, and only a
+  // room that cannot be entered leaves it: no frame of anything else before.
+  const failed = !!roomInfoError && !roomInfo;
+  if (isPending || (session && !failed)) {
+    return (
+      <div className="h-full w-full overflow-hidden z-[101]">
+        <RoomLoadingScreen
+          name={roomInfo?.room?.name}
+          step={loadingDescription}
+          leaving={leaving}
+        />
+      </div>
+    );
   }
 
   return (
@@ -83,19 +97,6 @@ export function RoomLoader() {
             </h1>
           </div>
           <div className="w-full flex flex-col justify-center items-center text-black gap-8 mt-8">
-            {session && roomInfo && (
-              <div className="w-full flex flex-col gap-2 justify-center items-center">
-                <div className="font-light text-center text-lg text-[#757575]">
-                  <p>ACCESSING ROOM</p>
-                </div>
-                <Badge
-                  className="ml-2 font-light text-2xl max-w-lg rounded-sm overflow-hidden text-ellipsis whitespace-nowrap"
-                  variant="outline"
-                >
-                  {roomInfo.room.name}
-                </Badge>
-              </div>
-            )}
             {session && !roomInfo && roomInfoError && (
               <div className="w-full flex flex-col gap-2 justify-center items-center">
                 <div className="text-center text-base text-[#757575]">
@@ -131,7 +132,7 @@ export function RoomLoader() {
                     <Button
                       className="cursor-pointer font-inter font-light rounded-none"
                       onClick={async () => {
-                        navigate({ to: "/" });
+                        navigate({ to: "/rooms" });
                       }}
                     >
                       BACK TO HOME
@@ -153,7 +154,7 @@ export function RoomLoader() {
                     <Button
                       className="cursor-pointer font-inter font-light rounded-none"
                       onClick={async () => {
-                        navigate({ to: "/" });
+                        navigate({ to: "/rooms" });
                       }}
                     >
                       BACK TO HOME
@@ -167,7 +168,7 @@ export function RoomLoader() {
                     <Button
                       className="cursor-pointer font-inter font-light rounded-none"
                       onClick={async () => {
-                        navigate({ to: "/" });
+                        navigate({ to: "/rooms" });
                       }}
                     >
                       BACK TO HOME
@@ -176,22 +177,6 @@ export function RoomLoader() {
                 )}
               </>
             )}
-            {!isPending &&
-              loadedParams &&
-              room &&
-              session &&
-              roomInfo !== undefined && (
-                <div className="flex flex-col gap-3 justify-center items-center">
-                  <LoaderCircle
-                    strokeWidth={1}
-                    size={48}
-                    className="animate-spin"
-                  />
-                  <div className="w-full flex flex-col font-light text-lg justify-center items-center text-[#757575]">
-                    {loadingDescription.toUpperCase()}
-                  </div>
-                </div>
-              )}
           </div>
         </div>
       </div>

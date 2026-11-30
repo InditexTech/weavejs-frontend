@@ -11,6 +11,10 @@ import { useCollaborationRoom } from "@/store/store";
 import { useWeave, WeaveProvider } from "@inditextech/weave-react";
 import { RoomLayout } from "./room.layout";
 import { RoomLoader } from "../room-components/room-loader/room-loader";
+import {
+  ROOM_LOADER_LEAVE_MS,
+  ROOM_LOADER_MIN_MS,
+} from "../room-components/room-loader/room-loading-screen";
 import useGetAzureWebPubSubProvider from "../room-components/hooks/use-get-azure-web-pubsub-provider";
 // import useGetWebsocketsProvider from "../room-components/hooks/use-get-websockets-provider";
 import useHandleRouteParams from "../room-components/hooks/use-handle-route-params";
@@ -38,9 +42,7 @@ import { EditRoomDialog } from "../room-components/overlay/edit-room";
 import { DeleteRoomDialog } from "../room-components/overlay/delete-room";
 import { EditRoomPageDialog } from "../room-components/overlay/edit-room-page";
 import { DeleteRoomPageDialog } from "../room-components/overlay/delete-room-page";
-import { Logo } from "../utils/logo";
 import { useLoadRoom } from "../room-components/hooks/use-load-room";
-import { SignOverlay } from "../sign-overlay/sign-overlay";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { RoomAccessLinkDialog } from "../room-components/overlay/room-acces-link";
 import { useLoadRoomImageFallback } from "../room-components/hooks/use-load-room-image-fallback";
@@ -112,7 +114,7 @@ const RoomInternal = React.memo(() => {
 
   const pagesManaged = useManageRoomPages(room ?? "");
 
-  const { session, isPending } = useGetSession();
+  const { session } = useGetSession();
 
   const afterLoadFit = useCollaborationRoom((state) => state.afterLoadFit);
   const prevPageRef = React.useRef<{
@@ -306,21 +308,41 @@ const RoomInternal = React.memo(() => {
     }
   }, [navigate, room, session, status, loadedParams, errorFetchConnectionUrl]);
 
+  // The loader is seen for a while even when the room is quick to load, so
+  // that its animation plays whole instead of flashing by. The first moment
+  // the room is ready is latched: the conditions can drop again later (a page
+  // change makes the fit start over) and that must not take the way out away.
+  const enteredAt = React.useRef(Date.now());
+  const [ready, setReady] = React.useState(false);
+
   React.useEffect(() => {
     if (
-      !initialized &&
+      !ready &&
       pagesManaged &&
       status === WEAVE_INSTANCE_STATUS.RUNNING &&
       roomLoaded &&
       afterLoadFit
     ) {
-      setInitialized(true);
+      setReady(true);
     }
-  }, [status, initialized, pagesManaged, roomLoaded, afterLoadFit]);
+  }, [status, ready, pagesManaged, roomLoaded, afterLoadFit]);
+
+  React.useEffect(() => {
+    if (!ready) return;
+    const remaining = Math.max(
+      0,
+      ROOM_LOADER_MIN_MS - (Date.now() - enteredAt.current),
+    );
+    const timeout = setTimeout(() => setInitialized(true), remaining);
+    return () => clearTimeout(timeout);
+  }, [ready]);
 
   React.useEffect(() => {
     if (!initialized) return;
-    const timeout = setTimeout(() => setLoaderRemoved(true), 500);
+    const timeout = setTimeout(
+      () => setLoaderRemoved(true),
+      ROOM_LOADER_LEAVE_MS,
+    );
     return () => clearTimeout(timeout);
   }, [initialized]);
 
@@ -351,17 +373,6 @@ const RoomInternal = React.memo(() => {
     return null;
   }
 
-  if (isPending) {
-    return (
-      <main className="absolute top-0 left-0 right-0 bottom-0 w-full h-full block flex justify-center items-center">
-        <div className="flex flex-col gap-3 justify-center items-center">
-          <Logo kind="landscape" variant="no-text" />
-          <div className="text-lg text-[#757575]">loading</div>
-        </div>
-      </main>
-    );
-  }
-
   const gatesOpen =
     !!roomInfo &&
     loadedParams &&
@@ -380,40 +391,36 @@ const RoomInternal = React.memo(() => {
   return (
     <>
       {(gatesOpen || (initialized && keepMounted)) && (
-          <ChatBotPromptProvider>
-            <WeaveProvider
-              getContainer={() => {
-                return document?.getElementById("weave") as HTMLDivElement;
-              }}
-              renderer={rendererProvider}
-              store={storeProvider}
-              fonts={FONTS}
-              nodes={NODES(getCachedImageFallback, addImageFallback)}
-              plugins={PLUGINS(getUser)}
-              actions={ACTIONS(getUser)}
-              performance={performanceConfiguration}
-              logModules={[]}
-            >
-              <UploadImage />
-              <UploadImageWithTitle />
-              <UploadImages />
-              <UploadVideo />
-              <RoomLayout inShadowDom={false} />
-              <HelpDrawer />
-            </WeaveProvider>
-          </ChatBotPromptProvider>
-        )}
+        <ChatBotPromptProvider>
+          <WeaveProvider
+            getContainer={() => {
+              return document?.getElementById("weave") as HTMLDivElement;
+            }}
+            renderer={rendererProvider}
+            store={storeProvider}
+            fonts={FONTS}
+            nodes={NODES(getCachedImageFallback, addImageFallback)}
+            plugins={PLUGINS(getUser)}
+            actions={ACTIONS(getUser)}
+            performance={performanceConfiguration}
+            logModules={[]}
+          >
+            <UploadImage />
+            <UploadImageWithTitle />
+            <UploadImages />
+            <UploadVideo />
+            <RoomLayout inShadowDom={false} />
+            <HelpDrawer />
+          </WeaveProvider>
+        </ChatBotPromptProvider>
+      )}
       {!loaderRemoved && (
         <main
           id="room-loader-animation"
-          style={{
-            transition: "opacity 0.5s ease",
-            opacity: initialized ? 0 : 1,
-            pointerEvents: initialized ? "none" : "auto",
-          }}
-          className="absolute top-0 left-0 right-0 bottom-0 w-full h-full block flex justify-center items-center bg-white z-[200]"
+          style={{ pointerEvents: initialized ? "none" : "auto" }}
+          className="absolute top-0 left-0 right-0 bottom-0 w-full h-full block flex justify-center items-center z-[200]"
         >
-          <RoomLoader />
+          <RoomLoader leaving={initialized} />
         </main>
       )}
       <EditRoomDialog />
@@ -421,7 +428,6 @@ const RoomInternal = React.memo(() => {
       <RoomAccessLinkDialog />
       <EditRoomPageDialog />
       <DeleteRoomPageDialog />
-      <SignOverlay />
     </>
   );
 });
