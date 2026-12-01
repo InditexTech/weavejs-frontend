@@ -19,6 +19,8 @@ import { ChatBot } from "../room-components/ai-components/chatbot";
 import { useIAChat } from "@/store/ia-chat";
 import { useWeave } from "@inditextech/weave-react";
 import { RoomUser } from "./room.user";
+import { RoomActions } from "./room.actions";
+import { Divider } from "../room-components/overlay/divider";
 import { GuidesLibrary } from "../room-components/guides-library/guides-library";
 
 export const RoomRightSidebar = () => {
@@ -82,7 +84,9 @@ export const RoomRightSidebar = () => {
         })}
       >
         {viewType === "fixed" && (
-          <div className="w-full flex justify-end items-center gap-3 p-5 py-3 bg-white border-b-[0.5px] border-[#c9c9c9]">
+          <div className="w-full flex justify-end items-center gap-3 p-5 py-3 bg-white border-b-[0.5px] border-[#c9c9c9] [&>div:first-child:empty]:hidden">
+            <RoomActions />
+            <Divider className="h-[20px]" />
             <RoomUser />
           </div>
         )}

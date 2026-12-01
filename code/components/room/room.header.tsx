@@ -41,6 +41,7 @@ import { RightSidebarToolbar } from "../room-components/toolbars/right-sidebar.t
 import { LeftSidebarToolbar } from "../room-components/toolbars/left-sidebar.toolbar";
 import { ToolbarButton } from "../room-components/toolbar/toolbar-button";
 import { RoomUser } from "./room.user";
+import { RoomActions } from "./room.actions";
 import { useLoadRoomUserConfig } from "../room-components/hooks/use-load-room-user-config";
 import { useIsRoomReady } from "../room-components/hooks/use-is-room-ready";
 import { formatForDisplay } from "@tanstack/react-hotkeys";
@@ -504,10 +505,10 @@ export function RoomHeader() {
               )}
           </div>
           {viewType === "floating" && (
-            <div className="w-full flex justify-end items-center gap-3">
-              <div>
-                <RoomUser />
-              </div>
+            <div className="w-full flex justify-end items-center gap-3 [&>div:first-child:empty]:hidden">
+              <RoomActions />
+              <Divider className="h-[20px]" />
+              <RoomUser />
               <RightSidebarToolbar />
             </div>
           )}

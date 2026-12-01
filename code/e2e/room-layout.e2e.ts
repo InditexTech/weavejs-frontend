@@ -3,6 +3,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 import type { Page } from "@playwright/test";
+import { ROOM_HEADER_HEIGHT } from "../lib/room-layout";
 import {
   DEFAULT_NODES,
   expect,
@@ -17,6 +18,14 @@ import {
 const byIcon = (page: Page, icon: string) =>
   page.locator(`button:has(svg.lucide-${icon})`).first();
 const selectTool = (page: Page) => byIcon(page, "mouse-pointer");
+const contextBar = (page: Page) => page.locator("[data-context-bar]");
+const box = async (locator: ReturnType<Page["locator"]>) =>
+  (await locator.boundingBox())!;
+// the white box of the bar that a button is in
+const barOf = (page: Page, name: string) =>
+  page
+    .getByRole("button", { name, exact: true })
+    .locator("xpath=ancestor::div[contains(@class,'bg-white')][1]");
 
 test("opens a room with its header, tool bar and canvas", async ({ room }) => {
   await expect(room.locator("#weave")).toBeVisible();
@@ -29,6 +38,8 @@ test("a rectangle has no start and end of a line to style", async ({
 }) => {
   // the blue square of the seeded page, at the fit of the 1600x900 viewport
   await room.mouse.click(985, 625);
+  // the bar of the selection is there once the square is selected
+  await expect(contextBar(room)).toBeVisible();
   await byIcon(room, "panel-left-close").click();
 
   await expect(room.getByText("Fill color (#RGBA)")).toBeVisible();
@@ -63,10 +74,60 @@ test("the tool bar sits against the left sidebar in the fixed layout", async ({
 const footer = (page: Page) => page.locator("section.absolute.bottom-0");
 
 test("the footer groups its controls into menus", async ({ room }) => {
-  // the view, the export, the presentation, three of the zoom, two of the pages and the layout
-  await expect(footer(room).locator("button")).toHaveCount(9);
+  // the view, three of the zoom, two of the pages and the layout
+  await expect(footer(room).locator("button")).toHaveCount(7);
   // while the connection is fine, nothing says so
   await expect(room.getByText("connected", { exact: true })).toHaveCount(0);
+});
+
+test.describe("the top bar", () => {
+  test("has what is made of the room, and the menus open down", async ({
+    room,
+  }) => {
+    const header = { y: 0, height: ROOM_HEADER_HEIGHT };
+    const exportMenu = room.getByRole("button", {
+      name: "Export",
+      exact: true,
+    });
+    const present = room.getByRole("button", {
+      name: "Presentation",
+      exact: true,
+    });
+
+    for (const button of [exportMenu, present]) {
+      const placed = await box(button);
+      expect(placed.y + placed.height).toBeLessThanOrEqual(
+        header.y + header.height,
+      );
+    }
+    // and they are not in the bar of the canvas
+    await expect(
+      footer(room).getByRole("button", { name: "Export" }),
+    ).toHaveCount(0);
+    await expect(
+      footer(room).getByRole("button", { name: "Presentation" }),
+    ).toHaveCount(0);
+
+    await exportMenu.click();
+    const item = await box(
+      room.getByRole("menuitem", { name: "Export page as image" }),
+    );
+    expect(item.y).toBeGreaterThan(header.y + header.height - 4);
+  });
+
+  for (const width of [1024, 1280]) {
+    test(`fits at ${width}px, with the account at the right`, async ({
+      room,
+    }) => {
+      await room.setViewportSize({ width, height: 700 });
+      const account = await box(room.getByRole("button", { name: "Account" }));
+      const present = await box(
+        room.getByRole("button", { name: "Presentation", exact: true }),
+      );
+      expect(present.x + present.width).toBeLessThan(account.x);
+      expect(account.x + account.width).toBeLessThanOrEqual(width);
+    });
+  }
 });
 
 for (const width of [1024, 1280, 1600]) {
@@ -194,15 +255,6 @@ test("the pen bar keeps between the two floating panels", async ({ room }) => {
   expect(bar.x).toBeGreaterThanOrEqual(430);
   expect(bar.x + bar.width).toBeLessThanOrEqual(width - 428);
 });
-
-const contextBar = (page: Page) => page.locator("[data-context-bar]");
-const box = async (locator: ReturnType<Page["locator"]>) =>
-  (await locator.boundingBox())!;
-// the white box of the bar that a button is in
-const barOf = (page: Page, name: string) =>
-  page
-    .getByRole("button", { name, exact: true })
-    .locator("xpath=ancestor::div[contains(@class,'bg-white')][1]");
 
 test.describe("the context bar", () => {
   test("stands above the selection, centred on it and clear of its handle", async ({

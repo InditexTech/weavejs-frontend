@@ -8,14 +8,20 @@ import { DropdownMenuItem } from "@/components/ui/dropdown-menu";
 import { ToolbarMenu } from "../toolbar/toolbar-menu";
 import { useCollaborationRoom } from "@/store/store";
 import { useWeave } from "@inditextech/weave-react";
-import { Divider } from "../overlay/divider";
 import { useIsRoomReady } from "../hooks/use-is-room-ready";
 import { useBuildPresentation } from "../hooks/use-build-presentation";
 import { Progress } from "@/components/ui/progress";
 import { useQuery } from "@tanstack/react-query";
 import { getAllPages } from "@/api/pages/get-all-pages";
 
-export const PresentationToolbar = () => {
+type PresentationToolbarProps = {
+  /** Where the menu opens: up from the bottom bar, down from the top bar. */
+  side?: "top" | "bottom";
+};
+
+export const PresentationToolbar = ({
+  side = "top",
+}: Readonly<PresentationToolbarProps>) => {
   const isRoomSwitching = useWeave((state) => state.room.switching);
 
   const roomId = useCollaborationRoom((state) => state.room);
@@ -67,11 +73,10 @@ export const PresentationToolbar = () => {
 
   return (
     <>
-      <PresentationBuildStatus />
       <ToolbarMenu
         icon={<Presentation />}
         label="Presentation"
-        side="top"
+        side={side}
         align="end"
       >
         <DropdownMenuItem
@@ -93,12 +98,12 @@ export const PresentationToolbar = () => {
           Presentation mode
         </DropdownMenuItem>
       </ToolbarMenu>
-      <Divider className="h-[20px]" />
     </>
   );
 };
 
-const PresentationBuildStatus = () => {
+/** How far the build of the presentation is, while it is built. */
+export const PresentationBuildStatus = () => {
   const pageInfo = useCollaborationRoom(
     (state) => state.pages.actualPageElement,
   );

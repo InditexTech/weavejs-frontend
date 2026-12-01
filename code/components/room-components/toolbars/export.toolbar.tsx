@@ -7,11 +7,17 @@ import { Download } from "lucide-react";
 import { useCollaborationRoom } from "@/store/store";
 import { useWeave } from "@inditextech/weave-react";
 import { DropdownMenuItem } from "@/components/ui/dropdown-menu";
-import { Divider } from "../overlay/divider";
 import { ToolbarMenu } from "../toolbar/toolbar-menu";
 import { useIsRoomReady } from "../hooks/use-is-room-ready";
 
-export const ExportToolbar = () => {
+type ExportToolbarProps = {
+  /** Where the menu opens: up from the bottom bar, down from the top bar. */
+  side?: "top" | "bottom";
+};
+
+export const ExportToolbar = ({
+  side = "top",
+}: Readonly<ExportToolbarProps>) => {
   const isRoomSwitching = useWeave((state) => state.room.switching);
 
   const setExportNodes = useCollaborationRoom((state) => state.setExportNodes);
@@ -30,7 +36,7 @@ export const ExportToolbar = () => {
 
   return (
     <>
-      <ToolbarMenu icon={<Download />} label="Export" side="top" align="end">
+      <ToolbarMenu icon={<Download />} label="Export" side={side} align="end">
         <DropdownMenuItem
           className="text-xs cursor-pointer rounded-none"
           onSelect={() => {
@@ -50,7 +56,6 @@ export const ExportToolbar = () => {
           Export room as PDF
         </DropdownMenuItem>
       </ToolbarMenu>
-      <Divider className="h-[20px]" />
     </>
   );
 };

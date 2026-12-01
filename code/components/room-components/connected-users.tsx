@@ -49,14 +49,6 @@ export const ConnectedUsers = () => {
 
   const [menuOpen, setMenuOpen] = React.useState(false);
 
-  const connectedUserKey = React.useMemo(() => {
-    const filterOwnUser = Object.keys(connectedUsers).filter((actUserKey) => {
-      const actUser = connectedUsers[actUserKey];
-      return actUser.id === userId;
-    });
-    return filterOwnUser?.[0];
-  }, [userId, connectedUsers]);
-
   const { showUsers, restUsers } = React.useMemo(() => {
     const filterOwnUser = Object.keys(connectedUsers).filter((actUserKey) => {
       const actUser = connectedUsers[actUserKey];
@@ -75,7 +67,8 @@ export const ConnectedUsers = () => {
     return null;
   }
 
-  if (Object.keys(connectedUsers).length === 0) {
+  // Who is here besides you: you are the avatar of the account.
+  if (showUsers.length + restUsers.length === 0) {
     return null;
   }
 
@@ -90,21 +83,6 @@ export const ConnectedUsers = () => {
               role="button"
             >
               <AvatarGroup>
-                {connectedUserKey && (
-                  <AvatarUI
-                    size="sm"
-                    className="cursor-pointer bg-muted font-light !text-xs border-[0.5px] border-[#c9c9c9]"
-                  >
-                    <AvatarImage
-                      src={connectedUsers[userId].image}
-                      alt={connectedUsers[userId].name}
-                      referrerPolicy="no-referrer"
-                    />
-                    <AvatarFallback className="bg-transparent uppercase">
-                      {getUserShort(session?.user?.name ?? "")}
-                    </AvatarFallback>
-                  </AvatarUI>
-                )}
                 {showUsers.map((user) => {
                   const userInfo = connectedUsers[user];
                   return (
