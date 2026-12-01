@@ -21,27 +21,33 @@ ShowcaseShell                    sidebar + <main id="main-content">
    └─ PageToc                    legal/toc.tsx, at the right
 ```
 
-| File | What it owns |
-|---|---|
-| `components/showcase/showcase-shell.tsx` | The sidebar columns, the `<main>` landmark and the skip link. |
-| `components/legal/legal-page.tsx` | The layout of a reading page. |
-| `components/legal/prose.ts` | The classes of the content: headings, text, lists, tables, links, `code`, `kbd`. |
-| `components/legal/markdown.tsx` | Renders markdown with those classes and gives every `##` and `###` an id. |
-| `components/legal/toc.tsx` | "On this page", and `markdownHeadings()` to read the sections of a markdown text. |
-| `lib/page-title.ts` | The style and the top space of the title. |
-| `lib/slugify.ts` | The ids of the headings. |
+| File                                     | What it owns                                                                      |
+| ---------------------------------------- | --------------------------------------------------------------------------------- |
+| `components/showcase/showcase-shell.tsx` | The sidebar columns, the `<main>` landmark and the skip link.                     |
+| `components/legal/legal-page.tsx`        | The layout of a reading page.                                                     |
+| `components/legal/prose.ts`              | The classes of the content: headings, text, lists, tables, links, `code`, `kbd`.  |
+| `components/legal/markdown.tsx`          | Renders markdown with those classes and gives every `##` and `###` an id.         |
+| `components/legal/toc.tsx`               | "On this page", and `markdownHeadings()` to read the sections of a markdown text. |
+| `lib/page-title.ts`                      | The style and the top space of the title.                                         |
+| `lib/slugify.ts`                         | The ids of the headings.                                                          |
 
 ## Type
 
-| Element | Size | Weight |
-|---|---|---|
-| Title (`h1`) | 32px on a 40px line | light (300) |
-| `h2` | 18px | medium |
-| `h3` | 16px | medium |
-| Text, lists | 15px on a 24px line, 80% ink | regular |
-| Tables | 14px | regular, header medium |
-| `code` | 13px mono | |
-| `kbd` | 12px mono, 1px border | |
+| Element             | Size                                                               | Weight                 |
+| ------------------- | ------------------------------------------------------------------ | ---------------------- |
+| Title (`h1`)        | 32px on a 40px line                                                | light (300)            |
+| `h2`                | 18px                                                               | medium                 |
+| `h3`                | 16px                                                               | medium                 |
+| Text, lists         | 15px on a 24px line, 80% ink                                       | regular                |
+| Tables              | 14px                                                               | regular, header medium |
+| `code`              | 13px mono                                                          |                        |
+| `kbd`               | 12px mono, 1px border                                              |                        |
+| Note (`prose.note`) | 14px on a 20px line, grey `#595959`                                | light                  |
+| Link (`prose.link`) | as the text around it, full ink, underlined; no underline on hover |                        |
+
+The note is the line that closes a page of cards ("Missing one...?" on Features
+and Use cases). Every link on any page uses `prose.link`, so a link looks the
+same in a legal text, in Help and at the foot of a hub.
 
 Use the classes of `prose.ts`. Do not write `text-sm` or `leading-*` on the
 content of a reading page.
@@ -53,17 +59,17 @@ The spacing steps of this project are not Tailwind's: `--spacing-7` is 32px,
 classes of `prose.ts`, and an explicit value such as `pt-[32px]` or
 `leading-[32px]` when you need a number that is not there.
 
-| What | Value |
-|---|---|
-| Space above the title | 28px, so the centre of the title is at 48px, level with the logo of the open sidebar |
-| Title to the first element | 40px |
-| Side padding of the page | 40px |
-| Width of the content | up to 720px |
-| Paragraphs and lists | 12px above and below |
-| `h2` | 56px above, 12px below |
-| `h3` | 32px above, 12px below |
-| Tables | 12px above and below |
-| The first element of the content | no top margin (the 40px of the title is enough) |
+| What                             | Value                                                                                |
+| -------------------------------- | ------------------------------------------------------------------------------------ |
+| Space above the title            | 28px, so the centre of the title is at 48px, level with the logo of the open sidebar |
+| Title to the first element       | 40px                                                                                 |
+| Side padding of the page         | 40px                                                                                 |
+| Width of the content             | up to 720px                                                                          |
+| Paragraphs and lists             | 12px above and below                                                                 |
+| `h2`                             | 56px above, 12px below                                                               |
+| `h3`                             | 32px above, 12px below                                                               |
+| Tables                           | 12px above and below                                                                 |
+| The first element of the content | no top margin (the 40px of the title is enough)                                      |
 
 On Help each section is a `<section>`, and the 56px above an `h2` comes from the
 `mt-10` of `prose.h2`; the first section has none.
@@ -78,11 +84,14 @@ On Help each section is a `<section>`, and the 56px above an `h2` comes from the
 
   ```tsx
   const SECTIONS: TocItem[] = [{ id: "about", title: "About this app" }];
-  <LegalPage title="Help" toc={SECTIONS}>…</LegalPage>
+  <LegalPage title="Help" toc={SECTIONS}>
+    …
+  </LegalPage>;
   ```
 
   and every section needs an `h2` with that id (`scroll-mt-[32px]`, so the
   title is not hidden when it is jumped to).
+
 - It is not shown with fewer than two entries, so a page with a single heading
   and no `###` has none.
 - The section being read is marked with `aria-current="location"`.

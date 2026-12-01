@@ -10,6 +10,8 @@
  *   h2      18px medium
  *   h3      16px medium
  *   body    15px / 24px, 80% ink
+ *   note    14px / 20px light, grey; a line that closes a page of cards
+ *   link    full ink, underlined; the underline goes on hover
  *   code    13px mono
  *
  * The layout, the spacing and how to add a page of this kind are in
@@ -26,7 +28,8 @@ export const prose = {
   table: "w-full border-collapse text-sm",
   th: "border border-border px-3 py-2 text-left font-medium bg-muted/40",
   td: "border border-border px-3 py-2 text-foreground/80",
-  link: "underline decoration-foreground/30 underline-offset-4 transition-colors hover:decoration-foreground focus-visible:outline-2 focus-visible:outline-offset-2",
+  note: "font-inter text-sm font-light text-[#595959]",
+  link: "text-foreground underline underline-offset-4 hover:no-underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground",
   code: "font-mono text-[13px]",
   kbd: "border border-border bg-muted/30 px-1.5 py-0.5 font-mono text-xs text-foreground/80",
 } as const;

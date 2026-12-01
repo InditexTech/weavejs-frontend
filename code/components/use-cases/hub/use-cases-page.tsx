@@ -12,6 +12,7 @@ import { NEW_ISSUE_URL } from "@/lib/constants";
 import { PAGE_TITLE, PAGE_TITLE_TOP } from "@/lib/page-title";
 import { USE_CASES, type UseCase } from "@/lib/use-cases";
 import { cn } from "@/lib/utils";
+import { prose } from "@/components/legal/prose";
 
 const FOCUS =
   "focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-black";
@@ -177,13 +178,13 @@ export function UseCasesPage() {
               ))}
             </ul>
           </section>
-          <p className="font-inter text-sm font-light text-[#595959]">
+          <p className={prose.note}>
             Missing one, or have a use case in mind?{" "}
             <a
               href={NEW_ISSUE_URL}
               target="_blank"
               rel="noopener noreferrer"
-              className="text-black underline underline-offset-4 hover:no-underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black"
+              className={prose.link}
             >
               Open an issue on the repository
               <span className="sr-only"> (opens in a new tab)</span>

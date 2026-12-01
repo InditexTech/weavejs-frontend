@@ -13,6 +13,7 @@ import { FEATURES, FEATURE_CATEGORIES, type Feature } from "@/lib/features";
 import { FeatureArt } from "./feature-art";
 import { PAGE_TITLE, PAGE_TITLE_TOP } from "@/lib/page-title";
 import { cn } from "@/lib/utils";
+import { prose } from "@/components/legal/prose";
 
 const FOCUS =
   "focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-black";
@@ -131,13 +132,13 @@ export function FeaturesPage() {
                 </section>
               );
             })}
-            <p className="font-inter text-sm font-light text-[#595959]">
+            <p className={prose.note}>
               Missing one, or have an idea for a demo?{" "}
               <a
                 href={NEW_ISSUE_URL}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-black underline underline-offset-4 hover:no-underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black"
+                className={prose.link}
               >
                 Open an issue on the repository
                 <span className="sr-only"> (opens in a new tab)</span>
