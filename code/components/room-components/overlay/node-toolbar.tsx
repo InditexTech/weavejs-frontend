@@ -88,7 +88,7 @@ import { ImageTemplateNode } from "@/components/nodes/image-template/image-templ
 import { IMAGE_TEMPLATE_FIT } from "@/components/nodes/image-template/constants";
 import { usePromptInputAttachments } from "@/components/ai-elements/prompt-input";
 import { useIAChat } from "@/store/ia-chat";
-import { useBreakpoint } from "./hooks/use-breakpoint";
+import { ContextBarSlot } from "../context-bar/context-bar-slot";
 import { useGetSession } from "../hooks/use-get-session";
 import { formatForDisplay } from "@tanstack/react-hotkeys";
 
@@ -156,8 +156,6 @@ export const NodeToolbar = () => {
   const setAiView = useIAChat((state) => state.setView);
 
   const promptInputAttachmentsController = usePromptInputAttachments();
-
-  const breakpoint = useBreakpoint();
 
   // Handle drag & transform
   React.useEffect(() => {
@@ -506,24 +504,9 @@ export const NodeToolbar = () => {
 
   if (["polygonTool"].includes(actualAction ?? "")) {
     return (
-      <div
-        className={cn("pointer-events-none", {
-          ["absolute top-[8px] left-[8px] right-[8px] flex gap-2 justify-center items-center"]:
-            breakpoint === "2xl",
-          ["absolute top-0 left-0 right-0 bottom-0"]: breakpoint !== "2xl",
-          ["!top-[var(--room-float-top)]"]: viewType === "floating",
-          ["!top-[8px]"]: viewType === "fixed",
-        })}
-      >
-        <div
-          className={cn(
-            "pointer-events-none flex gap-[16px] justify-center items-center  pointer-events-auto",
-            {
-              ["relative flex"]: breakpoint === "2xl",
-            },
-          )}
-        >
-          <div className="flex gap-0 justify-center items-center bg-white border rounded-none border-zinc-200 drop-shadow">
+      <ContextBarSlot row="main">
+        <div className="contents">
+          <div className="pointer-events-auto flex gap-0 justify-center items-center bg-white border rounded-none border-zinc-200 drop-shadow">
             <div className="flex gap-[2px] h-[40px] justify-end items-center px-1 my-1">
               <ToolbarButton
                 className="rounded-none !min-w-[40px] !w-[40px] !h-[40px]"
@@ -679,7 +662,7 @@ export const NodeToolbar = () => {
             </div>
           </div>
         </div>
-      </div>
+      </ContextBarSlot>
     );
   }
 
@@ -700,24 +683,8 @@ export const NodeToolbar = () => {
   }
 
   return (
-    <div
-      data-node-toolbar=""
-      className={cn("pointer-events-none", {
-        ["absolute top-[8px] left-[8px] right-[8px] flex gap-2 justify-center items-center"]:
-          breakpoint === "2xl",
-        ["absolute top-0 left-0 right-0 bottom-0"]: breakpoint !== "2xl",
-        ["!top-[var(--room-float-top)]"]: viewType === "floating",
-        ["!top-[8px]"]: viewType === "fixed",
-      })}
-    >
-      <div
-        className={cn(
-          "pointer-events-none flex gap-[16px] justify-center items-center  pointer-events-auto",
-          {
-            ["relative flex"]: breakpoint === "2xl",
-          },
-        )}
-      >
+    <ContextBarSlot row="main">
+      <div className="contents">
         {(isImage ||
           isVideoNode ||
           isMeasureNode ||
@@ -726,7 +693,7 @@ export const NodeToolbar = () => {
             actualNode?.props.layout === TEXT_LAYOUT.SMART &&
             ((actualNode?.props.smartFixedWidth ?? false) ||
               (actualNode?.props.smartFixedHeight ?? false)))) && (
-          <div className="flex gap-0 justify-center items-center bg-white border rounded-none border-zinc-200 drop-shadow">
+          <div className="pointer-events-auto flex gap-0 justify-center items-center bg-white border rounded-none border-zinc-200 drop-shadow">
             <div className="flex gap-[2px] h-[40px] justify-end items-center px-1 my-1">
               {isVideoNode && (
                 <>
@@ -2408,16 +2375,7 @@ export const NodeToolbar = () => {
           </div>
         )}
       </div>
-      <div
-        className={cn(
-          "pointer-events-none px-0 py-0 flex gap-[16px] justify-center items-center",
-          {
-            ["absolute left-[8px] top-[8px] right-[8px] "]:
-              breakpoint !== "2xl",
-            ["block"]: breakpoint === "2xl",
-          },
-        )}
-      >
+      <div className="pointer-events-none flex justify-center items-center">
         <div className="flex gap-0 justify-center items-center bg-white border rounded-none border-zinc-200 drop-shadow">
           <div className="flex gap-[2px] h-[40px] justify-end items-center px-1 my-1">
             {!["measure"].includes(actualNode?.type as string) && (
@@ -2850,6 +2808,6 @@ export const NodeToolbar = () => {
           </div>
         </div>
       </div>
-    </div>
+    </ContextBarSlot>
   );
 };

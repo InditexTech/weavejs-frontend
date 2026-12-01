@@ -67,6 +67,7 @@ export const text = (
   height: number,
   value: string,
   fontSize = 44,
+  extra: Record<string, Json> = {},
 ): SeedNode => ({
   key: id,
   type: "text",
@@ -87,6 +88,7 @@ export const text = (
     align: "left",
     verticalAlign: "top",
     lineHeight: 1,
+    ...extra,
   },
 });
 
@@ -296,8 +298,11 @@ async function mockBackend(page: Page, doc: Y.Doc) {
 }
 
 type RoomFixtures = {
-  /** The shapes on the page. */
-  nodes: SeedNode[];
+  /**
+   * The shapes on the page. They are in an object because `test.use` would
+   * read a list of them as the values of the fixture, not as one value.
+   */
+  scene: { nodes: SeedNode[] };
   /** What the session of the browser holds when the room opens, such as the AI chat being on. */
   initialSession: Record<string, string>;
   /** The page of a room that has loaded, the loader gone. */
@@ -305,15 +310,15 @@ type RoomFixtures = {
 };
 
 export const test = base.extend<RoomFixtures>({
-  nodes: [DEFAULT_NODES, { option: true }],
+  scene: [{ nodes: DEFAULT_NODES }, { option: true }],
   initialSession: [{}, { option: true }],
-  room: async ({ page, nodes, initialSession }, provide) => {
+  room: async ({ page, scene, initialSession }, provide) => {
     await page.addInitScript((entries) => {
       for (const [key, value] of Object.entries(entries)) {
         window.sessionStorage.setItem(key, value);
       }
     }, initialSession);
-    const doc = seedDocument(nodes);
+    const doc = seedDocument(scene.nodes);
     await mockBackend(page, doc);
     await mockSocket(page, doc);
     await page.goto(`/rooms/${ROOM_ID}`);

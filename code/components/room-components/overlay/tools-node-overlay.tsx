@@ -17,7 +17,7 @@ import {
 } from "@inditextech/weave-sdk";
 import { SIDEBAR_ELEMENTS } from "@/lib/constants";
 import { useIAChat } from "@/store/ia-chat";
-import { cn } from "@/lib/utils";
+import { ContextBarSlot } from "../context-bar/context-bar-slot";
 
 export function ToolsNodeOverlay() {
   const instance = useWeave((state) => state.instance);
@@ -25,8 +25,6 @@ export function ToolsNodeOverlay() {
   const node = useWeave((state) => state.selection.node);
   const nodes = useWeave((state) => state.selection.nodes);
   const actualAction = useWeave((state) => state.actions.actual);
-  const viewType = useCollaborationRoom((state) => state.viewType);
-
   const selectedGuide = useCollaborationRoom((state) => state.guides.selected);
   const imageCroppingEnabled = useCollaborationRoom(
     (state) => state.images.cropping.enabled,
@@ -188,22 +186,18 @@ export function ToolsNodeOverlay() {
   }
 
   return (
-    <motion.div
-      initial="hidden"
-      animate="visible"
-      exit="hidden"
-      variants={bottomElementVariants}
-      className={cn(
-        "pointer-events-none absolute right-[8px] left-[8px] top-[8px] flex flex-col gap-5 justify-center items-center",
-        {
-          ["!top-[var(--room-float-top)]"]: viewType === "floating",
-          ["!top-[8px]"]: viewType === "fixed",
-        },
-      )}
-    >
-      {croppingTools.length > 0 && (
-        <Toolbar orientation="horizontal">{croppingTools}</Toolbar>
-      )}
-    </motion.div>
+    <ContextBarSlot row="main">
+      <motion.div
+        initial="hidden"
+        animate="visible"
+        exit="hidden"
+        variants={bottomElementVariants}
+        className="pointer-events-none flex flex-col gap-5 justify-center items-center"
+      >
+        {croppingTools.length > 0 && (
+          <Toolbar orientation="horizontal">{croppingTools}</Toolbar>
+        )}
+      </motion.div>
+    </ContextBarSlot>
   );
 }

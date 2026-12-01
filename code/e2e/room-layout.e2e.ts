@@ -3,7 +3,14 @@
 // SPDX-License-Identifier: Apache-2.0
 
 import type { Page } from "@playwright/test";
-import { expect, ROOM_NAME, test } from "./room-fixtures";
+import {
+  DEFAULT_NODES,
+  expect,
+  rectangle,
+  ROOM_NAME,
+  test,
+  text,
+} from "./room-fixtures";
 
 // The buttons only have a tooltip, so they are found by their icon.
 const byIcon = (page: Page, icon: string) =>
@@ -185,4 +192,121 @@ test("the pen bar keeps between the two floating panels", async ({ room }) => {
   // the left panel ends at 422, the right one starts 428 from the edge
   expect(bar.x).toBeGreaterThanOrEqual(430);
   expect(bar.x + bar.width).toBeLessThanOrEqual(width - 428);
+});
+
+const contextBar = (page: Page) => page.locator("[data-context-bar]");
+const box = async (locator: ReturnType<Page["locator"]>) =>
+  (await locator.boundingBox())!;
+
+test.describe("the context bar", () => {
+  test("stands above the selection, centred on it and clear of its handle", async ({
+    room,
+  }) => {
+    // the blue square of the page: 102px at the fit of 1600x900, from (934, 574)
+    await room.mouse.click(985, 625);
+    const bar = contextBar(room);
+    await expect(bar).toBeVisible();
+    await expect(bar).toHaveAttribute("data-placement", "above");
+
+    const placed = await box(bar);
+    expect(placed.y + placed.height).toBeLessThanOrEqual(574 - 40);
+    expect(Math.abs(placed.x + placed.width / 2 - 985)).toBeLessThanOrEqual(2);
+  });
+
+  test("shows the formatting of a text under the actions, not over them", async ({
+    room,
+  }) => {
+    await room.mouse.click(1100, 588);
+    const bold = room.getByRole("button", { name: "Bold" });
+    await expect(bold).toBeVisible();
+
+    const actions = await box(room.getByRole("button", { name: "Copy" }));
+    const formatting = await box(bold);
+    expect(actions.y + actions.height).toBeLessThanOrEqual(formatting.y);
+
+    // both are in the one bar
+    const bar = await box(contextBar(room));
+    expect(actions.y).toBeGreaterThanOrEqual(bar.y);
+    expect(formatting.y + formatting.height).toBeLessThanOrEqual(
+      bar.y + bar.height,
+    );
+  });
+
+  test("follows the selection when the canvas is zoomed", async ({ room }) => {
+    await room.mouse.click(985, 625);
+    await expect(contextBar(room)).toBeVisible();
+    const before = await box(contextBar(room));
+
+    await room.getByRole("button", { name: "Zoom in" }).click();
+    await expect
+      .poll(async () => (await box(contextBar(room))).y)
+      .not.toBe(before.y);
+  });
+
+  test.describe("with a shape at the top of the page", () => {
+    test.use({
+      scene: {
+        nodes: [
+          ...DEFAULT_NODES,
+          rectangle("r4", 0, -1040, 200, 100, "#2a9d8f"),
+        ],
+      },
+    });
+
+    test("goes below a selection that has no room above it", async ({
+      room,
+    }) => {
+      await room.mouse.click(832, 118);
+      const bar = contextBar(room);
+      await expect(bar).toHaveAttribute("data-placement", "below");
+      const placed = await box(bar);
+      expect(placed.y).toBeGreaterThan(135);
+    });
+  });
+
+  test("docks at the top centre for a tool", async ({ room }) => {
+    await room.mouse.click(300, 700);
+    await room.keyboard.press("p");
+
+    const bar = contextBar(room);
+    await expect(bar).toHaveAttribute("data-placement", "docked");
+    const placed = await box(bar);
+    // the middle of the canvas that the rail of tools and a gap leave free
+    const middle = (66 + (room.viewportSize()!.width - 8)) / 2;
+    expect(Math.abs(placed.x + placed.width / 2 - middle)).toBeLessThanOrEqual(
+      2,
+    );
+    expect(placed.y).toBe(62);
+  });
+
+  test.describe("at 1280px", () => {
+    test.use({
+      viewport: { width: 1280, height: 800 },
+      scene: {
+        nodes: [
+          ...DEFAULT_NODES.filter((node) => node.key !== "t1"),
+          text("t1", 760, 360, 340, 60, "Spring edit", 44, {
+            layout: "smart",
+            smartFixedWidth: true,
+          }),
+        ],
+      },
+    });
+
+    test("the bars of a text sit side by side, as they do at 1600px", async ({
+      room,
+    }) => {
+      await room.mouse.click(900, 518);
+      // the white box of the bar that each button is in
+      const barOf = (name: string) =>
+        room
+          .getByRole("button", { name })
+          .locator("xpath=ancestor::div[contains(@class,'bg-white')][1]");
+      const type = await box(barOf("Reset"));
+      const actions = await box(barOf("Copy"));
+
+      expect(type.x + type.width).toBeLessThanOrEqual(actions.x);
+      expect(Math.abs(type.y - actions.y)).toBeLessThan(2);
+    });
+  });
 });

@@ -27,6 +27,7 @@ import { LlmSetupDialog } from "../room-components/overlay/llm-setup";
 import { AppConfigurationDialog } from "../room-components/overlay/app-configuration";
 import { ToolsOverlay } from "../room-components/overlay/tools-overlay";
 import { NodeToolbar } from "../room-components/overlay/node-toolbar";
+import { ContextBar } from "../room-components/context-bar/context-bar";
 import { TextToolbar } from "../room-components/overlay/text-toolbar/text-toolbar";
 import ChatBotPrompt from "../room-components/ai-components/chatbot.prompt";
 import { ContextMenuRender } from "../room-components/context-menu";
@@ -108,6 +109,7 @@ export const RoomLayout = React.memo(
               {!inShadowDom && <RoomHeader />}
             </>
           )}
+          {roomLoaded && <ContextBar />}
           {roomLoaded && <NodeToolbar />}
           {roomLoaded && <TextToolbar />}
           {<ToolsOverlay />}

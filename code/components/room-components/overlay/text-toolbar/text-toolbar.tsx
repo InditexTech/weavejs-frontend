@@ -47,7 +47,7 @@ import { Input } from "@/components/ui/input";
 import { ColorPickerInput } from "../../inputs/color-picker";
 import { Toolbar } from "../../toolbar/toolbar";
 import { useBreakpoint } from "../hooks/use-breakpoint";
-import { ROOM_HEADER_HEIGHT } from "@/lib/room-layout";
+import { ContextBarSlot } from "../../context-bar/context-bar-slot";
 import { useTextToolbarState } from "./use-text-toolbar-state";
 import { useTextToolbarActions } from "./use-text-toolbar-actions";
 import { isRichTextNode, isValidHttpUrl } from "./types";
@@ -508,56 +508,11 @@ function LinkControl({
 export const TextToolbar = () => {
   const state = useTextToolbarState();
   const actions = useTextToolbarActions(state);
-  const viewType = useCollaborationRoom((s) => s.viewType);
   const readOnly =
     useWeave((s) => s.connection.status) !==
     WEAVE_STORE_CONNECTION_STATUS.CONNECTED;
 
   const breakpoint = useBreakpoint();
-  const rootRef = React.useRef<HTMLDivElement>(null);
-  const [top, setTop] = React.useState<number>(72);
-  const visible = !!state;
-
-  // Always sit 8px below whatever the top bars occupy. NodeToolbar renders
-  // its bar at a different offset per breakpoint, so measure it instead of
-  // hardcoding offsets.
-  React.useLayoutEffect(() => {
-    if (!visible) return;
-    const GAP = 8;
-    // Floating view: the room header sits above.
-    const headerBottom = viewType === "floating" ? ROOM_HEADER_HEIGHT : 0;
-
-    const measure = () => {
-      const parent = rootRef.current?.offsetParent as HTMLElement | null;
-      const parentTop = parent?.getBoundingClientRect().top ?? 0;
-      let bottom = headerBottom;
-      const root = document.querySelector("[data-node-toolbar]");
-      root?.querySelectorAll<HTMLElement>(".bg-white").forEach((el) => {
-        const r = el.getBoundingClientRect();
-        if (r.width === 0 || r.height === 0) return;
-        bottom = Math.max(bottom, r.bottom - parentTop);
-      });
-      const next = Math.round(bottom + GAP);
-      setTop((prev) => (prev === next ? prev : next));
-    };
-
-    measure();
-    const parent = rootRef.current?.offsetParent as HTMLElement | null;
-    const ro = new ResizeObserver(measure);
-    const mo = new MutationObserver(measure);
-    document
-      .querySelectorAll("[data-node-toolbar]")
-      .forEach((el) => ro.observe(el));
-    if (parent) {
-      mo.observe(parent, { childList: true, subtree: true });
-    }
-    window.addEventListener("resize", measure);
-    return () => {
-      ro.disconnect();
-      mo.disconnect();
-      window.removeEventListener("resize", measure);
-    };
-  }, [visible, viewType]);
 
   if (!state) return null;
 
@@ -623,12 +578,7 @@ export const TextToolbar = () => {
   const vAlign = props.verticalAlign ?? "top";
 
   return (
-    <div
-      {...KEEP}
-      ref={rootRef}
-      style={{ top }}
-      className="pointer-events-none absolute left-[8px] right-[8px] flex justify-center"
-    >
+    <ContextBarSlot row="format" {...KEEP}>
       <Toolbar
         orientation="horizontal"
         className={cn(
@@ -828,6 +778,6 @@ export const TextToolbar = () => {
           )}
         </div>
       </Toolbar>
-    </div>
+    </ContextBarSlot>
   );
 };
