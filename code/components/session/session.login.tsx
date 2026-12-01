@@ -110,15 +110,16 @@ export const SessionLogin = ({
         {bold && destination && (
           <div
             role="status"
-            className="flex items-start gap-3 border border-neutral-900 bg-neutral-50 px-4 py-3"
+            className="flex items-center gap-3 border border-[#3d3fa5]/30 border-l-[3px] border-l-[#3d3fa5] bg-[#3d3fa5]/[0.06] py-3 pr-4 pl-3"
           >
-            <Lock
+            <span
               aria-hidden="true"
-              strokeWidth={1.5}
-              className="mt-[2px] size-4 shrink-0 text-neutral-900"
-            />
+              className="flex size-8 shrink-0 items-center justify-center bg-[#3d3fa5] text-white"
+            >
+              <Lock strokeWidth={1.5} className="size-4" />
+            </span>
             <div className="flex flex-col gap-0.5">
-              <p className="text-sm font-medium text-neutral-900">
+              <p className="text-sm font-medium text-[#2c2e7a]">
                 Sign in to open {destination}
               </p>
               <p className="text-[13px] font-light text-neutral-700">
