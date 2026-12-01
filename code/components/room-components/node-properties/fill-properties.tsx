@@ -7,6 +7,7 @@ import { WeaveStateElement } from "@inditextech/weave-types";
 import { InputColor } from "./../inputs/input-color";
 import { useWeave } from "@inditextech/weave-react";
 import { useCollaborationRoom } from "@/store/store";
+import { PENS_AND_ERASER_AVAILABLE } from "@/lib/pens-eraser/availability";
 
 export function FillProperties() {
   const instance = useWeave((state) => state.instance);
@@ -58,6 +59,9 @@ export function FillProperties() {
   }
 
   if (!actualAction && !actualNode) return null;
+
+  // The pen section carries the colour of the brush.
+  if (PENS_AND_ERASER_AVAILABLE && actualAction === "brushTool") return null;
 
   if (
     actualAction &&
