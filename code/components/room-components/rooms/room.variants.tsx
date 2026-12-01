@@ -116,7 +116,7 @@ export function RoomCaptionCard({
       style={{ "--room-i": index } as React.CSSProperties}
       className={`${animate ? "room-card-in " : ""}group flex cursor-pointer flex-col gap-3 ${FOCUS}`}
     >
-      <div className="room-thumb-shimmer relative aspect-video overflow-hidden rounded-lg border-[0.5px] border-[#c9c9c9] transition-colors duration-200 group-hover:border-black">
+      <div className="room-thumb-shimmer relative aspect-video overflow-hidden border-[0.5px] border-[#c9c9c9] transition-colors duration-200 group-hover:border-black">
         <img
           src={thumb}
           alt=""
@@ -171,7 +171,7 @@ export function RoomRow({
       style={{ "--room-i": index } as React.CSSProperties}
       className={`${animate ? "room-card-in " : ""}group grid cursor-pointer grid-cols-[160px_1fr_96px_160px_96px] items-center gap-5 border-b-[0.5px] border-[#c9c9c9] px-8 py-3 transition-colors duration-150 hover:bg-neutral-50 ${FOCUS}`}
     >
-      <div className="room-thumb-shimmer relative aspect-video overflow-hidden rounded-lg border-[0.5px] border-[#c9c9c9]">
+      <div className="room-thumb-shimmer relative aspect-video overflow-hidden border-[0.5px] border-[#c9c9c9]">
         <img
           src={thumb}
           alt=""

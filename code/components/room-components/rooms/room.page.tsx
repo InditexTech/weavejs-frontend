@@ -74,7 +74,7 @@ export const RoomPage = ({
       style={{ "--room-i": index } as React.CSSProperties}
       className={cn(
         animate && "room-card-in",
-        "group relative aspect-video border-[0.5px] border-[#c9c9c9] rounded-lg overflow-hidden flex justify-center items-center cursor-pointer transition-[border-color,box-shadow] duration-200 ease-out hover:border-black focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black",
+        "group relative aspect-video border-[0.5px] border-[#c9c9c9] overflow-hidden flex justify-center items-center cursor-pointer transition-[border-color,box-shadow] duration-200 ease-out hover:border-black focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black",
         {
           ["aspect-video"]: kind === "showcase",
           ["aspect-auto"]: ["standalone", "templates"].includes(kind),
@@ -227,11 +227,11 @@ export const RoomPage = ({
             )}
           </div>
           <div className="absolute bottom-3 right-3 left-3 flex justify-between items-end gap-2">
-            <div className="w-auto bg-black rounded-lg p-3 py-2 font-light text-sm text-white max-w-[calc(100%-24px)] truncate group-hover:whitespace-normal group-hover:break-words group-hover:[text-overflow:clip] group-focus-within:whitespace-normal group-focus-within:break-words group-focus-within:[text-overflow:clip]">
+            <div className="w-auto bg-black p-3 py-2 font-light text-sm text-white max-w-[calc(100%-24px)] truncate group-hover:whitespace-normal group-hover:break-words group-hover:[text-overflow:clip] group-focus-within:whitespace-normal group-focus-within:break-words group-focus-within:[text-overflow:clip]">
               {room.name}
             </div>
             {created && (
-              <div className="shrink-0 rounded-lg border-[0.5px] border-[#c9c9c9] bg-white p-3 py-2 font-light text-xs text-[#757575] opacity-0 translate-y-1 transition duration-200 ease-out group-hover:opacity-100 group-hover:translate-y-0 group-focus-within:opacity-100 group-focus-within:translate-y-0 motion-reduce:transition-none">
+              <div className="shrink-0 border-[0.5px] border-[#c9c9c9] bg-white p-3 py-2 font-light text-xs text-[#757575] opacity-0 translate-y-1 transition duration-200 ease-out group-hover:opacity-100 group-hover:translate-y-0 group-focus-within:opacity-100 group-focus-within:translate-y-0 motion-reduce:transition-none">
                 Created {created}
               </div>
             )}

@@ -35,10 +35,10 @@ export function RoomsListSkeleton({
             key={i}
             className="grid grid-cols-[160px_1fr_96px_160px_96px] items-center gap-5 border-b-[0.5px] border-[#c9c9c9] px-8 py-3"
           >
-            <Block className="aspect-video rounded-lg" />
-            <Block className="h-4 w-2/5 rounded-sm" />
-            <Block className="h-3 w-14 rounded-sm" />
-            <Block className="h-3 w-24 rounded-sm" />
+            <Block className="aspect-video" />
+            <Block className="h-4 w-2/5" />
+            <Block className="h-3 w-14" />
+            <Block className="h-3 w-24" />
             <span />
           </div>
         ))}
@@ -49,7 +49,7 @@ export function RoomsListSkeleton({
     return (
       <div className="grid grid-cols-1 gap-3 px-8 py-6">
         {Array.from({ length: 5 }, (_, i) => (
-          <Block key={i} className="h-14 rounded-lg" />
+          <Block key={i} className="h-14" />
         ))}
       </div>
     );
@@ -58,10 +58,10 @@ export function RoomsListSkeleton({
     <div className={cn(GRID, "gap-x-5 gap-y-8 px-8 pt-6 pb-10")}>
       {Array.from({ length: 6 }, (_, i) => (
         <div key={i} className="flex flex-col gap-3">
-          <Block className="aspect-video rounded-lg border-[0.5px] border-[#c9c9c9]" />
+          <Block className="aspect-video border-[0.5px] border-[#c9c9c9]" />
           <div className="flex flex-col gap-2">
-            <Block className="h-4 w-3/5 rounded-sm" />
-            <Block className="h-3 w-2/5 rounded-sm" />
+            <Block className="h-4 w-3/5" />
+            <Block className="h-3 w-2/5" />
           </div>
         </div>
       ))}
