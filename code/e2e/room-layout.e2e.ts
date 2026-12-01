@@ -80,6 +80,25 @@ test("the footer groups its controls into menus", async ({ room }) => {
   await expect(room.getByText("connected", { exact: true })).toHaveCount(0);
 });
 
+test("a page the server has no data for opens from the strip, and the canvas is not left waiting", async ({
+  room,
+}) => {
+  // the mock has no data for the second page, as for a page never edited
+  const errors: string[] = [];
+  room.on("pageerror", (error) => errors.push(error.message));
+
+  await room.getByRole("button", { name: "Pages", exact: true }).click();
+  await room.getByRole("menuitemcheckbox", { name: "Pages strip" }).click();
+  await room.keyboard.press("Escape");
+  // the second card of the strip, at 1600x900
+  await room.mouse.click(806, 700);
+
+  await expect(room.getByText("Fetching page data")).toHaveCount(0);
+  // the strip closes: the page was chosen
+  await expect(room.getByText("2. Layouts")).toBeHidden();
+  expect(errors).toEqual([]);
+});
+
 test.describe("the top bar", () => {
   test("has what is made of the room, and the menus open down", async ({
     room,

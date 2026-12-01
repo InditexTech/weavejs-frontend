@@ -11,6 +11,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { Archive, Pencil } from "lucide-react";
 import { useHandlePageThumbnailChange } from "../hooks/use-handle-page-thumbnail-change";
 import { getRoomData } from "@/components/utils/data";
+import { fetchPageData } from "./fetch-page-data";
 
 type PageProps = {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -91,15 +92,17 @@ export const Page = ({ page, index }: Readonly<PageProps>) => {
       setPagesGridVisible(false);
 
       if (!data) {
-        setRoomPageFetching(true);
-        const { roomData } = await getRoomData(
-          queryClient,
-          roomId,
-          page.pageId,
-          setRoomDataStatus,
-          setRoomImageFallback,
+        const roomData = await fetchPageData(
+          () =>
+            getRoomData(
+              queryClient,
+              roomId,
+              page.pageId,
+              setRoomDataStatus,
+              setRoomImageFallback,
+            ),
+          setRoomPageFetching,
         );
-        setRoomPageFetching(false);
 
         store.switchToRoom(page.pageId, roomData);
       } else {
