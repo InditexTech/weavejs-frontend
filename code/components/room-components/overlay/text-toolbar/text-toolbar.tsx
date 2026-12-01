@@ -47,6 +47,7 @@ import { Input } from "@/components/ui/input";
 import { ColorPickerInput } from "../../inputs/color-picker";
 import { Toolbar } from "../../toolbar/toolbar";
 import { useBreakpoint } from "../hooks/use-breakpoint";
+import { ROOM_HEADER_HEIGHT } from "@/lib/room-layout";
 import { useTextToolbarState } from "./use-text-toolbar-state";
 import { useTextToolbarActions } from "./use-text-toolbar-actions";
 import { isRichTextNode, isValidHttpUrl } from "./types";
@@ -523,10 +524,8 @@ export const TextToolbar = () => {
   React.useLayoutEffect(() => {
     if (!visible) return;
     const GAP = 8;
-    // Floating view: the room header sits above (48px tall below 2xl, 72px at
-    // 2xl, starting at 16px).
-    const headerBottom =
-      viewType === "floating" ? (breakpoint === "2xl" ? 88 : 64) : 0;
+    // Floating view: the room header sits above.
+    const headerBottom = viewType === "floating" ? ROOM_HEADER_HEIGHT : 0;
 
     const measure = () => {
       const parent = rootRef.current?.offsetParent as HTMLElement | null;
@@ -558,7 +557,7 @@ export const TextToolbar = () => {
       mo.disconnect();
       window.removeEventListener("resize", measure);
     };
-  }, [visible, viewType, breakpoint]);
+  }, [visible, viewType]);
 
   if (!state) return null;
 

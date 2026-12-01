@@ -18,6 +18,13 @@ export const ARROW_SIZE_OPTIONS = [
   { label: "Large", value: "5" },
 ];
 
+/** The nodes with a start and an end to style: the lines and the arrows. */
+const TIPPED_NODE_TYPES = ["stroke-single", "arrow"];
+
+/** A node that is being created has no type yet, so it is let through. */
+export const hasTips = (node: { key: string; type: string }) =>
+  node.key === "creating" || TIPPED_NODE_TYPES.includes(node.type);
+
 export const ARROW_DASH_OPTIONS = [
   [
     { label: "Dashed (long)", value: [8, 4] },
@@ -147,11 +154,7 @@ export function ArrowProperties() {
 
   if (!actualAction && !actualNode) return null;
 
-  if (
-    ["stroke", "connector", "image", "image-with-title", "text"].includes(
-      actualNode.type,
-    )
-  ) {
+  if (!hasTips(actualNode)) {
     return null;
   }
 

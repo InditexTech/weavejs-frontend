@@ -58,7 +58,7 @@ export const RoomLeftSidebar = ({
       className={cn("", {
         ["top-0 left-0 bottom-[var(--room-footer-h)] w-[var(--room-left-w)]"]:
           viewType === "fixed",
-        ["top-[var(--room-float-top)] left-[var(--room-float-top)] bottom-[calc(var(--room-footer-h)+var(--room-float-gap))] w-[var(--room-left-w)] drop-shadow"]:
+        ["top-[var(--room-float-top)] left-[var(--room-float-left)] bottom-[calc(var(--room-footer-h)+var(--room-float-gap))] w-[var(--room-left-w)] drop-shadow"]:
           viewType === "floating" && showLeftSidebarFloating,
         ["fixed pointer-events-auto bg-white border-r-[0.5px] border-r-[#c9c9c9]"]:
           !imageCroppingEnabled &&

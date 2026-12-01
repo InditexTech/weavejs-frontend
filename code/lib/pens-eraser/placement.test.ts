@@ -8,12 +8,12 @@ import { penBarInsets } from "./placement";
 describe("penBarInsets", () => {
   it("keeps clear of both sidebars in the fixed layout", () => {
     expect(penBarInsets("fixed", false)).toEqual({
-      insetLeft: 500,
-      insetRight: 500,
+      insetLeft: 360,
+      insetRight: 420,
     });
     expect(penBarInsets(undefined, false)).toEqual({
-      insetLeft: 500,
-      insetRight: 500,
+      insetLeft: 360,
+      insetRight: 420,
     });
   });
 
@@ -27,7 +27,7 @@ describe("penBarInsets", () => {
   it("keeps clear of the floating sidebar while it is open", () => {
     expect(penBarInsets("floating", true)).toEqual({
       insetLeft: 0,
-      insetRight: 508,
+      insetRight: 428,
     });
   });
 });

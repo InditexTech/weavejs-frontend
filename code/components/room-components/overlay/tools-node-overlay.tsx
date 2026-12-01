@@ -196,7 +196,7 @@ export function ToolsNodeOverlay() {
       className={cn(
         "pointer-events-none absolute right-[8px] left-[8px] top-[8px] flex flex-col gap-5 justify-center items-center",
         {
-          ["!top-[62px]"]: viewType === "floating",
+          ["!top-[var(--room-float-top)]"]: viewType === "floating",
           ["!top-[8px]"]: viewType === "fixed",
         },
       )}

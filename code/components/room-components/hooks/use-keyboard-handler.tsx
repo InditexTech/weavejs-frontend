@@ -16,6 +16,7 @@ import {
   GUIDE_ORIENTATION,
   WEAVE_IMAGE_NODE_TYPE,
   WeaveImageNode,
+  WeavePolygonToolAction,
 } from "@inditextech/weave-sdk";
 import { SIDEBAR_ELEMENTS } from "@/lib/constants";
 import { useHandleGuides } from "./use-handle-guides";
@@ -273,7 +274,12 @@ export function useKeyboardHandler() {
   useHotkey(
     { key: "P", mod: false, shift: false },
     () => {
-      triggerTool("regularPolygonTool");
+      triggerTool("polygonTool");
+
+      // the scale the tool of the bar starts with
+      instance
+        ?.getActionHandler<WeavePolygonToolAction>("polygonTool")
+        ?.updateProps({ scaleFactor: 2 });
     },
     {
       enabled: keysEnabled,

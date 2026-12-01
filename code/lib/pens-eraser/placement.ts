@@ -2,12 +2,14 @@
 //
 // SPDX-License-Identifier: Apache-2.0
 
-/** The room's footer; its overlay layer runs underneath it. */
-export const ROOM_FOOTER_HEIGHT = 40;
+import {
+  ROOM_FLOAT_GAP,
+  ROOM_FOOTER_HEIGHT,
+  ROOM_LEFT_WIDTH,
+  ROOM_RIGHT_WIDTH,
+} from "@/lib/room-layout";
 
-const SIDEBAR_WIDTH = 500;
-/** The floating right sidebar sits 8px from the edge. */
-const FLOATING_SIDEBAR_CLEARANCE = SIDEBAR_WIDTH + 8;
+export { ROOM_FOOTER_HEIGHT };
 
 /** Space the pen bar keeps clear on each side so it stays centred in the free canvas. */
 export function penBarInsets(
@@ -15,10 +17,11 @@ export function penBarInsets(
   rightSidebarOpen: boolean,
 ): { insetLeft: number; insetRight: number } {
   if (!viewType || viewType === "fixed") {
-    return { insetLeft: SIDEBAR_WIDTH, insetRight: SIDEBAR_WIDTH };
+    return { insetLeft: ROOM_LEFT_WIDTH, insetRight: ROOM_RIGHT_WIDTH };
   }
   return {
     insetLeft: 0,
-    insetRight: rightSidebarOpen ? FLOATING_SIDEBAR_CLEARANCE : 0,
+    // The floating right sidebar sits a little off the edge.
+    insetRight: rightSidebarOpen ? ROOM_RIGHT_WIDTH + ROOM_FLOAT_GAP : 0,
   };
 }

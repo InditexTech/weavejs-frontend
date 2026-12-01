@@ -511,7 +511,7 @@ export const NodeToolbar = () => {
           ["absolute top-[8px] left-[8px] right-[8px] flex gap-2 justify-center items-center"]:
             breakpoint === "2xl",
           ["absolute top-0 left-0 right-0 bottom-0"]: breakpoint !== "2xl",
-          ["!top-[62px]"]: viewType === "floating",
+          ["!top-[var(--room-float-top)]"]: viewType === "floating",
           ["!top-[8px]"]: viewType === "fixed",
         })}
       >
@@ -706,7 +706,7 @@ export const NodeToolbar = () => {
         ["absolute top-[8px] left-[8px] right-[8px] flex gap-2 justify-center items-center"]:
           breakpoint === "2xl",
         ["absolute top-0 left-0 right-0 bottom-0"]: breakpoint !== "2xl",
-        ["!top-[62px]"]: viewType === "floating",
+        ["!top-[var(--room-float-top)]"]: viewType === "floating",
         ["!top-[8px]"]: viewType === "fixed",
       })}
     >
