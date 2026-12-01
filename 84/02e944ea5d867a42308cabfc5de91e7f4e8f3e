@@ -1,0 +1,35 @@
+code/components/room-components/hooks/use-keyboard-handler.tsx
+  s_483d62c6242f9c::t_0dfb2cbf85fd07 19,277-282
+code/components/room-components/node-properties/arrow-properties.tsx
+  s_483d62c6242f9c::t_1a4980c1795e91 21-27,157
+code/components/room-components/overlay/node-toolbar.tsx
+  s_483d62c6242f9c::t_ea3b38fa05a3c3 514,709
+code/components/room-components/overlay/text-toolbar/text-toolbar.tsx
+  s_483d62c6242f9c::t_b2666c38489260 50,527-528,560
+code/components/room-components/overlay/tools-node-overlay.tsx
+  s_483d62c6242f9c::t_cf047c0be55a46 199
+code/components/room-components/overlay/tools-overlay.main.tsx
+  s_483d62c6242f9c::t_1010885d4282aa 243,245-246
+code/components/room/room.left-sidebar.tsx
+  s_483d62c6242f9c::t_2a914fcb80755e 61
+code/lib/room-layout.test.ts
+  s_483d62c6242f9c::t_5e5bfecfcf52e9 1-40
+code/src/routes/globals.css
+  s_483d62c6242f9c::t_6cdee004fa5915 117
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "8402e944ea5d867a42308cabfc5de91e7f4e8f3e",
+  "prompts": {},
+  "sessions": {
+    "s_483d62c6242f9c": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_de7bdd257ffeKtKn6CqBjz79MN",
+        "model": "claude-sonnet-5.5"
+      },
+      "human_author": "Jesus Manuel Piñeiro Cid <jesusmpc@inditex.com>"
+    }
+  }
+}
