@@ -1,0 +1,23 @@
+code/lib/use-cases.test.ts
+  s_483d62c6242f9c::t_d910f2f8424f64 18,25-26
+code/lib/use-cases.ts
+  s_483d62c6242f9c::t_3d04d10dc9a5f8 61-64,67-68,72,81
+code/src/routes/rooms/$roomId.tsx
+  s_483d62c6242f9c::t_c024b7a9737f6f 13,38-47,49-59
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "a49d28a32b52b084d44a1bc1f553a3fa398a74aa",
+  "prompts": {},
+  "sessions": {
+    "s_483d62c6242f9c": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_de7bdd257ffeKtKn6CqBjz79MN",
+        "model": "claude-sonnet-5.5"
+      },
+      "human_author": "Jesus Manuel Piñeiro Cid <jesusmpc@inditex.com>"
+    }
+  }
+}
