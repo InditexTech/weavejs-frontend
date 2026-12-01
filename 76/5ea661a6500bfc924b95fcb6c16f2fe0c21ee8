@@ -1,0 +1,231 @@
+code/components/actions/utils/utils.ts
+  s_483d62c6242f9c::t_7eb2d1a873bcaa 14
+code/components/ai-elements/agent.tsx
+  s_483d62c6242f9c::t_df653e7c671f62 37,51,59,76,115,132
+code/components/ai-elements/artifact.tsx
+  s_483d62c6242f9c::t_194f804883005c 21,36,54,113
+code/components/ai-elements/attachments.tsx
+  s_483d62c6242f9c::t_81903f5396ed12 28,31
+code/components/ai-elements/audio-player.tsx
+  s_483d62c6242f9c::t_a7b23039c2b7b4 4
+code/components/ai-elements/chain-of-thought.tsx
+  s_483d62c6242f9c::t_8953a875bd4b57 22,29,58,68,84,95,101,132,148,159,173,190,198,213
+code/components/ai-elements/checkpoint.tsx
+  s_483d62c6242f9c::t_85f271ba10af8e 25
+code/components/ai-elements/code-block.tsx
+  s_483d62c6242f9c::t_bfe4af9e1070ff 90,151,179,188,263,268,275,282-283,300,314,334,390,484,496,517,531,543,562
+code/components/ai-elements/commit.tsx
+  s_483d62c6242f9c::t_65c20f8afad5aa 44,87,155,240,252,304,352,394
+code/components/ai-elements/context.tsx
+  s_483d62c6242f9c::t_e9a86cb1c627f8 54,218
+code/components/ai-elements/controls.tsx
+  s_483d62c6242f9c::t_6604659b281da2 14
+code/components/ai-elements/conversation.tsx
+  s_483d62c6242f9c::t_9955cb5f8e161d 54,89,128-129,157
+code/components/ai-elements/edge.tsx
+  s_483d62c6242f9c::t_6b58dc61a1a9fa 42,48,91,118
+code/components/ai-elements/environment-variables.tsx
+  s_483d62c6242f9c::t_9cd87db7a83e8c 57,62,87,200,228,296
+code/components/ai-elements/file-tree.tsx
+  s_483d62c6242f9c::t_17edd96b0c8e50 73,78,86,160,175,186,252,263
+code/components/ai-elements/image.tsx
+  s_483d62c6242f9c::t_44e50ed1d336b1 21
+code/components/ai-elements/inline-citation.tsx
+  s_483d62c6242f9c::t_03e752b4419635 120,144,187,290
+code/components/ai-elements/jsx-preview.tsx
+  s_483d62c6242f9c::t_001fd88a4efc5b 158,182,192,237,263,274,294,308
+code/components/ai-elements/mic-selector.tsx
+  s_483d62c6242f9c::t_6c4bc41ee0d74d 65,101,137,197,315
+code/components/ai-elements/model-selector.tsx
+  s_483d62c6242f9c::t_67c6061f1c0f7f 47,200
+code/components/ai-elements/node.tsx
+  s_483d62c6242f9c::t_6773e401e3a4ee 25
+code/components/ai-elements/package-info.tsx
+  s_483d62c6242f9c::t_d2eaab8a81d65b 89,117,154
+code/components/ai-elements/panel.tsx
+  s_483d62c6242f9c::t_c47ebfb67625cf 11
+code/components/ai-elements/persona.tsx
+  s_483d62c6242f9c::t_a9417e90e7f1ab 33,158,171,181,229,233,243,263,269,299
+code/components/ai-elements/queue.tsx
+  s_483d62c6242f9c::t_617defc6ba8e0d 40,61,82,103,130,173,219,270
+code/components/ai-elements/reasoning.tsx
+  s_483d62c6242f9c::t_61031748bab3e5 128,133,148,180,191,198,215,219-221,223
+code/components/ai-elements/sandbox.tsx
+  s_483d62c6242f9c::t_38cd781cf15239 8,22,44,66,87,114
+code/components/ai-elements/schema-display.tsx
+  s_483d62c6242f9c::t_3109ff047570e5 103,110-112,132,246,406,414,467
+code/components/ai-elements/shimmer.tsx
+  s_483d62c6242f9c::t_5644da0896f4aa 42,47,56
+code/components/ai-elements/snippet.tsx
+  s_483d62c6242f9c::t_bacb67a44ac52e 116,128
+code/components/ai-elements/sources.tsx
+  s_483d62c6242f9c::t_44b295a711b48e 54
+code/components/ai-elements/speech-input.tsx
+  s_483d62c6242f9c::t_380f4eca2aabb3 19,21,190,309
+code/components/ai-elements/stack-trace.tsx
+  s_483d62c6242f9c::t_e2d8ab4b98e27c 192,200,208,223,231,241,248,265,279,302,336,347,363,380,385,409,418,430,441,450,461,486,516
+code/components/ai-elements/suggestion.tsx
+  s_483d62c6242f9c::t_6f4bf5712c6211 4
+code/components/ai-elements/task.tsx
+  s_483d62c6242f9c::t_32dea03f7a01fb 22,79
+code/components/ai-elements/terminal.tsx
+  s_483d62c6242f9c::t_786e9b4dfbc0e4 41,138,147,176,208,243,251
+code/components/ai-elements/test-results.tsx
+  s_483d62c6242f9c::t_f6be5193c18b1f 53,279,423,454,472,490
+code/components/ai-elements/tool.tsx
+  s_483d62c6242f9c::t_0ad2097b6bc9a5 89,109,165
+code/components/ai-elements/toolbar.tsx
+  s_483d62c6242f9c::t_b5396f6cecb02e 11
+code/components/ai-elements/transcription.tsx
+  s_483d62c6242f9c::t_ccf1e02e32d6d3 19,26,55,63,101,113
+code/components/ai-elements/voice-selector.tsx
+  s_483d62c6242f9c::t_1f24e88cbd8bd4 46,53,89,187,494
+code/components/ai-elements/web-preview.tsx
+  s_483d62c6242f9c::t_7e349ba1b4151c 64,74,82,170,244,252,265
+code/components/nodes/image-with-title/image-with-title.ts
+  s_483d62c6242f9c::t_0a31eb2c78a49a 77,204,220,254,265,268,298,346,379
+code/components/plugins/export-area-reference/export-area-reference.ts
+  s_483d62c6242f9c::t_0033b4c7088f47 62,80,260
+code/components/room-components/add-template-to-room/add-to-room.configuration.tsx
+  s_483d62c6242f9c::t_864ee4990d2dcf 187,194,254-261
+code/components/room-components/ai-components/chatbot.prompt.tsx
+  s_483d62c6242f9c::t_f8cb59599040be 108,111,138-139,192,208
+code/components/room-components/comment/comment-dom.tsx
+  s_483d62c6242f9c::t_caa791a630806f 32,45,61,74
+code/components/room-components/comment/comment.tsx
+  s_483d62c6242f9c::t_cc04fc035ca7d5 25,34
+code/components/room-components/comment/comment.viewing.answers.tsx
+  s_483d62c6242f9c::t_428cecce3407dc 17
+code/components/room-components/context-bar/context-bar.tsx
+  s_483d62c6242f9c::t_30d8774e95d5c4 30,33,56
+code/components/room-components/elements-tree/elements-tree.tsx
+  s_483d62c6242f9c::t_415c472f336752 53,285-286,403,406,412,421
+code/components/room-components/hooks/template-parameters.schema.ts
+  s_483d62c6242f9c::t_569f3faefb1f72 47-49
+code/components/room-components/hooks/use-get-page-thumbnail.tsx
+  s_483d62c6242f9c::t_49383fa6f0c72f 107
+code/components/room-components/hooks/use-handle-guides.tsx
+  s_483d62c6242f9c::t_553299ebe9d855 20-21,29,32
+code/components/room-components/hooks/use-inspector-on-selection.tsx
+  s_483d62c6242f9c::t_434d4095ad3d74 5,7-9,11-13,15-19,21-22,24-25,27-34,36-40
+code/components/room-components/hooks/use-keyboard-handler.tsx
+  s_483d62c6242f9c::t_bdff95f7e238df 35-36,66,69
+code/components/room-components/hooks/use-manage-room-pages.tsx
+  s_483d62c6242f9c::t_d2f03bdcaaf626 38,119
+code/components/room-components/hooks/use-update-page-thumbnail.tsx
+  s_483d62c6242f9c::t_e775d13b7e5a97 146
+code/components/room-components/images-library/generated-image.image.tsx
+  s_483d62c6242f9c::t_be6222cd73bd46 88-90
+code/components/room-components/images-library/types.ts
+  s_483d62c6242f9c::t_9c08da1234f0b1 7
+code/components/room-components/images-library/uploaded.image.tsx
+  s_483d62c6242f9c::t_55b8f4c08b5cc2 62-66
+code/components/room-components/inputs/number-input.tsx
+  s_483d62c6242f9c::t_2c3622a3a6e435 10-13,44,49,59,118,144,151
+code/components/room-components/overlay/divider.tsx
+  s_483d62c6242f9c::t_deb74acb2ab3c3 33
+code/components/room-components/overlay/node-toolbar.tsx
+  s_483d62c6242f9c::t_a89d01d62eddb6 117-118,1385,1476,1567,1659,1751
+code/components/room-components/overlay/tools-overlay.main.tsx
+  s_483d62c6242f9c::t_40825556d5a508 50-52,245-246
+code/components/room-components/overlay/tools-overlay.tsx
+  s_483d62c6242f9c::t_410670370c09fb 21-22,24-25,29-30
+code/components/room-components/sidebar-header.tsx
+  s_483d62c6242f9c::t_bde8aaba2ecd25 20-21,32,39,48
+code/components/room-components/toggle-icon-button.tsx
+  s_483d62c6242f9c::t_8874dd6771a475 31
+code/components/room-components/toolbars/left-sidebar.toolbar.tsx
+  s_483d62c6242f9c::t_c09979d1b1aab0 15-16,18-19,28,34
+code/components/room-components/toolbars/right-sidebar.toolbar.tsx
+  s_483d62c6242f9c::t_6a0fe2c5f0e1d4 15-16,18-19,26,31,39,53
+code/components/room/room.canvas.tsx
+  s_483d62c6242f9c::t_6c13ec64e4d074 40-48,85,87-92
+code/components/room/room.footer.tsx
+  s_483d62c6242f9c::t_e2706de02eee9a 35
+code/components/room/room.header.tsx
+  s_483d62c6242f9c::t_392feb9c462c6c 99-100,178,184,412,491-495,498,505
+code/components/room/room.layout.tsx
+  s_483d62c6242f9c::t_d3e67553fb728e 40,92,103,105-106,146
+code/components/room/room.left-sidebar.tsx
+  s_483d62c6242f9c::t_73739e7d13f85e 13,17-18,49-50,52
+code/components/room/room.right-layout.tsx
+  s_483d62c6242f9c::t_0be2e982ef7293 27-28,60,62,64,66,70,74
+code/components/room/room.tsx
+  s_483d62c6242f9c::t_196a778cb3eb87 99-100,146,151
+code/components/ui/accordion.tsx
+  s_483d62c6242f9c::t_c7770ddc20ca17 1,3-5,7,12,25,39,47,63,66
+code/components/ui/avatar.tsx
+  s_483d62c6242f9c::t_fb9a559b34fcf5 1,3-4,6,13,21,25,38,50,54,66,70,79,83,95,99,109
+code/components/ui/button-group.tsx
+  s_483d62c6242f9c::t_6a8b28c3b13786 1-2,4-5,21-22,37,45,47,53,57,71,75,83
+code/components/ui/card.tsx
+  s_483d62c6242f9c::t_66308e368457eb 1,3,11,15,24,28,38,48,57,61,71,81,92
+code/components/ui/carousel.tsx
+  s_483d62c6242f9c::t_5939bd16b729f5 1,3,6-7,9-10,12-15,18-22,25-31,33,36,39,42,59-62,65-68,71-72,75-76,81-82,84-85,88-89,92-94,97-100,103-105,132,136,148,153,157,167,171,180,192,201,210,222,231,241
+code/components/ui/collapsible.tsx
+  s_483d62c6242f9c::t_085c72adfed2d8 1,3,8,19,30,33
+code/components/ui/command.tsx
+  s_483d62c6242f9c::t_e22fb40e738e63 1,3-5,7,14,25,29,40-43,60,77,82,94,98,110,122,126,139,151,155,167,171,184
+code/components/ui/hover-card.tsx
+  s_483d62c6242f9c::t_0c43eeb091ff1b 1,3-4,6,11,19,36,41,44
+code/components/ui/popover.tsx
+  s_483d62c6242f9c::t_07a41ec166a920 1,3-4,6,11,17,34,39,45,55,65,78,89
+code/components/ui/progress.tsx
+  s_483d62c6242f9c::t_16bdd563f3c328 1,3-4,6,18,28,31
+code/components/ui/reactbits/TextAnimations/RotatingText/RotatingText.tsx
+  s_483d62c6242f9c::t_75e47c0d096075 38-41
+code/components/ui/scroll-area.tsx
+  s_483d62c6242f9c::t_ffef41bc6bbbeb 1,3-4,6,28,46,55,58
+code/components/ui/select.tsx
+  s_483d62c6242f9c::t_3f7f2447d943f2 1,3-5,7,12,18,24,33,41,50,68,79,87,100,113,127,140,152,158,170,176,190
+code/components/ui/separator.tsx
+  s_483d62c6242f9c::t_284f23bc221762 1,3-4,6,21,25,28
+code/components/ui/spinner.tsx
+  s_483d62c6242f9c::t_5827bb2578a57d 1,3,13,16
+code/components/ui/switch.tsx
+  s_483d62c6242f9c::t_255343f72e86b1 1,3-4,6,13,21,28,32,35
+code/components/ui/tabs.tsx
+  s_483d62c6242f9c::t_775ce83b8b60fb 1,3-5,7,21,25,40-41,56,71,75,88,91
+code/components/use-cases/standalone/components/comment/comment-dom.tsx
+  s_483d62c6242f9c::t_5935cb52afb236 32,45,61,74
+code/components/use-cases/standalone/components/comment/comment.tsx
+  s_483d62c6242f9c::t_7693ef12b60680 25,34
+code/components/use-cases/standalone/components/comment/comment.viewing.answers.tsx
+  s_483d62c6242f9c::t_f7c6181d7fd37b 17
+code/components/utils/session-config.ts
+  s_483d62c6242f9c::t_dd466b025f2bc8 6
+code/e2e/room-layout.e2e.ts
+  s_483d62c6242f9c::t_c3d2f063febff0 44,62,65-66,69-99,105-106,121-123,128,279-281,315,322-324,331-332,338-343
+code/lib/context-bar-placement.test.ts
+  s_483d62c6242f9c::t_13d4698f4b5243 18-22,26,28,30-31,35,41,126,130
+code/lib/context-bar-placement.ts
+  s_483d62c6242f9c::t_a0f4c0574915cc 5,27-28,30-32
+code/lib/inspector-auto.test.ts
+  s_483d62c6242f9c::t_1b8639d0ecb572 1-73
+code/lib/inspector-auto.ts
+  s_483d62c6242f9c::t_d6e4c1e0f59a50 1-39
+code/lib/pens-eraser/placement.test.ts
+  s_483d62c6242f9c::t_2533afa3c3d260 11-12,19-23,26-30,33-36,40
+code/lib/room-layout.test.ts
+  s_483d62c6242f9c::t_eb2c769a0fb0ac 51-52,55,57-60
+code/lib/room-layout.ts
+  s_483d62c6242f9c::t_5fac2159fd7cf1 23,27-28,38-39
+code/store/store.ts
+  s_483d62c6242f9c::t_ef1b19b4d103a1 59-60,347-348,433-434,1037,1040,1042,1045
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "765ea661a6500bfc924b95fcb6c16f2fe0c21ee8",
+  "prompts": {},
+  "sessions": {
+    "s_483d62c6242f9c": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_de7bdd257ffeKtKn6CqBjz79MN",
+        "model": "claude-sonnet-5.5"
+      },
+      "human_author": "Jesús Manuel Piñeiro Cid <jesusmpc@inditex.com>"
+    }
+  }
+}
