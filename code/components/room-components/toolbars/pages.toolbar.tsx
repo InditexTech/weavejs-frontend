@@ -3,8 +3,10 @@
 // SPDX-License-Identifier: Apache-2.0
 
 import React from "react";
-import { LayoutGrid, PanelBottom } from "lucide-react";
+import { PanelBottom } from "lucide-react";
 import { ToolbarButton } from "../toolbar/toolbar-button";
+import { ToolbarMenu } from "../toolbar/toolbar-menu";
+import { DropdownMenuCheckboxItem } from "@/components/ui/dropdown-menu";
 import { useCollaborationRoom } from "@/store/store";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { getPages } from "@/api/pages/get-pages";
@@ -166,24 +168,6 @@ export const PagesToolbar = () => {
   return (
     <>
       <ToolbarButton
-        icon={<PanelBottom strokeWidth={1} />}
-        onClick={() => {
-          setPagesGridVisible(false);
-          setPagesListVisible(!pagesListVisible);
-        }}
-        disabled={!isRoomReady || isRoomSwitching}
-        label={
-          <div className="flex gap-3 justify-start items-center">
-            <p>Toggle pages</p>
-          </div>
-        }
-        size="small"
-        variant="squared"
-        tooltipSideOffset={14}
-        tooltipSide="top"
-        tooltipAlign="center"
-      />
-      <ToolbarButton
         icon={
           navigatingToPage ? (
             <div className="font-mono text-xs flex gap-1 justify-center items-center">
@@ -245,24 +229,34 @@ export const PagesToolbar = () => {
         tooltipSide="top"
         tooltipAlign="center"
       />
-      <ToolbarButton
-        icon={<LayoutGrid strokeWidth={1} />}
-        onClick={() => {
-          setPagesListVisible(false);
-          setPagesGridVisible(!pagesGridVisible);
-        }}
+      <ToolbarMenu
+        icon={<PanelBottom />}
+        label="Pages"
+        side="top"
+        align="end"
         disabled={!isRoomReady || isRoomSwitching}
-        label={
-          <div className="flex gap-3 justify-start items-center">
-            <p>Grid view</p>
-          </div>
-        }
-        size="small"
-        variant="squared"
-        tooltipSideOffset={14}
-        tooltipSide="top"
-        tooltipAlign="center"
-      />
+      >
+        <DropdownMenuCheckboxItem
+          className="text-xs cursor-pointer rounded-none"
+          checked={pagesListVisible}
+          onCheckedChange={() => {
+            setPagesGridVisible(false);
+            setPagesListVisible(!pagesListVisible);
+          }}
+        >
+          Pages strip
+        </DropdownMenuCheckboxItem>
+        <DropdownMenuCheckboxItem
+          className="text-xs cursor-pointer rounded-none"
+          checked={pagesGridVisible}
+          onCheckedChange={() => {
+            setPagesListVisible(false);
+            setPagesGridVisible(!pagesGridVisible);
+          }}
+        >
+          Pages grid
+        </DropdownMenuCheckboxItem>
+      </ToolbarMenu>
       {["2xl"].includes(breakpoint) && <Divider className="h-[20px]" />}
     </>
   );

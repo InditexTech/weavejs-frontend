@@ -5,9 +5,13 @@
 import React from "react";
 import { formatForDisplay } from "@tanstack/react-hotkeys";
 import { useWeave } from "@inditextech/weave-react";
-import { Fullscreen, Maximize, ScanEye, ZoomIn, ZoomOut } from "lucide-react";
+import { ChevronUp, ZoomIn, ZoomOut } from "lucide-react";
 import { ToolbarButton } from "../toolbar/toolbar-button";
-import { Badge } from "@/components/ui/badge";
+import { ToolbarMenu } from "../toolbar/toolbar-menu";
+import {
+  DropdownMenuItem,
+  DropdownMenuShortcut,
+} from "@/components/ui/dropdown-menu";
 import { Divider } from "../overlay/divider";
 import { useIsRoomReady } from "../hooks/use-is-room-ready";
 
@@ -50,34 +54,14 @@ export function ZoomToolbar() {
     return null;
   }
 
+  const fit = (actionName: string) =>
+    handleTriggerActionWithParams(actionName, {
+      previousAction: actualAction,
+      overrideZoom: false,
+    });
+
   return (
     <>
-      <Badge
-        variant="outline"
-        className="cursor-default w-[60px] font-mono text-xs"
-      >
-        {parseFloat(`${zoomValue * 100}`).toFixed(0)}%
-      </Badge>
-      <ToolbarButton
-        icon={<ZoomIn size={20} strokeWidth={1} />}
-        disabled={!canZoomIn || !isZoomingAllowed || isRoomSwitching}
-        onClick={() => {
-          handleTriggerActionWithParams("zoomInTool", {
-            previousAction: actualAction,
-          });
-        }}
-        label={
-          <div className="flex gap-3 justify-start items-center">
-            <p>Zoom in</p>
-            {formatForDisplay("Shift+ArrowDown")}
-          </div>
-        }
-        size="small"
-        variant="squared"
-        tooltipSideOffset={14}
-        tooltipSide="bottom"
-        tooltipAlign="center"
-      />
       <ToolbarButton
         icon={<ZoomOut size={20} strokeWidth={1} />}
         disabled={!canZoomOut || !isZoomingAllowed || isRoomSwitching}
@@ -95,70 +79,68 @@ export function ZoomToolbar() {
         size="small"
         variant="squared"
         tooltipSideOffset={14}
-        tooltipSide="bottom"
+        tooltipSide="top"
         tooltipAlign="center"
       />
-      <ToolbarButton
-        icon={<Maximize size={20} strokeWidth={1} />}
+      <ToolbarMenu
+        label="Zoom"
         disabled={!isZoomingAllowed || isRoomSwitching}
-        onClick={() => {
-          handleTriggerActionWithParams("fitToScreenTool", {
-            previousAction: actualAction,
-            overrideZoom: false,
-          });
-        }}
-        label={
-          <div className="flex gap-3 justify-start items-center">
-            <p>Fit to screen</p>
+        text={
+          <span className="flex w-[64px] items-center justify-center gap-1 font-mono text-xs">
+            {parseFloat(`${zoomValue * 100}`).toFixed(0)}%
+            <ChevronUp aria-hidden="true" size={12} strokeWidth={1} />
+          </span>
+        }
+        side="top"
+        align="end"
+        contentClassName="min-w-[200px]"
+      >
+        <DropdownMenuItem
+          className="text-xs cursor-pointer rounded-none"
+          onSelect={() => fit("fitToScreenTool")}
+        >
+          Fit to screen
+          <DropdownMenuShortcut>
             {formatForDisplay("Shift+1")}
-          </div>
-        }
-        size="small"
-        variant="squared"
-        tooltipSideOffset={14}
-        tooltipSide="bottom"
-        tooltipAlign="center"
-      />
-      <ToolbarButton
-        icon={<Fullscreen size={20} strokeWidth={1} />}
-        disabled={!isZoomingAllowed || isRoomSwitching}
-        onClick={() => {
-          handleTriggerActionWithParams("fitToSelectionTool", {
-            previousAction: actualAction,
-            overrideZoom: false,
-          });
-        }}
-        label={
-          <div className="flex gap-3 justify-start items-center">
-            <p>Fit to selection</p>
+          </DropdownMenuShortcut>
+        </DropdownMenuItem>
+        <DropdownMenuItem
+          className="text-xs cursor-pointer rounded-none"
+          onSelect={() => fit("fitToSelectionTool")}
+        >
+          Fit to selection
+          <DropdownMenuShortcut>
             {formatForDisplay("Shift+2")}
-          </div>
-        }
-        size="small"
-        variant="squared"
-        tooltipSideOffset={14}
-        tooltipSide="bottom"
-        tooltipAlign="center"
-      />
+          </DropdownMenuShortcut>
+        </DropdownMenuItem>
+        <DropdownMenuItem
+          className="text-xs cursor-pointer rounded-none"
+          onSelect={() => fit("fitToPageTool")}
+        >
+          Fit to page
+          <DropdownMenuShortcut>
+            {formatForDisplay("Shift+3")}
+          </DropdownMenuShortcut>
+        </DropdownMenuItem>
+      </ToolbarMenu>
       <ToolbarButton
-        icon={<ScanEye size={20} strokeWidth={1} />}
-        disabled={!isZoomingAllowed || isRoomSwitching}
+        icon={<ZoomIn size={20} strokeWidth={1} />}
+        disabled={!canZoomIn || !isZoomingAllowed || isRoomSwitching}
         onClick={() => {
-          handleTriggerActionWithParams("fitToPageTool", {
+          handleTriggerActionWithParams("zoomInTool", {
             previousAction: actualAction,
-            overrideZoom: false,
           });
         }}
         label={
           <div className="flex gap-3 justify-start items-center">
-            <p>Fit to page</p>
-            {formatForDisplay("Shift+3")}
+            <p>Zoom in</p>
+            {formatForDisplay("Shift+ArrowDown")}
           </div>
         }
         size="small"
         variant="squared"
         tooltipSideOffset={14}
-        tooltipSide="bottom"
+        tooltipSide="top"
         tooltipAlign="center"
       />
       <Divider className="h-[20px]" />

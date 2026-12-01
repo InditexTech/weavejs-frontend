@@ -20,7 +20,7 @@ import { PagesGridView } from "../room-components/pages-library/pages.grid.view"
 import { PagesListView } from "../room-components/pages-library/pages.list.view";
 import { ExportToolbar } from "../room-components/toolbars/export.toolbar";
 import { Badge } from "../ui/badge";
-import { UISetupToolbar } from "../room-components/toolbars/ui-setup.toolbar";
+import { ViewToolbar } from "../room-components/toolbars/view.toolbar";
 import { PresentationToolbar } from "../room-components/toolbars/presentation.toolbar";
 import { MemoryToolbar } from "../room-components/toolbars/memory.toolbar";
 import { GroupsContextToolbar } from "../room-components/toolbars/groups-context.toolbar";
@@ -55,7 +55,8 @@ export const RoomFooter = () => {
           },
         )}
       >
-        <div className="flex justify-start items-center gap-3">
+        {/* Each group brings its own divider; the first one has nothing before it. */}
+        <div className="flex justify-start items-center gap-3 [&>div:first-child:empty]:hidden">
           <ConnectionStatus />
           {roomInfo?.room?.status === "archived" && (
             <>
@@ -68,7 +69,7 @@ export const RoomFooter = () => {
             </>
           )}
           <ConnectedUsers />
-          <UISetupToolbar />
+          <ViewToolbar />
           <MemoryToolbar />
           <AsyncAssetsToolbar />
         </div>

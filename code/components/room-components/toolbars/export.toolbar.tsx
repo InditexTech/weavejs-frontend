@@ -3,11 +3,12 @@
 // SPDX-License-Identifier: Apache-2.0
 
 import React from "react";
-import { FileDown, ImageDown } from "lucide-react";
-import { ToolbarButton } from "../toolbar/toolbar-button";
+import { Download } from "lucide-react";
 import { useCollaborationRoom } from "@/store/store";
 import { useWeave } from "@inditextech/weave-react";
+import { DropdownMenuItem } from "@/components/ui/dropdown-menu";
 import { Divider } from "../overlay/divider";
+import { ToolbarMenu } from "../toolbar/toolbar-menu";
 import { useIsRoomReady } from "../hooks/use-is-room-ready";
 
 export const ExportToolbar = () => {
@@ -29,40 +30,26 @@ export const ExportToolbar = () => {
 
   return (
     <>
-      <ToolbarButton
-        icon={<ImageDown strokeWidth={1} />}
-        onClick={() => {
-          setExportNodes([]);
-          setExportPageToImageConfigVisible(true);
-        }}
-        label={
-          <div className="flex gap-3 justify-start items-center">
-            <p>Export page as image</p>
-          </div>
-        }
-        size="small"
-        variant="squared"
-        tooltipSideOffset={14}
-        tooltipSide="top"
-        tooltipAlign="center"
-      />
-      <ToolbarButton
-        icon={<FileDown strokeWidth={1} />}
-        onClick={() => {
-          setExportNodes([]);
-          setExportRoomToPdfConfigVisible(true);
-        }}
-        label={
-          <div className="flex gap-3 justify-start items-center">
-            <p>Export room as PDF</p>
-          </div>
-        }
-        size="small"
-        variant="squared"
-        tooltipSideOffset={14}
-        tooltipSide="top"
-        tooltipAlign="center"
-      />
+      <ToolbarMenu icon={<Download />} label="Export" side="top" align="end">
+        <DropdownMenuItem
+          className="text-xs cursor-pointer rounded-none"
+          onSelect={() => {
+            setExportNodes([]);
+            setExportPageToImageConfigVisible(true);
+          }}
+        >
+          Export page as image
+        </DropdownMenuItem>
+        <DropdownMenuItem
+          className="text-xs cursor-pointer rounded-none"
+          onSelect={() => {
+            setExportNodes([]);
+            setExportRoomToPdfConfigVisible(true);
+          }}
+        >
+          Export room as PDF
+        </DropdownMenuItem>
+      </ToolbarMenu>
       <Divider className="h-[20px]" />
     </>
   );

@@ -113,7 +113,7 @@ export const PageGrid = ({ page, index }: Readonly<PageGridProps>) => {
         className={cn(
           "group relative aspect-video border-[0.5px] border-[#c9c9c9] rounded-lg overflow-hidden flex justify-start items-end p-2 hover:bg-[#f0f0f0] transition-colors cursor-pointer",
           {
-            ["outline outline-2 outline-offset-2 outline-[#cc0000]"]:
+            ["outline outline-2 outline-offset-2 outline-[#171717]"]:
               actualPageId === page.pageId,
           },
         )}

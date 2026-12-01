@@ -7,18 +7,13 @@ import { cn } from "@/lib/utils";
 import { useNavigate } from "@tanstack/react-router";
 import { useWeave } from "@inditextech/weave-react";
 import { Badge } from "@/components/ui/badge";
-import {
-  BACKGROUND_COLOR,
-  BackgroundColor,
-  useCollaborationRoom,
-} from "@/store/store";
+import { useCollaborationRoom } from "@/store/store";
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuSub,
   DropdownMenuSubTrigger,
   DropdownMenuItem,
-  DropdownMenuLabel,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
   DropdownMenuShortcut,
@@ -33,14 +28,6 @@ import {
   ExternalLink,
   SquarePen,
 } from "lucide-react";
-import {
-  WEAVE_GRID_TYPES,
-  WEAVE_GRID_DOT_TYPES,
-  WeaveStageGridPlugin,
-  WeaveStageGridType,
-  WeaveStageGridDotType,
-  WeaveUsersPointersPlugin,
-} from "@inditextech/weave-sdk";
 import { DOCUMENTATION_URL, GITHUB_URL } from "@/lib/constants";
 import {
   getSessionConfig,
@@ -49,7 +36,6 @@ import {
 import { useIAChat } from "@/store/ia-chat";
 import { useExportPageToImageServerSide } from "../room-components/hooks/use-export-page-to-image-server-side";
 import { HelpDrawerTrigger } from "../room-components/help/help-drawer";
-import { EXPORT_AREA_REFERENCE_PLUGIN_KEY } from "../plugins/export-area-reference/constants";
 import { Divider } from "../room-components/overlay/divider";
 import { RightSidebarToolbar } from "../room-components/toolbars/right-sidebar.toolbar";
 import { LeftSidebarToolbar } from "../room-components/toolbars/left-sidebar.toolbar";
@@ -74,12 +60,6 @@ export function RoomHeader() {
   const actualPageElement = useCollaborationRoom(
     (state) => state.pages.actualPageElement,
   );
-  const gridEnabled = useCollaborationRoom((state) => state.grid.enabled);
-  const gridType = useCollaborationRoom((state) => state.grid.type);
-  const gridDotsKind = useCollaborationRoom((state) => state.grid.dots.kind);
-  const backgroundColor = useCollaborationRoom(
-    (state) => state.backgroundColor,
-  );
   const pagesListVisible = useCollaborationRoom(
     (state) => state.pages.listVisible,
   );
@@ -88,14 +68,6 @@ export function RoomHeader() {
   );
   const setPagesGridVisible = useCollaborationRoom(
     (state) => state.setPagesGridVisible,
-  );
-  const setGridEnabled = useCollaborationRoom((state) => state.setGridEnabled);
-  const setGridType = useCollaborationRoom((state) => state.setGridType);
-  const setGridDotsKind = useCollaborationRoom(
-    (state) => state.setGridDotsKind,
-  );
-  const setBackgroundColor = useCollaborationRoom(
-    (state) => state.setBackgroundColor,
   );
 
   const brushLabShow = useCollaborationRoom((state) => state.brushLab.show);
@@ -128,23 +100,11 @@ export function RoomHeader() {
     (state) => state.showLeftSidebarFloating,
   );
 
-  const usersPointersVisible = useCollaborationRoom(
-    (state) => state.ui.usersPointers.visible,
+  const diagnosticsVisible = useCollaborationRoom(
+    (state) => state.ui.diagnostics.visible,
   );
-  const commentsVisible = useCollaborationRoom(
-    (state) => state.ui.comments.visible,
-  );
-  const referenceAreaVisible = useCollaborationRoom(
-    (state) => state.ui.referenceArea.visible,
-  );
-  const setUIUsersPointersVisible = useCollaborationRoom(
-    (state) => state.setUIUsersPointersVisible,
-  );
-  const setUICommentsVisible = useCollaborationRoom(
-    (state) => state.setUICommentsVisible,
-  );
-  const setUIReferenceAreaVisible = useCollaborationRoom(
-    (state) => state.setUIReferenceAreaVisible,
+  const setUIDiagnosticsVisible = useCollaborationRoom(
+    (state) => state.setUIDiagnosticsVisible,
   );
 
   const aiChatEnabled = useIAChat((state) => state.enabled);
@@ -155,204 +115,24 @@ export function RoomHeader() {
   const { handlePrintStateSnapshotToClipboard } =
     useExportPageToImageServerSide();
 
-  const handleToggleUsersPointers = React.useCallback(() => {
-    if (!instance) return;
-
-    if (!roomInfo) {
-      return;
-    }
-
-    const room = roomInfo.room.roomId;
-
-    const sessionConfig = getSessionConfig(room);
-    sessionConfig.ui.usersPointers.visible = !usersPointersVisible;
-    setSessionConfig(room, sessionConfig);
-
-    const userPointersPlugin =
-      instance.getPlugin<WeaveUsersPointersPlugin>("usersPointers");
-
-    if (userPointersPlugin && userPointersPlugin.isEnabled()) {
-      userPointersPlugin.disable();
-      setUIUsersPointersVisible(false);
-      return;
-    }
-    if (userPointersPlugin && !userPointersPlugin.isEnabled()) {
-      userPointersPlugin.enable();
-      setUIUsersPointersVisible(true);
-    }
-  }, [instance, roomInfo, usersPointersVisible, setUIUsersPointersVisible]);
-
-  const handleToggleComments = React.useCallback(() => {
-    if (!instance) {
-      return;
-    }
-
-    if (!roomInfo) {
-      return;
-    }
-
-    const room = roomInfo.room.roomId;
-
-    const sessionConfig = getSessionConfig(room);
-    sessionConfig.ui.comments.visible = !commentsVisible;
-    setSessionConfig(room, sessionConfig);
-
-    if (instance.isPluginEnabled("commentsRenderer")) {
-      instance.disablePlugin("commentsRenderer");
-      setUICommentsVisible(false);
-      return;
-    }
-    if (!instance.isPluginEnabled("commentsRenderer")) {
-      instance.enablePlugin("commentsRenderer");
-      setUICommentsVisible(true);
-    }
-  }, [instance, roomInfo, commentsVisible, setUICommentsVisible]);
-
-  const handleTogglePageAreaReference = React.useCallback(() => {
-    if (!instance) {
-      return;
-    }
-
-    if (!roomInfo) {
-      return;
-    }
-
-    const room = roomInfo.room.roomId;
-
-    const sessionConfig = getSessionConfig(room);
-    sessionConfig.ui.referenceArea.visible = !referenceAreaVisible;
-    setSessionConfig(room, sessionConfig);
-
-    if (instance.isPluginEnabled(EXPORT_AREA_REFERENCE_PLUGIN_KEY)) {
-      instance.disablePlugin(EXPORT_AREA_REFERENCE_PLUGIN_KEY);
-      setUIReferenceAreaVisible(false);
-      return;
-    }
-    if (!instance.isPluginEnabled(EXPORT_AREA_REFERENCE_PLUGIN_KEY)) {
-      instance.enablePlugin(EXPORT_AREA_REFERENCE_PLUGIN_KEY);
-      setUIReferenceAreaVisible(true);
-    }
-  }, [instance, roomInfo, referenceAreaVisible, setUIReferenceAreaVisible]);
-
-  const handleToggleGrid = React.useCallback(() => {
-    if (!instance) {
-      return;
-    }
-
-    if (!roomInfo) {
-      return;
-    }
-
-    const room = roomInfo.room.roomId;
-
-    if (instance.isPluginEnabled("stageGrid")) {
-      instance.disablePlugin("stageGrid");
-
-      const sessionConfig = getSessionConfig(room);
-      sessionConfig.grid.enabled = false;
-      setSessionConfig(room, sessionConfig);
-
-      setGridEnabled(false);
-      setMenuOpen(false);
-      return;
-    }
-    if (!instance.isPluginEnabled("stageGrid")) {
-      instance.enablePlugin("stageGrid");
-
-      const sessionConfig = getSessionConfig(room);
-      sessionConfig.grid.enabled = true;
-      setSessionConfig(room, sessionConfig);
-
-      setGridEnabled(true);
-      setMenuOpen(false);
-    }
-  }, [instance, roomInfo, setGridEnabled]);
-
-  const handleSetBackgroundColor = React.useCallback(
-    (color: BackgroundColor) => {
-      if (!instance) {
-        return;
-      }
-
-      setBackgroundColor(color);
-
-      if (!roomInfo) {
-        return;
-      }
-
-      const room = roomInfo.room.roomId;
-
-      const sessionConfig = getSessionConfig(room);
-      sessionConfig.backgroundColor = color;
-      setSessionConfig(room, sessionConfig);
-    },
-    [instance, roomInfo, setBackgroundColor],
-  );
-
-  const handleSetGridType = React.useCallback(
-    (type: WeaveStageGridType) => {
-      if (instance) {
-        (instance.getPlugin("stageGrid") as WeaveStageGridPlugin)?.setType(
-          type,
-        );
-        setGridType(type);
-
-        if (!roomInfo) {
-          return;
-        }
-
-        const room = roomInfo.room.roomId;
-
-        const sessionConfig = getSessionConfig(room);
-        sessionConfig.grid.type = type;
-        setSessionConfig(room, sessionConfig);
-      }
-      setMenuOpen(false);
-    },
-    [instance, roomInfo, setGridType],
-  );
-
-  const handleSetGridDotsKind = React.useCallback(
-    (dotsKind: WeaveStageGridDotType) => {
-      if (instance) {
-        (instance.getPlugin("stageGrid") as WeaveStageGridPlugin)?.setDotsType(
-          dotsKind,
-        );
-        setGridDotsKind(dotsKind);
-
-        if (!roomInfo) {
-          return;
-        }
-
-        const room = roomInfo.room.roomId;
-
-        const sessionConfig = getSessionConfig(room);
-        sessionConfig.grid.dotsKind = dotsKind;
-        setSessionConfig(room, sessionConfig);
-      }
-      setMenuOpen(false);
-    },
-    [instance, roomInfo, setGridDotsKind],
-  );
-
   useLoadRoomUserConfig();
 
   const isRoomReady = useIsRoomReady();
 
-  React.useEffect(() => {
-    if (instance) {
-      setGridEnabled(instance.isPluginEnabled("stageGrid"));
+  const handleToggleDiagnostics = React.useCallback(() => {
+    if (!roomInfo) {
+      return;
     }
-  }, [instance, setGridEnabled]);
 
-  React.useEffect(() => {
-    if (instance) {
-      const stageGridPlugin = instance.getPlugin(
-        "stageGrid",
-      ) as WeaveStageGridPlugin;
-      setGridType(stageGridPlugin?.getType());
-    }
-  }, [instance, setGridType]);
+    const roomId = roomInfo.room.roomId;
+
+    const sessionConfig = getSessionConfig(roomId);
+    sessionConfig.ui.diagnostics.visible = !diagnosticsVisible;
+    setSessionConfig(roomId, sessionConfig);
+
+    setUIDiagnosticsVisible(!diagnosticsVisible);
+    setMenuOpen(false);
+  }, [roomInfo, diagnosticsVisible, setUIDiagnosticsVisible]);
 
   const handleEditRoom = React.useCallback(async () => {
     setMenuOpen(false);
@@ -446,213 +226,15 @@ export function RoomHeader() {
                 sideOffset={8}
                 className="font-inter rounded-none !shadow-none !drop-shadow"
               >
-                <DropdownMenuSub>
-                  {roomInfo?.roomUser?.role === "owner" && (
-                    <DropdownMenuItem
-                      disabled={!isRoomReady}
-                      className="text-xs cursor-pointer hover:rounded-none"
-                      onPointerDown={handleEditRoom}
-                    >
-                      Edit
-                    </DropdownMenuItem>
-                  )}
-                  <DropdownMenuSubTrigger className="text-xs rounded-none">
-                    View
-                  </DropdownMenuSubTrigger>
-                  <DropdownMenuPortal>
-                    <DropdownMenuSubContent className="rounded-none">
-                      <DropdownMenuItem
-                        className="text-xs cursor-pointer rounded-none hover:rounded-none"
-                        disabled={!isRoomReady}
-                        onPointerDown={handleToggleUsersPointers}
-                      >
-                        {usersPointersVisible ? (
-                          <Check size={16} strokeWidth={1} />
-                        ) : (
-                          <div className="w-[16px] h-[16px]" />
-                        )}
-                        Users pointers
-                      </DropdownMenuItem>
-                      <DropdownMenuItem
-                        className="text-xs cursor-pointer hover:rounded-none"
-                        disabled={!isRoomReady}
-                        onPointerDown={handleToggleComments}
-                      >
-                        {commentsVisible ? (
-                          <Check size={16} strokeWidth={1} />
-                        ) : (
-                          <div className="w-[16px] h-[16px]" />
-                        )}
-                        Comments
-                      </DropdownMenuItem>
-                      <DropdownMenuItem
-                        className="text-xs cursor-pointer hover:rounded-none"
-                        disabled={!isRoomReady}
-                        onPointerDown={handleTogglePageAreaReference}
-                      >
-                        {referenceAreaVisible ? (
-                          <Check size={16} strokeWidth={1} />
-                        ) : (
-                          <div className="w-[16px] h-[16px]" />
-                        )}
-                        Page area reference
-                      </DropdownMenuItem>
-                      <DropdownMenuSeparator />
-                      <DropdownMenuLabel className="px-2 py-1 pt-2 text-zinc-600 font-light text-xs">
-                        Reference grid
-                      </DropdownMenuLabel>
-                      <DropdownMenuItem
-                        className="text-xs cursor-pointer hover:rounded-none"
-                        disabled={!isRoomReady}
-                        onPointerDown={handleToggleGrid}
-                      >
-                        {gridEnabled ? (
-                          <Check size={16} strokeWidth={1} />
-                        ) : (
-                          <div className="w-[16px] h-[16px]" />
-                        )}
-                        Enabled
-                      </DropdownMenuItem>
-                      <DropdownMenuLabel className="px-2 py-1 pt-2 text-zinc-600 font-light text-xs">
-                        Type
-                      </DropdownMenuLabel>
-                      <DropdownMenuItem
-                        disabled={
-                          !gridEnabled ||
-                          (gridEnabled && gridType === WEAVE_GRID_TYPES.DOTS) ||
-                          !isRoomReady
-                        }
-                        className="text-xs cursor-pointer hover:rounded-none"
-                        onPointerDown={() => {
-                          handleSetGridType(WEAVE_GRID_TYPES.DOTS);
-                          setMenuOpen(false);
-                        }}
-                      >
-                        {gridType === WEAVE_GRID_TYPES.DOTS ? (
-                          <Check size={16} strokeWidth={1} />
-                        ) : (
-                          <div className="w-[16px] h-[16px]" />
-                        )}
-                        Dots
-                      </DropdownMenuItem>
-                      <DropdownMenuItem
-                        disabled={
-                          !gridEnabled ||
-                          (gridEnabled &&
-                            gridType === WEAVE_GRID_TYPES.LINES) ||
-                          !isRoomReady
-                        }
-                        className="text-xs cursor-pointer hover:rounded-none"
-                        onPointerDown={() => {
-                          handleSetGridType(WEAVE_GRID_TYPES.LINES);
-                          setMenuOpen(false);
-                        }}
-                      >
-                        {gridType === WEAVE_GRID_TYPES.LINES ? (
-                          <Check size={16} strokeWidth={1} />
-                        ) : (
-                          <div className="w-[16px] h-[16px]" />
-                        )}
-                        Lines
-                      </DropdownMenuItem>
-                      <DropdownMenuLabel className="px-2 py-1 pt-2 text-zinc-600 font-light text-xs">
-                        Dots Kind
-                      </DropdownMenuLabel>
-                      <DropdownMenuItem
-                        disabled={
-                          !gridEnabled ||
-                          (gridEnabled &&
-                            gridType === WEAVE_GRID_TYPES.LINES) ||
-                          !isRoomReady
-                        }
-                        className="text-xs cursor-pointer hover:rounded-none"
-                        onPointerDown={() => {
-                          handleSetGridDotsKind(WEAVE_GRID_DOT_TYPES.CIRCLE);
-                          setMenuOpen(false);
-                        }}
-                      >
-                        {gridDotsKind === WEAVE_GRID_DOT_TYPES.CIRCLE ? (
-                          <Check size={16} strokeWidth={1} />
-                        ) : (
-                          <div className="w-[16px] h-[16px]" />
-                        )}
-                        Circle
-                      </DropdownMenuItem>
-                      <DropdownMenuItem
-                        disabled={
-                          !gridEnabled ||
-                          (gridEnabled &&
-                            gridType === WEAVE_GRID_TYPES.LINES) ||
-                          !isRoomReady
-                        }
-                        className="text-xs cursor-pointer hover:rounded-none"
-                        onPointerDown={() => {
-                          handleSetGridDotsKind(WEAVE_GRID_DOT_TYPES.SQUARE);
-                          setMenuOpen(false);
-                        }}
-                      >
-                        {gridDotsKind === WEAVE_GRID_DOT_TYPES.SQUARE ? (
-                          <Check size={16} strokeWidth={1} />
-                        ) : (
-                          <div className="w-[16px] h-[16px]" />
-                        )}
-                        Square
-                      </DropdownMenuItem>
-                      <DropdownMenuSeparator />
-                      <DropdownMenuLabel className="px-2 py-1 pt-2 text-zinc-600 font-light text-xs">
-                        Background color
-                      </DropdownMenuLabel>
-                      <DropdownMenuItem
-                        disabled={
-                          backgroundColor === BACKGROUND_COLOR.WHITE ||
-                          !isRoomReady
-                        }
-                        className="text-xs cursor-pointer hover:rounded-none"
-                        onPointerDown={() => {
-                          handleSetBackgroundColor(BACKGROUND_COLOR.WHITE);
-                          setMenuOpen(false);
-                        }}
-                      >
-                        {backgroundColor === BACKGROUND_COLOR.WHITE ? (
-                          <Check size={16} strokeWidth={1} />
-                        ) : (
-                          <div className="w-[18px] h-[18px]" />
-                        )}
-                        <div className="w-full flex gap-2 justify-between items-center">
-                          White
-                          <div
-                            style={{ background: BACKGROUND_COLOR.WHITE }}
-                            className={`w-[16px] h-[16px] border border-[#c9c9c9]`}
-                          />
-                        </div>
-                      </DropdownMenuItem>
-                      <DropdownMenuItem
-                        disabled={
-                          backgroundColor === BACKGROUND_COLOR.GRAY ||
-                          !isRoomReady
-                        }
-                        className="text-xs cursor-pointer hover:rounded-none"
-                        onPointerDown={() => {
-                          handleSetBackgroundColor(BACKGROUND_COLOR.GRAY);
-                          setMenuOpen(false);
-                        }}
-                      >
-                        {backgroundColor === BACKGROUND_COLOR.GRAY ? (
-                          <Check size={16} strokeWidth={1} />
-                        ) : (
-                          <div className="w-[18px] h-[18px]" />
-                        )}
-                        <div className="w-full flex gap-2 justify-between items-center">
-                          Gray
-                          <div
-                            style={{ background: BACKGROUND_COLOR.GRAY }}
-                            className={`w-[16px] h-[16px] border border-[#c9c9c9]`}
-                          />
-                        </div>
-                      </DropdownMenuItem>
-                    </DropdownMenuSubContent>
-                  </DropdownMenuPortal>
-                </DropdownMenuSub>
+                {roomInfo?.roomUser?.role === "owner" && (
+                  <DropdownMenuItem
+                    disabled={!isRoomReady}
+                    className="text-xs cursor-pointer hover:rounded-none"
+                    onPointerDown={handleEditRoom}
+                  >
+                    Edit
+                  </DropdownMenuItem>
+                )}
                 {/* <DropdownMenuItem
                   className="text-xs cursor-pointer hover:rounded-none"
                   disabled={
@@ -731,6 +313,17 @@ export function RoomHeader() {
                   </DropdownMenuSubTrigger>
                   <DropdownMenuPortal>
                     <DropdownMenuSubContent className="rounded-none">
+                      <DropdownMenuItem
+                        className="text-xs cursor-pointer hover:rounded-none"
+                        onPointerDown={handleToggleDiagnostics}
+                      >
+                        {diagnosticsVisible ? (
+                          <Check size={16} strokeWidth={1} />
+                        ) : (
+                          <div className="w-[16px] h-[16px]" />
+                        )}
+                        Diagnostics
+                      </DropdownMenuItem>
                       <DropdownMenuItem
                         className="text-xs cursor-pointer hover:rounded-none"
                         onPointerDown={() => {

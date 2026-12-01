@@ -128,6 +128,10 @@ interface CollaborationRoomState {
     referenceArea: {
       visible: boolean;
     };
+    /** The memory and the other numbers for who builds on Weave.js. */
+    diagnostics: {
+      visible: boolean;
+    };
     minimap: boolean;
   };
   presentation: {
@@ -387,6 +391,7 @@ interface CollaborationRoomState {
   setUIUsersPointersVisible: (newVisible: boolean) => void;
   setUICommentsVisible: (newVisible: boolean) => void;
   setUIReferenceAreaVisible: (newVisible: boolean) => void;
+  setUIDiagnosticsVisible: (newVisible: boolean) => void;
   setSelectedGuide: (newSelectedGuide: Guide | null) => void;
   setActiveTemplate: (newActiveTemplate: TemplateEntity | null) => void;
   setRoomImageFallback: (imageFallback: Record<string, string>) => void;
@@ -475,6 +480,9 @@ export const useCollaborationRoom = create<CollaborationRoomState>()((set) => {
       },
       referenceArea: {
         visible: true,
+      },
+      diagnostics: {
+        visible: false,
       },
       minimap: false,
     },
@@ -1372,6 +1380,16 @@ export const useCollaborationRoom = create<CollaborationRoomState>()((set) => {
         ui: {
           ...state.ui,
           referenceArea: {
+            visible: newVisible,
+          },
+        },
+      })),
+    setUIDiagnosticsVisible: (newVisible) =>
+      set((state) => ({
+        ...state,
+        ui: {
+          ...state.ui,
+          diagnostics: {
             visible: newVisible,
           },
         },

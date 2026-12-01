@@ -22,6 +22,9 @@ type WeaveSessionConfig = {
     referenceArea: {
       visible: boolean;
     };
+    diagnostics: {
+      visible: boolean;
+    };
   };
   grid: {
     enabled: boolean;
@@ -48,6 +51,9 @@ const defaultSessionConfig: WeaveSessionConfig = {
     referenceArea: {
       visible: true,
     },
+    diagnostics: {
+      visible: false,
+    },
   },
   grid: {
     enabled: false,
@@ -61,7 +67,8 @@ export const getSessionConfig = (room: string): WeaveSessionConfig => {
   const configJson = sessionStorage.getItem(`weave.js_${room}_config`);
 
   if (!configJson) {
-    return defaultSessionConfig;
+    // A copy: what a room changes must not be what the next one starts from.
+    return mergeExceptArrays(defaultSessionConfig, {});
   }
 
   const finalConfigJson = mergeExceptArrays(

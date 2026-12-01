@@ -144,7 +144,7 @@ export const Page = ({ page, index }: Readonly<PageProps>) => {
         className={cn(
           "group relative aspect-video w-[400px] border-[0.5px] border-[#c9c9c9] rounded-lg overflow-hidden flex justify-start items-end ml-3 hover:bg-[#f0f0f0] transition-colors cursor-pointer",
           {
-            ["outline outline-2 outline-offset-2 outline-[#cc0000]"]:
+            ["outline outline-2 outline-offset-2 outline-[#171717]"]:
               actualPageId === page.pageId,
           },
         )}

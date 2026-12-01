@@ -34,6 +34,9 @@ export const useLoadRoomUserConfig = () => {
   const setUIReferenceAreaVisible = useCollaborationRoom(
     (state) => state.setUIReferenceAreaVisible,
   );
+  const setUIDiagnosticsVisible = useCollaborationRoom(
+    (state) => state.setUIDiagnosticsVisible,
+  );
 
   const setAiChatHidden = useIAChat((state) => state.setHidden);
 
@@ -98,6 +101,9 @@ export const useLoadRoomUserConfig = () => {
       instance.disablePlugin(EXPORT_AREA_REFERENCE_PLUGIN_KEY);
     }
 
+    // Set the diagnostics visibility
+    setUIDiagnosticsVisible(sessionConfig.ui.diagnostics.visible);
+
     // Set stage grid plugin config
     const stageGridPlugin = instance.getPlugin(
       "stageGrid",
@@ -124,6 +130,7 @@ export const useLoadRoomUserConfig = () => {
     setUIUsersPointersVisible,
     setUICommentsVisible,
     setUIReferenceAreaVisible,
+    setUIDiagnosticsVisible,
     setGridEnabled,
     setGridType,
     setBackgroundColor,

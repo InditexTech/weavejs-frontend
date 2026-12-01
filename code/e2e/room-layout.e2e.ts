@@ -51,3 +51,56 @@ test("the tool bar sits against the left sidebar in the fixed layout", async ({
   expect(box!.x).toBeGreaterThan(360);
   expect(box!.x).toBeLessThan(420);
 });
+
+const footer = (page: Page) => page.locator("section.absolute.bottom-0");
+
+test("the footer groups its controls into menus", async ({ room }) => {
+  // the view, the export, the presentation, three of the zoom, two of the pages and the layout
+  await expect(footer(room).locator("button")).toHaveCount(9);
+  // while the connection is fine, nothing says so
+  await expect(room.getByText("connected", { exact: true })).toHaveCount(0);
+});
+
+for (const width of [1024, 1280, 1600]) {
+  test.describe(`at ${width}px`, () => {
+    test.use({ viewport: { width, height: 700 } });
+
+    test("the footer fits", async ({ room }) => {
+      const { scroll, client } = await footer(room).evaluate((el) => ({
+        scroll: el.scrollWidth,
+        client: el.clientWidth,
+      }));
+      expect(scroll).toBeLessThanOrEqual(client);
+    });
+  });
+}
+
+test("the view menu changes the canvas and stays open", async ({ room }) => {
+  await room.getByRole("button", { name: "View" }).click();
+  const grid = room.getByRole("menuitemcheckbox", { name: "Show grid" });
+  await expect(grid).not.toBeChecked();
+
+  await grid.click();
+  await expect(grid).toBeChecked();
+  await expect(
+    room.getByRole("menuitemcheckbox", { name: "Comments" }),
+  ).toBeChecked();
+});
+
+test("the zoom menu has the fits", async ({ room }) => {
+  await room.getByRole("button", { name: "Zoom", exact: true }).click();
+  for (const fit of ["Fit to screen", "Fit to selection", "Fit to page"]) {
+    await expect(room.getByRole("menuitem", { name: fit })).toBeVisible();
+  }
+});
+
+test("the diagnostics are off until they are asked for", async ({ room }) => {
+  const memory = room.getByText(/\d+ \/ \d+ MB/);
+  await expect(memory).toHaveCount(0);
+
+  await byIcon(room, "chevron-down").click();
+  await room.getByRole("menuitem", { name: "Extra" }).click();
+  await room.getByRole("menuitem", { name: "Diagnostics" }).click();
+
+  await expect(memory).toBeVisible();
+});

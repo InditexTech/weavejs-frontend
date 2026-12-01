@@ -3,8 +3,9 @@
 // SPDX-License-Identifier: Apache-2.0
 
 import React from "react";
-import { Pickaxe, Presentation } from "lucide-react";
-import { ToolbarButton } from "../toolbar/toolbar-button";
+import { Presentation } from "lucide-react";
+import { DropdownMenuItem } from "@/components/ui/dropdown-menu";
+import { ToolbarMenu } from "../toolbar/toolbar-menu";
 import { useCollaborationRoom } from "@/store/store";
 import { useWeave } from "@inditextech/weave-react";
 import { Divider } from "../overlay/divider";
@@ -67,40 +68,31 @@ export const PresentationToolbar = () => {
   return (
     <>
       <PresentationBuildStatus />
-      <ToolbarButton
-        icon={<Pickaxe strokeWidth={1} />}
-        disabled={presentationStatus === "loading"}
-        onClick={() => {
-          triggerPresentationBuild();
-        }}
-        label={
-          <div className="flex gap-3 justify-start items-center">
-            <p>Build presentation</p>
-          </div>
-        }
-        size="small"
-        variant="squared"
-        tooltipSideOffset={14}
-        tooltipSide="top"
-        tooltipAlign="center"
-      />
-      <ToolbarButton
-        icon={<Presentation strokeWidth={1} />}
-        onClick={() => {
-          setPresentationVisible(true);
-        }}
-        disabled={presentationStatus !== "loaded"}
-        label={
-          <div className="flex gap-3 justify-start items-center">
-            <p>Presentation mode</p>
-          </div>
-        }
-        size="small"
-        variant="squared"
-        tooltipSideOffset={14}
-        tooltipSide="top"
-        tooltipAlign="center"
-      />
+      <ToolbarMenu
+        icon={<Presentation />}
+        label="Presentation"
+        side="top"
+        align="end"
+      >
+        <DropdownMenuItem
+          className="text-xs cursor-pointer rounded-none"
+          disabled={presentationStatus === "loading"}
+          onSelect={() => {
+            triggerPresentationBuild();
+          }}
+        >
+          Build presentation
+        </DropdownMenuItem>
+        <DropdownMenuItem
+          className="text-xs cursor-pointer rounded-none"
+          disabled={presentationStatus !== "loaded"}
+          onSelect={() => {
+            setPresentationVisible(true);
+          }}
+        >
+          Presentation mode
+        </DropdownMenuItem>
+      </ToolbarMenu>
       <Divider className="h-[20px]" />
     </>
   );
