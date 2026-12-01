@@ -3,6 +3,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 import React from "react";
+import { nextRoomsOffset } from "./next-rooms-offset";
 import { useOnInView } from "react-intersection-observer";
 import {
   keepPreviousData,
@@ -154,16 +155,7 @@ export const Rooms = ({ kind }: Readonly<RoomsProps>) => {
       });
     },
     initialPageParam: 0,
-    getNextPageParam: (lastPage, allPages) => {
-      const loadedSoFar = allPages.reduce(
-        (sum, page) => sum + page?.items?.length,
-        0,
-      );
-      if (loadedSoFar < lastPage.total) {
-        return loadedSoFar; // next offset
-      }
-      return undefined; // no more pages
-    },
+    getNextPageParam: nextRoomsOffset,
     // Changing the tab or the search keeps the rooms on screen until the new
     // ones arrive, instead of blanking the list.
     placeholderData: keepPreviousData,
