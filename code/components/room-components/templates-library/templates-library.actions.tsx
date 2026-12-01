@@ -128,19 +128,19 @@ export const TemplatesLibraryActions = ({
                 value="all"
                 className="font-inter text-xs rounded-none"
               >
-                ALL
+                All
               </SelectItem>
               <SelectItem
                 value="template"
                 className="font-inter text-xs rounded-none"
               >
-                TEMPLATE
+                Template
               </SelectItem>
               <SelectItem
                 value="imageTemplate"
                 className="font-inter text-xs rounded-none"
               >
-                IMAGE TEMPLATE
+                Image template
               </SelectItem>
             </SelectGroup>
           </SelectContent>

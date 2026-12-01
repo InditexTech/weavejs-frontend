@@ -1074,7 +1074,7 @@ export const NodeToolbar = () => {
                                 );
                               }}
                               className={cn(
-                                "w-full text-[10px] px-2 py-1 cursor-pointer hover:bg-[#c9c9c9] font-inter uppercase px-3 rounded-t-lg",
+                                "w-full text-[10px] px-2 py-1 cursor-pointer hover:bg-[#c9c9c9] font-inter px-3 rounded-t-lg",
                                 {
                                   ["hover:bg-[#e0e0e0] bg-[#e0e0e0] cursor-auto"]:
                                     imageTemplateFit ===
@@ -1115,7 +1115,7 @@ export const NodeToolbar = () => {
                                 );
                               }}
                               className={cn(
-                                "w-full text-[10px] px-2 py-1 cursor-pointer hover:bg-[#c9c9c9] font-inter uppercase px-3",
+                                "w-full text-[10px] px-2 py-1 cursor-pointer hover:bg-[#c9c9c9] font-inter px-3",
                                 {
                                   ["hover:bg-[#e0e0e0] bg-[#e0e0e0] cursor-auto"]:
                                     imageTemplateFit ===
@@ -1156,7 +1156,7 @@ export const NodeToolbar = () => {
                                 );
                               }}
                               className={cn(
-                                "w-full text-[10px] px-2 py-1 cursor-pointer hover:bg-[#c9c9c9] font-inter uppercase px-3",
+                                "w-full text-[10px] px-2 py-1 cursor-pointer hover:bg-[#c9c9c9] font-inter px-3",
                                 {
                                   ["hover:bg-[#e0e0e0] bg-[#e0e0e0] cursor-auto"]:
                                     imageTemplateFit ===
@@ -1197,7 +1197,7 @@ export const NodeToolbar = () => {
                                 );
                               }}
                               className={cn(
-                                "w-full text-[10px] px-2 py-1 cursor-pointer hover:bg-[#c9c9c9] font-inter uppercase px-3 rounded-b-lg",
+                                "w-full text-[10px] px-2 py-1 cursor-pointer hover:bg-[#c9c9c9] font-inter px-3 rounded-b-lg",
                                 {
                                   ["hover:bg-[#e0e0e0] bg-[#e0e0e0] cursor-auto"]:
                                     imageTemplateFit ===

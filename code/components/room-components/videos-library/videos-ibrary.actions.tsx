@@ -121,7 +121,7 @@ export const VideosLibraryActions = ({
           ["w-full justify-center"]: actions.length === 0,
         })}
       >
-        {actions.length > 0 ? "SELECTION ACTIONS" : <span>select a video</span>}
+        {actions.length > 0 ? "Selection actions" : <span>Select a video</span>}
       </div>
       <div className="flex gap-2 justify-end items-center">{actions}</div>
     </div>

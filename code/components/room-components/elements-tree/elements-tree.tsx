@@ -407,7 +407,7 @@ export const ElementsTree = () => {
         ["h-[calc(100%)]"]: viewType === "floating",
       })}
     >
-      <div className="flex px-[28px] py-[16px] gap-2 rounded-none font-inter font-light text-base justify-between items-center uppercase border-t-[0.5px] border-b-[0.5px] border-[#c9c9c9]">
+      <div className="flex px-[28px] py-[16px] gap-2 rounded-none font-inter font-light text-base justify-between items-center border-t-[0.5px] border-b-[0.5px] border-[#c9c9c9]">
         <div>Elements</div>
         {viewType === "floating" && (
           <div>

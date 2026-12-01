@@ -110,7 +110,7 @@ export const RoomCanvas = React.memo(() => {
           <div className="w-[380px] max-w-[380px] flex flex-col p-8 bg-white justify-center items-center gap-8">
             <div className="w-full flex flex-col gap-[2px] justify-center items-center">
               <div className="text-center text-base text-[#757575]">
-                <p>PAGE</p>
+                <p>Page</p>
               </div>
               <div className="w-full text-center font-light text-base">
                 {actualPageElement?.name ?? ""}

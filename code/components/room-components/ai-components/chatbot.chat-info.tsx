@@ -85,7 +85,7 @@ export const ChatBotChatInfo = ({ chat }: ChatBotChatInfoProps) => {
     <>
       <div className="w-full flex justify-between items-center min-h-[67px] px-[24px] py-[12px] gap-5 border-b-[0.5px] border-[#c9c9c9]">
         <div className="w-full flex flex-col text-left">
-          <div className="truncate text-base font-inter uppercase">
+          <div className="truncate text-base font-inter">
             {!editing && (chat?.title || "Untitled Chat")}
             {editing && (
               <input
@@ -101,7 +101,7 @@ export const ChatBotChatInfo = ({ chat }: ChatBotChatInfoProps) => {
                     mutationEdit.mutate(title);
                   }
                 }}
-                className="w-full border border-[#c9c9c9] uppercase"
+                className="w-full border border-[#c9c9c9]"
                 value={title}
                 onChange={(e) => {
                   setTitle(e.target.value);
@@ -109,7 +109,7 @@ export const ChatBotChatInfo = ({ chat }: ChatBotChatInfoProps) => {
               />
             )}
           </div>
-          <div className="w-full text-xs font-inter uppercase truncate">
+          <div className="w-full text-xs font-inter truncate">
             {new Date(chat.createdAt).toLocaleString()}
           </div>
         </div>

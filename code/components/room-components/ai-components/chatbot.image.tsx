@@ -75,7 +75,7 @@ export const ChatBotImage = ({ image }: ChatBotImageProps) => {
         <Button
           variant="secondary"
           size="sm"
-          className="rounded-none !cursor-pointer uppercase !text-xs w-[40px]"
+          className="rounded-none !cursor-pointer !text-xs w-[40px]"
           onClick={async () => {
             const blob = await fetch(image.url).then((res) => res.blob());
 

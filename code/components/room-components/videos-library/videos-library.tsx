@@ -257,7 +257,7 @@ export const VideosLibrary = () => {
                 htmlFor="selection-mode"
                 className="!font-inter !text-xs cursor-pointer"
               >
-                SELECTION
+                Selection
               </Label>
             </div>
           </div>
@@ -280,7 +280,7 @@ export const VideosLibrary = () => {
                 handleCheckNone();
               }}
             >
-              <span>NONE</span> <SquareX size={20} strokeWidth={1} />
+              <span>None</span> <SquareX size={20} strokeWidth={1} />
             </button>
             <button
               className="cursor-pointer flex gap-1 justify-center items-center h-[40px] font-inter text-xs text-center bg-transparent hover:text-[#c9c9c9]"
@@ -288,7 +288,7 @@ export const VideosLibrary = () => {
                 handleCheckAll();
               }}
             >
-              <span>ALL</span>
+              <span>All</span>
               <SquareCheck size={20} strokeWidth={1} />
             </button>
           </div>
@@ -405,7 +405,7 @@ export const VideosLibrary = () => {
                                   className="px-1 font-inter tabular-nums rounded font-inter text-[11px]"
                                   variant="default"
                                 >
-                                  IN USE
+                                  In use
                                 </Badge>
                               </div>
                             )}
@@ -416,7 +416,7 @@ export const VideosLibrary = () => {
                             <>
                               <ContextMenuItem
                                 disabled
-                                className="rounded-none uppercase font-inter text-xs"
+                                className="rounded-none font-inter text-xs"
                               >
                                 <Info
                                   strokeWidth={1}
@@ -430,7 +430,7 @@ export const VideosLibrary = () => {
                           {typeof appVideo === "undefined" && (
                             <>
                               <ContextMenuItem
-                                className="rounded-none uppercase font-inter text-xs"
+                                className="rounded-none font-inter text-xs"
                                 disabled={typeof appVideo !== "undefined"}
                                 onClick={() => {
                                   handleDeleteVideo(video);
@@ -453,7 +453,7 @@ export const VideosLibrary = () => {
             </Masonry>
             <div ref={ref} className="h-[0px]" />
             {query.isFetchingNextPage && (
-              <p className="font-inter text-xs uppercase text-center py-4">
+              <p className="font-inter text-xs text-center py-4">
                 loading more...
               </p>
             )}

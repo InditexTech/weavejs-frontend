@@ -445,7 +445,7 @@ export const ImagesLibrary = () => {
                 htmlFor="selection-mode"
                 className="!font-inter !text-xs cursor-pointer"
               >
-                SELECTION
+                Selection
               </Label>
             </div>
           </div>
@@ -468,7 +468,7 @@ export const ImagesLibrary = () => {
                 handleCheckNone();
               }}
             >
-              <span>NONE</span> <SquareX size={20} strokeWidth={1} />
+              <span>None</span> <SquareX size={20} strokeWidth={1} />
             </button>
             <button
               className="cursor-pointer flex gap-1 justify-center items-center h-[40px] font-inter text-xs text-center bg-transparent hover:text-[#c9c9c9]"
@@ -476,7 +476,7 @@ export const ImagesLibrary = () => {
                 handleCheckAll();
               }}
             >
-              <span>ALL</span>
+              <span>All</span>
               <SquareCheck size={20} strokeWidth={1} />
             </button>
           </div>
@@ -668,7 +668,7 @@ export const ImagesLibrary = () => {
                                       className="px-1 font-inter tabular-nums rounded font-inter text-[11px]"
                                       variant="default"
                                     >
-                                      IN USE
+                                      In use
                                     </Badge>
                                   </div>
                                 )}
@@ -679,7 +679,7 @@ export const ImagesLibrary = () => {
                                 <>
                                   <ContextMenuItem
                                     disabled
-                                    className="rounded-none uppercase font-inter text-xs"
+                                    className="rounded-none font-inter text-xs"
                                   >
                                     <Info
                                       strokeWidth={1}
@@ -693,7 +693,7 @@ export const ImagesLibrary = () => {
                               )}
                               {["completed"].includes(image.status) && (
                                 <ContextMenuItem
-                                  className="rounded-none uppercase font-inter text-xs"
+                                  className="rounded-none font-inter text-xs"
                                   onClick={() => {
                                     handleRemoveBackground(image);
                                   }}
@@ -712,7 +712,7 @@ export const ImagesLibrary = () => {
                                     <ContextMenuSeparator />
                                   )}
                                   <ContextMenuItem
-                                    className="rounded-none uppercase font-inter text-xs"
+                                    className="rounded-none font-inter text-xs"
                                     disabled={typeof appImage !== "undefined"}
                                     onClick={() => {
                                       handleDeleteImage(image);
@@ -745,7 +745,7 @@ export const ImagesLibrary = () => {
                     />
                   )}
                 {query.isFetchingNextPage && (
-                  <p className="font-inter text-xs uppercase text-center py-4">
+                  <p className="font-inter text-xs text-center py-4">
                     loading more...
                   </p>
                 )}

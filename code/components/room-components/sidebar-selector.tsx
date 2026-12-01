@@ -88,7 +88,7 @@ export const SidebarSelector = ({ title }: Readonly<SidebarSelectorProps>) => {
     >
       <DropdownMenuTrigger
         className={cn(
-          "group flex gap-2 rounded-none h-[32px] font-inter font-light text-lg tracking-[0.04em] hover:text-[#c9c9c9] justify-start items-center uppercase cursor-pointer focus:outline-none",
+          "group flex gap-2 rounded-none h-[32px] font-inter font-light text-lg hover:text-[#c9c9c9] justify-start items-center cursor-pointer focus:outline-none",
           {
             ["font-light text-[#c9c9c9]"]: menuOpen,
             ["font-light"]: !menuOpen,

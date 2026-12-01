@@ -268,7 +268,7 @@ export const TemplatesLibrary = () => {
                 htmlFor="selection-mode"
                 className="!font-inter !text-xs cursor-pointer"
               >
-                SELECTION
+                Selection
               </Label>
             </div>
           </div>
@@ -291,7 +291,7 @@ export const TemplatesLibrary = () => {
                 handleCheckNone();
               }}
             >
-              <span>NONE</span> <SquareX size={20} strokeWidth={1} />
+              <span>None</span> <SquareX size={20} strokeWidth={1} />
             </button>
             <button
               className="cursor-pointer flex gap-1 justify-center items-center h-[40px] font-inter text-xs text-center bg-transparent hover:text-[#c9c9c9]"
@@ -299,7 +299,7 @@ export const TemplatesLibrary = () => {
                 handleCheckAll();
               }}
             >
-              <span>ALL</span>
+              <span>All</span>
               <SquareCheck size={20} strokeWidth={1} />
             </button>
           </div>
@@ -339,7 +339,7 @@ export const TemplatesLibrary = () => {
           <LoaderCircle strokeWidth={1} size={48} className="animate-spin" />
           <div className="flex flex-col justify-center items-center gap-1">
             <p className="font-light text-xl text-[#757575]">
-              LOADING TEMPLATES
+              Loading templates
             </p>
             <p className="font-light text-base">Please wait...</p>
           </div>
@@ -462,7 +462,7 @@ export const TemplatesLibrary = () => {
             })}
             <div ref={ref} className="h-[0px]" />
             {query.isFetchingNextPage && (
-              <p className="font-inter text-xs uppercase text-center py-4">
+              <p className="font-inter text-xs text-center py-4">
                 loading more...
               </p>
             )}

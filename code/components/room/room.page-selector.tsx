@@ -49,7 +49,7 @@ export function RoomPageSelector() {
     >
       <div className="w-full flex justify-start items-center gap-2 whitespace-nowrap max-w-[calc(100%)] font-inter text-base overflow-hidden text-ellipsis">
         <Badge variant="secondary" className="text-sm font-mono">
-          ROOM
+          Room
         </Badge>
         <div className="font-light w-[calc(100%-52px-8px-8px-20px)] truncate">
           {roomInfo?.room?.name || room}
@@ -86,7 +86,7 @@ export function RoomPageSelector() {
               }}
             >
               <Badge variant="secondary" className="text-sm font-mono">
-                PAGE
+                Page
               </Badge>
               <div className="font-light w-[calc(100%-52px-8px-8px-20px)] truncate">
                 {actualPageElement.name}

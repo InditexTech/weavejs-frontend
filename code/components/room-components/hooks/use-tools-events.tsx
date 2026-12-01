@@ -132,7 +132,7 @@ const AddFrameToast = () => {
       <div className="w-full">{`Select the frame background color and orientation and finally ${isTouchDevice ? "tap" : "click"} on the room to add the frame.`}</div>
       <div className="w-full flex flex-col gap-1 justify-end items-end pt-2">
         <div className="w-full flex flex-col gap-1 justify-start items-start">
-          <div className="text-[10px] font-inter uppercase px-0">Template</div>
+          <div className="text-[10px] font-inter px-0">Template</div>
           <Select
             value={frameTemplate}
             onValueChange={(value) => {
@@ -167,7 +167,7 @@ const AddFrameToast = () => {
                   value="none"
                   className="font-inter text-xs rounded-none"
                 >
-                  BLANK
+                  Blank
                 </SelectItem>
                 {templates.map((template) => (
                   <SelectItem
@@ -193,9 +193,7 @@ const AddFrameToast = () => {
             },
           )}
         >
-          <div className="text-[10px] font-inter uppercase px-0">
-            Template properties
-          </div>
+          <div className="text-[10px] font-inter px-0">Template properties</div>
           <div className="w-full flex flex-col border border-[#c9c9c9] p-3 gap-1">
             <div className="w-full flex gap-1 justify-start items-center">
               <DropdownMenu modal={false} open={selectBackgroundColor}>
@@ -273,13 +271,13 @@ const AddFrameToast = () => {
                       }}
                       className="cursor-pointer font-inter font-light rounded-none w-full"
                     >
-                      CLOSE
+                      Close
                     </Button>
                   </div>
                 </DropdownMenuContent>
               </DropdownMenu>
               <div
-                className={cn("text-[10px] font-inter uppercase", {
+                className={cn("text-[10px] font-inter", {
                   ["text-[var(--accent-foreground)] opacity-50"]:
                     weaveConnectionStatus !==
                       WEAVE_STORE_CONNECTION_STATUS.CONNECTED ||
@@ -319,14 +317,14 @@ const AddFrameToast = () => {
             >
               <ToggleGroupItem
                 value="horizontal"
-                className="text-[10px] font-inter uppercase !px-5 cursor-pointer"
+                className="text-[10px] font-inter !px-5 cursor-pointer"
                 aria-label="Frame is horizontal"
               >
                 Horizontal <RectangleHorizontal size={32} strokeWidth={1} />
               </ToggleGroupItem>
               <ToggleGroupItem
                 value="vertical"
-                className="text-[10px] font-inter uppercase !px-5 cursor-pointer"
+                className="text-[10px] font-inter !px-5 cursor-pointer"
                 aria-label="Frame is vertical"
               >
                 Vertical <RectangleVertical size={32} strokeWidth={1} />

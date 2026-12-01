@@ -456,8 +456,8 @@ export const FramesLibrary = () => {
                   className="animate-spin h-[64px] w-[64px]"
                   color="#FFFFFF"
                 />
-                <div className="font-inter text-2xl text-white uppercase">
-                  generating presentation
+                <div className="font-inter text-2xl text-white">
+                  Generating presentation
                 </div>
               </div>
             )}

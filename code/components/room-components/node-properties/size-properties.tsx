@@ -100,7 +100,7 @@ export function SizeProperties() {
     <div className="p-[24px] pt-[16px] pb-0 flex flex-col gap-[16px]">
       {/* <div className="w-full flex justify-between items-center gap-3">
         <div className="cursor-pointer hover:no-underline items-center py-0">
-          <span className="text-[13px] font-inter font-light uppercase">
+          <span className="text-[13px] font-inter font-light">
             Size
           </span>
         </div>
@@ -113,7 +113,7 @@ export function SizeProperties() {
                 kind="switch"
                 className="w-full"
                 icon={
-                  <div className="text-[12px] uppercase">
+                  <div className="text-[12px]">
                     Smart
                     <br />
                     size
@@ -140,7 +140,7 @@ export function SizeProperties() {
                 kind="switch"
                 className="w-full"
                 icon={
-                  <div className="text-[12px] uppercase">
+                  <div className="text-[12px]">
                     Auto
                     <br />
                     size
@@ -166,7 +166,7 @@ export function SizeProperties() {
               <ToggleIconButton
                 kind="switch"
                 className="w-full"
-                icon={<div className="text-[12px] uppercase">Auto height</div>}
+                icon={<div className="text-[12px]">Auto height</div>}
                 pressed={
                   (actualNode.props.layout ?? TEXT_LAYOUT.AUTO_ALL) ===
                   TEXT_LAYOUT.AUTO_HEIGHT
@@ -188,7 +188,7 @@ export function SizeProperties() {
                 kind="switch"
                 className="w-full"
                 icon={
-                  <div className="text-[12px] uppercase">
+                  <div className="text-[12px]">
                     Fixed
                     <br />
                     size

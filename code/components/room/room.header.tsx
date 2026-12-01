@@ -418,7 +418,7 @@ export function RoomHeader() {
               <>
                 <div className="flex justify-start w-auto max-w-[400px] items-center gap-2 whitespace-nowrap font-inter text-lg overflow-hidden text-ellipsis">
                   <Badge variant="secondary" className="text-sm font-mono">
-                    ROOM
+                    Room
                   </Badge>
                   <div className="font-light max-w-[calc(100%-52px)] truncate">
                     {roomInfo?.room?.name || room}
@@ -464,7 +464,7 @@ export function RoomHeader() {
                       }}
                     >
                       <Badge variant="secondary" className="text-sm font-mono">
-                        PAGE
+                        Page
                       </Badge>
                       <div className="font-light max-w-[calc(100%-52px)] truncate">
                         {actualPageElement.name}

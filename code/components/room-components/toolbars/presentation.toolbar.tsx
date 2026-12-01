@@ -132,7 +132,7 @@ const PresentationBuildStatus = () => {
           <div className="flex gap-3 justify-center items-center">
             <div className="flex gap-3 justify-between items-center">
               <div className="w-full font-mono text-xs text-center whitespace-nowrap">
-                BUILDING
+                Building
               </div>
               <div className="font-mono text-xs text-center whitespace-nowrap">
                 {Math.round((loadedPages / totalPages) * 100)}%
@@ -145,7 +145,7 @@ const PresentationBuildStatus = () => {
             <div className="flex justify-between items-center">
               {data?.length !== 0 && (
                 <div className="font-mono text-xs text-center whitespace-nowrap">
-                  {`${loadedPages} / ${totalPages}`} SLIDES
+                  {`${loadedPages} / ${totalPages}`} slides
                 </div>
               )}
             </div>

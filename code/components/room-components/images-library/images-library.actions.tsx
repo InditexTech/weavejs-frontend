@@ -314,9 +314,9 @@ export const ImagesLibraryActions = ({
         })}
       >
         {actions.length > 0 ? (
-          "SELECTION ACTIONS"
+          "Selection actions"
         ) : (
-          <span>select an image</span>
+          <span>Select an image</span>
         )}
       </div>
       <div className="flex gap-2 justify-end items-center">{actions}</div>

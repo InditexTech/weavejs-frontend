@@ -53,9 +53,7 @@ export function StickyNoteProperties() {
   return (
     <div className="p-[24px] pt-[16px] pb-0 flex flex-col gap-[16px]">
       <div className="w-full flex flex-col gap-3">
-        <span className="text-[13px] font-inter font-light uppercase">
-          Note color
-        </span>
+        <span className="text-[13px] font-inter font-light">Note color</span>
         <div className="grid grid-cols-8 gap-2 w-full">
           {STICKY_NOTE_PASTEL_COLORS.map((color) => (
             <button

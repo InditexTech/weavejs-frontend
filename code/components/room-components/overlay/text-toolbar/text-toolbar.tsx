@@ -641,7 +641,7 @@ export const TextToolbar = () => {
         <div className="flex items-center shrink-0">
           {mode === "update" && !shapeLabel && (
             <>
-              <span className="mx-1 inline-flex items-center justify-center w-[72px] h-[20px] px-0 text-[11px] font-inter font-medium uppercase tracking-wide whitespace-nowrap select-none border bg-black text-white border-black">
+              <span className="mx-1 inline-flex items-center justify-center w-[72px] h-[20px] px-0 text-[11px] font-inter font-medium whitespace-nowrap select-none border bg-black text-white border-black">
                 {isRichTextNode(props) ? "Rich text" : "Text"}
               </span>
               <Divider />
