@@ -1,0 +1,18 @@
+code/e2e/room-fixtures.ts
+  h_c93d154c7c7074 1-319
+code/e2e/room-layout.e2e.ts
+  h_c93d154c7c7074 1-13
+code/playwright.config.ts
+  h_c93d154c7c7074 17-20,53
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "f1f21c23f8a37e020f72be5db1620d91ed123656",
+  "prompts": {},
+  "humans": {
+    "h_c93d154c7c7074": {
+      "author": "Jesus Manuel Piñeiro Cid <jesusmpc@inditex.com>"
+    }
+  }
+}

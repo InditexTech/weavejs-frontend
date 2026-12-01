@@ -1,0 +1,21 @@
+code/components/room-components/node-properties/fill-properties.pens.test.tsx
+  s_483d62c6242f9c::t_feaf20a5b0b114 1-62
+code/components/room-components/node-properties/fill-properties.tsx
+  s_483d62c6242f9c::t_4db38490804eab 10,63-65
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "c0493ba85a369b67a15e00354591fe25d92be73e",
+  "prompts": {},
+  "sessions": {
+    "s_483d62c6242f9c": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_de7bdd257ffeKtKn6CqBjz79MN",
+        "model": "claude-sonnet-5.5"
+      },
+      "human_author": "Jesús Manuel Piñeiro Cid <jesusmpc@inditex.com>"
+    }
+  }
+}

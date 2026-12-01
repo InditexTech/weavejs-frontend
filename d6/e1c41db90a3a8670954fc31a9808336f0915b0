@@ -1,0 +1,175 @@
+code/components/features/feature-art.tsx
+  s_483d62c6242f9c::t_ef9f333b86a47c 1-783
+code/components/features/feature-page.tsx
+  s_483d62c6242f9c::t_5cf7d46dc503ae 1-59
+code/components/features/features-page.tsx
+  s_483d62c6242f9c::t_e1ae85575a5942 1-165
+code/components/home/home.tsx
+  s_483d62c6242f9c::t_de9aedfa7743e6 11,18-19,22-27,30,36,38,45-52,54
+code/components/home/logged-home.tsx
+  s_483d62c6242f9c::t_7967af95c2b780 1-300
+code/components/legal/legal-page.tsx
+  s_483d62c6242f9c::t_10e8c8174a08c3 6,8-9,13-17,20-28,31-42,45-49,51
+code/components/legal/markdown.tsx
+  s_483d62c6242f9c::t_d8381cbf418913 7-17,21-26,28-31,35-46,52
+code/components/legal/prose.ts
+  s_483d62c6242f9c::t_40ac41c4eb44df 1-32
+code/components/legal/toc.test.ts
+  s_483d62c6242f9c::t_0d5311facc29b4 1-28
+code/components/legal/toc.tsx
+  s_483d62c6242f9c::t_c7e4c54a21a3d5 1-81
+code/components/room-access-link/room-access-link.tsx
+  s_483d62c6242f9c::t_505758c02eec52 9,22,109-111
+code/components/room-components/hooks/use-handle-room-events.tsx
+  s_483d62c6242f9c::t_960ae5753aa972 123
+code/components/room-components/hooks/use-handle-room-thumbnail-change.tsx
+  s_483d62c6242f9c::t_3636135c99384d 21-32,36-37,46
+code/components/room-components/manage-idle-disconnection.tsx
+  s_483d62c6242f9c::t_773a30befdfe5f 55
+code/components/room-components/room-loader/room-loader.tsx
+  s_483d62c6242f9c::t_5c671cd6100513 14,16,29-31,74-86,135,157,171
+code/components/room-components/room-loader/room-loading-screen.tsx
+  s_483d62c6242f9c::t_d7d09496f38d00 1-117
+code/components/room-components/rooms/room.page.tsx
+  s_483d62c6242f9c::t_3bafe32b927a86 13,19-22,25-30,47-65,72-74,76-77,83-88,96,100-102,104-105,154,172,174-175,220,229-230,233-237
+code/components/room-components/rooms/room.variants.tsx
+  s_483d62c6242f9c::t_7364420d9721b0 1-204
+code/components/room-components/rooms/rooms.empty.tsx
+  s_483d62c6242f9c::t_8a272e62fa1dea 1-120
+code/components/room-components/rooms/rooms.skeleton.tsx
+  s_483d62c6242f9c::t_7dac929313f479 1-70
+code/components/room-components/rooms/rooms.tsx
+  s_483d62c6242f9c::t_cf93350be143b4 7-11,16,24-27,31-44,52-88,114-120,123-130,132-139,167-169,174-179,181,184-187,212-272,274-298,300-301,303-308,310,313-321,323-344,346-370,372-410,412-416,418-467,469-470,473-501,503-532,534-549
+code/components/room-components/rooms/use-rooms-view.test.ts
+  s_483d62c6242f9c::t_fda00ea16b6481 1-34
+code/components/room-components/rooms/use-rooms-view.ts
+  s_483d62c6242f9c::t_69983f50cb6621 1-42
+code/components/room/room.header.tsx
+  s_483d62c6242f9c::t_74152b48a9776f 379
+code/components/room/room.tsx
+  s_483d62c6242f9c::t_5d9475c47c324f 14-17,117,311-317,320,326,328-338,342-345,394-416,420-421,423
+code/components/room/room.user.tsx
+  s_483d62c6242f9c::t_de13a844f50726 21,57,140-145
+code/components/session/require-session.tsx
+  s_483d62c6242f9c::t_fd985de4469567 1-34
+code/components/session/session.login.tsx
+  s_483d62c6242f9c::t_50d3bb0c229895 9,11-14,23-24,30,34-37,41,67-71,73-85,90,111-113,121-126,131,134,142,148,151,159,163-184
+code/components/session/sign-in-link.tsx
+  s_483d62c6242f9c::t_1602f6a6316d0e 1-20
+code/components/showcase/help-page.tsx
+  s_483d62c6242f9c::t_084c85b4f4c27e 6-14,20-115,117-179,182-278,281-283,285,287-296,298
+code/components/showcase/showcase-shell.tsx
+  s_483d62c6242f9c::t_db7d9a7e1adf02 1-48
+code/components/showcase/showcase.left-sidebar.tsx
+  s_483d62c6242f9c::t_8010d71c6f8af5 7-20,23-25,27,31-32,35-38,40-42,44-45,48-105,108-109,112-119,121-132,138-142,144-147,149-162,165-179,181-187,189-199,201-320,322-323
+code/components/showcase/showcase.user-menu.test.tsx
+  s_483d62c6242f9c::t_58b04002c7a6f4 14-21,24,27-32,69-73,98,109,115,118-119,122,125-127
+code/components/showcase/showcase.user-menu.tsx
+  s_483d62c6242f9c::t_49bb606603fd24 5,7,18-20,54-68,73-79,81-104,106-109,122-124,130-131,133-135,139-159,161-163,165-166,169-170,173,175-183,186,188,191-192
+code/components/showcase/sidebar-tip.tsx
+  s_483d62c6242f9c::t_4b1bfe513f9c8d 1-39
+code/components/showcase/sidebar-trigger.tsx
+  s_483d62c6242f9c::t_2a8c769e013213 1-48
+code/components/sign-overlay/sign-loader.tsx
+  s_483d62c6242f9c::t_30808973320e9d 1-96
+code/components/sign-overlay/sign-out-confirm.tsx
+  s_483d62c6242f9c::t_047820d0f9db06 1-73
+code/components/sign-overlay/sign-overlay.test.tsx
+  s_483d62c6242f9c::t_c3a8202d022728 1-144
+code/components/sign-overlay/sign-overlay.tsx
+  s_483d62c6242f9c::t_eba116418a4e25 7-9,11,14-32,36-37
+code/components/ui/tooltip.tsx
+  s_483d62c6242f9c::t_cfaede95bd4b89 1,3-4,6,18,24,30,36,39-41,49,54-59,62,65
+code/components/use-cases/hub/use-cases-page.tsx
+  s_483d62c6242f9c::t_cb8be0362def7f 1-210
+code/components/use-cases/standalone/components/home/home.tsx
+  s_483d62c6242f9c::t_99684e9959bac9 8,22-26,30
+code/components/utils/build-info.tsx
+  s_483d62c6242f9c::t_3df5b102d91c84 11,19,21-33,35,37,41-59,61-74
+code/components/utils/logo.tsx
+  s_483d62c6242f9c::t_9987f90bca6915 15-16,22,25-26,29,32-33,36,52-53
+code/components/utils/section-title.tsx
+  s_483d62c6242f9c::t_1f730b13a9e5cb 11
+code/docs/reading-pages.md
+  s_483d62c6242f9c::t_4075d1c9b61795 1-129
+code/lib/constants.ts
+  s_483d62c6242f9c::t_5a07149f5c40d9 7-8,26-28
+code/lib/features.ts
+  s_483d62c6242f9c::t_2d963323bcb044 1-169
+code/lib/page-title.ts
+  s_483d62c6242f9c::t_b7b6e7f63d38e9 1-14
+code/lib/recent-rooms.test.ts
+  s_483d62c6242f9c::t_1b77b43b4cbdf2 1-44
+code/lib/recent-rooms.ts
+  s_483d62c6242f9c::t_1f456b9dc2c2d1 1-53
+code/lib/room-format.test.ts
+  s_483d62c6242f9c::t_6340af461929b9 1-35
+code/lib/room-format.ts
+  s_483d62c6242f9c::t_804d2c0ba2f7bb 1-30
+code/lib/sign-in.test.ts
+  s_483d62c6242f9c::t_ecf5840c6e231e 1-46
+code/lib/sign-in.ts
+  s_483d62c6242f9c::t_a629c7dcf0c22b 1-29
+code/lib/slugify.test.ts
+  s_483d62c6242f9c::t_64d4c9dd9f5834 1-20
+code/lib/slugify.ts
+  s_483d62c6242f9c::t_77729bac5d82fe 1-13
+code/lib/use-cases.test.ts
+  s_483d62c6242f9c::t_4812619e62a636 1-44
+code/lib/use-cases.ts
+  s_483d62c6242f9c::t_2e113c9143a9df 1-78
+code/lib/versions-text.test.ts
+  s_483d62c6242f9c::t_2956ab398cc3ca 1-21
+code/lib/versions-text.ts
+  s_483d62c6242f9c::t_e9b2e401eb0bd4 1-10
+code/src/providers.tsx
+  s_483d62c6242f9c::t_b70bcefd761e8f 12-13
+code/src/routeTree.gen.ts
+  s_483d62c6242f9c::t_d91176e2999804 15,19-21,24,48-52,68-82,93-97,139,142,146-148,161,164,168-170,184,187,191-193,208,211,215-217,230,233,237-239,252,255,259-261,275,278,282-284,317-323,345-365,380-386,443,446,450-452
+code/src/router.tsx
+  s_483d62c6242f9c::t_f4739737a0fa1c 12-13
+code/src/routes/__root.tsx
+  s_483d62c6242f9c::t_d1834cf97de5e7 24-25,79-86,93,95
+code/src/routes/features/$featureId.tsx
+  s_483d62c6242f9c::t_40d4e79175be7b 1-16
+code/src/routes/features/index.tsx
+  s_483d62c6242f9c::t_b16e3ba134d80a 1-11
+code/src/routes/globals.css
+  s_483d62c6242f9c::t_5d3b5b40dccd5e 461-706
+code/src/routes/help.tsx
+  s_483d62c6242f9c::t_f81d886c156dd8 1-11
+code/src/routes/index.tsx
+  s_483d62c6242f9c::t_d2c6864826744c 8,13-16,21
+code/src/routes/rooms/$roomId.tsx
+  s_483d62c6242f9c::t_4f2becd12363e8 5-7,28-35
+code/src/routes/rooms/index.tsx
+  s_483d62c6242f9c::t_9f84b1e792c1f1 1-43
+code/src/routes/use-cases/index.tsx
+  s_483d62c6242f9c::t_aad99527cd9548 1-11
+code/src/routes/use-cases/standalone/$instanceId.tsx
+  s_483d62c6242f9c::t_94094f05c7ff8b 10,27-34,36-46
+code/src/routes/use-cases/standalone/index.tsx
+  s_483d62c6242f9c::t_3196c6a708766a 8,25-32,34-44
+code/store/sidebar.test.ts
+  s_483d62c6242f9c::t_d3fc1e04671593 1-69
+code/store/sidebar.ts
+  s_483d62c6242f9c::t_a94084554b1b0f 1-87
+code/store/sign-out.ts
+  s_483d62c6242f9c::t_a1583eb3f136d6 1-69
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "d6e1c41db90a3a8670954fc31a9808336f0915b0",
+  "prompts": {},
+  "sessions": {
+    "s_483d62c6242f9c": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_de7bdd257ffeKtKn6CqBjz79MN",
+        "model": "claude-sonnet-5.5"
+      },
+      "human_author": "Jesus Manuel Piñeiro Cid <jesusmpc@inditex.com>"
+    }
+  }
+}
