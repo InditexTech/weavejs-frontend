@@ -24,6 +24,7 @@ export function ContextBar() {
   const host = React.useRef<HTMLDivElement>(null);
   const content = React.useRef<HTMLDivElement>(null);
   const [size, setSize] = React.useState<Size | null>(null);
+  const measured = React.useRef<Size | null>(null);
 
   const viewType = useCollaborationRoom((state) => state.viewType);
   const leftSidebarOpen = useCollaborationRoom(
@@ -58,11 +59,12 @@ export function ContextBar() {
     // Whole pixels: at a fraction of one the size flips with every position.
     const width = Math.round(box.width);
     const height = Math.round(box.height);
-    setSize((prev) =>
-      prev && prev.width === width && prev.height === height
-        ? prev
-        : { width, height },
-    );
+    // Not a state update that finds nothing new: set in a layout effect, that
+    // renders again, and the effect runs again, with no end.
+    const last = measured.current;
+    if (last && last.width === width && last.height === height) return;
+    measured.current = { width, height };
+    setSize({ width, height });
   }, []);
 
   // Measured with what it holds before it is painted, so it never shows in the

@@ -54,9 +54,14 @@ export function useSelectionAnchor(
 
   const [anchor, setAnchor] = React.useState<Rect | null>(null);
   const [canvas, setCanvas] = React.useState<Rect | null>(null);
+  const measured = React.useRef<{ anchor: Rect | null; canvas: Rect | null }>({
+    anchor: null,
+    canvas: null,
+  });
 
   React.useEffect(() => {
     if (!instance) {
+      measured.current = { anchor: null, canvas: null };
       setAnchor(null);
       setCanvas(null);
       return;
@@ -102,8 +107,15 @@ export function useSelectionAnchor(
             }
           : null;
 
-      setCanvas((prev) => (sameRect(prev, nextCanvas) ? prev : nextCanvas));
-      setAnchor((prev) => (sameRect(prev, nextAnchor) ? prev : nextAnchor));
+      // Only what changed is set, so a measure that finds the same renders nothing.
+      if (!sameRect(measured.current.canvas, nextCanvas)) {
+        measured.current.canvas = nextCanvas;
+        setCanvas(nextCanvas);
+      }
+      if (!sameRect(measured.current.anchor, nextAnchor)) {
+        measured.current.anchor = nextAnchor;
+        setAnchor(nextAnchor);
+      }
     };
 
     const schedule = () => {

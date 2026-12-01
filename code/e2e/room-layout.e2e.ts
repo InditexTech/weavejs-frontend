@@ -264,6 +264,25 @@ test.describe("the context bar", () => {
     });
   });
 
+  test("adding a shape with a tool does not break the room, and takes its hint away", async ({
+    room,
+  }) => {
+    const errors: string[] = [];
+    room.on("pageerror", (error) => errors.push(error.message));
+
+    await room.getByRole("button", { name: "Rectangle tool" }).click();
+    await expect(
+      room.getByText("Add a rectangle", { exact: true }),
+    ).toBeVisible();
+    await room.mouse.click(300, 700);
+
+    await expect(
+      room.getByText("Add a rectangle", { exact: true }),
+    ).toHaveCount(0);
+    await expect(room.getByText(ROOM_NAME, { exact: true })).toBeVisible();
+    expect(errors).toEqual([]);
+  });
+
   test("docks at the top centre for a tool", async ({ room }) => {
     await room.mouse.click(300, 700);
     await room.keyboard.press("p");
