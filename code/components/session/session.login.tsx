@@ -58,7 +58,7 @@ export const SessionLogin = ({
         bold
           ? ({
               "--demo-w":
-                "min(100%, max(20rem, calc((100dvh - 35.5rem) * 16 / 9)))",
+                "min(100%, max(20rem, calc((100dvh - 35rem) * 16 / 9)))",
             } as React.CSSProperties)
           : undefined
       }
@@ -86,7 +86,7 @@ export const SessionLogin = ({
             )}
           </h1>
           {showIntro && (
-            <p className="text-[clamp(0.8125rem,3.3cqw,0.9375rem)] text-neutral-700 leading-relaxed text-pretty">
+            <p className="mb-[16px] text-[clamp(0.8125rem,3.3cqw,0.9375rem)] text-neutral-700 leading-relaxed text-pretty">
               Weave.js is an open-source framework for building collaborative,
               real-time visual canvases on the web.
             </p>
@@ -129,7 +129,7 @@ export const SessionLogin = ({
           </div>
         )}
         {bold && !destination && (
-          <p className="text-[clamp(0.75rem,3cqw,0.875rem)] text-[#757575]">
+          <p className="text-[clamp(0.8125rem,3.3cqw,0.9375rem)] text-neutral-700 leading-relaxed text-pretty">
             Sign in and your first room is a few seconds away.
           </p>
         )}
@@ -183,7 +183,7 @@ export const SessionLogin = ({
       {bold && showIntro && (
         <nav
           aria-label="Legal"
-          className="hero-rule mt-[16px] flex w-[calc(var(--demo-w)*0.6)] min-w-[17rem] flex-wrap items-center justify-center gap-x-3 gap-y-1 whitespace-nowrap pt-[40px] font-inter text-xs font-light text-neutral-500"
+          className="hero-rule mt-[16px] flex w-[calc(var(--demo-w)*0.6)] min-w-[17rem] flex-wrap items-center justify-center gap-x-3 gap-y-1 whitespace-nowrap pt-[16px] font-inter text-xs font-light text-neutral-500"
         >
           {LEGAL_PAGES.map((page, i) => (
             <React.Fragment key={page.to}>
