@@ -77,3 +77,41 @@
     0 6px 14px -8px rgb(0 0 0 / 0.14);
   clip-path: inset(-3rem -3rem 0 -3rem);
 }
+
+/*
+ * The line above the legal links, the same as the one the demo is cut at: as
+ * wide as the frame (112% of the demo, --demo-w), faded at its ends, with the
+ * plane receding below it.
+ */
+.hero-rule {
+  position: relative;
+  isolation: isolate;
+}
+
+.hero-rule::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  top: 0;
+  left: 50%;
+  width: calc(100% / 0.6 * 1.12);
+  transform: translateX(-50%);
+  height: 2.5rem;
+  border-top: 1px solid rgb(0 0 0 / 0.24);
+  background: linear-gradient(to bottom, rgb(0 0 0 / 0.06), rgb(0 0 0 / 0));
+  -webkit-mask-image: linear-gradient(
+    to right,
+    transparent,
+    #000 12%,
+    #000 88%,
+    transparent
+  );
+  mask-image: linear-gradient(
+    to right,
+    transparent,
+    #000 12%,
+    #000 88%,
+    transparent
+  );
+  pointer-events: none;
+}

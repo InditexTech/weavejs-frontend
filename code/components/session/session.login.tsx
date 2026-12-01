@@ -183,7 +183,7 @@ export const SessionLogin = ({
       {bold && showIntro && (
         <nav
           aria-label="Legal"
-          className="mt-[16px] flex w-[calc(var(--demo-w)*0.6)] min-w-[17rem] flex-wrap items-center justify-center gap-x-3 gap-y-1 whitespace-nowrap border-t-[0.5px] border-[#c9c9c9] pt-[16px] font-inter text-xs font-light text-neutral-500"
+          className="hero-rule mt-[16px] flex w-[calc(var(--demo-w)*0.6)] min-w-[17rem] flex-wrap items-center justify-center gap-x-3 gap-y-1 whitespace-nowrap pt-[16px] font-inter text-xs font-light text-neutral-500"
         >
           {LEGAL_PAGES.map((page, i) => (
             <React.Fragment key={page.to}>
