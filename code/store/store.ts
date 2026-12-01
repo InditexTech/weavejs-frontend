@@ -47,8 +47,6 @@ export type TransformingOperation =
 
 type FinishUploadCallback = (imageURL: string) => void;
 
-export type ViewType = "fixed" | "floating";
-
 type DrawerKeyKeys = keyof typeof DRAWER_ELEMENTS;
 export type DrawerKey = (typeof DRAWER_ELEMENTS)[DrawerKeyKeys];
 
@@ -58,9 +56,8 @@ export type SidebarActive = (typeof SIDEBAR_ELEMENTS)[SidebarActiveKeys] | null;
 interface CollaborationRoomState {
   afterLoadFit: boolean;
   signingIn: boolean;
-  viewType: ViewType;
-  showLeftSidebarFloating: boolean;
-  showRightSidebarFloating: boolean;
+  showLeftSidebar: boolean;
+  showRightSidebar: boolean;
   grid: {
     enabled: boolean;
     type: WeaveStageGridType;
@@ -347,9 +344,8 @@ interface CollaborationRoomState {
   setFramesExporting: (newExporting: boolean) => void;
   setFramesPages: (newPages: { title: string; nodes: string[] }[]) => void;
   setFramesCount: (newCount: number | null) => void;
-  setViewType: (newView: ViewType) => void;
-  setShowLeftSidebarFloating: (newShowLeftSidebarFloating: boolean) => void;
-  setShowRightSidebarFloating: (newShowRightSidebarFloating: boolean) => void;
+  setShowLeftSidebar: (newShowLeftSidebar: boolean) => void;
+  setShowRightSidebar: (newShowRightSidebar: boolean) => void;
   setReferenceAreaSize: (newSize: string) => void;
   setPagesListVisible: (newVisible: boolean) => void;
   setPagesGridVisible: (newVisible: boolean) => void;
@@ -434,9 +430,8 @@ export const useCollaborationRoom = create<CollaborationRoomState>()((set) => {
   return {
     afterLoadFit: false,
     signingIn: false,
-    viewType: "floating",
-    showLeftSidebarFloating: false,
-    showRightSidebarFloating: false,
+    showLeftSidebar: false,
+    showRightSidebar: false,
     grid: {
       enabled: false,
       type: WEAVE_GRID_TYPES.DOTS,
@@ -1039,20 +1034,15 @@ export const useCollaborationRoom = create<CollaborationRoomState>()((set) => {
           pages: newPages,
         },
       })),
-    setViewType: (newView) =>
+    setShowLeftSidebar: (newShowSidebar) =>
       set((state) => ({
         ...state,
-        viewType: newView,
+        showLeftSidebar: newShowSidebar,
       })),
-    setShowLeftSidebarFloating: (newShowSidebarFloating) =>
+    setShowRightSidebar: (newShowSidebar) =>
       set((state) => ({
         ...state,
-        showLeftSidebarFloating: newShowSidebarFloating,
-      })),
-    setShowRightSidebarFloating: (newShowSidebarFloating) =>
-      set((state) => ({
-        ...state,
-        showRightSidebarFloating: newShowSidebarFloating,
+        showRightSidebar: newShowSidebar,
       })),
     setReferenceAreaSize: (newSize) =>
       set((state) => ({

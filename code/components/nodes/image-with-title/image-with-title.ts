@@ -74,8 +74,7 @@ export class ImageWithTitleNode extends WeaveNode {
       }
 
       const imageInstance = group.findOne(`#${id}-img`) as
-        | Konva.Group
-        | undefined;
+        Konva.Group | undefined;
 
       if (!imageInstance) {
         return;
@@ -202,8 +201,7 @@ export class ImageWithTitleNode extends WeaveNode {
     group.on("transformstart", () => {
       const id = group.getAttrs().id ?? "";
       const titleInstance = group.findOne(`#${id}-title`) as
-        | Konva.Text
-        | undefined;
+        Konva.Text | undefined;
       if (titleInstance) {
         titleInstance.setAttrs({
           visible: false,
@@ -219,8 +217,7 @@ export class ImageWithTitleNode extends WeaveNode {
 
       if (imageHandler) {
         const imageInstance = group.findOne(`#${id}-img`) as
-          | Konva.Group
-          | undefined;
+          Konva.Group | undefined;
         if (imageInstance) {
           const actualProps = group.getAttrs();
 
@@ -254,8 +251,7 @@ export class ImageWithTitleNode extends WeaveNode {
       }
 
       const titleInstance = group.findOne(`#${id}-title`) as
-        | Konva.Text
-        | undefined;
+        Konva.Text | undefined;
 
       if (titleInstance) {
         titleInstance.setAttrs({
@@ -266,12 +262,10 @@ export class ImageWithTitleNode extends WeaveNode {
 
     const onZoomChangeHandler = () => {
       const imageInstance = group.findOne(`#${id}-img`) as
-        | Konva.Group
-        | undefined;
+        Konva.Group | undefined;
 
       const titleInstance = group.findOne(`#${id}-title`) as
-        | Konva.Text
-        | undefined;
+        Konva.Text | undefined;
 
       if (imageInstance && titleInstance) {
         const imageAttrs = imageInstance.getAttrs();
@@ -301,8 +295,7 @@ export class ImageWithTitleNode extends WeaveNode {
       const id = group.getAttrs().id ?? "";
 
       const titleInstance = group.findOne(`#${id}-title`) as
-        | Konva.Text
-        | undefined;
+        Konva.Text | undefined;
 
       if (titleInstance && titleInstance.getAttrs().isEditing) {
         const textPosition = titleInstance.absolutePosition();
@@ -350,8 +343,7 @@ export class ImageWithTitleNode extends WeaveNode {
     const group = nodeInstance as Konva.Group;
 
     const titleText = group.findOne(`#${nextProps.id}-title`) as
-      | Konva.Text
-      | undefined;
+      Konva.Text | undefined;
     if (titleText) {
       const stage = this.instance.getStage();
       const scale = stage.scaleX();
@@ -384,8 +376,7 @@ export class ImageWithTitleNode extends WeaveNode {
     const imageHandler = this.instance.getNodeHandler<WeaveImageNode>("image");
     if (imageHandler) {
       const imageInstance = group.findOne(`#${nextProps.id}-img`) as
-        | Konva.Group
-        | undefined;
+        Konva.Group | undefined;
       if (imageInstance) {
         imageHandler.onUpdate(imageInstance as WeaveElementInstance, {
           ...imageInstance.getAttrs(),

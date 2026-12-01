@@ -40,8 +40,8 @@ test("a rectangle has no start and end of a line to style", async ({
   await room.mouse.click(985, 625);
   // the bar of the selection is there once the square is selected
   await expect(contextBar(room)).toBeVisible();
-  await byIcon(room, "panel-left-close").click();
 
+  // the inspector opens by itself with the selection
   await expect(room.getByText("Fill color (#RGBA)")).toBeVisible();
   await expect(room.getByText("Start point style")).toHaveCount(0);
   await expect(room.getByText("End point style")).toHaveCount(0);
@@ -59,23 +59,51 @@ test("P picks the polygon tool", async ({ room }) => {
   expect(errors).toEqual([]);
 });
 
-test("the tool bar sits against the left sidebar in the fixed layout", async ({
+test("the tool bar sits against the left sidebar, which takes its own space", async ({
   room,
 }) => {
-  await byIcon(room, "minimize-2").click();
-  const box = await selectTool(room).boundingBox();
+  await byIcon(room, "list-tree").click();
+  const bar = await selectTool(room).boundingBox();
 
   // the sidebar is 360px wide, and the bar 8px from it
-  expect(box).not.toBeNull();
-  expect(box!.x).toBeGreaterThan(360);
-  expect(box!.x).toBeLessThan(420);
+  expect(bar).not.toBeNull();
+  expect(bar!.x).toBeGreaterThan(360);
+  expect(bar!.x).toBeLessThan(420);
+  // the canvas starts where the sidebar ends
+  expect((await box(room.locator("#weave"))).x).toBe(360);
+});
+
+test("the inspector opens with a selection and closes without it", async ({
+  room,
+}) => {
+  const canvasWidth = async () => (await box(room.locator("#weave"))).width;
+  expect(await canvasWidth()).toBe(1600);
+
+  await room.mouse.click(985, 625);
+  await expect(room.getByText("Fill color (#RGBA)")).toBeVisible();
+  await expect.poll(canvasWidth).toBe(1600 - 420);
+
+  await room.mouse.click(300, 800);
+  await expect.poll(canvasWidth).toBe(1600);
+});
+
+test("the inspector stays closed when the user closes it with the selection", async ({
+  room,
+}) => {
+  await room.mouse.click(985, 625);
+  await expect(room.getByText("Fill color (#RGBA)")).toBeVisible();
+  await byIcon(room, "panel-left-open").click();
+  await expect(room.getByText("Fill color (#RGBA)")).toBeHidden();
+  await expect
+    .poll(async () => (await box(room.locator("#weave"))).width)
+    .toBe(1600);
 });
 
 const footer = (page: Page) => page.locator("section.absolute.bottom-0");
 
 test("the footer groups its controls into menus", async ({ room }) => {
-  // the view, three of the zoom, two of the pages and the layout
-  await expect(footer(room).locator("button")).toHaveCount(7);
+  // the view, three of the zoom and two of the pages
+  await expect(footer(room).locator("button")).toHaveCount(6);
   // while the connection is fine, nothing says so
   await expect(room.getByText("connected", { exact: true })).toHaveCount(0);
 });
@@ -90,12 +118,14 @@ test("a page the server has no data for opens from the strip, and the canvas is 
   await room.getByRole("button", { name: "Pages", exact: true }).click();
   await room.getByRole("menuitemcheckbox", { name: "Pages strip" }).click();
   await room.keyboard.press("Escape");
-  // the second card of the strip, at 1600x900
+  // the second card of the strip, at 1600x900, once it is there
+  const card = room.locator("div.text-center", { hasText: "2. Layouts" });
+  await expect(card).toBeVisible();
   await room.mouse.click(806, 700);
 
   await expect(room.getByText("Fetching page data")).toHaveCount(0);
   // the strip closes: the page was chosen
-  await expect(room.getByText("2. Layouts")).toBeHidden();
+  await expect(card).toBeHidden();
   expect(errors).toEqual([]);
 });
 
@@ -246,9 +276,9 @@ test.describe("with the AI prompt at the bottom", () => {
       const field = await box(
         room.getByPlaceholder("What do you want to create..."),
       );
-      // the left panel ends at 422, the right one starts 428 from the edge
-      expect(field.x).toBeGreaterThanOrEqual(430);
-      expect(field.x + field.width).toBeLessThanOrEqual(1280 - 428);
+      // the left panel ends at 360, the right one starts 420 from the edge
+      expect(field.x).toBeGreaterThanOrEqual(360);
+      expect(field.x + field.width).toBeLessThanOrEqual(1280 - 420);
     });
   });
 
@@ -282,31 +312,37 @@ test.describe("with the AI prompt at the bottom", () => {
   });
 });
 
-test("the pen bar keeps between the two floating panels", async ({ room }) => {
+test("the pen bar keeps between the two panels", async ({ room }) => {
   await room.getByRole("button", { name: "Toggle right sidebar" }).click();
   await byIcon(room, "list-tree").click();
   await pickBrush(room);
 
   const bar = (await penBar(room).boundingBox())!;
   const width = room.viewportSize()!.width;
-  // the left panel ends at 422, the right one starts 428 from the edge
-  expect(bar.x).toBeGreaterThanOrEqual(430);
-  expect(bar.x + bar.width).toBeLessThanOrEqual(width - 428);
+  // the left panel ends at 360, the right one starts 420 from the edge
+  expect(bar.x).toBeGreaterThanOrEqual(360);
+  expect(bar.x + bar.width).toBeLessThanOrEqual(width - 420);
 });
 
 test.describe("the context bar", () => {
   test("stands above the selection, centred on it and clear of its handle", async ({
     room,
   }) => {
-    // the blue square of the page: 102px at the fit of 1600x900, from (934, 574)
+    // the blue square of the page: 102px at the fit of 1600x900, from (934, 574);
+    // the inspector opens with it and the canvas keeps its centre: 210px to the left
     await room.mouse.click(985, 625);
     const bar = contextBar(room);
     await expect(bar).toBeVisible();
     await expect(bar).toHaveAttribute("data-placement", "above");
 
+    await expect
+      .poll(async () => {
+        const placed = await box(bar);
+        return Math.abs(placed.x + placed.width / 2 - (985 - 210));
+      })
+      .toBeLessThanOrEqual(2);
     const placed = await box(bar);
     expect(placed.y + placed.height).toBeLessThanOrEqual(574 - 40);
-    expect(Math.abs(placed.x + placed.width / 2 - 985)).toBeLessThanOrEqual(2);
   });
 
   test("shows the formatting of a text under the actions, not over them", async ({

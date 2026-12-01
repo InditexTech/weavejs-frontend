@@ -14,7 +14,7 @@ type CommentAnswersProps = {
   finish: (
     node: WeaveElementInstance,
     content: string,
-    action: WeaveCommentNodeViewAction
+    action: WeaveCommentNodeViewAction,
   ) => void;
 };
 

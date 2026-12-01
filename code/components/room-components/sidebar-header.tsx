@@ -17,9 +17,8 @@ export const SidebarHeader = ({
   children,
   actions,
 }: Readonly<SidebarHeaderProps>) => {
-  const viewType = useCollaborationRoom((state) => state.viewType);
-  const setShowRightSidebarFloating = useCollaborationRoom(
-    (state) => state.setShowRightSidebarFloating,
+  const setShowRightSidebar = useCollaborationRoom(
+    (state) => state.setShowRightSidebar,
   );
 
   return (
@@ -30,14 +29,14 @@ export const SidebarHeader = ({
       {actions && (
         <div className="flex justify-end items-center gap-3">
           {actions}
-          {viewType === "floating" && (
+          {
             <>
               <Divider className="h-[20px]" />
               <ToolbarButton
                 icon={<X strokeWidth={1} />}
                 ariaLabel="Close panel"
                 onClick={() => {
-                  setShowRightSidebarFloating(false);
+                  setShowRightSidebar(false);
                 }}
                 size="small"
                 variant="squared"
@@ -46,7 +45,7 @@ export const SidebarHeader = ({
                 tooltipAlign="start"
               />
             </>
-          )}
+          }
         </div>
       )}
     </div>

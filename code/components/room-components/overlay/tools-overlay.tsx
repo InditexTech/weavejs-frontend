@@ -18,18 +18,16 @@ import { useOnPasteExternalText } from "../hooks/use-on-paste-external-text";
 export function ToolsOverlay() {
   const instance = useWeave((state) => state.instance);
 
-  const viewType = useCollaborationRoom((state) => state.viewType);
-  const showLeftSidebarFloating = useCollaborationRoom(
-    (state) => state.showLeftSidebarFloating,
+  const showLeftSidebar = useCollaborationRoom(
+    (state) => state.showLeftSidebar,
   );
-  const showRightSidebarFloating = useCollaborationRoom(
-    (state) => state.showRightSidebarFloating,
+  const showRightSidebar = useCollaborationRoom(
+    (state) => state.showRightSidebar,
   );
   const promptHeight = useIAChat((state) => state.promptHeight);
   const insets = penBarInsets({
-    viewType,
-    leftSidebarOpen: showLeftSidebarFloating,
-    rightSidebarOpen: showRightSidebarFloating,
+    leftSidebarOpen: showLeftSidebar,
+    rightSidebarOpen: showRightSidebar,
     promptHeight,
   });
 

@@ -3,16 +3,12 @@
 // SPDX-License-Identifier: Apache-2.0
 
 import React from "react";
-import { useCollaborationRoom } from "@/store/store";
-import { useBreakpoint } from "../room-components/overlay/hooks/use-breakpoint";
 import { AIToolbar } from "../room-components/toolbars/ai.toolbar";
 import { ZoomToolbar } from "../room-components/toolbars/zoom.toolbar";
 import { PagesToolbar } from "../room-components/toolbars/pages.toolbar";
-import { UIToolbar } from "../room-components/toolbars/ui.toolbar";
 import { useWeave } from "@inditextech/weave-react";
 import { WEAVE_STORE_CONNECTION_STATUS } from "@inditextech/weave-types";
 import { useIAChat } from "@/store/ia-chat";
-import { cn } from "@/lib/utils";
 import { PagesGridView } from "../room-components/pages-library/pages.grid.view";
 import { PagesListView } from "../room-components/pages-library/pages.list.view";
 import { ViewToolbar } from "../room-components/toolbars/view.toolbar";
@@ -25,10 +21,7 @@ export const RoomFooter = () => {
   const isRoomSwitching = useWeave((state) => state.room.switching);
   const weaveConnectionStatus = useWeave((state) => state.connection.status);
 
-  const viewType = useCollaborationRoom((state) => state.viewType);
   const aiEnabled = useIAChat((state) => state.enabled);
-
-  const breakpoint = useBreakpoint();
 
   return (
     <>
@@ -39,15 +32,7 @@ export const RoomFooter = () => {
             <PagesListView key="pagesList" />
           </>
         )}
-      <section
-        className={cn(
-          "absolute bottom-0 left-0 right-0 w-full h-[40px] border-t-[0.5px] border-[#c9c9c9] flex gap-5 justify-between items-center px-[24px]",
-          {
-            ["px-[16px]"]: viewType === "floating",
-            ["px-[24px]"]: viewType === "fixed",
-          },
-        )}
-      >
+      <section className="absolute bottom-0 left-0 right-0 w-full h-[40px] border-t-[0.5px] border-[#c9c9c9] flex gap-5 justify-between items-center px-[16px]">
         {/* Each group brings its own divider; the first one has nothing before it. */}
         <div className="flex justify-start items-center gap-3 [&>div:first-child:empty]:hidden">
           <ViewToolbar />
@@ -60,7 +45,6 @@ export const RoomFooter = () => {
           <GroupsContextToolbar />
           <ZoomToolbar />
           <PagesToolbar />
-          {["2xl"].includes(breakpoint) && <UIToolbar />}
         </div>
       </section>
     </>

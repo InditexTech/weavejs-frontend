@@ -104,12 +104,11 @@ const ChatBotPrompt = () => {
   const threadId = useIAChat((state) => state.threadId);
   const hidden = useIAChat((state) => state.hidden);
   const setPromptHeight = useIAChat((state) => state.setPromptHeight);
-  const viewType = useCollaborationRoom((state) => state.viewType);
   const leftSidebarOpen = useCollaborationRoom(
-    (state) => state.showLeftSidebarFloating,
+    (state) => state.showLeftSidebar,
   );
   const rightSidebarOpen = useCollaborationRoom(
-    (state) => state.showRightSidebarFloating,
+    (state) => state.showRightSidebar,
   );
   const imageModel = useIAChat((state) => state.imageOptions.model);
   const imagesSamples = useIAChat((state) => state.imageOptions.samples);
@@ -136,8 +135,8 @@ const ChatBotPrompt = () => {
   const setSidebarActive = useCollaborationRoom(
     (state) => state.setSidebarActive,
   );
-  const setShowRightSidebarFloating = useCollaborationRoom(
-    (state) => state.setShowRightSidebarFloating,
+  const setShowRightSidebar = useCollaborationRoom(
+    (state) => state.setShowRightSidebar,
   );
 
   const AI_AVAILABLE = import.meta.env.VITE_AI_AVAILABLE === "true";
@@ -190,7 +189,7 @@ const ChatBotPrompt = () => {
       });
       setAiView("chat");
       setSidebarActive(SIDEBAR_ELEMENTS.aiChat);
-      setShowRightSidebarFloating(true);
+      setShowRightSidebar(true);
     },
     [
       room,
@@ -206,7 +205,7 @@ const ChatBotPrompt = () => {
       sendMessage,
       setAiView,
       setSidebarActive,
-      setShowRightSidebarFloating,
+      setShowRightSidebar,
       scrollToBottom,
     ],
   );
@@ -230,7 +229,6 @@ const ChatBotPrompt = () => {
 
   // It stands between the sidebars that are open, not under them.
   const insets = sidebarInsets({
-    viewType,
     leftSidebarOpen,
     rightSidebarOpen,
   });

@@ -28,8 +28,7 @@ type ToggleIconButtonSwitchProps = ToggleIconButtonCommonProps & {
 };
 
 type ToggleIconButtonProps =
-  | ToggleIconButtonToggleProps
-  | ToggleIconButtonSwitchProps;
+  ToggleIconButtonToggleProps | ToggleIconButtonSwitchProps;
 
 export const ToggleIconButton = (props: Readonly<ToggleIconButtonProps>) => {
   const { kind, className, onClick, pressed, disabled, icon, pressedIcon } =

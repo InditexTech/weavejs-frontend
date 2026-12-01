@@ -50,7 +50,7 @@ import {
 } from "@inditextech/weave-sdk";
 import { SIDEBAR_ELEMENTS } from "@/lib/constants";
 import { ScrollArea } from "@/components/ui/scroll-area";
-import { cn, stringToColor } from "@/lib/utils";
+import { stringToColor } from "@/lib/utils";
 import { OPERATIONS_MAP } from "@/components/utils/weave/constants";
 import { ToolbarButton } from "../toolbar/toolbar-button";
 import { useGetSession } from "../hooks/use-get-session";
@@ -282,9 +282,8 @@ export const ElementsTree = () => {
     (state) => state.setSidebarActive,
   );
 
-  const viewType = useCollaborationRoom((state) => state.viewType);
-  const setShowLeftSidebarFloating = useCollaborationRoom(
-    (state) => state.setShowLeftSidebarFloating,
+  const setShowLeftSidebar = useCollaborationRoom(
+    (state) => state.setShowLeftSidebar,
   );
 
   const [elementsTree, setElementsTree] = React.useState<WeaveStateElement[]>(
@@ -401,21 +400,16 @@ export const ElementsTree = () => {
   }
 
   return (
-    <div
-      className={cn("w-full", {
-        ["h-[calc(100%-57px-81px)]"]: viewType === "fixed",
-        ["h-[calc(100%)]"]: viewType === "floating",
-      })}
-    >
+    <div className="w-full h-full">
       <div className="flex px-[28px] py-[16px] gap-2 rounded-none font-inter font-light text-base justify-between items-center border-t-[0.5px] border-b-[0.5px] border-[#c9c9c9]">
         <div>Elements</div>
-        {viewType === "floating" && (
+        {
           <div>
             <ToolbarButton
               icon={<X strokeWidth={1} />}
               ariaLabel="Close elements"
               onClick={() => {
-                setShowLeftSidebarFloating(false);
+                setShowLeftSidebar(false);
               }}
               size="small"
               variant="squared"
@@ -424,7 +418,7 @@ export const ElementsTree = () => {
               tooltipAlign="start"
             />
           </div>
-        )}
+        }
       </div>
       <ScrollArea className="w-full h-[calc(100%-57px-33px)]">
         <div className="flex flex-col gap-2 w-full h-full">

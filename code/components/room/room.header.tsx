@@ -96,9 +96,8 @@ export function RoomHeader() {
     (state) => state.setRoomsDeleteVisible,
   );
 
-  const viewType = useCollaborationRoom((state) => state.viewType);
-  const showLeftSidebarFloating = useCollaborationRoom(
-    (state) => state.showLeftSidebarFloating,
+  const showLeftSidebar = useCollaborationRoom(
+    (state) => state.showLeftSidebar,
   );
 
   const diagnosticsVisible = useCollaborationRoom(
@@ -176,18 +175,13 @@ export function RoomHeader() {
         className={cn("w-auto z-2 flex gap-1 justify-start items-center", {
           ["pointer-events-none"]: selectionActive,
           ["pointer-events-auto"]: !selectionActive,
-          ["absolute top-0 left-0 right-0 bg-white border-b-[0.5px] border-[#c9c9c9]"]:
-            viewType === "floating",
-          ["h-[57px] border-b-[0.5px] border-[#c9c9c9]"]: viewType === "fixed",
+          "absolute top-0 left-0 right-0 bg-white border-b-[0.5px] border-[#c9c9c9]": true,
         })}
       >
         <div
           className={cn(
             "w-full bg-white flex justify-between items-center gap-0 py-0",
-            {
-              ["px-[16px]"]: viewType === "floating",
-              ["px-[24px]"]: viewType === "fixed",
-            },
+            "px-[16px]",
           )}
         >
           <div className="w-full flex justify-start items-center gap-3">
@@ -415,7 +409,7 @@ export function RoomHeader() {
             {/* <Badge variant="outline" className="cursor-pointer ml-1 text-base">
               {room}
             </Badge> */}
-            {viewType === "floating" && (
+            {
               <>
                 <div className="flex justify-start w-auto max-w-[400px] items-center gap-2 whitespace-nowrap font-inter text-lg overflow-hidden text-ellipsis">
                   <Badge variant="secondary" className="text-sm font-mono">
@@ -494,24 +488,21 @@ export function RoomHeader() {
                   </>
                 )}
               </>
+            }
+            {!showLeftSidebar && isRoomReady && !isRoomSwitching && (
+              <>
+                <LeftSidebarToolbar />
+              </>
             )}
-            {viewType === "floating" &&
-              !showLeftSidebarFloating &&
-              isRoomReady &&
-              !isRoomSwitching && (
-                <>
-                  <LeftSidebarToolbar />
-                </>
-              )}
           </div>
-          {viewType === "floating" && (
+          {
             <div className="w-full flex justify-end items-center gap-3 [&>div:first-child:empty]:hidden">
               <RoomActions />
               <Divider className="h-[20px]" />
               <RoomUser />
               <RightSidebarToolbar />
             </div>
-          )}
+          }
         </div>
       </div>
     </>

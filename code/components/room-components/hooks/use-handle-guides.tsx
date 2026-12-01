@@ -17,9 +17,8 @@ import { SIDEBAR_ELEMENTS } from "@/lib/constants";
 export const useHandleGuides = () => {
   const instance = useWeave((state) => state.instance);
 
-  const viewType = useCollaborationRoom((state) => state.viewType);
-  const setShowRightSidebarFloating = useCollaborationRoom(
-    (state) => state.setShowRightSidebarFloating,
+  const setShowRightSidebar = useCollaborationRoom(
+    (state) => state.setShowRightSidebar,
   );
   const setSidebarActive = useCollaborationRoom(
     (state) => state.setSidebarActive,
@@ -27,12 +26,10 @@ export const useHandleGuides = () => {
 
   const sidebarToggle = React.useCallback(
     (element: SidebarActive) => {
-      if (viewType === "floating") {
-        setShowRightSidebarFloating(true);
-      }
+      setShowRightSidebar(true);
       setSidebarActive(element);
     },
-    [setSidebarActive, viewType, setShowRightSidebarFloating],
+    [setSidebarActive, setShowRightSidebar],
   );
 
   const copyGuides = React.useCallback(

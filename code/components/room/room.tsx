@@ -33,7 +33,6 @@ import { NODES } from "../utils/weave/nodes";
 import { PLUGINS } from "../utils/weave/plugins";
 import { ACTIONS } from "../utils/weave/actions";
 import { FONTS } from "../utils/weave/fonts";
-import { useBreakpoint } from "../room-components/overlay/hooks/use-breakpoint";
 import { useManageRoomPages } from "../room-components/hooks/use-manage-room-pages";
 import { useChangePage } from "../room-components/hooks/use-change-page";
 import { useUpdatePageThumbnail } from "../room-components/hooks/use-update-page-thumbnail";
@@ -88,7 +87,6 @@ const RoomInternal = React.memo(() => {
   const setReferenceMeasurePixels = useCollaborationRoom(
     (state) => state.setReferenceMeasurePixels,
   );
-  const setViewType = useCollaborationRoom((state) => state.setViewType);
   const setPagesListVisible = useCollaborationRoom(
     (state) => state.setPagesListVisible,
   );
@@ -98,8 +96,8 @@ const RoomInternal = React.memo(() => {
   const setPresentationVisible = useCollaborationRoom(
     (state) => state.setPresentationVisible,
   );
-  const setShowRightSidebarFloating = useCollaborationRoom(
-    (state) => state.setShowRightSidebarFloating,
+  const setShowRightSidebar = useCollaborationRoom(
+    (state) => state.setShowRightSidebar,
   );
   const roomImageFallback = useCollaborationRoom(
     (state) => state.roomImageFallback,
@@ -145,12 +143,12 @@ const RoomInternal = React.memo(() => {
     setPagesListVisible(false);
     setPagesGridVisible(false);
     setPresentationVisible(false);
-    setShowRightSidebarFloating(false);
+    setShowRightSidebar(false);
   }, [
     setPagesListVisible,
     setPagesGridVisible,
     setPresentationVisible,
-    setShowRightSidebarFloating,
+    setShowRightSidebar,
   ]);
 
   const getUser = React.useCallback(() => {
@@ -231,22 +229,12 @@ const RoomInternal = React.memo(() => {
     };
   }, [upscaleConfiguration]);
 
-  const breakpoint = useBreakpoint();
-
   const queryClient = useQueryClient();
 
   React.useEffect(() => {
     const queryKey = ["roomData"];
     queryClient.invalidateQueries({ queryKey });
   }, [queryClient]);
-
-  React.useEffect(() => {
-    if (["2xl"].includes(breakpoint)) {
-      setViewType("floating");
-    } else {
-      setViewType("floating");
-    }
-  }, [breakpoint, setViewType]);
 
   React.useEffect(() => {
     if (room) {

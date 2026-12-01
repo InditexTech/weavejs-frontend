@@ -10,7 +10,6 @@ import {
   WeaveUsersPointersPlugin,
 } from "@inditextech/weave-sdk";
 import React from "react";
-import { useBreakpoint } from "../overlay/hooks/use-breakpoint";
 import { useIAChat } from "@/store/ia-chat";
 import { EXPORT_AREA_REFERENCE_PLUGIN_KEY } from "@/components/plugins/export-area-reference/constants";
 
@@ -19,7 +18,6 @@ export const useLoadRoomUserConfig = () => {
   const status = useWeave((state) => state.status);
 
   const roomInfo = useCollaborationRoom((state) => state.roomInfo.data);
-  const setViewType = useCollaborationRoom((state) => state.setViewType);
   const setGridEnabled = useCollaborationRoom((state) => state.setGridEnabled);
   const setGridType = useCollaborationRoom((state) => state.setGridType);
   const setBackgroundColor = useCollaborationRoom(
@@ -40,8 +38,6 @@ export const useLoadRoomUserConfig = () => {
 
   const setAiChatHidden = useIAChat((state) => state.setHidden);
 
-  const breakpoint = useBreakpoint();
-
   React.useEffect(() => {
     if (!instance) {
       return;
@@ -56,14 +52,6 @@ export const useLoadRoomUserConfig = () => {
     }
 
     const sessionConfig = getSessionConfig(roomInfo.room.roomId);
-
-    // Set view type
-
-    if (["2xl"].includes(breakpoint)) {
-      setViewType(sessionConfig.viewType);
-    } else {
-      setViewType("floating");
-    }
 
     // Set AI prompt visibility
     setAiChatHidden(sessionConfig.ai.prompt.hidden);
@@ -121,11 +109,9 @@ export const useLoadRoomUserConfig = () => {
 
     setBackgroundColor(sessionConfig.backgroundColor);
   }, [
-    breakpoint,
     instance,
     status,
     roomInfo,
-    setViewType,
     setAiChatHidden,
     setUIUsersPointersVisible,
     setUICommentsVisible,

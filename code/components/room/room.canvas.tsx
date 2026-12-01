@@ -37,7 +37,15 @@ export const RoomCanvas = React.memo(() => {
   const actualPageElement = useCollaborationRoom(
     (state) => state.pages.actualPageElement,
   );
-  const viewType = useCollaborationRoom((state) => state.viewType);
+  const showLeftSidebar = useCollaborationRoom(
+    (state) => state.showLeftSidebar,
+  );
+  const showRightSidebar = useCollaborationRoom(
+    (state) => state.showRightSidebar,
+  );
+  const imageCroppingEnabled = useCollaborationRoom(
+    (state) => state.images.cropping.enabled,
+  );
   const showMinimap = useCollaborationRoom((state) => state.ui.minimap);
   const backgroundColor = useCollaborationRoom(
     (state) => state.backgroundColor,
@@ -74,12 +82,14 @@ export const RoomCanvas = React.memo(() => {
   return (
     <section
       className={cn(
-        "fixed top-0 bottom-0 h-[calc(100%-var(--room-footer-h))] flex z-0 overflow-hidden relative",
+        "absolute top-[var(--room-toolbar-h)] bottom-[var(--room-footer-h)] flex z-0 overflow-hidden",
         {
-          ["left-[var(--room-left-w)] right-[var(--room-right-w)] w-[calc(100%-var(--room-left-w)-var(--room-right-w))] max-w-[calc(100%-var(--room-left-w)-var(--room-right-w))]"]:
-            !viewType || viewType === "fixed",
-          ["!left-[0px] !top-[var(--room-toolbar-h)] right-0 w-[calc(100%)] h-[calc(100%-var(--room-toolbar-h)-var(--room-footer-h))]"]:
-            viewType === "floating",
+          ["left-[var(--room-left-w)]"]:
+            showLeftSidebar && !imageCroppingEnabled,
+          ["left-0"]: !showLeftSidebar || imageCroppingEnabled,
+          ["right-[var(--room-right-w)]"]:
+            showRightSidebar && !imageCroppingEnabled,
+          ["right-0"]: !showRightSidebar || imageCroppingEnabled,
         },
       )}
     >

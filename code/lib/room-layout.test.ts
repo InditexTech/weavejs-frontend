@@ -7,7 +7,6 @@ import path from "node:path";
 import { describe, expect, it } from "vitest";
 import {
   ROOM_FLOAT_GAP,
-  ROOM_FLOAT_LEFT,
   ROOM_FOOTER_HEIGHT,
   ROOM_HEADER_HEIGHT,
   ROOM_LEFT_WIDTH,
@@ -33,13 +32,6 @@ describe("the measures of the room page", () => {
     expect(variable("room-footer-h")).toBe(ROOM_FOOTER_HEIGHT);
     expect(variable("room-toolbar-h")).toBe(ROOM_HEADER_HEIGHT);
     expect(variable("room-float-gap")).toBe(ROOM_FLOAT_GAP);
-    expect(variable("room-float-left")).toBe(ROOM_FLOAT_LEFT);
-  });
-
-  it("put the floating panels a gap under the header", () => {
-    expect(variable("room-float-top")).toBe(
-      ROOM_HEADER_HEIGHT + ROOM_FLOAT_GAP,
-    );
   });
 });
 
@@ -56,26 +48,16 @@ describe("what is stacked at the bottom centre", () => {
 describe("the sidebars that are open", () => {
   const closed = { leftSidebarOpen: false, rightSidebarOpen: false };
 
-  it("reach nothing into the canvas when they are closed", () => {
-    expect(sidebarInsets({ viewType: "floating", ...closed })).toEqual({
-      left: 0,
-      right: 0,
-    });
+  it("take nothing from the room when they are closed", () => {
+    expect(sidebarInsets(closed)).toEqual({ left: 0, right: 0 });
   });
 
-  it("reach as far as their edge and a gap, the left one after the rail", () => {
+  it("take their width from their edge", () => {
     expect(
-      sidebarInsets({
-        viewType: "floating",
-        leftSidebarOpen: true,
-        rightSidebarOpen: true,
-      }),
-    ).toEqual({ left: 430, right: 428 });
-  });
-
-  it("are always there when they are docked", () => {
-    expect(sidebarInsets({ viewType: "fixed", ...closed })).toEqual({
-      left: 360,
+      sidebarInsets({ leftSidebarOpen: true, rightSidebarOpen: true }),
+    ).toEqual({ left: 360, right: 420 });
+    expect(sidebarInsets({ ...closed, rightSidebarOpen: true })).toEqual({
+      left: 0,
       right: 420,
     });
   });

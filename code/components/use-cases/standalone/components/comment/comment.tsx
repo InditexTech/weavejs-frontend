@@ -22,7 +22,7 @@ type CommentProps = {
       finish: (
         node: WeaveElementInstance,
         content: string,
-        action: WeaveCommentNodeCreateAction
+        action: WeaveCommentNodeCreateAction,
       ) => void;
       close: () => void;
     }
@@ -31,7 +31,7 @@ type CommentProps = {
       finish: (
         node: WeaveElementInstance,
         content: string,
-        action: WeaveCommentNodeViewAction
+        action: WeaveCommentNodeViewAction,
       ) => void;
       close: () => void;
     }

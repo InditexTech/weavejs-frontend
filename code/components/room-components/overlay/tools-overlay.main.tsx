@@ -44,9 +44,11 @@ export function ToolsOverlayMain() {
   const canUndo = useWeave((state) => state.undoRedo.canUndo);
   const canRedo = useWeave((state) => state.undoRedo.canRedo);
 
-  const viewType = useCollaborationRoom((state) => state.viewType);
   const imageCroppingEnabled = useCollaborationRoom(
     (state) => state.images.cropping.enabled,
+  );
+  const showLeftSidebar = useCollaborationRoom(
+    (state) => state.showLeftSidebar,
   );
   const threadsEnabled = useCollaborationRoom(
     (state) => state.features.threads,
@@ -240,13 +242,8 @@ export function ToolsOverlayMain() {
   return (
     <div
       className={cn(
-        "absolute flex gap-2 justify-center items-center top-[81px] bottom-[48px] 2xl:left-[16px] 2xl:bottom-[56px] 2xl:right-auto border-r-[#c9c9c9] pointer-events-none",
-        {
-          ["left-[calc(var(--room-left-w)+8px)] 2xl:left-[calc(var(--room-left-w)+8px)] drop-shadow"]:
-            viewType === "fixed",
-          ["!left-[8px] bg-transparent !top-[0px] !bottom-[0px] z-1"]:
-            viewType === "floating",
-        },
+        "absolute flex gap-2 justify-center items-center top-[0px] bottom-[0px] bg-transparent border-r-[#c9c9c9] pointer-events-none z-1",
+        showLeftSidebar ? "left-[calc(var(--room-left-w)+8px)]" : "left-[8px]",
       )}
     >
       <div className="drop-shadow">

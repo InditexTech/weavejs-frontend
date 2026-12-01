@@ -44,5 +44,7 @@ export const templateParametersSchema = z.record(
   templateParameterEntrySchema,
 );
 
-export type TemplateParameterEntry = z.infer<typeof templateParameterEntrySchema>;
+export type TemplateParameterEntry = z.infer<
+  typeof templateParameterEntrySchema
+>;
 export type TemplateParameters = z.infer<typeof templateParametersSchema>;

@@ -12,18 +12,12 @@ import { Divider } from "../overlay/divider";
 export const LeftSidebarToolbar = () => {
   const weaveConnectionStatus = useWeave((state) => state.connection.status);
 
-  const viewType = useCollaborationRoom((state) => state.viewType);
-
-  const showLeftSidebarFloating = useCollaborationRoom(
-    (state) => state.showLeftSidebarFloating,
+  const showLeftSidebar = useCollaborationRoom(
+    (state) => state.showLeftSidebar,
   );
-  const setShowLeftSidebarFloating = useCollaborationRoom(
-    (state) => state.setShowLeftSidebarFloating,
+  const setShowLeftSidebar = useCollaborationRoom(
+    (state) => state.setShowLeftSidebar,
   );
-
-  if (viewType !== "floating") {
-    return null;
-  }
 
   if (weaveConnectionStatus !== WEAVE_STORE_CONNECTION_STATUS.CONNECTED) {
     return null;
@@ -31,13 +25,13 @@ export const LeftSidebarToolbar = () => {
 
   return (
     <>
-      {!showLeftSidebarFloating && (
+      {!showLeftSidebar && (
         <>
           <Divider className="h-[20px]" />
           <ToolbarButton
             icon={<ListTree strokeWidth={1} />}
             onClick={() => {
-              setShowLeftSidebarFloating(true);
+              setShowLeftSidebar(true);
             }}
             label={
               <div className="flex gap-3 justify-start items-center">

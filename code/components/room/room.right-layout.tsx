@@ -18,19 +18,15 @@ import { TemplatesLibrary } from "../room-components/templates-library/templates
 import { ChatBot } from "../room-components/ai-components/chatbot";
 import { useIAChat } from "@/store/ia-chat";
 import { useWeave } from "@inditextech/weave-react";
-import { RoomUser } from "./room.user";
-import { RoomActions } from "./room.actions";
-import { Divider } from "../room-components/overlay/divider";
 import { GuidesLibrary } from "../room-components/guides-library/guides-library";
 
 export const RoomRightSidebar = () => {
   const weaveConnectionStatus = useWeave((state) => state.connection.status);
   const isRoomSwitching = useWeave((state) => state.room.switching);
 
-  const showRightSidebarFloating = useCollaborationRoom(
-    (state) => state.showRightSidebarFloating,
+  const showRightSidebar = useCollaborationRoom(
+    (state) => state.showRightSidebar,
   );
-  const viewType = useCollaborationRoom((state) => state.viewType);
   const imageCroppingEnabled = useCollaborationRoom(
     (state) => state.images.cropping.enabled,
   );
@@ -61,44 +57,21 @@ export const RoomRightSidebar = () => {
       className={cn(
         "z-0 top-0 right-0 w-[var(--room-right-w)] flex flex-col justify-between",
         {
-          ["fixed top-0 right-0 bottom-[var(--room-footer-h)] border-l-[0.5px] border-l-[#c9c9c9]"]:
-            viewType === "fixed",
-          ["absolute top-[var(--room-float-top)] right-[var(--room-float-gap)]"]:
-            viewType === "floating",
+          ["absolute top-[var(--room-toolbar-h)] border-l-[0.5px] border-l-[#c9c9c9]"]: true,
           ["h-[65px]"]: imageCroppingEnabled,
-          ["bottom-[calc(var(--room-footer-h)+var(--room-float-gap))]"]:
-            !imageCroppingEnabled && viewType === "floating",
+          ["bottom-[var(--room-footer-h)]"]: !imageCroppingEnabled,
           ["visible pointer-events-auto"]:
-            !imageCroppingEnabled &&
-            ((viewType === "floating" && showRightSidebarFloating) ||
-              viewType === "fixed"),
+            !imageCroppingEnabled && showRightSidebar,
           ["invisible pointer-events-none"]:
-            imageCroppingEnabled ||
-            (viewType === "floating" && !showRightSidebarFloating),
+            imageCroppingEnabled || !showRightSidebar,
         },
       )}
     >
-      <div
-        className={cn("w-full h-full flex flex-col", {
-          ["drop-shadow"]: viewType === "floating",
-        })}
-      >
-        {viewType === "fixed" && (
-          <div className="w-full flex justify-end items-center gap-3 p-5 py-3 bg-white border-b-[0.5px] border-[#c9c9c9] [&>div:first-child:empty]:hidden">
-            <RoomActions />
-            <Divider className="h-[20px]" />
-            <RoomUser />
-          </div>
-        )}
+      <div className="w-full h-full flex flex-col">
         {WEAVE_STORE_CONNECTION_STATUS.CONNECTED === weaveConnectionStatus &&
           showContent &&
           !isRoomSwitching && (
-            <div
-              className={cn("w-full flex-1 min-h-0 bg-white", {
-                // ["border-t-[0.5px] border-[#c9c9c9]"]: viewType === "fixed",
-                ["border-[0.5px] border-[#c9c9c9]"]: viewType === "floating",
-              })}
-            >
+            <div className="w-full flex-1 min-h-0 bg-white">
               <AnimatePresence>
                 {WEAVE_STORE_CONNECTION_STATUS.CONNECTED ===
                   weaveConnectionStatus && (

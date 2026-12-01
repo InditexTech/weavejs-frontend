@@ -184,14 +184,14 @@ export function AddToRoomConfiguration() {
                                     ...templateParameters,
                                     [selectedNode]: {
                                       nodeId: selectedNode,
-                                     kind: "image" as const,
+                                      kind: "image" as const,
                                       properties: {
                                         image: {
                                           source: image.url,
                                           width: image.size.width,
                                           height: image.size.height,
                                         },
-                                       fit: "cover" as const,
+                                        fit: "cover" as const,
                                       },
                                     },
                                   };
@@ -251,12 +251,14 @@ export function AddToRoomConfiguration() {
               <div className="w-full flex justify-between items-center font-light text-xs">
                 <div>Image format</div>
                 <Select
-                  value={
-                    (() => {
-                      const entry = templateParameters?.[selectedNode];
-                      return (entry?.kind === "image" ? entry.properties.fit : undefined) || "cover";
-                    })()
-                  }
+                  value={(() => {
+                    const entry = templateParameters?.[selectedNode];
+                    return (
+                      (entry?.kind === "image"
+                        ? entry.properties.fit
+                        : undefined) || "cover"
+                    );
+                  })()}
                   onValueChange={(value) => {
                     const fit = value as "cover" | "contain";
                     const existing = templateParameters[selectedNode];

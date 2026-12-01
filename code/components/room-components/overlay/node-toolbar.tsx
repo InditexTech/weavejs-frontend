@@ -114,12 +114,8 @@ export const NodeToolbar = () => {
   const node = useWeave((state) => state.selection.node);
   const nodes = useWeave((state) => state.selection.nodes);
 
-  const viewType = useCollaborationRoom((state) => state.viewType);
-  const showRightSidebarFloating = useCollaborationRoom(
-    (state) => state.showRightSidebarFloating,
-  );
-  const setShowRightSidebarFloating = useCollaborationRoom(
-    (state) => state.setShowRightSidebarFloating,
+  const setShowRightSidebar = useCollaborationRoom(
+    (state) => state.setShowRightSidebar,
   );
 
   const { session } = useGetSession();
@@ -1386,12 +1382,7 @@ export const NodeToolbar = () => {
                                   );
 
                                   try {
-                                    if (
-                                      viewType === "floating" &&
-                                      !showRightSidebarFloating
-                                    ) {
-                                      setShowRightSidebarFloating(true);
-                                    }
+                                    setShowRightSidebar(true);
 
                                     sidebarToggle(SIDEBAR_ELEMENTS.images);
 
@@ -1482,12 +1473,7 @@ export const NodeToolbar = () => {
                                   );
 
                                   try {
-                                    if (
-                                      viewType === "floating" &&
-                                      !showRightSidebarFloating
-                                    ) {
-                                      setShowRightSidebarFloating(true);
-                                    }
+                                    setShowRightSidebar(true);
 
                                     sidebarToggle(SIDEBAR_ELEMENTS.images);
 
@@ -1578,12 +1564,7 @@ export const NodeToolbar = () => {
                                   );
 
                                   try {
-                                    if (
-                                      viewType === "floating" &&
-                                      !showRightSidebarFloating
-                                    ) {
-                                      setShowRightSidebarFloating(true);
-                                    }
+                                    setShowRightSidebar(true);
 
                                     sidebarToggle(SIDEBAR_ELEMENTS.images);
 
@@ -1675,12 +1656,7 @@ export const NodeToolbar = () => {
                                   );
 
                                   try {
-                                    if (
-                                      viewType === "floating" &&
-                                      !showRightSidebarFloating
-                                    ) {
-                                      setShowRightSidebarFloating(true);
-                                    }
+                                    setShowRightSidebar(true);
 
                                     sidebarToggle(SIDEBAR_ELEMENTS.images);
 
@@ -1772,12 +1748,7 @@ export const NodeToolbar = () => {
                                   );
 
                                   try {
-                                    if (
-                                      viewType === "floating" &&
-                                      !showRightSidebarFloating
-                                    ) {
-                                      setShowRightSidebarFloating(true);
-                                    }
+                                    setShowRightSidebar(true);
 
                                     sidebarToggle(SIDEBAR_ELEMENTS.images);
 

@@ -12,25 +12,23 @@ import { useIsRoomReady } from "../hooks/use-is-room-ready";
 export const RightSidebarToolbar = () => {
   const isRoomSwitching = useWeave((state) => state.room.switching);
 
-  const viewType = useCollaborationRoom((state) => state.viewType);
-
-  const showRightSidebarFloating = useCollaborationRoom(
-    (state) => state.showRightSidebarFloating,
+  const showRightSidebar = useCollaborationRoom(
+    (state) => state.showRightSidebar,
   );
-  const setShowRightSidebarFloating = useCollaborationRoom(
-    (state) => state.setShowRightSidebarFloating,
+  const setShowRightSidebar = useCollaborationRoom(
+    (state) => state.setShowRightSidebar,
   );
 
   const isRoomReady = useIsRoomReady();
 
   return (
     <>
-      {viewType === "floating" && (
+      {
         <>
           <Divider className="h-[20px]" />
           <ToolbarButton
             icon={
-              showRightSidebarFloating ? (
+              showRightSidebar ? (
                 <PanelLeftOpen strokeWidth={1} />
               ) : (
                 <PanelLeftClose strokeWidth={1} />
@@ -38,7 +36,7 @@ export const RightSidebarToolbar = () => {
             }
             disabled={!isRoomReady || isRoomSwitching}
             onClick={() => {
-              setShowRightSidebarFloating(!showRightSidebarFloating);
+              setShowRightSidebar(!showRightSidebar);
             }}
             label={
               <div className="flex gap-3 justify-start items-center">
@@ -52,7 +50,7 @@ export const RightSidebarToolbar = () => {
             tooltipAlign="end"
           />
         </>
-      )}
+      }
     </>
   );
 };

@@ -7,8 +7,10 @@ import { NumericFormat, NumericFormatProps } from "react-number-format";
 import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
 
-export interface NumberInputProps
-  extends Omit<NumericFormatProps, "value" | "onValueChange"> {
+export interface NumberInputProps extends Omit<
+  NumericFormatProps,
+  "value" | "onValueChange"
+> {
   label?: string;
   stepper?: number;
   thousandSeparator?: string;
@@ -39,12 +41,12 @@ export const NumberInput = React.forwardRef<HTMLInputElement, NumberInputProps>(
       value,
       ...props
     },
-    ref
+    ref,
   ) => {
     const editingRef = React.useRef<HTMLInputElement>(null);
     const [editing, setEditing] = React.useState<boolean>(false);
     const [editedValue, setEditedValue] = React.useState<number | undefined>(
-      defaultValue
+      defaultValue,
     );
 
     const handleChange = React.useCallback(
@@ -54,7 +56,7 @@ export const NumberInput = React.forwardRef<HTMLInputElement, NumberInputProps>(
 
         setEditedValue(newValue);
       },
-      []
+      [],
     );
 
     const handleBlur = React.useCallback(() => {
@@ -113,7 +115,7 @@ export const NumberInput = React.forwardRef<HTMLInputElement, NumberInputProps>(
               {...props}
               className={cn(
                 "w-full py-0 h-[40px] rounded-none !text-[14px] !border-black font-normal text-black text-right focus:outline-none bg-transparent shadow-none",
-                props.className
+                props.className,
               )}
             />
           )}
@@ -139,14 +141,14 @@ export const NumberInput = React.forwardRef<HTMLInputElement, NumberInputProps>(
               {...props}
               className={cn(
                 "w-full py-0 h-[40px] rounded-none !text-[14px] !border-black font-normal text-black text-right focus:outline-none bg-transparent shadow-none",
-                props.className
+                props.className,
               )}
             />
           )}
         </div>
       </div>
     );
-  }
+  },
 );
 
 NumberInput.displayName = "NumberInput";

@@ -26,12 +26,11 @@ export function ContextBar() {
   const [size, setSize] = React.useState<Size | null>(null);
   const measured = React.useRef<Size | null>(null);
 
-  const viewType = useCollaborationRoom((state) => state.viewType);
   const leftSidebarOpen = useCollaborationRoom(
-    (state) => state.showLeftSidebarFloating,
+    (state) => state.showLeftSidebar,
   );
   const rightSidebarOpen = useCollaborationRoom(
-    (state) => state.showRightSidebarFloating,
+    (state) => state.showRightSidebar,
   );
   const promptHeight = useIAChat((state) => state.promptHeight);
 
@@ -54,7 +53,7 @@ export function ContextBar() {
 
   const { anchor, canvas } = useSelectionAnchor(
     host,
-    `${viewType}-${leftSidebarOpen}-${rightSidebarOpen}`,
+    `${leftSidebarOpen}-${rightSidebarOpen}`,
   );
 
   const measure = React.useCallback(() => {
@@ -86,9 +85,6 @@ export function ContextBar() {
   const area = canvas
     ? contextBarArea({
         canvas,
-        viewType,
-        leftSidebarOpen,
-        rightSidebarOpen,
         promptHeight,
       })
     : null;

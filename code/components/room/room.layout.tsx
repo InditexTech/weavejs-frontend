@@ -37,6 +37,7 @@ import { useIAChat } from "@/store/ia-chat";
 import { RoomHeaderShadowDom } from "../room-components/overlay/room-header-shadow-dom";
 import { RoomHeader } from "./room.header";
 import { useHandleStageResize } from "../room-components/hooks/use-handle-stage-resize";
+import { useInspectorOnSelection } from "../room-components/hooks/use-inspector-on-selection";
 import { useHandleFontsLoaded } from "../room-components/hooks/use-handle-fonts-loaded";
 import { useHandleRoomEvents } from "../room-components/hooks/use-handle-room-events";
 import { ExportRoomToPdfConfigDialog } from "../room-components/overlay/export-room-to-pdf-config";
@@ -68,8 +69,6 @@ export const RoomLayout = React.memo(
       (state) => state.videos.uploading,
     );
 
-    const viewType = useCollaborationRoom((state) => state.viewType);
-
     const contextMenuShow = useCollaborationRoom(
       (state) => state.contextMenu.show,
     );
@@ -90,6 +89,7 @@ export const RoomLayout = React.memo(
 
     useHandleFontsLoaded();
     useHandleStageResize();
+    useInspectorOnSelection();
 
     useToolsEvents();
     useKeyboardHandler();
@@ -100,16 +100,10 @@ export const RoomLayout = React.memo(
 
     return (
       <>
-        <div
-          className="absolute top-0 left-0 right-0 bottom-0 w-full h-full flex flex-col relative overflow-hidden"
-        >
+        <div className="absolute top-0 left-0 right-0 bottom-0 w-full h-full flex flex-col relative overflow-hidden">
           <RoomCanvas />
-          {viewType === "floating" && (
-            <>
-              {inShadowDom && <RoomHeaderShadowDom />}
-              {!inShadowDom && <RoomHeader />}
-            </>
-          )}
+          {inShadowDom && <RoomHeaderShadowDom />}
+          {!inShadowDom && <RoomHeader />}
           {roomLoaded && <ContextBar />}
           {roomLoaded && <ToolHint />}
           {roomLoaded && <NodeToolbar />}
@@ -149,7 +143,7 @@ export const RoomLayout = React.memo(
           {/* <div className="absolute right-[420px] bottom-[60px] z-[100] bg-white border-[0.5px] border-[#c9c9c9]">
           <div id="weave_stage_minimap" className="w-full h-full"></div>
         </div> */}
-          <RoomLeftSidebar inShadowDom={inShadowDom} />
+          <RoomLeftSidebar />
           <RoomRightSidebar />
           <RoomFooter />
           {addingImages && (
