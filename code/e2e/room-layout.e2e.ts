@@ -104,3 +104,31 @@ test("the diagnostics are off until they are asked for", async ({ room }) => {
 
   await expect(memory).toBeVisible();
 });
+
+test("the account is an avatar, and the menu says who it is", async ({
+  room,
+}) => {
+  const account = room.getByRole("button", { name: "Account" });
+  await expect(account).toBeVisible();
+
+  const box = await account.boundingBox();
+  expect(box!.width).toBeLessThanOrEqual(40);
+
+  // who they are is in the menu, not taking room in the header
+  await expect(room.getByText("Ana Torres")).toHaveCount(0);
+  await expect(room.getByText("ana.torres@example.com")).toHaveCount(0);
+
+  await account.click();
+  await expect(room.getByText("Ana Torres")).toBeVisible();
+  await expect(room.getByText("ana.torres@example.com")).toBeVisible();
+  await expect(room.getByText("owner", { exact: true })).toBeVisible();
+  await expect(room.getByText("Connected to the room")).toBeVisible();
+  await expect(room.getByRole("menuitem", { name: "Sign out" })).toBeVisible();
+});
+
+test("signing out from the account menu asks first", async ({ room }) => {
+  await room.getByRole("button", { name: "Account" }).click();
+  await room.getByRole("menuitem", { name: "Sign out" }).click();
+
+  await expect(room.getByText("Do you really want to sign out?")).toBeVisible();
+});

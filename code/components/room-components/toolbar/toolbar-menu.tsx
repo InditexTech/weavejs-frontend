@@ -21,7 +21,7 @@ import { useIsTouchDevice } from "../hooks/use-is-touch-device";
 type ToolbarMenuProps = {
   /** An icon of lucide, drawn at 20px. */
   icon?: React.ReactElement;
-  /** What the button holds when it is not an icon, such as a percentage. */
+  /** What the button holds when it is not an icon, such as a percentage or an avatar. */
   text?: React.ReactNode;
   /** What the button is, for the tooltip and for a screen reader. */
   label: string;
