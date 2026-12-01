@@ -31,6 +31,27 @@ describe("contextBarArea", () => {
     expect(area.width).toBe(820 - 66 - 8);
   });
 
+  it("leaves the floating panels that are open, the left one after the rail", () => {
+    const area = contextBarArea({
+      canvas,
+      layoutMode: "floating",
+      leftSidebarOpen: true,
+      rightSidebarOpen: true,
+    });
+    expect(area.x).toBe(430);
+    expect(area.width).toBe(1600 - 430 - 436);
+  });
+
+  it("does not leave docked panels: the canvas ends where they start", () => {
+    const area = contextBarArea({
+      canvas,
+      layoutMode: "docked",
+      leftSidebarOpen: true,
+      rightSidebarOpen: true,
+    });
+    expect(area).toEqual({ x: 66, y: 62, width: 1526, height: 790 });
+  });
+
   it("leaves the AI prompt, with a gap", () => {
     const area = contextBarArea({ canvas, promptHeight: 124 });
     expect(area.height).toBe(790 - 132);

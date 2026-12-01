@@ -73,6 +73,28 @@ test("the tool bar sits against the left sidebar, which takes its own space", as
   expect((await box(room.locator("#weave"))).x).toBe(360);
 });
 
+test("the sidebars can float over the canvas, and the inspector then stays shut", async ({
+  room,
+}) => {
+  const canvasWidth = async () => (await box(room.locator("#weave"))).width;
+
+  await room.getByRole("button", { name: "Float the sidebars" }).click();
+  await byIcon(room, "list-tree").click();
+  // it is over the canvas now, after the rail, and the canvas keeps its size
+  const sidebar = room.getByText("Elements", { exact: true });
+  await expect(sidebar).toBeVisible();
+  expect((await box(room.locator("#weave"))).x).toBe(0);
+  expect(await canvasWidth()).toBe(1600);
+
+  await room.mouse.click(985, 625);
+  await expect(contextBar(room)).toBeVisible();
+  expect(await canvasWidth()).toBe(1600);
+
+  // and back to docked
+  await room.getByRole("button", { name: "Dock the sidebars" }).click();
+  await expect.poll(canvasWidth).toBe(1600 - 360);
+});
+
 test("the inspector opens with a selection and closes without it", async ({
   room,
 }) => {
@@ -102,8 +124,8 @@ test("the inspector stays closed when the user closes it with the selection", as
 const footer = (page: Page) => page.locator("section.absolute.bottom-0");
 
 test("the footer groups its controls into menus", async ({ room }) => {
-  // the view, three of the zoom and two of the pages
-  await expect(footer(room).locator("button")).toHaveCount(6);
+  // the view, three of the zoom, two of the pages and the layout
+  await expect(footer(room).locator("button")).toHaveCount(7);
   // while the connection is fine, nothing says so
   await expect(room.getByText("connected", { exact: true })).toHaveCount(0);
 });

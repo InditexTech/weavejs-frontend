@@ -11,6 +11,7 @@ import {
 export { ROOM_FOOTER_HEIGHT };
 
 type PenBarPlacement = {
+  layoutMode?: "docked" | "floating";
   leftSidebarOpen: boolean;
   rightSidebarOpen: boolean;
   /** Height of what stands above the footer in the middle, such as the AI prompt. */
@@ -22,6 +23,7 @@ type PenBarPlacement = {
  * on each side of the sidebars that cover it, and above what is stacked under it.
  */
 export function penBarInsets({
+  layoutMode,
   leftSidebarOpen,
   rightSidebarOpen,
   promptHeight = 0,
@@ -31,6 +33,7 @@ export function penBarInsets({
   insetBottom: number;
 } {
   const { left, right } = sidebarInsets({
+    layoutMode,
     leftSidebarOpen,
     rightSidebarOpen,
   });

@@ -47,6 +47,7 @@ export function ToolsOverlayMain() {
   const imageCroppingEnabled = useCollaborationRoom(
     (state) => state.images.cropping.enabled,
   );
+  const layoutMode = useCollaborationRoom((state) => state.layoutMode);
   const showLeftSidebar = useCollaborationRoom(
     (state) => state.showLeftSidebar,
   );
@@ -243,7 +244,9 @@ export function ToolsOverlayMain() {
     <div
       className={cn(
         "absolute flex gap-2 justify-center items-center top-[0px] bottom-[0px] bg-transparent border-r-[#c9c9c9] pointer-events-none z-1",
-        showLeftSidebar ? "left-[calc(var(--room-left-w)+8px)]" : "left-[8px]",
+        showLeftSidebar && layoutMode === "docked"
+          ? "left-[calc(var(--room-left-w)+8px)]"
+          : "left-[8px]",
       )}
     >
       <div className="drop-shadow">

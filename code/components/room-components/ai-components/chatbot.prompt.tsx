@@ -228,7 +228,9 @@ const ChatBotPrompt = () => {
   }, [setPromptHeight]);
 
   // It stands between the sidebars that are open, not under them.
+  const layoutMode = useCollaborationRoom((state) => state.layoutMode);
   const insets = sidebarInsets({
+    layoutMode,
     leftSidebarOpen,
     rightSidebarOpen,
   });

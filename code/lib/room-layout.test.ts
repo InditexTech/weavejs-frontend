@@ -7,6 +7,7 @@ import path from "node:path";
 import { describe, expect, it } from "vitest";
 import {
   ROOM_FLOAT_GAP,
+  ROOM_FLOAT_LEFT,
   ROOM_FOOTER_HEIGHT,
   ROOM_HEADER_HEIGHT,
   ROOM_LEFT_WIDTH,
@@ -32,6 +33,10 @@ describe("the measures of the room page", () => {
     expect(variable("room-footer-h")).toBe(ROOM_FOOTER_HEIGHT);
     expect(variable("room-toolbar-h")).toBe(ROOM_HEADER_HEIGHT);
     expect(variable("room-float-gap")).toBe(ROOM_FLOAT_GAP);
+    expect(variable("room-float-left")).toBe(ROOM_FLOAT_LEFT);
+    expect(variable("room-float-top")).toBe(
+      ROOM_HEADER_HEIGHT + ROOM_FLOAT_GAP,
+    );
   });
 });
 
@@ -50,6 +55,20 @@ describe("the sidebars that are open", () => {
 
   it("take nothing from the room when they are closed", () => {
     expect(sidebarInsets(closed)).toEqual({ left: 0, right: 0 });
+  });
+
+  it("reach as far as their edge and a gap when they float, the left one after the rail", () => {
+    expect(
+      sidebarInsets({
+        layoutMode: "floating",
+        leftSidebarOpen: true,
+        rightSidebarOpen: true,
+      }),
+    ).toEqual({ left: 430, right: 428 });
+    expect(sidebarInsets({ layoutMode: "floating", ...closed })).toEqual({
+      left: 0,
+      right: 0,
+    });
   });
 
   it("take their width from their edge", () => {

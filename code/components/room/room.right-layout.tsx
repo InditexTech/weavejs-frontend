@@ -24,6 +24,7 @@ export const RoomRightSidebar = () => {
   const weaveConnectionStatus = useWeave((state) => state.connection.status);
   const isRoomSwitching = useWeave((state) => state.room.switching);
 
+  const layoutMode = useCollaborationRoom((state) => state.layoutMode);
   const showRightSidebar = useCollaborationRoom(
     (state) => state.showRightSidebar,
   );
@@ -57,9 +58,15 @@ export const RoomRightSidebar = () => {
       className={cn(
         "z-0 top-0 right-0 w-[var(--room-right-w)] flex flex-col justify-between",
         {
-          ["absolute top-[var(--room-toolbar-h)] border-l-[0.5px] border-l-[#c9c9c9]"]: true,
+          ["absolute top-[var(--room-toolbar-h)] border-l-[0.5px] border-l-[#c9c9c9]"]:
+            layoutMode === "docked",
+          ["absolute top-[var(--room-float-top)] right-[var(--room-float-gap)] border-[0.5px] border-[#c9c9c9] drop-shadow"]:
+            layoutMode === "floating",
           ["h-[65px]"]: imageCroppingEnabled,
-          ["bottom-[var(--room-footer-h)]"]: !imageCroppingEnabled,
+          ["bottom-[var(--room-footer-h)]"]:
+            !imageCroppingEnabled && layoutMode === "docked",
+          ["bottom-[calc(var(--room-footer-h)+var(--room-float-gap))]"]:
+            !imageCroppingEnabled && layoutMode === "floating",
           ["visible pointer-events-auto"]:
             !imageCroppingEnabled && showRightSidebar,
           ["invisible pointer-events-none"]:

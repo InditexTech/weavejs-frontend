@@ -30,6 +30,16 @@ describe("penBarInsets", () => {
     });
   });
 
+  it("keeps clear of the floating sidebars, which sit off the edge", () => {
+    expect(
+      penBarInsets({
+        layoutMode: "floating",
+        leftSidebarOpen: true,
+        rightSidebarOpen: true,
+      }),
+    ).toMatchObject({ insetLeft: 430, insetRight: 428 });
+  });
+
   it("keeps above the AI prompt, with a gap", () => {
     expect(penBarInsets({ ...closed, promptHeight: 124 }).insetBottom).toBe(
       132,

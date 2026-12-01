@@ -5,6 +5,7 @@
 import React from "react";
 import { AIToolbar } from "../room-components/toolbars/ai.toolbar";
 import { ZoomToolbar } from "../room-components/toolbars/zoom.toolbar";
+import { LayoutToolbar } from "../room-components/toolbars/layout.toolbar";
 import { PagesToolbar } from "../room-components/toolbars/pages.toolbar";
 import { useWeave } from "@inditextech/weave-react";
 import { WEAVE_STORE_CONNECTION_STATUS } from "@inditextech/weave-types";
@@ -45,6 +46,7 @@ export const RoomFooter = () => {
           <GroupsContextToolbar />
           <ZoomToolbar />
           <PagesToolbar />
+          <LayoutToolbar />
         </div>
       </section>
     </>

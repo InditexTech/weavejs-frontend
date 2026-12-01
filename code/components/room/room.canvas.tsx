@@ -37,6 +37,7 @@ export const RoomCanvas = React.memo(() => {
   const actualPageElement = useCollaborationRoom(
     (state) => state.pages.actualPageElement,
   );
+  const layoutMode = useCollaborationRoom((state) => state.layoutMode);
   const showLeftSidebar = useCollaborationRoom(
     (state) => state.showLeftSidebar,
   );
@@ -79,17 +80,19 @@ export const RoomCanvas = React.memo(() => {
     );
   }, [weaveConnectionStatus, isRoomSwitching]);
 
+  const docked = layoutMode === "docked";
+
   return (
     <section
       className={cn(
         "absolute top-[var(--room-toolbar-h)] bottom-[var(--room-footer-h)] flex z-0 overflow-hidden",
         {
           ["left-[var(--room-left-w)]"]:
-            showLeftSidebar && !imageCroppingEnabled,
-          ["left-0"]: !showLeftSidebar || imageCroppingEnabled,
+            docked && showLeftSidebar && !imageCroppingEnabled,
+          ["left-0"]: !docked || !showLeftSidebar || imageCroppingEnabled,
           ["right-[var(--room-right-w)]"]:
-            showRightSidebar && !imageCroppingEnabled,
-          ["right-0"]: !showRightSidebar || imageCroppingEnabled,
+            docked && showRightSidebar && !imageCroppingEnabled,
+          ["right-0"]: !docked || !showRightSidebar || imageCroppingEnabled,
         },
       )}
     >

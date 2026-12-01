@@ -25,7 +25,9 @@ export function ToolsOverlay() {
     (state) => state.showRightSidebar,
   );
   const promptHeight = useIAChat((state) => state.promptHeight);
+  const layoutMode = useCollaborationRoom((state) => state.layoutMode);
   const insets = penBarInsets({
+    layoutMode,
     leftSidebarOpen: showLeftSidebar,
     rightSidebarOpen: showRightSidebar,
     promptHeight,

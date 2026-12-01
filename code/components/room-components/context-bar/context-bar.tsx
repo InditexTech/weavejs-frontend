@@ -51,9 +51,11 @@ export function ContextBar() {
     [setRow],
   );
 
+  const layoutMode = useCollaborationRoom((state) => state.layoutMode);
+
   const { anchor, canvas } = useSelectionAnchor(
     host,
-    `${leftSidebarOpen}-${rightSidebarOpen}`,
+    `${layoutMode}-${leftSidebarOpen}-${rightSidebarOpen}`,
   );
 
   const measure = React.useCallback(() => {
@@ -85,6 +87,9 @@ export function ContextBar() {
   const area = canvas
     ? contextBarArea({
         canvas,
+        layoutMode,
+        leftSidebarOpen,
+        rightSidebarOpen,
         promptHeight,
       })
     : null;

@@ -12,6 +12,7 @@ export const useInspectorOnSelection = () => {
   const roomLoaded = useWeave((state) => state.room.loaded);
   const hasSelection = useWeave((state) => state.selection.nodes.length > 0);
 
+  const layoutMode = useCollaborationRoom((state) => state.layoutMode);
   const open = useCollaborationRoom((state) => state.showRightSidebar);
   const setOpen = useCollaborationRoom((state) => state.setShowRightSidebar);
   const setSidebarActive = useCollaborationRoom(
@@ -23,6 +24,13 @@ export const useInspectorOnSelection = () => {
 
   React.useEffect(() => {
     if (!roomLoaded) return;
+
+    // A floating sidebar would cover the canvas each time something is selected.
+    if (layoutMode !== "docked") {
+      hadSelection.current = hasSelection;
+      autoOpened.current = false;
+      return;
+    }
 
     const change = inspectorOnSelection({
       hadSelection: hadSelection.current,
@@ -37,5 +45,5 @@ export const useInspectorOnSelection = () => {
     if (change.showProperties) {
       setSidebarActive(SIDEBAR_ELEMENTS.nodeProperties);
     }
-  }, [roomLoaded, hasSelection, open, setOpen, setSidebarActive]);
+  }, [roomLoaded, layoutMode, hasSelection, open, setOpen, setSidebarActive]);
 };
