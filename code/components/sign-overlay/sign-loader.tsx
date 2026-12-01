@@ -83,12 +83,12 @@ export const SignLoader = ({ label, leaving }: Readonly<SignLoaderProps>) => (
       </div>
       <div className="flex flex-col gap-8">
         <Selected>
-          <div className="font-inter font-light uppercase text-[clamp(2.5rem,9vw,6rem)] leading-[1] tracking-tight text-neutral-900">
+          <div className="font-inter font-light text-[clamp(2.5rem,9vw,6rem)] leading-[1] tracking-tight text-neutral-900">
             <Letters text={label} />
           </div>
         </Selected>
         <div className="loader-note font-inter font-light text-sm text-neutral-500">
-          please wait...
+          Please wait...
         </div>
       </div>
     </div>

@@ -72,13 +72,13 @@ describe("signing out", () => {
       await Promise.resolve();
     });
     expect(useSignOut.getState().confirmOpen).toBe(false);
-    expect(screen.queryByLabelText("SIGNING OUT")).toBeNull();
+    expect(screen.queryByLabelText("Signing out")).toBeNull();
     expect(authClient.signOut).not.toHaveBeenCalled();
 
     await act(async () => {
       await vi.advanceTimersByTimeAsync(SIGN_OUT_DIALOG_CLOSE_MS);
     });
-    expect(screen.getByLabelText("SIGNING OUT")).toBeTruthy();
+    expect(screen.getByLabelText("Signing out")).toBeTruthy();
     expect(authClient.signOut).not.toHaveBeenCalled();
 
     await act(async () => {
