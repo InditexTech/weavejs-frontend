@@ -20,7 +20,6 @@ import {
   InputGroupAddon,
   InputGroupInput,
 } from "@/components/ui/input-group";
-import { RoomPage } from "./room.page";
 import { RoomCaptionCard, RoomRow } from "./room.variants";
 import { useRoomsView, type RoomsView } from "./use-rooms-view";
 import { RoomsListSkeleton } from "./rooms.skeleton";
@@ -116,7 +115,8 @@ export const Rooms = ({ kind }: Readonly<RoomsProps>) => {
   // Cards settle in once, when the list first shows; later swaps (tabs,
   // search) change in place so they do not flash.
   const [entered, setEntered] = React.useState(false);
-  const listView = kind === "showcase" && view === "list";
+  // The standalone rooms are always a list; the rooms of the showcase have a choice.
+  const listView = kind !== "showcase" || view === "list";
 
   const { session, isPending } = useGetSession();
 
@@ -281,8 +281,8 @@ export const Rooms = ({ kind }: Readonly<RoomsProps>) => {
         )}
       >
         <div className="flex items-center justify-between gap-4">
-          <div className="flex items-center">
-            <div className="flex flex-col gap-1">
+          <div className="flex min-w-0 items-center">
+            <div className="flex min-w-0 flex-col gap-1">
               {/* The title says nothing until the count of rooms is known: with
                   none it moves into the empty screen, and showing it first
                   would make it jump. */}
@@ -312,7 +312,7 @@ export const Rooms = ({ kind }: Readonly<RoomsProps>) => {
           </div>
           <div
             className={cn(
-              "flex gap-2 transition-opacity duration-200",
+              "flex shrink-0 gap-2 transition-opacity duration-200",
               !showControls && "invisible opacity-0",
             )}
           >
@@ -446,7 +446,7 @@ export const Rooms = ({ kind }: Readonly<RoomsProps>) => {
           aria-label="Loading rooms"
           className="@container flex-1 min-h-0 overflow-hidden"
         >
-          <RoomsListSkeleton list={listView} plain={kind !== "showcase"} />
+          <RoomsListSkeleton list={listView} detailed={kind === "showcase"} />
         </div>
       )}
 
@@ -497,7 +497,6 @@ export const Rooms = ({ kind }: Readonly<RoomsProps>) => {
                   "grid-cols-1": listView,
                   "px-8 pt-6 pb-10 grid-cols-1 @min-[800px]:grid-cols-2 @min-[1200px]:grid-cols-3 @min-[1600px]:grid-cols-4 gap-x-5 gap-y-8":
                     kind === "showcase" && !listView,
-                  "px-8 py-6 grid-cols-1 gap-3": kind !== "showcase",
                 })}
               >
                 {roomsToRender.map((room, index) => {
@@ -508,6 +507,7 @@ export const Rooms = ({ kind }: Readonly<RoomsProps>) => {
                         room={room}
                         index={index}
                         animate={!entered}
+                        kind={kind}
                       />
                     );
                   if (kind === "showcase")
@@ -519,15 +519,6 @@ export const Rooms = ({ kind }: Readonly<RoomsProps>) => {
                         animate={!entered}
                       />
                     );
-                  return (
-                    <RoomPage
-                      key={room.roomId}
-                      room={room}
-                      kind={kind}
-                      index={index}
-                      animate={!entered}
-                    />
-                  );
                 })}
               </div>
             </div>

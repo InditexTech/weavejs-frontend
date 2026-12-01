@@ -18,14 +18,14 @@ function Block({ className }: Readonly<{ className?: string }>) {
 
 type ListSkeletonProps = {
   list?: boolean;
-  /** Rooms of the standalone and templates examples are plain rows. */
-  plain?: boolean;
+  /** The rooms have a picture and pages (the showcase), or only a name. */
+  detailed?: boolean;
 };
 
 /** Stand-in for the rooms, with the shape of the layout that will replace it. */
 export function RoomsListSkeleton({
   list = false,
-  plain = false,
+  detailed = true,
 }: Readonly<ListSkeletonProps>) {
   if (list) {
     return (
@@ -33,23 +33,18 @@ export function RoomsListSkeleton({
         {Array.from({ length: 5 }, (_, i) => (
           <div
             key={i}
-            className="grid grid-cols-[160px_1fr_96px_160px_96px] items-center gap-5 border-b-[0.5px] border-[#c9c9c9] px-8 py-3"
+            className={
+              detailed
+                ? "grid grid-cols-[160px_1fr_96px_160px_96px] items-center gap-5 border-b-[0.5px] border-[#c9c9c9] px-8 py-3"
+                : "grid grid-cols-[1fr_160px_96px] items-center gap-5 border-b-[0.5px] border-[#c9c9c9] px-8 py-5"
+            }
           >
-            <Block className="aspect-video" />
+            {detailed && <Block className="aspect-video" />}
             <Block className="h-4 w-2/5" />
-            <Block className="h-3 w-14" />
+            {detailed && <Block className="h-3 w-14" />}
             <Block className="h-3 w-24" />
             <span />
           </div>
-        ))}
-      </div>
-    );
-  }
-  if (plain) {
-    return (
-      <div className="grid grid-cols-1 gap-3 px-8 py-6">
-        {Array.from({ length: 5 }, (_, i) => (
-          <Block key={i} className="h-14" />
         ))}
       </div>
     );

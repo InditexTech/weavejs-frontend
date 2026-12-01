@@ -8,6 +8,7 @@ import { Archive, Link, Pencil } from "lucide-react";
 import { useCollaborationRoom } from "@/store/store";
 import { Badge } from "@/components/ui/badge";
 import { pluralize, timeAgo } from "@/lib/room-format";
+import type { RoomKind } from "../overlay/create-room";
 import { useHandleRoomThumbnailChange } from "../hooks/use-handle-room-thumbnail-change";
 
 type Room = {
@@ -19,7 +20,18 @@ type Room = {
   RoomUserModels?: { role?: string }[];
 };
 
-function useRoomActions(room: Room) {
+const roomPath = (kind: RoomKind, roomId: string) => {
+  switch (kind) {
+    case "standalone":
+      return `/use-cases/standalone/${roomId}`;
+    case "templates":
+      return `/use-cases/templates/${roomId}`;
+    default:
+      return `/rooms/${roomId}`;
+  }
+};
+
+function useRoomActions(room: Room, kind: RoomKind = "showcase") {
   const navigate = useNavigate();
   const setRoomsRoomId = useCollaborationRoom((s) => s.setRoomsRoomId);
   const setEdit = useCollaborationRoom((s) => s.setRoomsEditVisible);
@@ -34,7 +46,7 @@ function useRoomActions(room: Room) {
   };
   return {
     owner,
-    open: () => navigate({ to: `/rooms/${room.roomId}` }),
+    open: () => navigate({ to: roomPath(kind, room.roomId) }),
     share: via(setAccess),
     edit: via(setEdit),
     archive: via(setDelete),
@@ -151,34 +163,58 @@ export function RoomCaptionCard({
   );
 }
 
-/** List view: one row per room, built to scan and to scale. */
+/** The picture of a room in the list; a room without one keeps a still, pale square. */
+function RoomRowThumb({ room }: { room: Room }) {
+  const thumb = useHandleRoomThumbnailChange({ room });
+  const [noThumb, setNoThumb] = React.useState(false);
+  return (
+    <div
+      className={`${noThumb ? "bg-neutral-50" : "room-thumb-shimmer"} relative aspect-video overflow-hidden border-[0.5px] border-[#c9c9c9]`}
+    >
+      <img
+        src={thumb}
+        alt=""
+        className="absolute inset-0 h-full w-full bg-white object-cover"
+        onError={(e) => {
+          e.currentTarget.style.display = "none";
+          setNoThumb(true);
+        }}
+      />
+    </div>
+  );
+}
+
+/**
+ * List view: one row per room, built to scan and to scale. The rooms of the
+ * showcase have a picture and pages; the standalone ones have neither, so
+ * their row is the name, when it was created and the actions.
+ */
 export function RoomRow({
   room,
   index,
   animate = true,
+  kind = "showcase",
 }: {
   room: Room;
   index: number;
   animate?: boolean;
+  kind?: RoomKind;
 }) {
-  const a = useRoomActions(room);
-  const thumb = useHandleRoomThumbnailChange({ room });
+  const a = useRoomActions(room, kind);
+  const showcase = kind === "showcase";
   const created = timeAgo(room.createdAt);
   return (
     <div
       {...open(a)}
       aria-label={`Open room ${room.name}`}
       style={{ "--room-i": index } as React.CSSProperties}
-      className={`${animate ? "room-card-in " : ""}group grid cursor-pointer grid-cols-[160px_1fr_96px_160px_96px] items-center gap-5 border-b-[0.5px] border-[#c9c9c9] px-8 py-3 transition-colors duration-150 hover:bg-neutral-50 ${FOCUS}`}
+      className={`${animate ? "room-card-in " : ""}group grid cursor-pointer items-center gap-5 border-b-[0.5px] border-[#c9c9c9] px-8 transition-colors duration-150 hover:bg-neutral-50 ${
+        showcase
+          ? "grid-cols-[160px_1fr_96px_160px_96px] py-3"
+          : "grid-cols-[1fr_160px_96px] py-5"
+      } ${FOCUS}`}
     >
-      <div className="room-thumb-shimmer relative aspect-video overflow-hidden border-[0.5px] border-[#c9c9c9]">
-        <img
-          src={thumb}
-          alt=""
-          className="absolute inset-0 h-full w-full bg-white object-cover"
-          onError={(e) => (e.currentTarget.style.display = "none")}
-        />
-      </div>
+      {showcase && <RoomRowThumb room={room} />}
       <div className="flex min-w-0 items-center gap-3">
         <span className="truncate font-inter text-base font-normal">
           {room.name}
@@ -189,9 +225,11 @@ export function RoomRow({
           </Badge>
         )}
       </div>
-      <div className="font-inter text-sm font-light text-[#757575]">
-        {pluralize(room.pages ?? 0, "page")}
-      </div>
+      {showcase && (
+        <div className="font-inter text-sm font-light text-[#757575]">
+          {pluralize(room.pages ?? 0, "page")}
+        </div>
+      )}
       <div className="font-inter text-sm font-light text-[#757575]">
         {created ? `Created ${created}` : ""}
       </div>

@@ -522,7 +522,7 @@ input[type="number"] {
    rest fades, and the screen only after that, so that no word is left over
    what is under the loader. */
 .loader-bg {
-  animation: roomFadeIn 250ms ease-out both;
+  animation: roomFadeIn 120ms ease-out both;
 }
 
 .loader-root[data-state="closed"] .loader-bg {
@@ -651,7 +651,7 @@ input[type="number"] {
 /* Moving between pages: the page cross-fades, the sidebar does not move. */
 ::view-transition-old(root),
 ::view-transition-new(root) {
-  animation-duration: 240ms;
+  animation-duration: 160ms;
   animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
 }
 

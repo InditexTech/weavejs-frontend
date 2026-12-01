@@ -34,9 +34,9 @@ function RoomPage() {
   }, [userId, roomId]);
 
   return (
-    <NoSsr>
+    <NoSsr fallback={<div className="h-full w-full bg-neutral-100" />}>
       <div className="hidden lg:block w-full h-full">
-        <ClientOnly fallback={null}>
+        <ClientOnly fallback={<div className="h-full w-full bg-neutral-100" />}>
           <AppProviders>
             <Room />
           </AppProviders>
