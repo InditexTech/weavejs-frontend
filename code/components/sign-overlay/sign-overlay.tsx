@@ -25,10 +25,10 @@ export const SignOverlay = () => {
     return () => clearTimeout(timer);
   }, [visible]);
 
-  const [label, setLabel] = React.useState("Logging in");
+  const [label, setLabel] = React.useState("Signing in");
   React.useEffect(() => {
     if (signingOut) setLabel("Signing out");
-    else if (signingIn) setLabel("LOGGING IN");
+    else if (signingIn) setLabel("Signing in");
   }, [signingIn, signingOut]);
 
   return (

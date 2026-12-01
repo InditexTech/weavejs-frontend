@@ -48,7 +48,7 @@ const Letters = ({ text }: { text: string }) => (
       <span
         key={`${char}-${i}`}
         aria-hidden="true"
-        className="inline-block overflow-hidden align-bottom"
+        className="inline-block overflow-hidden pb-[0.2em] -mb-[0.2em] align-bottom"
       >
         <span
           className="loader-letter inline-block"
