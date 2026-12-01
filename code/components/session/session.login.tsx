@@ -10,6 +10,7 @@ import { signInWith } from "@/lib/sign-in";
 import { cn } from "@/lib/utils";
 import { Logo } from "@/components/utils/logo";
 import { Link } from "@tanstack/react-router";
+import { Lock } from "lucide-react";
 import { destinationTitle } from "@/lib/use-cases";
 import { LEGAL_PAGES } from "@/lib/legal-pages";
 import { useCollaborationRoom } from "@/store/store";
@@ -106,11 +107,29 @@ export const SessionLogin = ({
           ["contents"]: !bold,
         })}
       >
-        {bold && (
+        {bold && destination && (
+          <div
+            role="status"
+            className="flex items-start gap-3 border border-neutral-900 bg-neutral-50 px-4 py-3"
+          >
+            <Lock
+              aria-hidden="true"
+              strokeWidth={1.5}
+              className="mt-[2px] size-4 shrink-0 text-neutral-900"
+            />
+            <div className="flex flex-col gap-0.5">
+              <p className="text-sm font-medium text-neutral-900">
+                Sign in to open {destination}
+              </p>
+              <p className="text-[13px] font-light text-neutral-700">
+                You'll go straight there once you are in.
+              </p>
+            </div>
+          </div>
+        )}
+        {bold && !destination && (
           <p className="text-[clamp(0.75rem,3cqw,0.875rem)] text-[#757575]">
-            {destination
-              ? `Sign in to open ${destination}. You'll go straight there.`
-              : "Sign in and your first room is a few seconds away."}
+            Sign in and your first room is a few seconds away.
           </p>
         )}
         <LegalConsentCheckbox
