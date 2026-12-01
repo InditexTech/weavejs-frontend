@@ -179,14 +179,14 @@ export const ImageCanvasLayout = () => {
           {exporting && (
             <div className="absolute top-0 left-0 right-0 bottom-0 w-full h-full bg-black/20 flex flex-col justify-center items-center">
               <div className="flex flex-col gap-1 justify-center items-center bg-white p-5">
-                <div className="font-inter text-xl uppercase">exporting</div>
+                <div className="font-inter text-xl">Exporting</div>
               </div>
             </div>
           )}
           {saving && (
             <div className="absolute top-0 left-0 right-0 bottom-0 w-full h-full bg-black/20 flex flex-col justify-center items-center">
               <div className="flex flex-col gap-1 justify-center items-center bg-white p-5">
-                <div className="font-inter text-xl uppercase">saving</div>
+                <div className="font-inter text-xl">Saving</div>
               </div>
             </div>
           )}

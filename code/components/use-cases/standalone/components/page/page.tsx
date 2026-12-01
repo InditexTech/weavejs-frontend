@@ -105,7 +105,7 @@ export const StandalonePage = () => {
                 className="animate-spin"
               />
               <div className="w-full flex flex-col font-light text-lg justify-center items-center text-[#757575]">
-                LOADING ROOM
+                Loading room
               </div>
             </div>
           </div>
@@ -179,7 +179,7 @@ export const StandalonePage = () => {
             </div>
             <div className="w-full flex flex-col justify-center items-center text-black gap-8 mt-8">
               <div className="text-center text-xl text-[#757575]">
-                <p>YOU NEED TO SIGN IN</p>
+                <p>You need to sign in</p>
               </div>
               <SessionLogin hideTitle />
             </div>
@@ -202,7 +202,7 @@ export const StandalonePage = () => {
             </div>
             <div className="w-full flex flex-col justify-center items-center text-black gap-8 mt-8">
               <div className="text-center text-xl text-[#757575]">
-                <p>YOU NEED TO SIGN IN</p>
+                <p>You need to sign in</p>
               </div>
               <SessionLogin hideTitle />
             </div>
@@ -220,7 +220,7 @@ export const StandalonePage = () => {
             <Menu />
             <div className="flex justify-start w-auto max-w-[400px] items-center gap-2 whitespace-nowrap font-inter text-lg overflow-hidden text-ellipsis">
               <Badge variant="secondary" className="text-sm font-mono">
-                ROOM
+                Room
               </Badge>
               <div className="font-light max-w-[calc(100%-52px)] truncate">
                 {roomInfo?.room?.name ?? ""}
@@ -312,7 +312,7 @@ export const StandalonePage = () => {
                 className="animate-spin"
               />
               <div className="w-full flex flex-col font-light text-lg justify-center items-center text-[#757575]">
-                UPLOADING IMAGE
+                Uploading image
               </div>
             </div>
           </div>

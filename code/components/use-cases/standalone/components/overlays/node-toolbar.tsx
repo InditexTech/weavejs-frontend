@@ -606,13 +606,13 @@ export const NodeToolbar = () => {
                                   }}
                                   className="cursor-pointer font-inter font-light rounded-none w-full"
                                 >
-                                  CLOSE
+                                  Close
                                 </Button>
                               </div>
                             </DropdownMenuContent>
                           </DropdownMenu>
                         </div>
-                        <div className="text-[10px] font-inter uppercase px-3">
+                        <div className="text-[10px] font-inter px-3">
                           Font color
                         </div>
                       </>
@@ -707,13 +707,13 @@ export const NodeToolbar = () => {
                                   }}
                                   className="cursor-pointer font-inter font-light rounded-none w-full"
                                 >
-                                  CLOSE
+                                  Close
                                 </Button>
                               </div>
                             </DropdownMenuContent>
                           </DropdownMenu>
                         </div>
-                        <div className="text-[10px] font-inter uppercase px-3">
+                        <div className="text-[10px] font-inter px-3">
                           Fill color
                         </div>
                         <div className="col-span-2 w-full !h-[1px] bg-zinc-200"></div>
@@ -809,13 +809,13 @@ export const NodeToolbar = () => {
                                   }}
                                   className="cursor-pointer font-inter font-light rounded-none w-full"
                                 >
-                                  CLOSE
+                                  Close
                                 </Button>
                               </div>
                             </DropdownMenuContent>
                           </DropdownMenu>
                         </div>
-                        <div className="text-[10px] font-inter uppercase px-3">
+                        <div className="text-[10px] font-inter px-3">
                           Stroke color
                         </div>
                         <div className="col-span-2 w-full !h-[1px] bg-zinc-200"></div>
@@ -1121,7 +1121,7 @@ export const NodeToolbar = () => {
                             </DropdownMenuContent>
                           </DropdownMenu>
                         </div>
-                        <div className="text-[10px] font-inter uppercase px-3">
+                        <div className="text-[10px] font-inter px-3">
                           Stroke width
                         </div>
                         <div className="col-span-2 w-full !h-[1px] bg-zinc-200"></div>
@@ -1327,7 +1327,7 @@ export const NodeToolbar = () => {
                             </DropdownMenuContent>
                           </DropdownMenu>
                         </div>
-                        <div className="text-[10px] font-inter uppercase px-3">
+                        <div className="text-[10px] font-inter px-3">
                           Stroke style
                         </div>
                       </>
