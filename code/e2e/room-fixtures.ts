@@ -92,6 +92,39 @@ export const text = (
   },
 });
 
+// a pixel, so that an image has something to draw with no network
+const PIXEL =
+  "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==";
+
+export const image = (
+  id: string,
+  x: number,
+  y: number,
+  width: number,
+  height: number,
+  extra: Record<string, Json> = {},
+): SeedNode => ({
+  key: id,
+  type: "image",
+  props: {
+    id,
+    nodeType: "image",
+    x,
+    y,
+    width,
+    height,
+    rotation: 0,
+    opacity: 1,
+    imageId: id,
+    imageURL: PIXEL,
+    imageWidth: width,
+    imageHeight: height,
+    imageInfo: { width, height },
+    uncroppedImage: { width, height },
+    ...extra,
+  },
+});
+
 /** A card of three shapes and a title, in the lower right of the page. */
 export const DEFAULT_NODES: SeedNode[] = [
   rectangle("r1", 300, 250, 900, 500, "#e8e3da"),

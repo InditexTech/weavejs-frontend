@@ -134,7 +134,7 @@ export function ToolsNodeOverlay() {
                 <p>Apply</p>
               </div>
             }
-            tooltipSide="left"
+            tooltipSide="bottom"
             tooltipAlign="center"
           />
           <ToolbarButton
@@ -195,7 +195,12 @@ export function ToolsNodeOverlay() {
         className="pointer-events-none flex flex-col gap-5 justify-center items-center"
       >
         {croppingTools.length > 0 && (
-          <Toolbar orientation="horizontal">{croppingTools}</Toolbar>
+          <Toolbar
+            orientation="horizontal"
+            className="min-h-[50px] items-center !border border-zinc-200 drop-shadow"
+          >
+            {croppingTools}
+          </Toolbar>
         )}
       </motion.div>
     </ContextBarSlot>

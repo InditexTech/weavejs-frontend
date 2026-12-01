@@ -6,6 +6,7 @@ import type { Page } from "@playwright/test";
 import {
   DEFAULT_NODES,
   expect,
+  image,
   rectangle,
   ROOM_NAME,
   test,
@@ -197,6 +198,11 @@ test("the pen bar keeps between the two floating panels", async ({ room }) => {
 const contextBar = (page: Page) => page.locator("[data-context-bar]");
 const box = async (locator: ReturnType<Page["locator"]>) =>
   (await locator.boundingBox())!;
+// the white box of the bar that a button is in
+const barOf = (page: Page, name: string) =>
+  page
+    .getByRole("button", { name, exact: true })
+    .locator("xpath=ancestor::div[contains(@class,'bg-white')][1]");
 
 test.describe("the context bar", () => {
   test("stands above the selection, centred on it and clear of its handle", async ({
@@ -320,6 +326,59 @@ test.describe("the context bar", () => {
     expect(errors).toEqual([]);
   });
 
+  test.describe("with an image on the page", () => {
+    test.use({
+      scene: {
+        nodes: [
+          ...DEFAULT_NODES,
+          image("i1", 1250, 300, 300, 200, { lockToContainer: true }),
+        ],
+      },
+    });
+
+    test("the bar of an image is next to the actions, above it", async ({
+      room,
+    }) => {
+      // the image is 102px wide at the fit of 1600x900, from (1223, 557)
+      await room.mouse.click(1275, 590);
+      const type = await box(barOf(room, "Crop"));
+      const actions = await box(barOf(room, "Copy"));
+      const lock = await box(barOf(room, "Lock image"));
+
+      expect(type.x + type.width).toBeLessThanOrEqual(actions.x);
+      expect(actions.x + actions.width).toBeLessThanOrEqual(lock.x);
+      expect(Math.abs(type.y - actions.y)).toBeLessThan(2);
+      // it slides in
+      await expect
+        .poll(async () =>
+          Math.abs((await box(barOf(room, "Lock image"))).y - actions.y),
+        )
+        .toBeLessThan(2);
+      expect(actions.y + actions.height).toBeLessThanOrEqual(557 - 40);
+    });
+
+    test("cropping an image puts Apply and Cancel in the bar, and nothing else", async ({
+      room,
+    }) => {
+      await room.mouse.click(1275, 590);
+      await room.getByRole("button", { name: "Crop", exact: true }).click();
+
+      const bar = contextBar(room);
+      await expect(bar.getByRole("button", { name: "Apply" })).toBeVisible();
+      await expect(bar.getByRole("button", { name: "Cancel" })).toBeVisible();
+      await expect(room.getByRole("button", { name: "Copy" })).toHaveCount(0);
+      await expect(
+        room.getByRole("button", { name: "Lock image" }),
+      ).toHaveCount(0);
+
+      await bar.getByRole("button", { name: "Cancel" }).click();
+      await expect(
+        room.getByRole("button", { name: "Crop", exact: true }),
+      ).toBeVisible();
+      await expect(room.getByRole("button", { name: "Copy" })).toBeVisible();
+    });
+  });
+
   test("docks at the top centre for a tool", async ({ room }) => {
     await room.mouse.click(300, 700);
     await room.keyboard.press("p");
@@ -353,13 +412,8 @@ test.describe("the context bar", () => {
       room,
     }) => {
       await room.mouse.click(900, 518);
-      // the white box of the bar that each button is in
-      const barOf = (name: string) =>
-        room
-          .getByRole("button", { name })
-          .locator("xpath=ancestor::div[contains(@class,'bg-white')][1]");
-      const type = await box(barOf("Reset"));
-      const actions = await box(barOf("Copy"));
+      const type = await box(barOf(room, "Reset"));
+      const actions = await box(barOf(room, "Copy"));
 
       expect(type.x + type.width).toBeLessThanOrEqual(actions.x);
       expect(Math.abs(type.y - actions.y)).toBeLessThan(2);
