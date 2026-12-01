@@ -15,13 +15,15 @@ describe("safeNextPath", () => {
     expect(safeNextPath("/features")).toBe("/features");
     expect(safeNextPath("/use-cases")).toBe("/use-cases");
     expect(safeNextPath("/rooms")).toBe("/rooms");
+    expect(safeNextPath("/rooms/abc-123")).toBe("/rooms/abc-123");
   });
 
   it("refuses anything that could lead out of the app", () => {
     expect(safeNextPath("https://evil.example/use-cases/x")).toBeUndefined();
     expect(safeNextPath("//evil.example")).toBeUndefined();
     expect(safeNextPath("/use-cases/../admin")).toBeUndefined();
-    expect(safeNextPath("/rooms/abc")).toBeUndefined();
+    expect(safeNextPath("/rooms/access-link")).toBeUndefined();
+    expect(safeNextPath("/rooms/abc/def")).toBeUndefined();
     expect(safeNextPath(undefined)).toBeUndefined();
     expect(safeNextPath(42)).toBeUndefined();
   });

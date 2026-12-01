@@ -58,14 +58,18 @@ export const findUseCaseByPath = (path: string) =>
     (u) => u.path && (path === u.path || path.startsWith(`${u.path}/`)),
   );
 
+const PAGE_PATH = /^\/(use-cases|features)(\/[\w-]+)*\/?$|^\/rooms\/?$/;
+/** A room of the showcase; the access link has its own sign-in. */
+const ROOM_PATH = /^\/rooms\/(?!access-link\/?$)[\w-]+\/?$/;
+
 /**
  * Where to go after signing in, from the `next` of the address. Only the pages
- * of the use cases and of the features count, so it cannot send anyone to another site.
+ * of the use cases, the features and the rooms count, so it cannot send anyone
+ * to another site.
  */
 export const safeNextPath = (next: unknown): string | undefined => {
   if (typeof next !== "string") return undefined;
-  if (!/^\/(use-cases|features)(\/[\w-]+)*\/?$|^\/rooms\/?$/.test(next))
-    return undefined;
+  if (!ROOM_PATH.test(next) && !PAGE_PATH.test(next)) return undefined;
   return next;
 };
 
@@ -74,5 +78,6 @@ export const destinationTitle = (path: string) => {
   if (/^\/features\/?$/.test(path)) return "Features";
   if (/^\/use-cases\/?$/.test(path)) return "Use cases";
   if (/^\/rooms\/?$/.test(path)) return "Collaborate";
+  if (ROOM_PATH.test(path)) return "this room";
   return findUseCaseByPath(path)?.title ?? findFeatureByPath(path)?.name;
 };
