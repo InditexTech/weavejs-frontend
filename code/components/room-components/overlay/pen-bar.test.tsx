@@ -120,6 +120,12 @@ describe("PenBar", () => {
       expect(wrapper.style.bottom).toBe("48px");
     });
 
+    it("stays above what is stacked under it, such as the AI prompt", () => {
+      render(<PenBar enabled footerHeight={40} insetBottom={132} />);
+      const wrapper = screen.getByRole("toolbar").parentElement!;
+      expect(wrapper.style.bottom).toBe("180px");
+    });
+
     it("stays clear of the sidebars it is given", () => {
       render(<PenBar enabled insetLeft={500} insetRight={508} />);
       const wrapper = screen.getByRole("toolbar").parentElement!;

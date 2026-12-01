@@ -7,10 +7,12 @@ import path from "node:path";
 import { describe, expect, it } from "vitest";
 import {
   ROOM_FLOAT_GAP,
+  ROOM_FLOAT_LEFT,
   ROOM_FOOTER_HEIGHT,
   ROOM_HEADER_HEIGHT,
   ROOM_LEFT_WIDTH,
   ROOM_RIGHT_WIDTH,
+  stackedAbove,
 } from "./room-layout";
 
 const css = readFileSync(
@@ -30,11 +32,22 @@ describe("the measures of the room page", () => {
     expect(variable("room-footer-h")).toBe(ROOM_FOOTER_HEIGHT);
     expect(variable("room-toolbar-h")).toBe(ROOM_HEADER_HEIGHT);
     expect(variable("room-float-gap")).toBe(ROOM_FLOAT_GAP);
+    expect(variable("room-float-left")).toBe(ROOM_FLOAT_LEFT);
   });
 
   it("put the floating panels a gap under the header", () => {
     expect(variable("room-float-top")).toBe(
       ROOM_HEADER_HEIGHT + ROOM_FLOAT_GAP,
     );
+  });
+});
+
+describe("what is stacked at the bottom centre", () => {
+  it("is pushed up by the height of what is under it and a gap", () => {
+    expect(stackedAbove(124)).toBe(124 + ROOM_FLOAT_GAP);
+  });
+
+  it("is not pushed by what is not there", () => {
+    expect(stackedAbove(0)).toBe(0);
   });
 });

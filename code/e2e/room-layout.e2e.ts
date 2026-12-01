@@ -132,3 +132,57 @@ test("signing out from the account menu asks first", async ({ room }) => {
 
   await expect(room.getByText("Do you really want to sign out?")).toBeVisible();
 });
+
+const penBar = (page: Page) => page.getByRole("toolbar", { name: "Pen bar" });
+
+// the stage takes the key once the canvas has been clicked
+const pickBrush = async (page: Page) => {
+  await page.mouse.click(1000, 300);
+  await page.keyboard.press("b");
+  await expect(penBar(page)).toBeVisible();
+};
+
+test.describe("with the AI prompt at the bottom", () => {
+  test.use({ initialSession: { weave_ai_chat_enabled: "true" } });
+
+  test("the pen bar stands above it", async ({ room }) => {
+    // it starts hidden, until it is asked for
+    const prompt = room.getByPlaceholder("What do you want to create...");
+    await expect(prompt).toBeHidden();
+    await room.getByRole("button", { name: "Show AI Prompt" }).click();
+    await expect(prompt).toBeVisible();
+
+    await pickBrush(room);
+    const bar = (await penBar(room).boundingBox())!;
+    const field = (await prompt.boundingBox())!;
+
+    // a gap of 8px to the prompt, not on top of it
+    const gap = field.y - (bar.y + bar.height);
+    expect(gap).toBeGreaterThanOrEqual(8);
+    expect(gap).toBeLessThan(12);
+
+    // and back down when the prompt is hidden
+    await room.getByRole("button", { name: "Hide AI Prompt" }).click();
+    await expect(prompt).toBeHidden();
+    const { height } = room.viewportSize()!;
+    await expect
+      .poll(async () => {
+        const lowered = (await penBar(room).boundingBox())!;
+        // 8px above the footer, as it is without a prompt
+        return Math.round(height - 40 - 8 - (lowered.y + lowered.height));
+      })
+      .toBe(0);
+  });
+});
+
+test("the pen bar keeps between the two floating panels", async ({ room }) => {
+  await room.getByRole("button", { name: "Toggle right sidebar" }).click();
+  await byIcon(room, "list-tree").click();
+  await pickBrush(room);
+
+  const bar = (await penBar(room).boundingBox())!;
+  const width = room.viewportSize()!.width;
+  // the left panel ends at 422, the right one starts 428 from the edge
+  expect(bar.x).toBeGreaterThanOrEqual(430);
+  expect(bar.x + bar.width).toBeLessThanOrEqual(width - 428);
+});

@@ -8,6 +8,7 @@ import React from "react";
 import Konva from "konva";
 import { useWeave } from "@inditextech/weave-react";
 import { useCollaborationRoom } from "@/store/store";
+import { useIAChat } from "@/store/ia-chat";
 import { ToolsOverlayMain } from "./tools-overlay.main";
 import { ToolsNodeOverlay } from "./tools-node-overlay";
 import { ToolsNodeOverlayV2 } from "./tools-node-overlay-v2";
@@ -18,10 +19,19 @@ export function ToolsOverlay() {
   const instance = useWeave((state) => state.instance);
 
   const viewType = useCollaborationRoom((state) => state.viewType);
+  const showLeftSidebarFloating = useCollaborationRoom(
+    (state) => state.showLeftSidebarFloating,
+  );
   const showRightSidebarFloating = useCollaborationRoom(
     (state) => state.showRightSidebarFloating,
   );
-  const insets = penBarInsets(viewType, showRightSidebarFloating);
+  const promptHeight = useIAChat((state) => state.promptHeight);
+  const insets = penBarInsets({
+    viewType,
+    leftSidebarOpen: showLeftSidebarFloating,
+    rightSidebarOpen: showRightSidebarFloating,
+    promptHeight,
+  });
 
   const setCroppingImage = useCollaborationRoom(
     (state) => state.setCroppingImage,

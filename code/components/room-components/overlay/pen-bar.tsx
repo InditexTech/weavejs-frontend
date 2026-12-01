@@ -38,6 +38,8 @@ type PenBarProps = {
   /** Space on each side the bar must stay clear of, such as an open sidebar. */
   insetLeft?: number;
   insetRight?: number;
+  /** Space above the footer the bar must stay clear of, such as the AI prompt. */
+  insetBottom?: number;
 };
 
 const roundButton =
@@ -53,6 +55,7 @@ export function PenBar({
   footerHeight = 0,
   insetLeft = 0,
   insetRight = 0,
+  insetBottom = 0,
 }: Readonly<PenBarProps>) {
   usePenMemorySync(enabled);
   const controls = usePenControls(enabled);
@@ -246,7 +249,7 @@ export function PenBar({
       style={{
         left: insetLeft,
         right: insetRight,
-        bottom: footerHeight + PEN_BAR_MARGIN,
+        bottom: footerHeight + PEN_BAR_MARGIN + insetBottom,
       }}
     >
       <div role="toolbar" aria-label="Pen bar">

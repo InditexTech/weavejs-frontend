@@ -51,6 +51,8 @@ interface IAChatState {
     visible: boolean;
   };
   hidden: boolean;
+  /** Height of the prompt at the bottom of the room, 0 while it is not there. */
+  promptHeight: number;
   status: ChatStatus | undefined;
   defined: boolean;
   threadId: string;
@@ -95,6 +97,7 @@ interface IAChatState {
   setSetupState: (newState: "idle" | "validating") => void;
   setSetupVisible: (newVisible: boolean) => void;
   setHidden: (newHidden: boolean) => void;
+  setPromptHeight: (newHeight: number) => void;
 }
 
 export const useIAChat = create<IAChatState>()((set) => {
@@ -110,6 +113,7 @@ export const useIAChat = create<IAChatState>()((set) => {
       visible: false,
     },
     hidden: false,
+    promptHeight: 0,
     status: undefined,
     sendMessage: null,
     scrollToBottom: null,
@@ -279,5 +283,11 @@ export const useIAChat = create<IAChatState>()((set) => {
         ...state,
         hidden: newHidden,
       })),
+    setPromptHeight: (newHeight) =>
+      set((state) =>
+        state.promptHeight === newHeight
+          ? state
+          : { ...state, promptHeight: newHeight },
+      ),
   };
 });

@@ -89,6 +89,7 @@ const ChatBotPrompt = () => {
   const [open, setOpen] = React.useState(false);
 
   const textareaRef = React.useRef<HTMLTextAreaElement>(null);
+  const promptRef = React.useRef<HTMLDivElement>(null);
 
   const selectionActive = useWeave((state) => state.selection.active);
 
@@ -98,6 +99,7 @@ const ChatBotPrompt = () => {
   );
   const threadId = useIAChat((state) => state.threadId);
   const hidden = useIAChat((state) => state.hidden);
+  const setPromptHeight = useIAChat((state) => state.setPromptHeight);
   const imageModel = useIAChat((state) => state.imageOptions.model);
   const imagesSamples = useIAChat((state) => state.imageOptions.samples);
   const imageAspectRatio = useIAChat((state) => state.imageOptions.aspectRatio);
@@ -198,8 +200,26 @@ const ChatBotPrompt = () => {
     ],
   );
 
+  // What else stands at the bottom centre (the pen bar, the mask size) keeps
+  // above the prompt, so it has to know how tall it is. Hidden, it is 0.
+  React.useEffect(() => {
+    const element = promptRef.current;
+    if (!element) return;
+
+    const publish = () => setPromptHeight(element.offsetHeight);
+    publish();
+
+    const observer = new ResizeObserver(publish);
+    observer.observe(element);
+    return () => {
+      observer.disconnect();
+      setPromptHeight(0);
+    };
+  }, [setPromptHeight]);
+
   return (
     <div
+      ref={promptRef}
       className={cn(
         "pointer-events-none fixed left-[16px] right-[16px] justify-center items-center",
         {

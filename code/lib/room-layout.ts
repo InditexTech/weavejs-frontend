@@ -22,3 +22,14 @@ export const ROOM_RIGHT_WIDTH = 420;
 
 /** The floating panels sit this far from the edges and from the bars. */
 export const ROOM_FLOAT_GAP = 8;
+
+/** The floating panel of the left starts here, after the rail of tools. */
+export const ROOM_FLOAT_LEFT = 62;
+
+/**
+ * How far up something that stands above the footer pushes what is stacked on
+ * it at the bottom centre: its own height and a gap, and nothing when it is not
+ * there.
+ */
+export const stackedAbove = (height: number) =>
+  height > 0 ? height + ROOM_FLOAT_GAP : 0;
