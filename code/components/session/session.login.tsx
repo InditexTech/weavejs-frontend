@@ -58,7 +58,7 @@ export const SessionLogin = ({
         bold
           ? ({
               "--demo-w":
-                "min(100%, max(20rem, calc((100dvh - 34rem) * 16 / 9)))",
+                "min(100%, max(20rem, calc((100dvh - 35.5rem) * 16 / 9)))",
             } as React.CSSProperties)
           : undefined
       }
@@ -183,7 +183,7 @@ export const SessionLogin = ({
       {bold && showIntro && (
         <nav
           aria-label="Legal"
-          className="hero-rule mt-[16px] flex w-[calc(var(--demo-w)*0.6)] min-w-[17rem] flex-wrap items-center justify-center gap-x-3 gap-y-1 whitespace-nowrap pt-[16px] font-inter text-xs font-light text-neutral-500"
+          className="hero-rule mt-[16px] flex w-[calc(var(--demo-w)*0.6)] min-w-[17rem] flex-wrap items-center justify-center gap-x-3 gap-y-1 whitespace-nowrap pt-[40px] font-inter text-xs font-light text-neutral-500"
         >
           {LEGAL_PAGES.map((page, i) => (
             <React.Fragment key={page.to}>
