@@ -18,6 +18,7 @@ import {
 import useGetAzureWebPubSubProvider from "../room-components/hooks/use-get-azure-web-pubsub-provider";
 // import useGetWebsocketsProvider from "../room-components/hooks/use-get-websockets-provider";
 import useHandleRouteParams from "../room-components/hooks/use-handle-route-params";
+import { useResetRoomOnLeave } from "../room-components/hooks/use-reset-room-on-leave";
 import { UploadImage } from "../room-components/upload-image";
 import { UploadImages } from "../room-components/upload-images";
 import { HelpDrawer } from "../room-components/help/help-drawer";
@@ -111,6 +112,7 @@ const RoomInternal = React.memo(() => {
   );
 
   const { loadedParams } = useHandleRouteParams();
+  useResetRoomOnLeave();
 
   const pagesManaged = useManageRoomPages(room ?? "");
 
