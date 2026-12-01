@@ -251,6 +251,7 @@ export function ToolsOverlayMain() {
     >
       <div className="drop-shadow">
         <Toolbar
+          label="Tools"
           orientation={barOrientation}
           className={cn({
             ["!h-[50px]"]: barOrientation === "horizontal",
@@ -265,6 +266,7 @@ export function ToolsOverlayMain() {
             icon={<MousePointer className="px-2" size={40} strokeWidth={1} />}
             disabled={!isRoomReady}
             active={actualAction === "selectionTool"}
+            pressed={actualAction === "selectionTool"}
             onClick={() => triggerTool("selectionTool")}
             label={
               <div className="flex gap-3 justify-start items-center">
@@ -280,6 +282,7 @@ export function ToolsOverlayMain() {
             icon={<Eraser className="px-2" size={40} strokeWidth={1} />}
             disabled={!isRoomReady}
             active={actualAction === "eraserTool"}
+            pressed={actualAction === "eraserTool"}
             onClick={() => triggerTool("eraserTool")}
             label={
               <div className="flex gap-3 justify-start items-center">
@@ -328,6 +331,7 @@ export function ToolsOverlayMain() {
               icon={SHAPES_TOOLS["stickyNoteTool"].icon}
               disabled={!isRoomReady}
               active={SHAPES_TOOLS["stickyNoteTool"].active()}
+              pressed={SHAPES_TOOLS["stickyNoteTool"].active()}
               onClick={SHAPES_TOOLS["stickyNoteTool"].onClick}
               label={SHAPES_TOOLS["stickyNoteTool"].label}
               tooltipSide={barOrientation === "horizontal" ? "top" : "right"}

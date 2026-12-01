@@ -14,6 +14,44 @@ import {
 import { useWeave } from "@inditextech/weave-react";
 import { useIsTouchDevice } from "../hooks/use-is-touch-device";
 
+type WithChildren = { children?: React.ReactNode };
+
+const textOf = (node: React.ReactNode): string => {
+  if (typeof node === "string" || typeof node === "number") return `${node}`;
+  if (Array.isArray(node)) return node.map(textOf).join("");
+  if (React.isValidElement<WithChildren>(node)) {
+    return textOf(node.props.children);
+  }
+  return "";
+};
+
+const findParagraph = (
+  node: React.ReactNode,
+): React.ReactElement<WithChildren> | undefined => {
+  if (Array.isArray(node)) {
+    for (const child of node) {
+      const found = findParagraph(child);
+      if (found) return found;
+    }
+    return undefined;
+  }
+  if (!React.isValidElement<WithChildren>(node)) return undefined;
+  if (node.type === "p") return node;
+  return findParagraph(node.props.children);
+};
+
+/**
+ * The name of a button for a screen reader, taken from its tooltip: the title
+ * ("Zoom in"), without the shortcut that comes next to it.
+ */
+export function labelName(label: React.ReactNode): string | undefined {
+  const paragraph = findParagraph(label);
+  const name = textOf(paragraph ?? label)
+    .replace(/\s+/g, " ")
+    .trim();
+  return name || undefined;
+}
+
 type ToolbarButtonProps = {
   className?: string;
   variant?: "rounded" | "squared";
@@ -21,9 +59,14 @@ type ToolbarButtonProps = {
   icon: React.ReactNode;
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   onClick: (e: any) => void;
+  /** Looks selected: a tool in use, a menu that is open. */
   active?: boolean;
+  /** The button is a toggle and this is its state (`aria-pressed`). */
+  pressed?: boolean;
   disabled?: boolean;
   label?: React.ReactNode;
+  /** The name for a screen reader, when the tooltip is not a good one. */
+  ariaLabel?: string;
   withTooltip?: boolean;
   tooltipSideOffset?: number;
   tooltipSide?: "top" | "bottom" | "left" | "right";
@@ -41,9 +84,11 @@ export const ToolbarButton = React.forwardRef<
       variant = "rounded",
       size = "small",
       label = undefined,
+      ariaLabel = undefined,
       onClick,
       disabled = false,
       active = false,
+      pressed = undefined,
       tooltipSideOffset = 12,
       tooltipSide = "right",
       tooltipAlign = "center",
@@ -67,6 +112,8 @@ export const ToolbarButton = React.forwardRef<
       return (
         <button
           ref={forwardedRef}
+          aria-label={ariaLabel ?? labelName(label)}
+          aria-pressed={pressed}
           className={cn(
             "!pointer-events-none relative cursor-pointer flex justify-center items-center",
             {
@@ -77,7 +124,8 @@ export const ToolbarButton = React.forwardRef<
               ["bg-[#2e2e2e] text-white hover:text-[#666666]"]: active,
               ["pointer-events-none cursor-default text-black opacity-50"]:
                 disabled,
-              ["h-[20px]"]: size === "small",
+              // 28px to hit, drawn at 20px
+              ["h-[28px] min-w-[28px]"]: size === "small",
               ["h-[40px]"]: size === "medium",
             },
             className,
@@ -96,6 +144,9 @@ export const ToolbarButton = React.forwardRef<
     }, [
       forwardedRef,
       variant,
+      ariaLabel,
+      label,
+      pressed,
       active,
       disabled,
       className,

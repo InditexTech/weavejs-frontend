@@ -120,6 +120,7 @@ export const Comments = () => {
                     strokeWidth={1}
                   />
                 }
+                ariaLabel="More options"
                 onClick={() => {
                   setMenuOpen(!menuOpen);
                 }}

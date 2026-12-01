@@ -413,6 +413,7 @@ export const ElementsTree = () => {
           <div>
             <ToolbarButton
               icon={<X strokeWidth={1} />}
+              ariaLabel="Close elements"
               onClick={() => {
                 setShowLeftSidebarFloating(false);
               }}

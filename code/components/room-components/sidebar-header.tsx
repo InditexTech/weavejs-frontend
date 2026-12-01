@@ -35,6 +35,7 @@ export const SidebarHeader = ({
               <Divider className="h-[20px]" />
               <ToolbarButton
                 icon={<X strokeWidth={1} />}
+                ariaLabel="Close panel"
                 onClick={() => {
                   setShowRightSidebarFloating(false);
                 }}

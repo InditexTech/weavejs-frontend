@@ -177,6 +177,7 @@ export function ToolGroup({
           icon={mainItem?.icon ?? (fallbackIcon as React.JSX.Element)}
           disabled={disabled}
           active={mainItem ? mainItem.active() : false}
+          pressed={mainItem ? mainItem.active() : undefined}
           onClick={() => {
             if (mainItem) {
               mainItem.onClick();

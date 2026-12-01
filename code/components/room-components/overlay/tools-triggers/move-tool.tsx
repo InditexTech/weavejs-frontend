@@ -45,6 +45,7 @@ export const MoveToolTrigger = ({
         isSwitchingRoom
       }
       active={actualAction === "moveTool"}
+      pressed={actualAction === "moveTool"}
       onClick={() => {
         triggerTool("moveTool");
       }}
