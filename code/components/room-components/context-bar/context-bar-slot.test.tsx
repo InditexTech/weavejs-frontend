@@ -17,8 +17,8 @@ describe("ContextBarSlot", () => {
   afterEach(() => {
     cleanup();
     useContextBar.setState({
-      rows: { main: null, format: null },
-      occupied: { main: 0, format: 0 },
+      rows: { hint: null, main: null, format: null },
+      occupied: { hint: 0, main: 0, format: 0 },
     });
     document.body.innerHTML = "";
   });
@@ -78,11 +78,11 @@ describe("ContextBarSlot", () => {
         <p>Two</p>
       </ContextBarSlot>,
     );
-    expect(occupied()).toEqual({ main: 2, format: 0 });
+    expect(occupied()).toEqual({ hint: 0, main: 2, format: 0 });
 
     first.unmount();
-    expect(occupied()).toEqual({ main: 1, format: 0 });
+    expect(occupied()).toEqual({ hint: 0, main: 1, format: 0 });
     second.unmount();
-    expect(occupied()).toEqual({ main: 0, format: 0 });
+    expect(occupied()).toEqual({ hint: 0, main: 0, format: 0 });
   });
 });

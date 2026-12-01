@@ -3,7 +3,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 import React from "react";
-import { toast } from "sonner";
+import { toolHint } from "@/store/tool-hint";
 import { SidebarActive, useCollaborationRoom } from "@/store/store";
 import { useWeave } from "@inditextech/weave-react";
 import {
@@ -39,7 +39,7 @@ import { TemplateEntity } from "../templates-library/types";
 import Konva from "konva";
 import { setTemplateOnPosition } from "@/components/utils/templates";
 
-const AddFrameToast = () => {
+const AddFrameHint = () => {
   const instance = useWeave((state) => state.instance);
   const weaveConnectionStatus = useWeave((state) => state.connection.status);
 
@@ -401,18 +401,17 @@ export const useToolsEvents = () => {
   React.useEffect(() => {
     if (!instance) return;
 
-    let toastId: string | number = 0;
+    let hintId = 0;
 
     const handleStartCommentAdding = () => {
-      toastId = toast("Add comments", {
-        toasterId: "info",
-        description: `${isTouchDevice ? "Tap" : "Click"} to add a comment.`,
-        duration: Infinity,
-      });
+      hintId = toolHint.show(
+        "Add comments",
+        `${isTouchDevice ? "Tap" : "Click"} to add a comment.`,
+      );
     };
 
     const handleFinishCommentAdding = () => {
-      toast.dismiss(toastId);
+      toolHint.dismiss(hintId);
     };
 
     instance.addEventListener("onStartAddingComment", handleStartCommentAdding);
@@ -439,23 +438,22 @@ export const useToolsEvents = () => {
   React.useEffect(() => {
     if (!instance) return;
 
-    let toastId: string | number = 0;
+    let hintId = 0;
 
     const handleRectangleAdding = () => {
-      toastId = toast("Add a rectangle", {
-        toasterId: "info",
-        description: `${isTouchDevice ? "Tap" : "Click"} to add a fixed size rectangle or ${isTouchDevice ? "tap" : "click"} and drag to add a rectangle with a defined size.`,
-        duration: Infinity,
-      });
+      hintId = toolHint.show(
+        "Add a rectangle",
+        `${isTouchDevice ? "Tap" : "Click"} to add a fixed size rectangle or ${isTouchDevice ? "tap" : "click"} and drag to add a rectangle with a defined size.`,
+      );
     };
 
     const handleRectangleAdded = () => {
-      toast.dismiss(toastId);
+      toolHint.dismiss(hintId);
     };
 
     const handleRectangleCancelled = (activeAction: string) => {
       if (activeAction !== "rectangleTool") {
-        toast.dismiss(toastId);
+        toolHint.dismiss(hintId);
       }
     };
 
@@ -481,23 +479,22 @@ export const useToolsEvents = () => {
   React.useEffect(() => {
     if (!instance) return;
 
-    let toastId: string | number = 0;
+    let hintId = 0;
 
     const handleEllipseAdding = () => {
-      toastId = toast("Add an ellipse", {
-        toasterId: "info",
-        description: `${isTouchDevice ? "Tap" : "Click"} to add a fixed size ellipse or ${isTouchDevice ? "tap" : "click"} and drag to add a ellipse with a defined size.`,
-        duration: Infinity,
-      });
+      hintId = toolHint.show(
+        "Add an ellipse",
+        `${isTouchDevice ? "Tap" : "Click"} to add a fixed size ellipse or ${isTouchDevice ? "tap" : "click"} and drag to add a ellipse with a defined size.`,
+      );
     };
 
     const handleEllipseAdded = () => {
-      toast.dismiss(toastId);
+      toolHint.dismiss(hintId);
     };
 
     const handleEllipseCancelled = (activeAction: string) => {
       if (activeAction !== "ellipseTool") {
-        toast.dismiss(toastId);
+        toolHint.dismiss(hintId);
       }
     };
 
@@ -521,23 +518,22 @@ export const useToolsEvents = () => {
   React.useEffect(() => {
     if (!instance) return;
 
-    let toastId: string | number = 0;
+    let hintId = 0;
 
     const handleRegularPolygonAdding = () => {
-      toastId = toast("Add a regular polygon", {
-        toasterId: "info",
-        description: `${isTouchDevice ? "Tap" : "Click"} to add a fixed size regular polygon or ${isTouchDevice ? "tap" : "click"} and drag to add a regular polygon with a defined size.`,
-        duration: Infinity,
-      });
+      hintId = toolHint.show(
+        "Add a regular polygon",
+        `${isTouchDevice ? "Tap" : "Click"} to add a fixed size regular polygon or ${isTouchDevice ? "tap" : "click"} and drag to add a regular polygon with a defined size.`,
+      );
     };
 
     const handleRegularPolygonAdded = () => {
-      toast.dismiss(toastId);
+      toolHint.dismiss(hintId);
     };
 
     const handleRegularPolygonCancelled = (activeAction: string) => {
       if (activeAction !== "regularPolygonTool") {
-        toast.dismiss(toastId);
+        toolHint.dismiss(hintId);
       }
     };
 
@@ -576,23 +572,22 @@ export const useToolsEvents = () => {
   React.useEffect(() => {
     if (!instance) return;
 
-    let toastId: string | number = 0;
+    let hintId = 0;
 
     const handleStarAdding = () => {
-      toastId = toast("Add a star", {
-        toasterId: "info",
-        description: `${isTouchDevice ? "Tap" : "Click"} to add a fixed size star or ${isTouchDevice ? "tap" : "click"} and drag to add a star with a defined size, movement on the x-axis defines the outer radius and movement on the y-axis defines the inner radius.`,
-        duration: Infinity,
-      });
+      hintId = toolHint.show(
+        "Add a star",
+        `${isTouchDevice ? "Tap" : "Click"} to add a fixed size star or ${isTouchDevice ? "tap" : "click"} and drag to add a star with a defined size, movement on the x-axis defines the outer radius and movement on the y-axis defines the inner radius.`,
+      );
     };
 
     const handleStarAdded = () => {
-      toast.dismiss(toastId);
+      toolHint.dismiss(hintId);
     };
 
     const handleStarCancelled = (activeAction: string) => {
       if (activeAction !== "starTool") {
-        toast.dismiss(toastId);
+        toolHint.dismiss(hintId);
       }
     };
 
@@ -616,23 +611,22 @@ export const useToolsEvents = () => {
   React.useEffect(() => {
     if (!instance) return;
 
-    let toastId: string | number = 0;
+    let hintId = 0;
 
     const handleColorTokenAdding = () => {
-      toastId = toast("Add a color token", {
-        toasterId: "info",
-        description: `${isTouchDevice ? "Tap" : "Click"} to add the color token. You can select the color of the token on the right toolbar.`,
-        duration: Infinity,
-      });
+      hintId = toolHint.show(
+        "Add a color token",
+        `${isTouchDevice ? "Tap" : "Click"} to add the color token. You can select the color of the token on the right toolbar.`,
+      );
     };
 
     const handleColorTokenAdded = () => {
-      toast.dismiss(toastId);
+      toolHint.dismiss(hintId);
     };
 
     const handleColorTokenCancelled = (activeAction: string) => {
       if (activeAction !== "colorTokenTool") {
-        toast.dismiss(toastId);
+        toolHint.dismiss(hintId);
       }
     };
 
@@ -665,27 +659,26 @@ export const useToolsEvents = () => {
   React.useEffect(() => {
     if (!instance) return;
 
-    let toastId: string | number = 0;
+    let hintId = 0;
 
     const handleStrokeAdding = ({ actionName }: { actionName: string }) => {
       if (actionName === "strokeTool") {
-        toastId = toast("Add a stroke", {
-          toasterId: "info",
-          description: `${isTouchDevice ? "Tap" : "Click"} and drag to paint a stroke.`,
-          duration: Infinity,
-        });
+        hintId = toolHint.show(
+          "Add a stroke",
+          `${isTouchDevice ? "Tap" : "Click"} and drag to paint a stroke.`,
+        );
       }
     };
 
     const handleStrokeAdded = ({ actionName }: { actionName: string }) => {
       if (actionName === "strokeTool") {
-        toast.dismiss(toastId);
+        toolHint.dismiss(hintId);
       }
     };
 
     const handleStrokeCancelled = (activeAction: string) => {
       if (activeAction !== "strokeTool") {
-        toast.dismiss(toastId);
+        toolHint.dismiss(hintId);
       }
     };
 
@@ -709,27 +702,26 @@ export const useToolsEvents = () => {
   React.useEffect(() => {
     if (!instance) return;
 
-    let toastId: string | number = 0;
+    let hintId = 0;
 
     const handleArrowAdding = ({ actionName }: { actionName: string }) => {
       if (actionName === "arrowTool") {
-        toastId = toast("Add an arrow", {
-          toasterId: "info",
-          description: `${isTouchDevice ? "Tap" : "Click"} and drag to paint an arrow.`,
-          duration: Infinity,
-        });
+        hintId = toolHint.show(
+          "Add an arrow",
+          `${isTouchDevice ? "Tap" : "Click"} and drag to paint an arrow.`,
+        );
       }
     };
 
     const handleArrowAdded = ({ actionName }: { actionName: string }) => {
       if (actionName === "arrowTool") {
-        toast.dismiss(toastId);
+        toolHint.dismiss(hintId);
       }
     };
 
     const handleArrowCancelled = (activeAction: string) => {
       if (activeAction !== "arrowTool") {
-        toast.dismiss(toastId);
+        toolHint.dismiss(hintId);
       }
     };
 
@@ -753,23 +745,22 @@ export const useToolsEvents = () => {
   React.useEffect(() => {
     if (!instance) return;
 
-    let toastId: string | number = 0;
+    let hintId = 0;
 
     const handleBrushAdding = () => {
-      toastId = toast("Free-hand drawing", {
-        toasterId: "info",
-        description: `${isTouchDevice ? "Tap" : "Click"} and move to draw a stroke.`,
-        duration: Infinity,
-      });
+      hintId = toolHint.show(
+        "Free-hand drawing",
+        `${isTouchDevice ? "Tap" : "Click"} and move to draw a stroke.`,
+      );
     };
 
     const handleBrushAdded = () => {
-      toast.dismiss(toastId);
+      toolHint.dismiss(hintId);
     };
 
     const handleBrushCancelled = (activeAction: string) => {
       if (activeAction !== "brushTool") {
-        toast.dismiss(toastId);
+        toolHint.dismiss(hintId);
       }
     };
 
@@ -793,23 +784,22 @@ export const useToolsEvents = () => {
   React.useEffect(() => {
     if (!instance) return;
 
-    let toastId: string | number = 0;
+    let hintId = 0;
 
     const handleConnectorAdding = () => {
-      toastId = toast("Add connector", {
-        toasterId: "info",
-        description: `${isTouchDevice ? "Tap" : "Click"} on an element anchor to set the start point and then ${isTouchDevice ? "tap" : "click"} on another anchor to add the connector.`,
-        duration: Infinity,
-      });
+      hintId = toolHint.show(
+        "Add connector",
+        `${isTouchDevice ? "Tap" : "Click"} on an element anchor to set the start point and then ${isTouchDevice ? "tap" : "click"} on another anchor to add the connector.`,
+      );
     };
 
     const handleConnectorAdded = () => {
-      toast.dismiss(toastId);
+      toolHint.dismiss(hintId);
     };
 
     const handleConnectorCancelled = (activeAction: string) => {
       if (activeAction !== "connectorTool") {
-        toast.dismiss(toastId);
+        toolHint.dismiss(hintId);
       }
     };
 
@@ -836,23 +826,22 @@ export const useToolsEvents = () => {
   React.useEffect(() => {
     if (!instance) return;
 
-    let toastId: string | number = 0;
+    let hintId = 0;
 
     const handleImageAdding = () => {
-      toastId = toast("Add an image", {
-        toasterId: "info",
-        description: `${isTouchDevice ? "Tap" : "Click"} to add the image to the room.`,
-        duration: Infinity,
-      });
+      hintId = toolHint.show(
+        "Add an image",
+        `${isTouchDevice ? "Tap" : "Click"} to add the image to the room.`,
+      );
     };
 
     const handleImageAdded = () => {
-      toast.dismiss(toastId);
+      toolHint.dismiss(hintId);
     };
 
     const handleImageCancelled = (activeAction: string) => {
       if (activeAction !== WEAVE_IMAGE_TOOL_ACTION_NAME) {
-        toast.dismiss(toastId);
+        toolHint.dismiss(hintId);
       }
     };
 
@@ -876,23 +865,22 @@ export const useToolsEvents = () => {
   React.useEffect(() => {
     if (!instance) return;
 
-    let toastId: string | number = 0;
+    let hintId = 0;
 
     const handleImagesAdding = () => {
-      toastId = toast("Add multiple images", {
-        toasterId: "info",
-        description: `${isTouchDevice ? "Tap" : "Click"} to add the images to the room.`,
-        duration: Infinity,
-      });
+      hintId = toolHint.show(
+        "Add multiple images",
+        `${isTouchDevice ? "Tap" : "Click"} to add the images to the room.`,
+      );
     };
 
     const handleImagesAdded = () => {
-      toast.dismiss(toastId);
+      toolHint.dismiss(hintId);
     };
 
     const handleImagesCancelled = (activeAction: string) => {
       if (activeAction !== WEAVE_IMAGES_TOOL_ACTION_NAME) {
-        toast.dismiss(toastId);
+        toolHint.dismiss(hintId);
       }
     };
 
@@ -916,23 +904,22 @@ export const useToolsEvents = () => {
   React.useEffect(() => {
     if (!instance) return;
 
-    let toastId: string | number = 0;
+    let hintId = 0;
 
     const handleVideoAdding = () => {
-      toastId = toast("Add a video", {
-        toasterId: "info",
-        description: `${isTouchDevice ? "Tap" : "Click"} to add the video to the room.`,
-        duration: Infinity,
-      });
+      hintId = toolHint.show(
+        "Add a video",
+        `${isTouchDevice ? "Tap" : "Click"} to add the video to the room.`,
+      );
     };
 
     const handleVideoAdded = () => {
-      toast.dismiss(toastId);
+      toolHint.dismiss(hintId);
     };
 
     const handleVideoCancelled = (activeAction: string) => {
       if (activeAction !== "videoTool") {
-        toast.dismiss(toastId);
+        toolHint.dismiss(hintId);
       }
     };
 
@@ -956,23 +943,22 @@ export const useToolsEvents = () => {
   React.useEffect(() => {
     if (!instance) return;
 
-    let toastId: string | number = 0;
+    let hintId = 0;
 
     const handleTextAdding = () => {
-      toastId = toast("Add text", {
-        toasterId: "info",
-        description: `${isTouchDevice ? "Tap" : "Click"} to set the text position. Then type and ${isTouchDevice ? "tap" : "click"} outside the text to confirm and add it.`,
-        duration: Infinity,
-      });
+      hintId = toolHint.show(
+        "Add text",
+        `${isTouchDevice ? "Tap" : "Click"} to set the text position. Then type and ${isTouchDevice ? "tap" : "click"} outside the text to confirm and add it.`,
+      );
     };
 
     const handleTextAdded = () => {
-      toast.dismiss(toastId);
+      toolHint.dismiss(hintId);
     };
 
     const handleTextCancelled = (activeAction: string) => {
       if (activeAction !== "textTool" && activeAction !== "richTextTool") {
-        toast.dismiss(toastId);
+        toolHint.dismiss(hintId);
       }
     };
 
@@ -996,24 +982,19 @@ export const useToolsEvents = () => {
   React.useEffect(() => {
     if (!instance) return;
 
-    let toastId: string | number = 0;
+    let hintId = 0;
 
     const handleFrameAdding = () => {
-      toastId = toast("Add a frame", {
-        toasterId: "info",
-        description: AddFrameToast,
-
-        duration: Infinity,
-      });
+      hintId = toolHint.show("Add a frame", <AddFrameHint />);
     };
 
     const handleFrameAdded = () => {
-      toast.dismiss(toastId);
+      toolHint.dismiss(hintId);
     };
 
     const handleFrameCancelled = (activeAction: string) => {
       if (activeAction !== "frameTool") {
-        toast.dismiss(toastId);
+        toolHint.dismiss(hintId);
       }
     };
 

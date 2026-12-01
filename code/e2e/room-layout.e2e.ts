@@ -264,6 +264,43 @@ test.describe("the context bar", () => {
     });
   });
 
+  test("shows what a tool asks for in the bar, until the tool is done", async ({
+    room,
+  }) => {
+    await room.getByRole("button", { name: "Rectangle tool" }).click();
+
+    const bar = contextBar(room);
+    const hint = bar.getByText("Add a rectangle", { exact: true });
+    await expect(hint).toBeVisible();
+    await expect(bar).toHaveAttribute("data-placement", "docked");
+
+    // it is announced, and it does not take the pointer from the canvas of the room
+    await expect(bar.getByRole("status")).toContainText("Add a rectangle");
+
+    await selectTool(room).click();
+    await expect(
+      room.getByText("Add a rectangle", { exact: true }),
+    ).toHaveCount(0);
+  });
+
+  test("the hint of the next tool replaces the one of the last", async ({
+    room,
+  }) => {
+    await room.getByRole("button", { name: "Rectangle tool" }).click();
+    await expect(
+      room.getByText("Add a rectangle", { exact: true }),
+    ).toBeVisible();
+
+    await room.mouse.click(300, 700);
+    await room.keyboard.press("b");
+    await expect(
+      room.getByText("Free-hand drawing", { exact: true }),
+    ).toBeVisible();
+    await expect(
+      room.getByText("Add a rectangle", { exact: true }),
+    ).toHaveCount(0);
+  });
+
   test("adding a shape with a tool does not break the room, and takes its hint away", async ({
     room,
   }) => {

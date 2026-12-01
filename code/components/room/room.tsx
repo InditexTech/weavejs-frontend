@@ -435,8 +435,6 @@ const RoomInternal = React.memo(() => {
 });
 
 const Toasts = () => {
-  const viewType = useCollaborationRoom((state) => state.viewType);
-
   const toasterContent = (
     <>
       <Toaster
@@ -445,24 +443,6 @@ const Toasts = () => {
         offset={{ bottom: 48, right: 8 }}
         // mobileOffset={viewType === "floating" ? 56 : 8}
         position="bottom-right"
-        toastOptions={{
-          classNames: {
-            toast: "w-full !font-light text-xs drop-shadow",
-            content: "w-full",
-            title: "w-full !font-light text-sm",
-            description: "w-full !font-light text-xs !text-black",
-          },
-          style: {
-            borderRadius: "0px",
-            boxShadow: "none",
-          },
-        }}
-      />
-      <Toaster
-        id="info"
-        offset={viewType === "floating" ? 63 : 8}
-        mobileOffset={viewType === "floating" ? 63 : 8}
-        position="top-center"
         toastOptions={{
           classNames: {
             toast: "w-full !font-light text-xs drop-shadow",

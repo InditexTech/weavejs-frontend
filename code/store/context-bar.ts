@@ -4,8 +4,8 @@
 
 import { create } from "zustand";
 
-/** The rows of the context bar: the actions, and the formatting under them. */
-export type ContextBarRow = "main" | "format";
+/** The rows of the context bar: what the tool asks, the actions, and the formatting under them. */
+export type ContextBarRow = "hint" | "main" | "format";
 
 type ContextBarState = {
   /** Where each row is in the page, for the surfaces to render into. */
@@ -18,8 +18,8 @@ type ContextBarState = {
 };
 
 export const useContextBar = create<ContextBarState>()((set) => ({
-  rows: { main: null, format: null },
-  occupied: { main: 0, format: 0 },
+  rows: { hint: null, main: null, format: null },
+  occupied: { hint: 0, main: 0, format: 0 },
   setRow: (row, element) =>
     set((state) => ({ rows: { ...state.rows, [row]: element } })),
   occupy: (row) => {

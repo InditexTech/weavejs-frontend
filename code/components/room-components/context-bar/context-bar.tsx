@@ -36,8 +36,12 @@ export function ContextBar() {
   const promptHeight = useIAChat((state) => state.promptHeight);
 
   const setRow = useContextBar((state) => state.setRow);
-  const occupied = useContextBar(
-    (state) => state.occupied.main + state.occupied.format > 0,
+  const occupied = useContextBar((state) =>
+    Object.values(state.occupied).some((count) => count > 0),
+  );
+  const setHint = React.useCallback(
+    (element: HTMLElement | null) => setRow("hint", element),
+    [setRow],
   );
   const setMain = React.useCallback(
     (element: HTMLElement | null) => setRow("main", element),
@@ -109,6 +113,11 @@ export function ContextBar() {
         ref={content}
         className="flex w-max max-w-full flex-col items-center gap-2"
       >
+        <div
+          ref={setHint}
+          role="status"
+          className="pointer-events-none flex items-center justify-center empty:hidden"
+        />
         <div
           ref={setMain}
           className="pointer-events-none flex flex-wrap items-center justify-center gap-[16px] empty:hidden"
