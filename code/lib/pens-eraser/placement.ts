@@ -3,11 +3,8 @@
 // SPDX-License-Identifier: Apache-2.0
 
 import {
-  ROOM_FLOAT_GAP,
-  ROOM_FLOAT_LEFT,
   ROOM_FOOTER_HEIGHT,
-  ROOM_LEFT_WIDTH,
-  ROOM_RIGHT_WIDTH,
+  sidebarInsets,
   stackedAbove,
 } from "@/lib/room-layout";
 
@@ -35,21 +32,14 @@ export function penBarInsets({
   insetRight: number;
   insetBottom: number;
 } {
-  const insetBottom = stackedAbove(promptHeight);
-
-  if (!viewType || viewType === "fixed") {
-    return {
-      insetLeft: ROOM_LEFT_WIDTH,
-      insetRight: ROOM_RIGHT_WIDTH,
-      insetBottom,
-    };
-  }
+  const { left, right } = sidebarInsets({
+    viewType,
+    leftSidebarOpen,
+    rightSidebarOpen,
+  });
   return {
-    // The floating sidebars sit a little off the edge, the left one after the rail.
-    insetLeft: leftSidebarOpen
-      ? ROOM_FLOAT_LEFT + ROOM_LEFT_WIDTH + ROOM_FLOAT_GAP
-      : 0,
-    insetRight: rightSidebarOpen ? ROOM_RIGHT_WIDTH + ROOM_FLOAT_GAP : 0,
-    insetBottom,
+    insetLeft: left,
+    insetRight: right,
+    insetBottom: stackedAbove(promptHeight),
   };
 }

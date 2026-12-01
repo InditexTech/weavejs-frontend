@@ -12,6 +12,7 @@ import {
   ROOM_HEADER_HEIGHT,
   ROOM_LEFT_WIDTH,
   ROOM_RIGHT_WIDTH,
+  sidebarInsets,
   stackedAbove,
 } from "./room-layout";
 
@@ -49,5 +50,33 @@ describe("what is stacked at the bottom centre", () => {
 
   it("is not pushed by what is not there", () => {
     expect(stackedAbove(0)).toBe(0);
+  });
+});
+
+describe("the sidebars that are open", () => {
+  const closed = { leftSidebarOpen: false, rightSidebarOpen: false };
+
+  it("reach nothing into the canvas when they are closed", () => {
+    expect(sidebarInsets({ viewType: "floating", ...closed })).toEqual({
+      left: 0,
+      right: 0,
+    });
+  });
+
+  it("reach as far as their edge and a gap, the left one after the rail", () => {
+    expect(
+      sidebarInsets({
+        viewType: "floating",
+        leftSidebarOpen: true,
+        rightSidebarOpen: true,
+      }),
+    ).toEqual({ left: 430, right: 428 });
+  });
+
+  it("are always there when they are docked", () => {
+    expect(sidebarInsets({ viewType: "fixed", ...closed })).toEqual({
+      left: 360,
+      right: 420,
+    });
   });
 });

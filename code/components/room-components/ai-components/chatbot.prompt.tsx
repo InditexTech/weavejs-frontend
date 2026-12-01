@@ -37,6 +37,7 @@ import { SIDEBAR_ELEMENTS } from "@/lib/constants";
 import { Label } from "@/components/ui/label";
 import { CheckIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { sidebarInsets } from "@/lib/room-layout";
 import { useWeave } from "@inditextech/weave-react";
 import {
   Attachment,
@@ -85,6 +86,9 @@ const MODELS = [
   },
 ];
 
+/** The least space between the prompt and the edge of the window. */
+const PROMPT_MARGIN = 16;
+
 const ChatBotPrompt = () => {
   const [open, setOpen] = React.useState(false);
 
@@ -100,6 +104,13 @@ const ChatBotPrompt = () => {
   const threadId = useIAChat((state) => state.threadId);
   const hidden = useIAChat((state) => state.hidden);
   const setPromptHeight = useIAChat((state) => state.setPromptHeight);
+  const viewType = useCollaborationRoom((state) => state.viewType);
+  const leftSidebarOpen = useCollaborationRoom(
+    (state) => state.showLeftSidebarFloating,
+  );
+  const rightSidebarOpen = useCollaborationRoom(
+    (state) => state.showRightSidebarFloating,
+  );
   const imageModel = useIAChat((state) => state.imageOptions.model);
   const imagesSamples = useIAChat((state) => state.imageOptions.samples);
   const imageAspectRatio = useIAChat((state) => state.imageOptions.aspectRatio);
@@ -217,20 +228,28 @@ const ChatBotPrompt = () => {
     };
   }, [setPromptHeight]);
 
+  // It stands between the sidebars that are open, not under them.
+  const insets = sidebarInsets({
+    viewType,
+    leftSidebarOpen,
+    rightSidebarOpen,
+  });
+
   return (
     <div
       ref={promptRef}
-      className={cn(
-        "pointer-events-none fixed left-[16px] right-[16px] justify-center items-center",
-        {
-          ["hidden"]: hidden,
-          ["flex drop-shadow bottom-[48px]"]: !hidden,
-        },
-      )}
+      style={{
+        left: Math.max(PROMPT_MARGIN, insets.left),
+        right: Math.max(PROMPT_MARGIN, insets.right),
+      }}
+      className={cn("pointer-events-none fixed justify-center items-center", {
+        ["hidden"]: hidden,
+        ["flex drop-shadow bottom-[48px]"]: !hidden,
+      })}
     >
       <div
         className={cn(
-          "relative w-[800px] pointer-events-auto border-[0.5px] border-[#c9c9c9]",
+          "relative w-[800px] max-w-full pointer-events-auto border-[0.5px] border-[#c9c9c9]",
           {
             ["pointer-events-none"]: selectionActive,
             ["pointer-events-auto"]: !selectionActive,
@@ -257,8 +276,8 @@ const ChatBotPrompt = () => {
               }}
             />
           </PromptInputBody>
-          <PromptInputFooter>
-            <PromptInputTools className="gap-1">
+          <PromptInputFooter className="flex-wrap">
+            <PromptInputTools className="flex-wrap gap-1">
               <ModelSelector onOpenChange={setOpen} open={open}>
                 <ModelSelectorTrigger asChild>
                   <Button

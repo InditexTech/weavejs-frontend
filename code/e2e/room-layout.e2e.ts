@@ -214,6 +214,25 @@ const pickBrush = async (page: Page) => {
 test.describe("with the AI prompt at the bottom", () => {
   test.use({ initialSession: { weave_ai_chat_enabled: "true" } });
 
+  test.describe("at 1280px", () => {
+    test.use({ viewport: { width: 1280, height: 800 } });
+
+    test("it stands between the open panels, not under them", async ({
+      room,
+    }) => {
+      await room.getByRole("button", { name: "Show AI Prompt" }).click();
+      await room.getByRole("button", { name: "Toggle right sidebar" }).click();
+      await byIcon(room, "list-tree").click();
+
+      const field = await box(
+        room.getByPlaceholder("What do you want to create..."),
+      );
+      // the left panel ends at 422, the right one starts 428 from the edge
+      expect(field.x).toBeGreaterThanOrEqual(430);
+      expect(field.x + field.width).toBeLessThanOrEqual(1280 - 428);
+    });
+  });
+
   test("the pen bar stands above it", async ({ room }) => {
     // it starts hidden, until it is asked for
     const prompt = room.getByPlaceholder("What do you want to create...");
