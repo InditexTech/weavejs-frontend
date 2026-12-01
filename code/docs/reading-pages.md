@@ -33,17 +33,17 @@ ShowcaseShell                    sidebar + <main id="main-content">
 
 ## Type
 
-| Element             | Size                                                               | Weight                 |
-| ------------------- | ------------------------------------------------------------------ | ---------------------- |
-| Title (`h1`)        | 32px on a 40px line                                                | light (300)            |
-| `h2`                | 18px                                                               | medium                 |
-| `h3`                | 16px                                                               | medium                 |
-| Text, lists         | 15px on a 24px line, 80% ink                                       | regular                |
-| Tables              | 14px                                                               | regular, header medium |
-| `code`              | 13px mono                                                          |                        |
-| `kbd`               | 12px mono, 1px border                                              |                        |
-| Note (`prose.note`) | 14px on a 20px line, grey `#595959`                                | light                  |
-| Link (`prose.link`) | as the text around it, full ink, underlined; no underline on hover |                        |
+| Element             | Size                                                               | Weight               |
+| ------------------- | ------------------------------------------------------------------ | -------------------- |
+| Title (`h1`)        | 32px on a 40px line                                                | light (300)          |
+| `h2`                | 18px                                                               | medium               |
+| `h3`                | 16px                                                               | medium               |
+| Text, lists         | 14px on a 24px line, grey `#595959`                                | light                |
+| Tables              | 14px, grey `#595959`                                               | light, header medium |
+| `code`              | 13px mono                                                          |                      |
+| `kbd`               | 12px mono, 1px border                                              |                      |
+| Note (`prose.note`) | 14px on a 20px line, grey `#595959`                                | light                |
+| Link (`prose.link`) | as the text around it, full ink, underlined; no underline on hover |                      |
 
 The note is the line that closes a page of cards ("Missing one...?" on Features
 and Use cases). Every link on any page uses `prose.link`, so a link looks the
@@ -68,7 +68,7 @@ classes of `prose.ts`, and an explicit value such as `pt-[32px]` or
 | Paragraphs and lists             | 12px above and below                                                                 |
 | `h2`                             | 56px above, 12px below                                                               |
 | `h3`                             | 32px above, 12px below                                                               |
-| Tables                           | 12px above and below                                                                 |
+| Tables                           | 14px, grey `#595959`                                                                 | light, header medium |
 | The first element of the content | no top margin (the 40px of the title is enough)                                      |
 
 On Help each section is a `<section>`, and the 56px above an `h2` comes from the
