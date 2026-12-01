@@ -9,7 +9,8 @@ type WeaveSessionConfig = {
   viewType: ViewType;
   ai: {
     prompt: {
-      visible: boolean;
+      /** The prompt of the AI chat starts hidden, until it is asked for. */
+      hidden: boolean;
     };
   };
   ui: {
@@ -38,7 +39,7 @@ const defaultSessionConfig: WeaveSessionConfig = {
   viewType: "floating",
   ai: {
     prompt: {
-      visible: true,
+      hidden: true,
     },
   },
   ui: {

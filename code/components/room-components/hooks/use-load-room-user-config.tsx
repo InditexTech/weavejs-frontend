@@ -66,7 +66,7 @@ export const useLoadRoomUserConfig = () => {
     }
 
     // Set AI prompt visibility
-    setAiChatHidden(sessionConfig.ai.prompt.visible);
+    setAiChatHidden(sessionConfig.ai.prompt.hidden);
 
     // Set UI users pointers visibility
     const userPointersPlugin =

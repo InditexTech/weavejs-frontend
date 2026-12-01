@@ -39,6 +39,26 @@ describe("getSessionConfig", () => {
     expect(config.ui.usersPointers.visible).toBe(true);
   });
 
+  it("starts with the prompt of the AI chat hidden", () => {
+    expect(getSessionConfig("a").ai.prompt.hidden).toBe(true);
+  });
+
+  it("keeps the prompt shown or hidden as the room left it", () => {
+    sessionStorage.setItem(
+      "weave.js_a_config",
+      JSON.stringify({ ai: { prompt: { hidden: false } } }),
+    );
+    expect(getSessionConfig("a").ai.prompt.hidden).toBe(false);
+  });
+
+  it("does not read the old name, which said the opposite", () => {
+    sessionStorage.setItem(
+      "weave.js_a_config",
+      JSON.stringify({ ai: { prompt: { visible: false } } }),
+    );
+    expect(getSessionConfig("a").ai.prompt.hidden).toBe(true);
+  });
+
   it("does not carry what one room changed to the next", () => {
     const first = getSessionConfig("a");
     first.grid.enabled = true;
