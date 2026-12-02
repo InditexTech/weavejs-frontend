@@ -432,49 +432,38 @@ export const ImagesLibrary = () => {
     >
       <SidebarHeader
         actions={
-          <HeaderAction
-            icon={<ListChecks />}
-            ariaLabel="Select several"
-            label="Select several"
-            pressed={showSelection}
-            onClick={() => {
-              setShowSelection(!showSelection);
-              if (showSelection) setSelectedImages([]);
-            }}
-          />
+          <>
+            {showSelection && (
+              <>
+                <HeaderAction
+                  icon={<SquareX />}
+                  ariaLabel="Select none"
+                  label="Select none"
+                  onClick={handleCheckNone}
+                />
+                <HeaderAction
+                  icon={<SquareCheck />}
+                  ariaLabel="Select all"
+                  label="Select all"
+                  onClick={handleCheckAll}
+                />
+              </>
+            )}
+            <HeaderAction
+              icon={<ListChecks />}
+              ariaLabel="Select several"
+              label="Select several"
+              pressed={showSelection}
+              onClick={() => {
+                setShowSelection(!showSelection);
+                if (showSelection) setSelectedImages([]);
+              }}
+            />
+          </>
         }
       >
         <SidebarSelector title="Images" />
       </SidebarHeader>
-      {showSelection && (
-        <div className="w-full h-[40px] p-0 px-6 bg-white flex justify-between items-center border-b-[0.5px] border-[#c9c9c9]">
-          <div className="flex gap-1 justify-start items-center font-inter font-light text-xs">
-            SELECTED{" "}
-            <Badge className="font-inter text-xs">
-              {realSelectedImages.length}
-            </Badge>
-          </div>
-          <div className="flex gap-2 justify-end items-center">
-            <button
-              className="cursor-pointer flex gap-1 justify-center items-center h-[40px] font-inter text-xs text-center bg-transparent hover:text-[#c9c9c9]"
-              onClick={() => {
-                handleCheckNone();
-              }}
-            >
-              <span>None</span> <SquareX size={20} strokeWidth={1} />
-            </button>
-            <button
-              className="cursor-pointer flex gap-1 justify-center items-center h-[40px] font-inter text-xs text-center bg-transparent hover:text-[#c9c9c9]"
-              onClick={() => {
-                handleCheckAll();
-              }}
-            >
-              <span>All</span>
-              <SquareCheck size={20} strokeWidth={1} />
-            </button>
-          </div>
-        </div>
-      )}
       {workloadsEnabled && (
         <>
           {imagesToRender.length === 0 && (

@@ -11,7 +11,6 @@ import { delVideo } from "@/api/del-video";
 import { useWeave } from "@inditextech/weave-react";
 import { useCollaborationRoom } from "@/store/store";
 import { VideoEntity } from "./types";
-import { cn } from "@/lib/utils";
 import { useGetSession } from "../hooks/use-get-session";
 
 type VideoLibraryActions = {
@@ -114,14 +113,9 @@ export const VideosLibraryActions = ({
   }
 
   return (
-    <div className="w-full h-[40px] p-3 px-6 bg-white flex justify-between items-center border-t-[0.5px] border-[#c9c9c9]">
-      <div
-        className={cn("flex gap-2 items-center font-inter font-light text-xs", {
-          ["justify-start"]: actions.length > 0,
-          ["w-full justify-center"]: actions.length === 0,
-        })}
-      >
-        {actions.length > 0 ? "Selection actions" : <span>Select a video</span>}
+    <div className="w-full h-[40px] shrink-0 mt-auto px-[12px] bg-white flex justify-between items-center border-t-[0.5px] border-[#c9c9c9]">
+      <div className="flex items-center font-inter font-light text-xs tabular-nums">
+        {realSelectedVideos.length} selected
       </div>
       <div className="flex gap-2 justify-end items-center">{actions}</div>
     </div>
