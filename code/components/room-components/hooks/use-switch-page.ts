@@ -10,12 +10,11 @@ import { useCollaborationRoom } from "@/store/store";
 import { getPageByIndex } from "@/api/pages/get-page-by-index";
 import { getRoomData } from "@/components/utils/data";
 
-/** Opens the page with this number, falling back to opening it empty when its data is not there. */
+/** Opens the page with this number (and id, when it is known), falling back to opening it empty when its data is not there. */
 export function useSwitchPage() {
   const instance = useWeave((state) => state.instance);
 
   const roomId = useCollaborationRoom((state) => state.room);
-  const pagesAmount = useCollaborationRoom((state) => state.pages.amount);
   const setPagesActualPage = useCollaborationRoom(
     (state) => state.setPagesActualPage,
   );
@@ -32,23 +31,22 @@ export function useSwitchPage() {
   const queryClient = useQueryClient();
 
   return React.useCallback(
-    async (pageIndex: number) => {
+    async (pageIndex: number, knownPageId?: string) => {
       if (!instance) return;
 
-      if (!roomId) return;
+      if (!roomId || pageIndex < 1) return;
 
       const store = instance.getStore() as WeaveStoreAzureWebPubsub;
 
-      const pageElement = await queryClient.fetchQuery({
-        queryKey: ["getPageByIndex", roomId, pageIndex],
-        queryFn: () => getPageByIndex(roomId, pageIndex),
-      });
+      // a page that is already known does not need to be asked for
+      const pageElement = knownPageId
+        ? { pageId: knownPageId }
+        : await queryClient.fetchQuery({
+            queryKey: ["getPageByIndex", roomId, pageIndex],
+            queryFn: () => getPageByIndex(roomId, pageIndex),
+          });
 
       if (!pageElement) {
-        return;
-      }
-
-      if (pageIndex > pagesAmount) {
         return;
       }
 
@@ -85,7 +83,6 @@ export function useSwitchPage() {
       setRoomDataStatus,
       setRoomImageFallback,
       roomId,
-      pagesAmount,
     ],
   );
 }

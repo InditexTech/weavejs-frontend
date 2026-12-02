@@ -163,16 +163,44 @@ test("docked, the properties are those of the page until something is selected",
   await expect(sidebar(room, "Library")).toBeVisible();
 });
 
-test("docked, the file lists the pages, finds layers and shares the room", async ({
+test("docked, the file shows the pages or the layers, as chosen", async ({
   room,
 }) => {
-  const pages = sidebar(room, "Layers").getByRole("region", { name: "Pages" });
-  await expect(pages.getByRole("button", { name: /Cover/ })).toHaveAttribute(
+  const file = sidebar(room, "Layers");
+  const layersTab = file.getByRole("tab", { name: "layers" });
+  const pagesTab = file.getByRole("tab", { name: "pages" });
+  await expect(layersTab).toHaveAttribute("aria-selected", "true");
+  await expect(file.getByText("r1", { exact: true })).toBeVisible();
+  await expect(file.getByRole("button", { name: /Cover/ })).toHaveCount(0);
+
+  await pagesTab.click();
+  await expect(pagesTab).toHaveAttribute("aria-selected", "true");
+  await expect(file.getByRole("button", { name: /Cover/ })).toHaveAttribute(
     "aria-current",
     "page",
   );
-  await expect(pages.getByRole("button", { name: /Layouts/ })).toBeVisible();
+  await expect(file.getByText("r1", { exact: true })).toHaveCount(0);
+});
 
+test("docked, a page in the list opens when it is clicked", async ({
+  room,
+}) => {
+  const file = sidebar(room, "Layers");
+  await file.getByRole("tab", { name: "pages" }).click();
+
+  await file.getByRole("button", { name: /Layouts/ }).click();
+  await expect(file.getByRole("button", { name: /Layouts/ })).toHaveAttribute(
+    "aria-current",
+    "page",
+    { timeout: 30_000 },
+  );
+  await expect(file.getByRole("button", { name: /Cover/ })).not.toHaveAttribute(
+    "aria-current",
+    "page",
+  );
+});
+
+test("docked, the layers can be found by name", async ({ room }) => {
   const layers = sidebar(room, "Layers");
   const find = layers.getByRole("searchbox", { name: "Find layers" });
   await expect(layers.getByText("r1", { exact: true })).toBeVisible();
@@ -181,10 +209,23 @@ test("docked, the file lists the pages, finds layers and shares the room", async
   await expect(layers.getByText("r2", { exact: true })).toBeVisible();
   await find.fill("zzz");
   await expect(layers.getByText("No layers match")).toBeVisible();
+});
 
+test("docked, who is in the room and the share are in the properties, and the view is in the page panel", async ({
+  room,
+}) => {
+  const properties = sidebar(room, "Properties");
+  await expect(properties.getByRole("button", { name: "Share" })).toBeVisible();
+  // you are in the room too, so there is always someone
   await expect(
-    sidebar(room, "Properties").getByRole("button", { name: "Share" }),
+    properties.getByRole("button", { name: "Account" }),
   ).toBeVisible();
+  await expect(properties.getByRole("button", { name: "View" })).toHaveCount(0);
+
+  const grid = properties.getByRole("switch", { name: "Show grid" });
+  await expect(grid).not.toBeChecked();
+  await grid.click();
+  await expect(grid).toBeChecked();
 });
 
 test("Alt 1 to 4 open the tabs of the strip", async ({ room }) => {
@@ -430,18 +471,6 @@ test.describe("the room and its controls", () => {
       expect(account.x + account.width).toBeLessThanOrEqual(width);
     });
   }
-});
-
-test("the view menu changes the canvas and stays open", async ({ room }) => {
-  await room.getByRole("button", { name: "View" }).click();
-  const grid = room.getByRole("menuitemcheckbox", { name: "Show grid" });
-  await expect(grid).not.toBeChecked();
-
-  await grid.click();
-  await expect(grid).toBeChecked();
-  await expect(
-    room.getByRole("menuitemcheckbox", { name: "Comments" }),
-  ).toBeChecked();
 });
 
 test("the zoom menu has the fits", async ({ room }) => {

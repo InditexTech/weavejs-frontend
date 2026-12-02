@@ -5,7 +5,6 @@
 import { useIAChat } from "@/store/ia-chat";
 import { Divider } from "../room-components/overlay/divider";
 import { ZoomToolbar } from "../room-components/toolbars/zoom.toolbar";
-import { ViewToolbar } from "../room-components/toolbars/view.toolbar";
 import { AIToolbar } from "../room-components/toolbars/ai.toolbar";
 import { GroupsContextToolbar } from "../room-components/toolbars/groups-context.toolbar";
 import { ExportToolbar } from "../room-components/toolbars/export.toolbar";
@@ -36,7 +35,6 @@ export const RoomViewControls = ({
       {aiEnabled && <AIToolbar />}
       <GroupsContextToolbar />
       {withExport && <ExportToolbar side="bottom" />}
-      <ViewToolbar />
       <ZoomToolbar />
     </div>
   );

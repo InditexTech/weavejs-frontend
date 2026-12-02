@@ -11,6 +11,7 @@ import { leftTabOf } from "@/lib/left-tabs";
 import { useWeave } from "@inditextech/weave-react";
 import { WEAVE_STORE_CONNECTION_STATUS } from "@inditextech/weave-types";
 import { cn } from "@/lib/utils";
+import { PagesToolbar } from "../room-components/toolbars/pages.toolbar";
 import { RoomPagesPanel } from "./room.pages-panel";
 import { MemoryToolbar } from "../room-components/toolbars/memory.toolbar";
 import { AsyncAssetsToolbar } from "../room-components/toolbars/async-assets.toolbar";
@@ -52,6 +53,7 @@ export const RoomLeftSidebar = () => {
   const connected =
     WEAVE_STORE_CONNECTION_STATUS.CONNECTED === weaveConnectionStatus;
   const tab = leftTabOf(sidebarActive);
+  const [fileView, setFileView] = React.useState<"pages" | "layers">("layers");
   const hidden = !leftOpen;
 
   return (
@@ -81,11 +83,48 @@ export const RoomLeftSidebar = () => {
               <RoomTitle withPage={false} />
               <RoomLayoutButton />
             </div>
-            {connected && !isRoomSwitching && <RoomPagesPanel />}
-            <div className="flex-1 min-h-0">
-              {showContent && connected && !isRoomSwitching && (
-                <ElementsTree key={SIDEBAR_ELEMENTS.nodesTree} />
+            <div className="shrink-0 flex items-stretch border-b-[0.5px] border-[#c9c9c9]">
+              <div
+                role="tablist"
+                aria-label="File"
+                className="flex-1 grid grid-cols-2"
+              >
+                {(["pages", "layers"] as const).map((name) => (
+                  <button
+                    key={name}
+                    type="button"
+                    role="tab"
+                    aria-selected={fileView === name}
+                    onClick={() => setFileView(name)}
+                    className={cn(
+                      "h-[32px] font-inter text-xs capitalize cursor-pointer border-b-2 focus-visible:outline-none focus-visible:bg-[#f4f4f4]",
+                      {
+                        ["border-black font-normal"]: fileView === name,
+                        ["border-transparent font-light text-zinc-500 hover:text-black"]:
+                          fileView !== name,
+                      },
+                    )}
+                  >
+                    {name}
+                  </button>
+                ))}
+              </div>
+              {connected && !isRoomSwitching && (
+                <div className="flex items-center gap-1 px-[8px] border-l-[0.5px] border-[#c9c9c9] [&>div:first-child:empty]:hidden">
+                  <PagesToolbar />
+                </div>
               )}
+            </div>
+            <div role="tabpanel" className="flex-1 min-h-0">
+              {fileView === "pages" && connected && !isRoomSwitching && (
+                <RoomPagesPanel />
+              )}
+              {fileView === "layers" &&
+                showContent &&
+                connected &&
+                !isRoomSwitching && (
+                  <ElementsTree key={SIDEBAR_ELEMENTS.nodesTree} />
+                )}
             </div>
           </>
         )}

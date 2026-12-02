@@ -50,13 +50,15 @@ export const ConnectedUsers = () => {
   const [menuOpen, setMenuOpen] = React.useState(false);
 
   const { showUsers, restUsers } = React.useMemo(() => {
-    const filterOwnUser = Object.keys(connectedUsers).filter((actUserKey) => {
-      const actUser = connectedUsers[actUserKey];
-      return actUser.id !== userId;
-    });
+    // everyone in the room, you first
+    const everyone = Object.keys(connectedUsers).sort(
+      (a, b) =>
+        Number(connectedUsers[b].id === userId) -
+        Number(connectedUsers[a].id === userId),
+    );
     return {
-      showUsers: filterOwnUser.slice(0, SHOW_USERS_LIMIT - 1),
-      restUsers: filterOwnUser.slice(SHOW_USERS_LIMIT - 1),
+      showUsers: everyone.slice(0, SHOW_USERS_LIMIT - 1),
+      restUsers: everyone.slice(SHOW_USERS_LIMIT - 1),
     };
   }, [userId, connectedUsers]);
 
@@ -67,7 +69,6 @@ export const ConnectedUsers = () => {
     return null;
   }
 
-  // Who is here besides you: you are the avatar of the account.
   if (showUsers.length + restUsers.length === 0) {
     return null;
   }
