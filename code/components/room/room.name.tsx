@@ -44,16 +44,13 @@ export const RoomEditAction = () => {
   );
 };
 
-/** The name of the room, small, at the top of what the panel lists. */
+/** The name of the room, the title of the panel: the whole of it is in the tooltip when it is cut. */
 export const RoomName = () => {
   const name = useRoomName();
 
   return (
-    <div
-      title={name}
-      className="shrink-0 h-[28px] px-[12px] flex items-center font-inter text-[11px] text-[#757575] border-b-[0.5px] border-[#e5e5e5]"
-    >
-      <span className="truncate">{name}</span>
-    </div>
+    <span title={name} className="min-w-0 truncate">
+      {name}
+    </span>
   );
 };

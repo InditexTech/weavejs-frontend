@@ -4,27 +4,17 @@
 
 import React from "react";
 import { useCollaborationRoom } from "@/store/store";
-import { ElementsTree } from "../room-components/elements-tree/elements-tree";
-import { SIDEBAR_ELEMENTS } from "@/lib/constants";
 import { ROOM_RAIL_WIDTH } from "@/lib/room-layout";
 import { leftTabOf } from "@/lib/left-tabs";
 import { useWeave } from "@inditextech/weave-react";
 import { WEAVE_STORE_CONNECTION_STATUS } from "@inditextech/weave-types";
 import { cn } from "@/lib/utils";
-import { PagesColumn } from "../room-components/pages-library/pages.column";
-import { RoomPagesFooter } from "./room.pages-footer";
-import { ChevronDown } from "lucide-react";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
 import { MemoryToolbar } from "../room-components/toolbars/memory.toolbar";
 import { AsyncAssetsToolbar } from "../room-components/toolbars/async-assets.toolbar";
 import { PresentationBuildStatus } from "../room-components/toolbars/presentation.toolbar";
 import { useSidebarsLayout } from "../room-components/hooks/use-sidebars-layout";
 import { RoomEditAction, RoomName } from "./room.name";
+import { RoomLayersPages } from "./room.layers-pages";
 import { SidebarHeader } from "../room-components/sidebar-header";
 import { RoomRail } from "./room.rail";
 import { RoomLayoutButton } from "./room.layout-button";
@@ -37,8 +27,6 @@ import { SidebarResizeHandle } from "./room.sidebar-resize-handle";
  * room, its pages and its layers; the others have the libraries, the comments
  * or the chat. What is going on in the room is at the bottom.
  */
-const FILE_VIEWS = ["layers", "pages"] as const;
-
 export const RoomLeftSidebar = () => {
   const weaveConnectionStatus = useWeave((state) => state.connection.status);
   const isRoomSwitching = useWeave((state) => state.room.switching);
@@ -63,7 +51,6 @@ export const RoomLeftSidebar = () => {
   const connected =
     WEAVE_STORE_CONNECTION_STATUS.CONNECTED === weaveConnectionStatus;
   const tab = leftTabOf(sidebarActive);
-  const [fileView, setFileView] = React.useState<"pages" | "layers">("layers");
   const hidden = !leftOpen;
 
   return (
@@ -97,46 +84,13 @@ export const RoomLeftSidebar = () => {
                 </>
               }
             >
-              <DropdownMenu modal={false}>
-                <DropdownMenuTrigger
-                  aria-label="Show"
-                  className="group flex gap-[6px] rounded-none h-[32px] font-inter font-normal text-[13px] items-center cursor-pointer outline-none hover:text-[#595959] focus-visible:ring-2 focus-visible:ring-[#0d99ff] data-[state=open]:text-[#595959]"
-                >
-                  <span className="capitalize">{fileView}</span>
-                  <ChevronDown size={14} strokeWidth={1.25} />
-                </DropdownMenuTrigger>
-                <DropdownMenuContent
-                  align="start"
-                  sideOffset={4}
-                  className="font-inter rounded-none min-w-[160px]"
-                >
-                  {FILE_VIEWS.map((name) => (
-                    <DropdownMenuItem
-                      key={name}
-                      className="text-[12px] cursor-pointer hover:rounded-none capitalize"
-                      onSelect={() => setFileView(name)}
-                    >
-                      {name}
-                    </DropdownMenuItem>
-                  ))}
-                </DropdownMenuContent>
-              </DropdownMenu>
+              <RoomName />
             </SidebarHeader>
-            <RoomName />
             <div className="flex-1 min-h-0">
-              {fileView === "pages" && connected && !isRoomSwitching && (
-                <PagesColumn />
+              {connected && !isRoomSwitching && (
+                <RoomLayersPages showLayers={showContent} />
               )}
-              {fileView === "layers" &&
-                showContent &&
-                connected &&
-                !isRoomSwitching && (
-                  <ElementsTree key={SIDEBAR_ELEMENTS.nodesTree} />
-                )}
             </div>
-            {fileView === "pages" && connected && !isRoomSwitching && (
-              <RoomPagesFooter />
-            )}
           </>
         )}
         {tab !== "room" && (

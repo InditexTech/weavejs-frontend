@@ -82,12 +82,6 @@ const rail = (page: Page) =>
 const minimize = (page: Page) =>
   page.getByRole("button", { name: "Minimize UI" }).click();
 const canvasBox = (page: Page) => box(page.locator("#weave"));
-// the file shows the layers or the pages, as it is chosen from a selector
-const showInFile = async (page: Page, view: "layers" | "pages") => {
-  await sidebar(page, "Layers").getByRole("button", { name: "Show" }).click();
-  await page.getByRole("menuitem", { name: view }).click();
-};
-
 test("docked, the strip, its panel and the properties run the whole height", async ({
   room,
 }) => {
@@ -130,11 +124,15 @@ test("docked, nothing closes the sidebars and the tabs choose the panel", async 
   });
   const assets = room.getByRole("button", { name: "Assets", exact: true });
   await expect(file).toHaveAttribute("aria-pressed", "true");
-  await expect(
-    sidebar(room, "Layers").getByRole("button", { name: "Show" }),
-  ).toBeVisible();
+  // the title of the panel is the room, with the pages and the layers under it
   await expect(
     sidebar(room, "Layers").getByText(ROOM_NAME, { exact: true }),
+  ).toBeVisible();
+  await expect(
+    sidebar(room, "Layers").getByRole("region", { name: "Pages" }),
+  ).toBeVisible();
+  await expect(
+    sidebar(room, "Layers").getByRole("region", { name: "Layers" }),
   ).toBeVisible();
 
   // the libraries are in the assets, and the properties stay at the right
@@ -171,66 +169,74 @@ test("docked, the properties are those of the page until something is selected",
   await expect(sidebar(room, "Library")).toBeVisible();
 });
 
-test("docked, the file shows the layers or the pages, as chosen from a selector", async ({
+test("docked, the pages and the layers are two sections that open and close", async ({
   room,
 }) => {
-  const file = sidebar(room, "Layers");
-  await expect(file.getByRole("tab")).toHaveCount(0);
-  await expect(file.getByRole("button", { name: "Show" })).toContainText(
-    "layers",
-  );
-  await expect(file.getByText("r1", { exact: true })).toBeVisible();
-  await expect(file.getByText("1. Cover")).toHaveCount(0);
+  const panel = sidebar(room, "Layers");
+  const pages = panel.getByRole("region", { name: "Pages" });
+  const layers = panel.getByRole("region", { name: "Layers" });
+  const toggle = (section: typeof pages, name: string) =>
+    section.getByRole("button", { name, exact: true }).first();
 
-  await showInFile(room, "pages");
-  await expect(file.getByRole("button", { name: "Show" })).toContainText(
-    "pages",
+  // both are open, the pages are a list of names with no image, and the layers have no search or count
+  await expect(toggle(pages, "Pages")).toHaveAttribute("aria-expanded", "true");
+  await expect(toggle(layers, "Layers")).toHaveAttribute(
+    "aria-expanded",
+    "true",
   );
-  await expect(file.getByText("1. Cover")).toBeVisible();
-  await expect(file.getByText("2. Layouts")).toBeVisible();
-  await expect(file.getByText("r1", { exact: true })).toHaveCount(0);
+  await expect(
+    pages.getByRole("button", { name: "Cover", exact: true }),
+  ).toBeVisible();
+  await expect(
+    pages.getByRole("button", { name: "Layouts", exact: true }),
+  ).toBeVisible();
+  await expect(pages.locator("img")).toHaveCount(0);
+  await expect(layers.getByText("r1", { exact: true })).toBeVisible();
+  await expect(panel.getByRole("searchbox")).toHaveCount(0);
+  await expect(panel.getByText(/Nodes: \d+/)).toHaveCount(0);
+  await expect(panel.getByText(/\d+ \/ \d+/)).toHaveCount(0);
+
+  await toggle(pages, "Pages").click();
+  await expect(toggle(pages, "Pages")).toHaveAttribute(
+    "aria-expanded",
+    "false",
+  );
+  await expect(
+    pages.getByRole("button", { name: "Cover", exact: true }),
+  ).toHaveCount(0);
+  await expect(layers.getByText("r1", { exact: true })).toBeVisible();
+
+  await toggle(layers, "Layers").click();
+  await expect(layers.getByText("r1", { exact: true })).toHaveCount(0);
 });
 
-test("docked, the pages have a footer with the open one and how they are shown", async ({
+test("docked, a page is added, and the grid shown, from the head of the pages", async ({
   room,
 }) => {
-  const file = sidebar(room, "Layers");
-  await showInFile(room, "pages");
+  const pages = sidebar(room, "Layers").getByRole("region", { name: "Pages" });
+  await expect(pages.getByRole("button", { name: "New page" })).toBeVisible();
 
-  await expect(file.getByText("1 / 2")).toBeVisible();
-  await expect(file.getByText("Cover", { exact: true })).toBeVisible();
-
-  // the grid goes over the canvas, and the list is beside it again
-  const list = file.getByRole("button", { name: "Pages list" });
-  const grid = file.getByRole("button", { name: "Pages grid" });
-  await expect(list).toHaveAttribute("aria-pressed", "true");
+  // the thumbnails are only in the grid, over the canvas
+  const grid = pages.getByRole("button", { name: "Pages grid" });
+  await expect(grid).toHaveAttribute("aria-pressed", "false");
   await grid.click();
   await expect(grid).toHaveAttribute("aria-pressed", "true");
-  await expect(room.getByText("Pages", { exact: true })).toBeVisible();
-  await list.click();
-  await expect(list).toHaveAttribute("aria-pressed", "true");
+  await grid.click();
+  await expect(grid).toHaveAttribute("aria-pressed", "false");
 });
 
 test("docked, a page in the list opens when it is clicked", async ({
   room,
 }) => {
-  const file = sidebar(room, "Layers");
-  await showInFile(room, "pages");
+  const pages = sidebar(room, "Layers").getByRole("region", { name: "Pages" });
+  await expect(
+    pages.getByRole("button", { name: "Cover", exact: true }),
+  ).toHaveAttribute("aria-current", "page");
 
-  await file.locator("div[role=button]").nth(1).click();
-  await expect(file.getByText("2 / 2")).toBeVisible({ timeout: 30_000 });
-  await expect(file.getByText("Layouts", { exact: true })).toBeVisible();
-});
-
-test("docked, the layers can be found by name", async ({ room }) => {
-  const layers = sidebar(room, "Layers");
-  const find = layers.getByRole("searchbox", { name: "Find layers" });
-  await expect(layers.getByText("r1", { exact: true })).toBeVisible();
-  await find.fill("r2");
-  await expect(layers.getByText("r1", { exact: true })).toHaveCount(0);
-  await expect(layers.getByText("r2", { exact: true })).toBeVisible();
-  await find.fill("zzz");
-  await expect(layers.getByText("No layers match")).toBeVisible();
+  await pages.getByRole("button", { name: "Layouts", exact: true }).click();
+  await expect(
+    pages.getByRole("button", { name: "Layouts", exact: true }),
+  ).toHaveAttribute("aria-current", "page", { timeout: 30_000 });
 });
 
 test("docked, the presentation and the share are at the top, in that order, with who is in the room", async ({
@@ -631,13 +637,13 @@ test("a page the server has no data for opens from the list, and the canvas is n
   const errors: string[] = [];
   room.on("pageerror", (error) => errors.push(error.message));
 
-  await showInFile(room, "pages");
-  await sidebar(room, "Layers").locator("div[role=button]").nth(1).click();
+  const pages = sidebar(room, "Layers").getByRole("region", { name: "Pages" });
+  await pages.getByRole("button", { name: "Layouts", exact: true }).click();
 
   await expect(room.getByText("Fetching page data")).toHaveCount(0);
-  await expect(sidebar(room, "Layers").getByText("2 / 2")).toBeVisible({
-    timeout: 30_000,
-  });
+  await expect(
+    pages.getByRole("button", { name: "Layouts", exact: true }),
+  ).toHaveAttribute("aria-current", "page", { timeout: 30_000 });
   expect(errors).toEqual([]);
 });
 
