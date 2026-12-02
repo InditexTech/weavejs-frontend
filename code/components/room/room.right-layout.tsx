@@ -6,7 +6,6 @@ import React from "react";
 import { useCollaborationRoom } from "@/store/store";
 import { WEAVE_STORE_CONNECTION_STATUS } from "@inditextech/weave-types";
 import { cn } from "@/lib/utils";
-import { ROOM_FLOAT_BOTTOM, ROOM_FLOAT_TOP } from "@/lib/room-layout";
 import { leftTabOf } from "@/lib/left-tabs";
 import { useWeave } from "@inditextech/weave-react";
 import { PageProperties } from "../room-components/overlay/page-properties";
@@ -16,11 +15,11 @@ import { LibraryPanels, PropertiesPanel } from "./room.panels";
 import { SidebarResizeHandle } from "./room.sidebar-resize-handle";
 
 /**
- * The sidebar at the right. Docked, it is over the whole height with the
- * account and the zoom on top and the properties below: those of the selection,
- * or of the page when there is none. Floating, it is a panel that is there
- * while there is something to show, over the canvas: the properties, or the
- * library that a tool asked for.
+ * The sidebar at the right, over the whole height, with who is in the room, the
+ * share, the export, the presentation, the account and the zoom on top, and the
+ * properties below: those of the selection, or of the page when there is none.
+ * Docked it is beside the canvas; floating, over it, a gap off the edges. A
+ * library that a tool asked for takes the place of the properties when floating.
  */
 export const RoomRightSidebar = () => {
   const weaveConnectionStatus = useWeave((state) => state.connection.status);
@@ -61,29 +60,19 @@ export const RoomRightSidebar = () => {
     <aside
       data-room-ui=""
       aria-label="Properties"
-      style={
-        docked
-          ? { width: rightWidth }
-          : {
-              width: rightWidth,
-              top: ROOM_FLOAT_TOP,
-              bottom: ROOM_FLOAT_BOTTOM,
-            }
-      }
+      style={{ width: rightWidth }}
       className={cn("absolute z-[2] bg-white flex flex-col", {
         ["top-0 bottom-0 right-0 border-l-[0.5px] border-l-[#c9c9c9]"]: docked,
-        ["right-[8px] border-[0.5px] border-[#c9c9c9] rounded-[8px] drop-shadow"]:
+        ["top-[8px] bottom-[8px] right-[8px] border-[0.5px] border-[#c9c9c9] rounded-[8px] drop-shadow"]:
           !docked,
         ["pointer-events-auto"]: rightOpen,
         ["hidden pointer-events-none"]: !rightOpen,
       })}
     >
-      {docked && (
-        <div className="shrink-0 flex flex-col gap-2 px-[12px] py-[8px] border-b-[0.5px] border-[#c9c9c9]">
-          <RoomAccountBar withExport={false} />
-          <RoomViewControls withExport />
-        </div>
-      )}
+      <div className="shrink-0 flex flex-col gap-2 px-[12px] py-[8px] border-b-[0.5px] border-[#c9c9c9]">
+        <RoomAccountBar withExport={false} />
+        <RoomViewControls withExport />
+      </div>
       {showContent && !isRoomSwitching && (
         <div className="w-full flex-1 min-h-0 bg-white">
           {library && <LibraryPanels />}

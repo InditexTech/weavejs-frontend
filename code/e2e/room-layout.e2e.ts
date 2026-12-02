@@ -229,14 +229,27 @@ test("minimized, the strip and the panel are gone for good, and the room is at t
   );
   await expect.poll(async () => (await canvasBox(room)).width).toBe(1600);
 
-  // what is left of them floats at the corners
+  // the room floats at the corner, with what expands the interface
   const chip = await box(room.getByRole("group", { name: "Room" }));
   expect(chip).toMatchObject({ x: 8, y: 8 });
   const expand = await box(room.getByRole("button", { name: "Expand UI" }));
-  expect(expand.x + expand.width).toBeLessThanOrEqual(1600 - 8);
-  const zoom = await box(room.getByRole("button", { name: "Zoom in" }));
-  expect(zoom.x).toBeGreaterThan(1200);
-  expect(zoom.y).toBeGreaterThan(800);
+  expect(expand.x + expand.width).toBeLessThanOrEqual(chip.x + chip.width);
+
+  // and who is in the room, the share and the zoom are in the sidebar at the right
+  const properties = await box(sidebar(room, "Properties"));
+  for (const name of [
+    "Share",
+    "Presentation",
+    "Account",
+    "Zoom in",
+    "Export",
+  ]) {
+    const placed = await box(
+      sidebar(room, "Properties").getByRole("button", { name, exact: true }),
+    );
+    expect(placed.x).toBeGreaterThanOrEqual(properties.x);
+    expect(placed.y).toBeLessThan(110);
+  }
 });
 
 test("minimized, the properties are always there, floating, and nothing closes them", async ({
@@ -248,6 +261,9 @@ test("minimized, the properties are always there, floating, and nothing closes t
   const placed = await box(properties);
   expect(placed.width).toBe(340);
   expect(placed.x + placed.width).toBe(1600 - 8);
+  // a gap off the edges, over the whole height
+  expect(placed.y).toBe(8);
+  expect(placed.height).toBe(room.viewportSize()!.height - 16);
   await expect(
     properties.getByText("Background", { exact: true }),
   ).toBeVisible();

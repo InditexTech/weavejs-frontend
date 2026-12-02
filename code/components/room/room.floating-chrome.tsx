@@ -13,16 +13,16 @@ import { PresentationBuildStatus } from "../room-components/toolbars/presentatio
 import { RoomMenu } from "./room.menu";
 import { RoomTitle } from "./room.title";
 import { RoomLayoutButton } from "./room.layout-button";
-import { RoomAccountBar, RoomViewControls } from "./room.controls";
 
 const CARD =
   "absolute z-[3] bg-white border-[0.5px] border-[#c9c9c9] rounded-[8px] drop-shadow";
 
 /**
- * What stays on the canvas when the interface is minimized, in its corners: the
- * room and its pages, who is in it and the account, the zoom, and what is going
- * on in the room. The strip and the panel of the left are gone, and nothing brings them back
- * but expanding the interface.
+ * What stays on the canvas when the interface is minimized, at its left: the
+ * room and its pages, with what expands the interface, and what is going on in the
+ * room. The strip and the panel are gone, and nothing brings them back but
+ * expanding it. Who is in the room, the share, the zoom and the rest are in the
+ * sidebar at the right, as they are when it is docked.
  */
 export const RoomFloatingChrome = () => {
   const connected = useWeave(
@@ -57,22 +57,9 @@ export const RoomFloatingChrome = () => {
             </div>
           )}
         </div>
-      </div>
-      <div
-        data-room-ui=""
-        style={{ top: ROOM_FLOAT_GAP, right: ROOM_FLOAT_GAP }}
-        className={`${CARD} px-[12px] py-[8px]`}
-      >
-        <RoomAccountBar>
+        <div className="py-[8px]">
           <RoomLayoutButton />
-        </RoomAccountBar>
-      </div>
-      <div
-        data-room-ui=""
-        style={{ bottom: ROOM_FLOAT_GAP, right: ROOM_FLOAT_GAP }}
-        className={`${CARD} px-[8px] py-[4px]`}
-      >
-        <RoomViewControls />
+        </div>
       </div>
       <div
         data-room-ui=""

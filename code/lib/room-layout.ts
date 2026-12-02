@@ -34,12 +34,6 @@ export const ROOM_TOOLS_RESERVE = ROOM_TOOLS_HEIGHT + ROOM_FLOAT_GAP;
 export const clampSidebarWidth = (width: number) =>
   Math.min(ROOM_SIDEBAR_MAX_WIDTH, Math.max(ROOM_SIDEBAR_MIN_WIDTH, width));
 
-/** What the floating panel of the properties leaves free at the top, for what stays shown there. */
-export const ROOM_FLOAT_TOP = 64;
-
-/** and at the bottom, for the zoom. */
-export const ROOM_FLOAT_BOTTOM = 56;
-
 /**
  * How much room the sidebars that are open take from each edge, docked or
  * floating: what the things that stand in the middle of the room keep clear of.
