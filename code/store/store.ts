@@ -1053,10 +1053,6 @@ export const useCollaborationRoom = create<CollaborationRoomState>()((set) => {
       set((state) => ({
         ...state,
         layoutMode: newLayoutMode,
-        // Floating, the properties come with the selection; docked, they are always there.
-        ...(newLayoutMode === "floating" && state.layoutMode !== "floating"
-          ? { showRightSidebar: false }
-          : {}),
       })),
     setShowLeftSidebar: (newShowSidebar) =>
       set((state) => ({

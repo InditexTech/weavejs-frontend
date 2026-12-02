@@ -16,7 +16,6 @@ import {
   WEAVE_IMAGE_TOOL_ACTION_NAME,
 } from "@inditextech/weave-sdk";
 import { SIDEBAR_ELEMENTS } from "@/lib/constants";
-import { useIAChat } from "@/store/ia-chat";
 import { ContextBarSlot } from "../context-bar/context-bar-slot";
 
 export function ToolsNodeOverlay() {
@@ -46,8 +45,6 @@ export function ToolsNodeOverlay() {
     (state) => state.setNodePropertiesAction,
   );
 
-  const aiChatEnabled = useIAChat((state) => state.enabled);
-
   React.useEffect(() => {
     if (
       actualAction &&
@@ -76,11 +73,8 @@ export function ToolsNodeOverlay() {
 
     if ((!actualAction || !node) && nodes.length === 0 && !selectedGuide) {
       setNodePropertiesAction(undefined);
-      if (!docked) {
-        setSidebarActive(
-          aiChatEnabled ? SIDEBAR_ELEMENTS.aiChat : SIDEBAR_ELEMENTS.images,
-        );
-      }
+      // floating, the panel goes back to the properties of the page
+      if (!docked) setSidebarActive(SIDEBAR_ELEMENTS.nodeProperties);
       return;
     }
 
@@ -89,7 +83,6 @@ export function ToolsNodeOverlay() {
       if (!docked) setSidebarActive(SIDEBAR_ELEMENTS.nodeProperties);
     }
   }, [
-    aiChatEnabled,
     docked,
     actualAction,
     selectedGuide,

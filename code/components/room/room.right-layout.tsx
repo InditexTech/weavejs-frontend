@@ -87,8 +87,7 @@ export const RoomRightSidebar = () => {
       {showContent && !isRoomSwitching && (
         <div className="w-full flex-1 min-h-0 bg-white">
           {library && <LibraryPanels />}
-          {!library &&
-            (ofShape ? <PropertiesPanel /> : docked && <PageProperties />)}
+          {!library && (ofShape ? <PropertiesPanel /> : <PageProperties />)}
         </div>
       )}
       {docked && <SidebarResizeHandle side="right" />}

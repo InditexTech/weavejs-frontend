@@ -204,25 +204,35 @@ test("minimized, the strip and the panel are gone for good, and the room is at t
   expect(zoom.y).toBeGreaterThan(800);
 });
 
-test("minimized, the properties come with the selection and go with it", async ({
+test("minimized, the properties are always there, floating, and nothing closes them", async ({
   room,
 }) => {
   await minimize(room);
   const properties = sidebar(room, "Properties");
-  await expect(properties).toBeHidden();
-
-  await clickOnScreen(room, 550, 500);
   await expect(properties).toBeVisible();
-  await expect(properties.getByText("Fill color (#RGBA)")).toBeVisible();
   const placed = await box(properties);
   expect(placed.width).toBe(340);
   expect(placed.x + placed.width).toBe(1600 - 8);
+  await expect(
+    properties.getByText("Background", { exact: true }),
+  ).toBeVisible();
+  await expect(room.getByRole("button", { name: "Close panel" })).toHaveCount(
+    0,
+  );
+  await expect(
+    room.getByRole("button", { name: "Show properties" }),
+  ).toHaveCount(0);
 
+  // those of a shape while one is selected, and back to the page's without it
+  await clickOnScreen(room, 550, 500);
+  await expect(properties.getByText("Fill color (#RGBA)")).toBeVisible();
   await room.mouse.click(700, 150);
-  await expect(properties).toBeHidden();
+  await expect(
+    properties.getByText("Background", { exact: true }),
+  ).toBeVisible();
 });
 
-test("minimized, the tools stay at the middle of the canvas, and expanding brings the strip back", async ({
+test("minimized, the tools stay at the middle of what the properties leave free, and expanding brings the strip back", async ({
   room,
 }) => {
   await minimize(room);
@@ -231,7 +241,10 @@ test("minimized, the tools stay at the middle of the canvas, and expanding bring
   const bar = await box(
     selectTool(room).locator("xpath=ancestor::div[@role='toolbar'][1]"),
   );
-  expect(Math.abs(bar.x + bar.width / 2 - 800)).toBeLessThanOrEqual(2);
+  // the properties float 8px off the edge and the tools keep 8px off them
+  expect(
+    Math.abs(bar.x + bar.width / 2 - (1600 - 340 - 16) / 2),
+  ).toBeLessThanOrEqual(2);
 
   await room.getByRole("button", { name: "Expand UI" }).click();
   await expect(rail(room)).toBeVisible();

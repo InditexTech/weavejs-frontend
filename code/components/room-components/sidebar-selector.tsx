@@ -144,7 +144,7 @@ export const SidebarSelector = ({ title }: Readonly<SidebarSelectorProps>) => {
         className="font-inter rounded-none min-w-[200px]"
       >
         <DropdownMenuGroup>
-          {!docked && selectedNodes.length > 0 && (
+          {!docked && (
             <>
               <DropdownMenuItem
                 className="font-normal text-sm cursor-pointer hover:rounded-none w-full"
@@ -154,7 +154,9 @@ export const SidebarSelector = ({ title }: Readonly<SidebarSelectorProps>) => {
                   sidebarToggle(SIDEBAR_ELEMENTS.nodeProperties);
                 }}
               >
-                <span className="flex-1 ml-2">Selection</span>
+                <span className="flex-1 ml-2">
+                  {selectedNodes.length > 0 ? "Selection" : "Page"}
+                </span>
               </DropdownMenuItem>
 
               <DropdownMenuSeparator />

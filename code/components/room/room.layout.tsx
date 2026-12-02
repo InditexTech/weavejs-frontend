@@ -38,7 +38,6 @@ import ChatBotPrompt from "../room-components/ai-components/chatbot.prompt";
 import { ContextMenuRender } from "../room-components/context-menu";
 import { WeaveContextMenuPlugin } from "@inditextech/weave-sdk";
 import { useIAChat } from "@/store/ia-chat";
-import { useInspectorOnSelection } from "../room-components/hooks/use-inspector-on-selection";
 import { useHandleStageResize } from "../room-components/hooks/use-handle-stage-resize";
 import { useHandleFontsLoaded } from "../room-components/hooks/use-handle-fonts-loaded";
 import { useHandleRoomEvents } from "../room-components/hooks/use-handle-room-events";
@@ -88,7 +87,6 @@ export const RoomLayout = React.memo(() => {
 
   useHandleFontsLoaded();
   useHandleStageResize();
-  useInspectorOnSelection();
   useLoadRoomUserConfig();
 
   useToolsEvents();
