@@ -141,6 +141,11 @@ test("floating, the canvas fills the room and the sidebars float over it", async
     room.getByRole("button", { name: "Floating layout" }),
   ).toHaveAttribute("aria-pressed", "true");
 
+  // the layers wait to be asked for, and the properties are there
+  await expect(sidebar(room, "Layers")).toBeHidden();
+  await expect(sidebar(room, "Properties")).toBeVisible();
+  await room.getByRole("button", { name: "Show layers" }).click();
+
   const { height } = room.viewportSize()!;
   await expect
     .poll(async () => (await box(room.locator("#weave"))).width)
@@ -164,6 +169,8 @@ test("floating, a sidebar can be hidden and brought back, and the layout kept", 
 }) => {
   await floatLayout(room);
 
+  await room.getByRole("button", { name: "Show layers" }).click();
+  await expect(sidebar(room, "Layers")).toBeVisible();
   await room.getByRole("button", { name: "Hide layers" }).click();
   await expect(sidebar(room, "Layers")).toBeHidden();
   await room.getByRole("button", { name: "Show layers" }).click();
@@ -200,8 +207,8 @@ test("floating, Mod+\\ hides both sidebars and brings them back", async ({
   await floatLayout(room);
   await room.mouse.click(700, 300);
 
+  // the properties are there, so it hides what is shown
   await room.keyboard.press("ControlOrMeta+Backslash");
-  await expect(sidebar(room, "Layers")).toBeHidden();
   await expect(sidebar(room, "Properties")).toBeHidden();
 
   await room.keyboard.press("ControlOrMeta+Backslash");

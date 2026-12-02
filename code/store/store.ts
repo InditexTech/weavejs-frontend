@@ -436,7 +436,7 @@ export const useCollaborationRoom = create<CollaborationRoomState>()((set) => {
     afterLoadFit: false,
     signingIn: false,
     layoutMode: "docked",
-    showLeftSidebar: true,
+    showLeftSidebar: false,
     showRightSidebar: true,
     grid: {
       enabled: false,
@@ -1044,6 +1044,11 @@ export const useCollaborationRoom = create<CollaborationRoomState>()((set) => {
       set((state) => ({
         ...state,
         layoutMode: newLayoutMode,
+        // Floating, the layers stay out of the way until they are asked for
+        // and the properties are there; docked, they are both always there.
+        ...(newLayoutMode === "floating" && state.layoutMode !== "floating"
+          ? { showLeftSidebar: false, showRightSidebar: true }
+          : {}),
       })),
     setShowLeftSidebar: (newShowSidebar) =>
       set((state) => ({
