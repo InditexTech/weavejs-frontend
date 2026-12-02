@@ -6,10 +6,8 @@ import React from "react";
 import {
   Avatar as AvatarUI,
   AvatarFallback,
-  AvatarGroup,
   AvatarImage,
 } from "@/components/ui/avatar";
-import { Badge } from "@/components/ui/badge";
 import { useWeave } from "@inditextech/weave-react";
 import { getUserShort, stringToColor } from "../utils/users";
 import {
@@ -17,24 +15,64 @@ import {
   DropdownMenuContent,
   DropdownMenuGroup,
   DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "../ui/dropdown-menu";
-import {
-  WEAVE_STORE_CONNECTION_STATUS,
-  WeaveUserMutexLock,
-} from "@inditextech/weave-types";
-import { OPERATIONS_MAP } from "../utils/weave/constants";
-import { Divider } from "./overlay/divider";
+import { ChevronDown } from "lucide-react";
+import { WEAVE_STORE_CONNECTION_STATUS } from "@inditextech/weave-types";
 import { useGetSession } from "./hooks/use-get-session";
 import { useCollaborationRoom } from "@/store/store";
 
-const SHOW_USERS_LIMIT = 6;
+/** How many avatars are shown before the rest are counted. */
+const SHOW_USERS_LIMIT = 4;
 
+type PresenceUser = {
+  id: string;
+  clientId?: string;
+  name?: string;
+  email?: string;
+  image?: string;
+};
+
+/** The avatar of a person in the room, ringed with the colour of their pointer. */
+function Presence({
+  user,
+  size,
+  className,
+}: Readonly<{ user: PresenceUser; size: number; className?: string }>) {
+  return (
+    <AvatarUI
+      aria-label={user.name}
+      title={user.name}
+      className={className}
+      style={{
+        width: size,
+        height: size,
+        boxShadow: `0 0 0 2px ${stringToColor(user.name ?? "")}`,
+      }}
+    >
+      <AvatarImage
+        src={user.image}
+        alt={user.name}
+        referrerPolicy="no-referrer"
+      />
+      <AvatarFallback className="bg-muted uppercase !text-[10px] font-light">
+        {getUserShort(user.name ?? "")}
+      </AvatarFallback>
+    </AvatarUI>
+  );
+}
+
+/**
+ * Who is in the room, as Figma shows it: their avatars side by side, each with
+ * the colour of their pointer, you among them, and the ones that do not fit
+ * counted. A click lists them all.
+ */
 export const ConnectedUsers = () => {
   const weaveConnectionStatus = useWeave((state) => state.connection.status);
   const isRoomSwitching = useWeave((state) => state.room.switching);
   const connectedUsers = useWeave((state) => state.users);
-  const usersLocks = useWeave((state) => state.usersLocks);
 
   const clientId = useCollaborationRoom((state) => state.clientId);
 
@@ -49,146 +87,98 @@ export const ConnectedUsers = () => {
 
   const [menuOpen, setMenuOpen] = React.useState(false);
 
-  const { showUsers, restUsers } = React.useMemo(() => {
-    // everyone in the room, you first
-    const everyone = Object.keys(connectedUsers).sort(
-      (a, b) =>
-        Number(connectedUsers[b].id === userId) -
-        Number(connectedUsers[a].id === userId),
-    );
+  // The others as they came, and you the last of them
+  const { others, me } = React.useMemo(() => {
+    const all = Object.values(connectedUsers) as PresenceUser[];
     return {
-      showUsers: everyone.slice(0, SHOW_USERS_LIMIT - 1),
-      restUsers: everyone.slice(SHOW_USERS_LIMIT - 1),
+      others: all.filter((user) => user.id !== userId),
+      me: all.find((user) => user.id === userId),
     };
   }, [userId, connectedUsers]);
+  const everyone = React.useMemo(
+    () => (me ? [...others, me] : others),
+    [others, me],
+  );
 
   if (
     isRoomSwitching ||
-    weaveConnectionStatus !== WEAVE_STORE_CONNECTION_STATUS.CONNECTED
+    weaveConnectionStatus !== WEAVE_STORE_CONNECTION_STATUS.CONNECTED ||
+    everyone.length === 0
   ) {
     return null;
   }
 
-  if (showUsers.length + restUsers.length === 0) {
-    return null;
-  }
+  // You are always shown, at the end; the others are what is counted when they do not fit
+  const room = me ? SHOW_USERS_LIMIT - 1 : SHOW_USERS_LIMIT;
+  const shown = others.slice(0, room);
+  const rest = others.length - shown.length;
 
   return (
-    <>
-      <Divider className="h-[20px]" />
-      <div className="min-h-[24px] flex gap-1 justify-between items-center">
-        <DropdownMenu open={menuOpen} onOpenChange={setMenuOpen}>
-          <DropdownMenuTrigger asChild>
-            <div
-              className="relative w-full h-[24px] flex gap-1 justify-start items-center"
-              role="button"
+    <DropdownMenu open={menuOpen} onOpenChange={setMenuOpen}>
+      <DropdownMenuTrigger
+        aria-label={`${everyone.length} in the room`}
+        className="flex items-center gap-1 pl-[6px] cursor-pointer rounded-full focus-visible:outline-offset-2"
+      >
+        <span className="flex items-center">
+          {shown.map((user) => (
+            <Presence
+              key={`${user.clientId ?? ""}.${user.email ?? user.id}`}
+              user={user}
+              size={24}
+              className="-ml-[6px] border-[2px] border-white"
+            />
+          ))}
+          {rest > 0 && (
+            <span
+              aria-hidden="true"
+              className="-ml-[6px] flex size-[24px] items-center justify-center rounded-full border-[2px] border-white bg-[#2d2d2d] font-inter text-[10px] text-white"
             >
-              <AvatarGroup>
-                {showUsers.map((user) => {
-                  const userInfo = connectedUsers[user];
-                  return (
-                    <AvatarUI
-                      key={`${userInfo.clientId ?? ""}.${userInfo.email ?? ""}`}
-                      size="sm"
-                      className="cursor-pointer bg-muted font-light !text-xs border-[0.5px] border-[#c9c9c9]"
-                    >
-                      <AvatarImage
-                        src={userInfo.image}
-                        alt={userInfo.name}
-                        referrerPolicy="no-referrer"
-                      />
-                      <AvatarFallback className="bg-transparent uppercase">
-                        {getUserShort(userInfo?.name ?? "")}
-                      </AvatarFallback>
-                    </AvatarUI>
-                  );
-                })}
-              </AvatarGroup>
-              {restUsers.length > 0 && (
-                <Badge
-                  variant="outline"
-                  className="cursor-pointer ml-1 text-xs"
-                >
-                  and {restUsers.length} more
-                </Badge>
-              )}
-            </div>
-          </DropdownMenuTrigger>
-          <DropdownMenuContent
-            side="bottom"
-            align="start"
-            sideOffset={14}
-            className="rounded-none p-0 shadow-none drop-shadow border-0"
-          >
-            {/* <DropdownMenuLabel className="px-2 py-1 pt-2 text-zinc-600 font-inter text-xs">
-            Connected users
-          </DropdownMenuLabel>
-          <DropdownMenuSeparator /> */}
-            <DropdownMenuGroup>
-              {Object.keys(connectedUsers).map((userKey) => {
-                const userInfo = connectedUsers[userKey];
-                return (
-                  <React.Fragment key={userKey}>
-                    <DropdownMenuItem className="text-foreground p-0 !border-0 cursor-default hover:!bg-white hover:rounded-none w-full text-xs gap-0">
-                      <div
-                        className="w-[32px] h-[60px]"
-                        style={{
-                          background: stringToColor(userInfo?.name ?? ""),
-                        }}
-                      ></div>
-                      <div className="flex flex-row items-center gap-2 w-full p-3">
-                        <AvatarUI
-                          size="sm"
-                          className="bg-muted !w-[32px] !h-[32px] font-light !text-[11] border-[0.5px] border-[#c9c9c9]"
-                        >
-                          <AvatarImage
-                            src={userInfo?.image}
-                            alt={userInfo?.name}
-                            referrerPolicy="no-referrer"
-                            className="w-[32px] h-[32px]"
-                          />
-                          <AvatarFallback className="bg-transparent uppercase">
-                            {getUserShort(userInfo?.name ?? "")}
-                          </AvatarFallback>
-                        </AvatarUI>
-                        <div className="flex flex-col gap-0 leading-tight">
-                          <div className="w-full text-sm">{userInfo?.name}</div>
-                          <div className="w-full font-mono text-xs text-[#757575]">
-                            {userInfo?.email}
-                          </div>
-                          {/* <div className="w-full font-mono mt-1 text-xs text-[#999999] whitespace-nowrap">
-                          {typeof usersLocks[userInfo.id] !== "undefined"
-                            ? OPERATIONS_MAP[
-                                (
-                                  usersLocks[
-                                    userInfo.id
-                                  ] as WeaveUserMutexLock<unknown>
-                                ).operation
-                              ]
-                            : "idle"}
-                        </div> */}
-                        </div>
-                        <Divider className="h-[32px]" />
-                        <Badge>
-                          {typeof usersLocks[userInfo.id] !== "undefined"
-                            ? OPERATIONS_MAP[
-                                (
-                                  usersLocks[
-                                    userInfo.id
-                                  ] as WeaveUserMutexLock<unknown>
-                                ).operation
-                              ]
-                            : "idle"}
-                        </Badge>
-                      </div>
-                    </DropdownMenuItem>
-                  </React.Fragment>
-                );
-              })}
-            </DropdownMenuGroup>
-          </DropdownMenuContent>
-        </DropdownMenu>
-      </div>
-    </>
+              +{rest}
+            </span>
+          )}
+          {me && (
+            <Presence
+              user={me}
+              size={24}
+              className="-ml-[6px] border-[2px] border-white"
+            />
+          )}
+        </span>
+        <ChevronDown aria-hidden="true" size={14} strokeWidth={1} />
+      </DropdownMenuTrigger>
+      <DropdownMenuContent
+        side="bottom"
+        align="end"
+        sideOffset={8}
+        className="min-w-[240px] rounded-none p-0 shadow-none drop-shadow"
+      >
+        <DropdownMenuLabel className="px-3 py-2 font-inter text-xs font-light text-zinc-600">
+          In this room · {everyone.length}
+        </DropdownMenuLabel>
+        <DropdownMenuSeparator className="my-0" />
+        <DropdownMenuGroup>
+          {everyone.map((user) => (
+            <DropdownMenuItem
+              key={user.id}
+              className="cursor-default gap-3 px-3 py-2 hover:rounded-none"
+              onSelect={(event) => event.preventDefault()}
+            >
+              <Presence user={user} size={28} />
+              <span className="flex min-w-0 flex-col leading-tight">
+                <span className="truncate text-sm">
+                  {user.name}
+                  {user.id === userId && (
+                    <span className="text-[#757575]"> (you)</span>
+                  )}
+                </span>
+                <span className="truncate font-mono text-xs text-[#757575]">
+                  {user.email}
+                </span>
+              </span>
+            </DropdownMenuItem>
+          ))}
+        </DropdownMenuGroup>
+      </DropdownMenuContent>
+    </DropdownMenu>
   );
 };

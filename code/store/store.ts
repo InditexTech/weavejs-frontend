@@ -225,11 +225,6 @@ interface CollaborationRoomState {
         visible: boolean;
       };
     };
-    room: {
-      pdf: {
-        visible: boolean;
-      };
-    };
   };
   comments: {
     status: CommentsStatus;
@@ -329,7 +324,6 @@ interface CollaborationRoomState {
   setCommentsStatus: (newStatus: CommentsStatus) => void;
   setExportNodes: (newNodes: string[]) => void;
   setExportPageToImageConfigVisible: (newVisible: boolean) => void;
-  setExportRoomToPdfConfigVisible: (newVisible: boolean) => void;
   setFontsLoaded: (newLoaded: boolean) => void;
   setFontsValues: (newValues: { id: string; name: string }[]) => void;
   setConnectionTestsShow: (newShow: boolean) => void;
@@ -577,11 +571,6 @@ export const useCollaborationRoom = create<CollaborationRoomState>()((set) => {
       nodes: [],
       page: {
         image: {
-          visible: false,
-        },
-      },
-      room: {
-        pdf: {
           visible: false,
         },
       },
@@ -916,20 +905,6 @@ export const useCollaborationRoom = create<CollaborationRoomState>()((set) => {
             ...state.export.page,
             image: {
               ...state.export.page.image,
-              visible: newVisible,
-            },
-          },
-        },
-      })),
-    setExportRoomToPdfConfigVisible: (newVisible: boolean) =>
-      set((state) => ({
-        ...state,
-        export: {
-          ...state.export,
-          room: {
-            ...state.export.room,
-            pdf: {
-              ...state.export.room.pdf,
               visible: newVisible,
             },
           },

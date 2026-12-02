@@ -25,6 +25,7 @@ import { RegularPolygonProperties } from "../node-properties/regular-polygon-pro
 import { AlignProperties } from "../node-properties/align-properties";
 import { useNodeActionName } from "./hooks/use-node-action-name";
 import { ImageTemplateProperties } from "../node-properties/image-template-properties";
+import { RoomExportSection } from "@/components/room/room.export-section";
 import { SidebarSelector } from "../sidebar-selector";
 import { SidebarHeader } from "../sidebar-header";
 import { SIDEBAR_ELEMENTS } from "@/lib/constants";
@@ -215,7 +216,7 @@ export const NodeProperties = () => {
           <AppearanceProperties />
           <FillProperties />
           <StrokeProperties />
-          <div className="w-full h-[24px]"></div>
+          <RoomExportSection />
         </div>
       </ScrollArea>
     </div>

@@ -12,7 +12,6 @@ import { PageProperties } from "../room-components/overlay/page-properties";
 import { useSidebarsLayout } from "../room-components/hooks/use-sidebars-layout";
 import { RoomAccountBar, RoomViewControls } from "./room.controls";
 import { LibraryPanels, PropertiesPanel } from "./room.panels";
-import { RoomExportSection } from "./room.export-section";
 import { SidebarResizeHandle } from "./room.sidebar-resize-handle";
 
 /**
@@ -80,7 +79,6 @@ export const RoomRightSidebar = () => {
           {!library && (ofShape ? <PropertiesPanel /> : <PageProperties />)}
         </div>
       )}
-      <RoomExportSection />
       {docked && <SidebarResizeHandle side="right" />}
     </aside>
   );

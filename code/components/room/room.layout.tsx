@@ -41,8 +41,6 @@ import { useIAChat } from "@/store/ia-chat";
 import { useHandleStageResize } from "../room-components/hooks/use-handle-stage-resize";
 import { useHandleFontsLoaded } from "../room-components/hooks/use-handle-fonts-loaded";
 import { useHandleRoomEvents } from "../room-components/hooks/use-handle-room-events";
-import { ExportRoomToPdfConfigDialog } from "../room-components/overlay/export-room-to-pdf-config";
-import { ExportPageToImageConfigDialog } from "../room-components/overlay/export-page-to-image-config";
 import { ExportFramesToPDFConfigDialog } from "../room-components/overlay/export-frames-to-pdf-config";
 import { PresentationMode } from "./presentation-mode/presentation-mode";
 import { AddToRoomDialog } from "../room-components/add-template-to-room/add-to-room.dialog";
@@ -142,8 +140,6 @@ export const RoomLayout = React.memo(() => {
             <MaskSlider />
             <SaveTemplateDialog />
             <RemoveBackgroundActionPopup />
-            <ExportPageToImageConfigDialog />
-            <ExportRoomToPdfConfigDialog />
             <ExportFramesToPDFConfigDialog />
             <LlmSetupDialog />
             <AppConfigurationDialog />

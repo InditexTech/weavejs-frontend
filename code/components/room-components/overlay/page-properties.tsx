@@ -3,9 +3,16 @@
 // SPDX-License-Identifier: Apache-2.0
 
 import React from "react";
-import { cn } from "@/lib/utils";
 import { ScrollArea } from "@/components/ui/scroll-area";
+import {
+  Select,
+  SelectContent,
+  SelectGroup,
+  SelectItem,
+  SelectTrigger,
+} from "@/components/ui/select";
 import { BACKGROUND_COLOR, type BackgroundColor } from "@/store/store";
+import { RoomExportSection } from "@/components/room/room.export-section";
 import { useRoomView } from "../hooks/use-room-view";
 
 const BACKGROUNDS: { color: BackgroundColor; name: string }[] = [
@@ -13,76 +20,74 @@ const BACKGROUNDS: { color: BackgroundColor; name: string }[] = [
   { color: BACKGROUND_COLOR.GRAY, name: "Gray" },
 ];
 
-const Section = ({
-  title,
-  children,
-}: Readonly<{ title: string; children: React.ReactNode }>) => (
-  <section className="px-[16px] py-[12px] border-b-[0.5px] border-[#c9c9c9]">
-    <h3 className="mb-[8px] font-inter text-xs font-medium">{title}</h3>
-    <div className="flex flex-col gap-[8px]">{children}</div>
-  </section>
+const Swatch = ({ color }: Readonly<{ color: string }>) => (
+  <span
+    aria-hidden="true"
+    className="size-[16px] shrink-0 border border-[#c9c9c9]"
+    style={{ background: color }}
+  />
 );
 
-const Choice = <T extends string>({
-  label,
-  value,
-  options,
-  onChange,
-  disabled,
-}: Readonly<{
-  label: string;
-  value: T;
-  options: { value: T; name: string }[];
-  onChange: (value: T) => void;
-  disabled?: boolean;
-}>) => (
-  <div
-    role="radiogroup"
-    aria-label={label}
-    className="grid auto-cols-fr grid-flow-col border-[0.5px] border-[#c9c9c9]"
-  >
-    {options.map((option) => (
-      <button
-        key={option.value}
-        type="button"
-        role="radio"
-        aria-checked={value === option.value}
-        disabled={disabled}
-        onClick={() => onChange(option.value)}
-        className={cn(
-          "h-[28px] font-inter text-xs cursor-pointer disabled:cursor-default disabled:opacity-50",
-          {
-            ["bg-[#2d2d2d] text-white"]: value === option.value,
-            ["hover:bg-[#f4f4f4]"]: value !== option.value,
-          },
-        )}
-      >
-        {option.name}
-      </button>
-    ))}
-  </div>
-);
-
-/** What is of the page and not of a shape: shown while nothing is selected. */
+/**
+ * What is of the page and not of a shape, shown while nothing is selected: the
+ * page, with its background, as Figma has it, and the export.
+ */
 export const PageProperties = () => {
   const view = useRoomView();
+  const current = BACKGROUNDS.find(
+    ({ color }) => color === view.backgroundColor,
+  );
+
   return (
     <div className="w-full h-full flex flex-col">
-      <div className="shrink-0 px-[16px] py-[12px] bg-white border-b-[0.5px] border-[#c9c9c9] font-inter font-light text-lg">
-        Page
-      </div>
       <ScrollArea className="w-full flex-1 min-h-0">
-        <Section title="Background">
-          <Choice
-            label="Background"
-            value={view.backgroundColor}
-            options={BACKGROUNDS.map(({ color, name }) => ({
-              value: color,
-              name,
-            }))}
-            onChange={view.changeBackgroundColor}
-          />
-        </Section>
+        <section
+          aria-label="Page"
+          className="px-[16px] py-[12px] border-b-[0.5px] border-[#c9c9c9]"
+        >
+          <h3 className="mb-[8px] font-inter text-xs font-medium">Page</h3>
+          <div className="flex flex-col gap-[2px] font-inter text-[10px] font-light text-zinc-500">
+            Background
+            <Select
+              value={view.backgroundColor}
+              onValueChange={(color) =>
+                view.changeBackgroundColor(color as BackgroundColor)
+              }
+            >
+              <SelectTrigger
+                aria-label="Background"
+                className="font-inter text-xs rounded-none !h-[28px] w-full !border-[#c9c9c9] !shadow-none"
+              >
+                <span className="flex min-w-0 flex-1 items-center gap-2 text-black">
+                  <Swatch color={view.backgroundColor} />
+                  <span className="font-mono uppercase">
+                    {view.backgroundColor.replace("#", "")}
+                  </span>
+                  <span className="truncate font-light text-zinc-500">
+                    {current?.name}
+                  </span>
+                </span>
+              </SelectTrigger>
+              <SelectContent className="rounded-none p-0 border-[#c9c9c9]">
+                <SelectGroup>
+                  {BACKGROUNDS.map(({ color, name }) => (
+                    <SelectItem
+                      key={color}
+                      value={color}
+                      className="font-inter text-xs rounded-none"
+                    >
+                      <span className="flex items-center gap-2">
+                        <Swatch color={color} />
+                        {name}
+                      </span>
+                    </SelectItem>
+                  ))}
+                </SelectGroup>
+              </SelectContent>
+            </Select>
+          </div>
+        </section>
+        <RoomExportSection />
       </ScrollArea>
     </div>
   );

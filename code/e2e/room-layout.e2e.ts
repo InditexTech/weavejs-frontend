@@ -127,7 +127,7 @@ test("docked, nothing closes the sidebars and the tabs choose the panel", async 
   const assets = room.getByRole("button", { name: "Assets", exact: true });
   await expect(file).toHaveAttribute("aria-pressed", "true");
   await expect(
-    sidebar(room, "Layers").getByText("Layers", { exact: true }),
+    sidebar(room, "Layers").getByRole("button", { name: "Show" }),
   ).toBeVisible();
   await expect(
     sidebar(room, "Layers").getByText(ROOM_NAME, { exact: true }),
@@ -150,16 +150,16 @@ test("docked, the properties are those of the page until something is selected",
 }) => {
   const properties = sidebar(room, "Properties");
   await expect(
-    properties.getByText("Background", { exact: true }),
+    properties.getByRole("combobox", { name: "Background", exact: true }),
   ).toBeVisible();
   // the view is in the zoom menu, not here
   await expect(properties.getByRole("switch")).toHaveCount(0);
 
   await clickOnScreen(room, 550, 500);
   await expect(properties.getByText("Fill color (#RGBA)")).toBeVisible();
-  await expect(properties.getByText("Background", { exact: true })).toHaveCount(
-    0,
-  );
+  await expect(
+    properties.getByRole("combobox", { name: "Background", exact: true }),
+  ).toHaveCount(0);
 
   // selecting does not take the left panel from the assets
   await room.getByRole("button", { name: "Assets", exact: true }).click();
@@ -229,37 +229,99 @@ test("docked, the layers can be found by name", async ({ room }) => {
   await expect(layers.getByText("No layers match")).toBeVisible();
 });
 
-test("docked, the share is in the properties, and the export is its last section", async ({
+test("docked, the presentation and the share are at the top, in that order, with who is in the room", async ({
   room,
 }) => {
   const properties = sidebar(room, "Properties");
-  await expect(properties.getByRole("button", { name: "Share" })).toBeVisible();
+  const present = await box(
+    properties.getByRole("button", { name: "Presentation", exact: true }),
+  );
+  const share = await box(properties.getByRole("button", { name: "Share" }));
+  expect(present.x + present.width).toBeLessThanOrEqual(share.x);
+  expect(Math.abs(present.y - share.y)).toBeLessThan(12);
+
+  // everyone in the room is there as avatars, you among them, and they list when clicked
+  const people = properties.getByRole("button", { name: /\d+ in the room/ });
+  await expect(people).toBeVisible();
+  const avatars = await box(people);
+  expect(avatars.x + avatars.width).toBeLessThanOrEqual(present.x);
+  await people.click();
+  await expect(room.getByText(/In this room/)).toBeVisible();
+  await expect(room.getByText("(you)")).toBeVisible();
+  await room.keyboard.press("Escape");
+
   // no avatar of the account, no eye: the account is in the menu of the room
   await expect(properties.getByRole("button", { name: "Account" })).toHaveCount(
     0,
   );
-  await expect(properties.getByRole("button", { name: "View" })).toHaveCount(0);
-
-  const exportSection = properties.getByRole("region", { name: "Export" });
   await expect(
-    exportSection.getByRole("button", { name: "Export page as image" }),
+    properties.getByRole("button", { name: "View", exact: true }),
+  ).toHaveCount(0);
+});
+
+test("docked, the export is the last section of the properties, with no dialog", async ({
+  room,
+}) => {
+  const properties = sidebar(room, "Properties");
+  const exportSection = properties.getByRole("region", { name: "Export" });
+
+  // under the background of the page, and under the fill of a shape
+  const lastBefore = async (text: string) => {
+    const above = await box(
+      text === "Background"
+        ? properties.getByRole("combobox", { name: "Background", exact: true })
+        : properties.getByText(text, { exact: true }),
+    );
+    const section = await box(exportSection);
+    return section.y - above.y;
+  };
+  expect(await lastBefore("Background")).toBeGreaterThan(0);
+  await clickOnScreen(room, 550, 500);
+  await expect(properties.getByText("Fill color (#RGBA)")).toBeVisible();
+  expect(await lastBefore("Stroke color (#RGBA)")).toBeGreaterThan(0);
+
+  // all of it is in the section: the page as an image, and the room as a PDF
+  await expect(
+    exportSection.getByLabel("Format", { exact: true }),
   ).toBeVisible();
+  await expect(
+    exportSection.getByLabel("Padding (px)", { exact: true }),
+  ).toBeVisible();
+  await expect(
+    exportSection.getByRole("button", { name: "Export page as PNG" }),
+  ).toBeVisible();
+  await expect(room.getByRole("dialog")).toHaveCount(0);
+
+  // the room as a PDF is a format of the same export
+  await exportSection.getByLabel("Format", { exact: true }).click();
+  await room.getByRole("option", { name: "PDF" }).click();
   await expect(
     exportSection.getByRole("button", { name: "Export room as PDF" }),
   ).toBeVisible();
+  await expect(exportSection.getByText(/A4 · \d+ pages/)).toBeVisible();
+  // there is nothing to preview of a PDF
+  await expect(
+    exportSection.getByRole("button", { name: "Preview" }),
+  ).toHaveCount(0);
+});
 
-  // last, whatever is above it: at the foot of the sidebar, under the page and under a shape
-  const foot = async () => {
-    const section = await box(exportSection);
-    const sidebarBox = await box(properties);
-    return Math.abs(
-      section.y + section.height - (sidebarBox.y + sidebarBox.height),
-    );
-  };
-  expect(await foot()).toBeLessThanOrEqual(2);
-  await clickOnScreen(room, 550, 500);
-  await expect(properties.getByText("Fill color (#RGBA)")).toBeVisible();
-  expect(await foot()).toBeLessThanOrEqual(2);
+test("docked, the export has a preview of what will be exported", async ({
+  room,
+}) => {
+  const exportSection = sidebar(room, "Properties").getByRole("region", {
+    name: "Export",
+  });
+  const preview = exportSection.getByLabel("Preview of the export");
+  await expect(preview).toHaveCount(0);
+
+  await exportSection.getByRole("button", { name: "Preview" }).click();
+  await expect(preview).toBeVisible();
+  await expect(
+    preview.getByRole("img", { name: "What will be exported" }),
+  ).toBeVisible({ timeout: 30_000 });
+
+  await exportSection.getByRole("button", { name: "Hide preview" }).click();
+  await expect(preview).toHaveCount(0);
 });
 
 test("the zoom menu zooms, fits, and has what is shown of the canvas", async ({
@@ -291,6 +353,10 @@ test("the zoom menu zooms, fits, and has what is shown of the canvas", async ({
   await expect(
     room.getByRole("menuitemcheckbox", { name: "Page area reference" }),
   ).toBeVisible();
+  // the background is not here: it is in the panel of the page
+  await expect(room.getByRole("menuitemradio", { name: "Gray" })).toHaveCount(
+    0,
+  );
 });
 
 test("Alt 1 to 4 open the tabs of the strip", async ({ room }) => {
@@ -368,7 +434,7 @@ test("minimized, the properties are always there, floating, and nothing closes t
   expect(placed.y).toBe(8);
   expect(placed.height).toBe(room.viewportSize()!.height - 16);
   await expect(
-    properties.getByText("Background", { exact: true }),
+    properties.getByRole("combobox", { name: "Background", exact: true }),
   ).toBeVisible();
   await expect(room.getByRole("button", { name: "Close panel" })).toHaveCount(
     0,
@@ -382,7 +448,7 @@ test("minimized, the properties are always there, floating, and nothing closes t
   await expect(properties.getByText("Fill color (#RGBA)")).toBeVisible();
   await room.mouse.click(700, 150);
   await expect(
-    properties.getByText("Background", { exact: true }),
+    properties.getByRole("combobox", { name: "Background", exact: true }),
   ).toBeVisible();
 });
 

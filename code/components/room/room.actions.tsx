@@ -32,8 +32,8 @@ export function RoomActions() {
       <ConnectedUsers />
       {isRoomReady && !isRoomSwitching && <Divider className="h-[20px]" />}
       {/* the presentation keeps what it built, so it is always here */}
-      <ShareToolbar />
       <PresentationToolbar side="bottom" />
+      <ShareToolbar />
     </>
   );
 }
