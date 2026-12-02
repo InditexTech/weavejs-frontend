@@ -48,15 +48,15 @@ export const ColorTokensLibrary = () => {
       className={cn("w-full h-full", {
         ["hidden pointer-events-none"]:
           sidebarActive !== SIDEBAR_ELEMENTS.colorTokens,
-        ["block pointer-events-auto"]:
+        ["flex flex-col pointer-events-auto"]:
           sidebarActive === SIDEBAR_ELEMENTS.colorTokens,
       })}
     >
       <SidebarHeader>
         <SidebarSelector title="Color Tokens" />
       </SidebarHeader>
-      <ScrollArea className="w-full h-[calc(100%-44px)]">
-        <div className="flex flex-col gap-2 w-full h-full p-[24px]">
+      <ScrollArea className="w-full flex-1 min-h-0">
+        <div className="flex flex-col gap-2 w-full p-[12px]">
           <div
             className="grid grid-cols-2 gap-2 w-full weaveDraggable select-none"
             draggable="true"

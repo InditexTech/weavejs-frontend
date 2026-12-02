@@ -8,8 +8,8 @@ import { LEFT_TABS, LEFT_TAB_ORDER, leftTabOf } from "./left-tabs";
 
 describe("leftTabOf", () => {
   it("puts only the images and the videos in the assets", () => {
-    expect(leftTabOf(SIDEBAR_ELEMENTS.images)).toBe("assets");
-    expect(leftTabOf(SIDEBAR_ELEMENTS.videos)).toBe("assets");
+    expect(leftTabOf(SIDEBAR_ELEMENTS.images)).toBe("images");
+    expect(leftTabOf(SIDEBAR_ELEMENTS.videos)).toBe("videos");
   });
 
   it("gives each of the others a tab of its own", () => {
@@ -29,14 +29,11 @@ describe("leftTabOf", () => {
 });
 
 describe("what a tab opens", () => {
-  it("is the image or the video the user was in, or the images", () => {
-    expect(LEFT_TABS.assets.open(SIDEBAR_ELEMENTS.videos)).toBe(
+  it("is the images or the videos, each its own", () => {
+    expect(LEFT_TABS.images.open(null)).toBe(SIDEBAR_ELEMENTS.images);
+    expect(LEFT_TABS.videos.open(SIDEBAR_ELEMENTS.images)).toBe(
       SIDEBAR_ELEMENTS.videos,
     );
-    expect(LEFT_TABS.assets.open(SIDEBAR_ELEMENTS.frames)).toBe(
-      SIDEBAR_ELEMENTS.images,
-    );
-    expect(LEFT_TABS.assets.open(null)).toBe(SIDEBAR_ELEMENTS.images);
   });
 
   it("is the one panel of the others", () => {
@@ -54,7 +51,8 @@ describe("what a tab opens", () => {
   it("are in the order of the strip", () => {
     expect(LEFT_TAB_ORDER).toEqual([
       "room",
-      "assets",
+      "images",
+      "videos",
       "frames",
       "guides",
       "templates",

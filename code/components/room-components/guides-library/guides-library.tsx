@@ -18,7 +18,6 @@ import {
 } from "@inditextech/weave-sdk";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Badge } from "@/components/ui/badge";
-import { ToolbarButton } from "../toolbar/toolbar-button";
 import { Clipboard, Eye, EyeOff, Trash } from "lucide-react";
 import { Kbd, KbdGroup } from "@/components/ui/kbd";
 import { GuideItem } from "./guide-item";
@@ -199,7 +198,56 @@ export const GuidesLibrary = () => {
     );
   }, [instance]);
 
-  const roomGuidesVisible = guides["mainLayer"]?.visible ?? false;
+  const anyGuidesVisible = Object.values(guides).some(
+    (containerGuides) => containerGuides.visible,
+  );
+
+  const handleToggleAll = () => {
+    if (!snappingManager) return;
+    const manager = snappingManager.getGuidesManager();
+    for (const [containerId, containerGuides] of Object.entries(guides)) {
+      if (containerGuides.visible === anyGuidesVisible) {
+        manager.toggleCustomGuides(containerId);
+      }
+    }
+  };
+
+  const handleCopyAll = async () => {
+    if (!snappingManager) return;
+    const all = Object.values(
+      snappingManager.getGuidesManager().getAllCustomGuides(),
+    ).flat();
+    if (all.length === 0) {
+      toast.error("No guides to copy");
+      return;
+    }
+    try {
+      await navigator.clipboard.writeText(
+        JSON.stringify(
+          { weave: { kind: "guides", containerKind: "all", guides: all } },
+          null,
+          2,
+        ),
+      );
+      toast.success("All guides copied to clipboard");
+    } catch {
+      toast.error("Failed to copy guides to clipboard, please try again");
+    }
+  };
+
+  const handleDeleteAll = () => {
+    if (!snappingManager) return;
+    const manager = snappingManager.getGuidesManager();
+    const all = Object.values(manager.getAllCustomGuides()).flat();
+    if (all.length === 0) {
+      toast.error("No guides to delete");
+      return;
+    }
+    for (const guide of all) {
+      manager.deleteGuide(guide);
+    }
+    toast.success("All guides deleted");
+  };
 
   const guidesToRender = React.useMemo(() => {
     if (!instance) {
@@ -246,31 +294,37 @@ export const GuidesLibrary = () => {
         className={cn("w-full h-full", {
           ["hidden pointer-events-none"]:
             sidebarActive !== SIDEBAR_ELEMENTS.guides,
-          ["block pointer-events-auto"]:
+          ["flex flex-col pointer-events-auto"]:
             sidebarActive === SIDEBAR_ELEMENTS.guides,
         })}
       >
         <SidebarHeader
           actions={
-            <HeaderAction
-              icon={roomGuidesVisible ? <EyeOff /> : <Eye />}
-              ariaLabel={
-                roomGuidesVisible
-                  ? "Hide the guides of the room"
-                  : "Show the guides of the room"
-              }
-              label={
-                roomGuidesVisible
-                  ? "Hide the guides of the room"
-                  : "Show the guides of the room"
-              }
-              disabled={!snappingManager}
-              onClick={() => {
-                snappingManager
-                  ?.getGuidesManager()
-                  .toggleCustomGuides("mainLayer");
-              }}
-            />
+            <>
+              <HeaderAction
+                icon={anyGuidesVisible ? <EyeOff /> : <Eye />}
+                ariaLabel={
+                  anyGuidesVisible ? "Hide all guides" : "Show all guides"
+                }
+                label={anyGuidesVisible ? "Hide all guides" : "Show all guides"}
+                disabled={guidesToRender.length === 0}
+                onClick={handleToggleAll}
+              />
+              <HeaderAction
+                icon={<Clipboard />}
+                ariaLabel="Copy all guides to clipboard"
+                label="Copy all guides to clipboard"
+                disabled={guidesToRender.length === 0}
+                onClick={handleCopyAll}
+              />
+              <HeaderAction
+                icon={<Trash />}
+                ariaLabel="Delete all guides"
+                label="Delete all guides"
+                disabled={guidesToRender.length === 0}
+                onClick={handleDeleteAll}
+              />
+            </>
           }
         >
           <SidebarSelector title="Guides" />
@@ -294,8 +348,8 @@ export const GuidesLibrary = () => {
           </div>
         )}
         {guidesToRender.length > 0 && (
-          <ScrollArea className="w-full h-[calc(100%-44px)]">
-            <div className="flex flex-col justify-start items-start gap-8 w-full h-full p-[24px]">
+          <ScrollArea className="w-full flex-1 min-h-0">
+            <div className="flex flex-col justify-start items-start gap-6 w-full p-[12px]">
               {guidesToRender.map((containerGuides) => {
                 return (
                   <div
@@ -315,137 +369,6 @@ export const GuidesLibrary = () => {
                             (containerGuides.container?.getAttrs().title ||
                               containerGuides.containerId)}
                         </div>
-                      </div>
-                      <div className="flex gap-2 justify-end items-center">
-                        <ToolbarButton
-                          icon={
-                            containerGuides.isVisible ? (
-                              <EyeOff
-                                size={20}
-                                className="group-disabled:text-[#cccccc]"
-                                strokeWidth={1}
-                              />
-                            ) : (
-                              <Eye
-                                size={20}
-                                className="group-disabled:text-[#cccccc]"
-                                strokeWidth={1}
-                              />
-                            )
-                          }
-                          onClick={() => {
-                            if (!instance) {
-                              return;
-                            }
-
-                            if (!snappingManager) {
-                              return;
-                            }
-
-                            snappingManager
-                              .getGuidesManager()
-                              .toggleCustomGuides(containerGuides.containerId);
-                          }}
-                          label={
-                            containerGuides.isVisible
-                              ? "Hide guides"
-                              : "Show guides"
-                          }
-                          size="small"
-                          variant="squared"
-                          tooltipSideOffset={4}
-                          tooltipSide="bottom"
-                          tooltipAlign="end"
-                        />
-                        <ToolbarButton
-                          icon={
-                            <Clipboard
-                              size={20}
-                              className="group-disabled:text-[#cccccc]"
-                              strokeWidth={1}
-                            />
-                          }
-                          onClick={async () => {
-                            if (!snappingManager) {
-                              return;
-                            }
-
-                            try {
-                              await snappingManager.copyContainerGuidesToClipboard(
-                                containerGuides.containerId,
-                              );
-                              toast.success("Guides copied to clipboard");
-                            } catch (err) {
-                              const e = err as Error;
-                              if (e.message === "No guides to copy") {
-                                toast.error(
-                                  "No guides to copy, please select another container",
-                                );
-                                return;
-                              }
-                              if (e.message === "Container not found") {
-                                toast.error(
-                                  "Container not found, please select another container",
-                                );
-                                return;
-                              }
-                              toast.error(
-                                "Failed to copy guides to clipboard, please try again",
-                              );
-                              return;
-                            }
-                          }}
-                          label="copy guides to clipboard"
-                          size="small"
-                          variant="squared"
-                          tooltipSideOffset={4}
-                          tooltipSide="bottom"
-                          tooltipAlign="end"
-                        />
-                        <ToolbarButton
-                          icon={
-                            <Trash
-                              size={20}
-                              className="group-disabled:text-[#cccccc]"
-                              strokeWidth={1}
-                            />
-                          }
-                          onClick={() => {
-                            if (!instance) {
-                              return;
-                            }
-
-                            if (!snappingManager) {
-                              return;
-                            }
-
-                            const allGuides = snappingManager
-                              .getGuidesManager()
-                              .getAllCustomGuides();
-
-                            const guides =
-                              allGuides[containerGuides.containerId] ?? [];
-
-                            if (guides.length === 0) {
-                              toast.error("Container has no guides to delete");
-                              return;
-                            }
-
-                            for (const guide of guides) {
-                              snappingManager
-                                .getGuidesManager()
-                                .deleteGuide(guide);
-                            }
-
-                            toast.success("All container guides deleted");
-                          }}
-                          label="delete all guides"
-                          size="small"
-                          variant="squared"
-                          tooltipSideOffset={4}
-                          tooltipSide="bottom"
-                          tooltipAlign="end"
-                        />
                       </div>
                     </div>
                     <div className="w-full h-[0.5px] bg-[#c9c9c9] mt-2" />

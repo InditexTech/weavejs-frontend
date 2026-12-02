@@ -229,7 +229,7 @@ export const FramesLibrary = () => {
         className={cn("w-full h-full", {
           ["hidden pointer-events-none"]:
             sidebarActive !== SIDEBAR_ELEMENTS.frames,
-          ["block pointer-events-auto"]:
+          ["flex flex-col pointer-events-auto"]:
             sidebarActive === SIDEBAR_ELEMENTS.frames,
         })}
       >
@@ -310,13 +310,13 @@ export const FramesLibrary = () => {
           </div>
         )}
         {!loadingFrames && framesAvailable.length > 0 && (
-          <ScrollArea className="w-full h-[calc(100%-44px)]">
+          <ScrollArea className="w-full flex-1 min-h-0">
             <div
-              className={cn("flex flex-col gap-3 w-full h-full", {
+              className={cn("flex flex-col gap-3 w-full", {
                 ["p-0"]:
                   loadingFrames ||
                   (!loadingFrames && framesAvailable.length === 0),
-                ["p-[24px]"]: !loadingFrames && framesAvailable.length > 0,
+                ["p-[12px]"]: !loadingFrames && framesAvailable.length > 0,
               })}
             >
               {framesAvailable.map((node, index) => {

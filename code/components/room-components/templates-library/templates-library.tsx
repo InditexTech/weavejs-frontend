@@ -248,7 +248,7 @@ export const TemplatesLibrary = () => {
       className={cn("w-full h-full", {
         ["hidden pointer-events-none"]:
           sidebarActive !== SIDEBAR_ELEMENTS.templates,
-        ["block pointer-events-auto"]:
+        ["flex flex-col pointer-events-auto"]:
           sidebarActive === SIDEBAR_ELEMENTS.templates,
       })}
     >
@@ -310,15 +310,7 @@ export const TemplatesLibrary = () => {
           </div>
         )}
       {query.isLoading && !query.isFetchingNextPage && (
-        <div
-          className={cn(
-            "col-span-1 w-full px-5 flex flex-col justify-center items-center text-sm text-center font-inter font-light",
-            {
-              ["h-[calc(100%-44px-52px)]"]: !showSelection,
-              ["h-[calc(100%-44px-40px-52px)]"]: showSelection,
-            },
-          )}
-        >
+        <div className="w-full flex-1 min-h-0 px-5 flex flex-col justify-center items-center text-sm text-center font-inter font-light">
           <LoaderCircle strokeWidth={1} size={48} className="animate-spin" />
           <div className="flex flex-col justify-center items-center gap-1">
             <p className="font-light text-xl text-[#757575]">
@@ -329,12 +321,7 @@ export const TemplatesLibrary = () => {
         </div>
       )}
       {query.isFetched && templates.length > 0 && (
-        <ScrollArea
-          className={cn("w-full overflow-auto", {
-            ["h-[calc(100%-44px-52px)]"]: !showSelection,
-            ["h-[calc(100%-44px-40px-52px)]"]: showSelection,
-          })}
-        >
+        <ScrollArea className="w-full flex-1 min-h-0 overflow-auto">
           <div
             className="w-full weaveDraggable p-0 py-[24px] pb-0 flex flex-col gap-[24px]"
             onDragStart={(e) => {
@@ -452,11 +439,13 @@ export const TemplatesLibrary = () => {
           </div>
         </ScrollArea>
       )}
-      <TemplatesLibraryActions
-        selectedTemplates={selectedTemplates}
-        kind={kind}
-        setKind={setKind}
-      />
+      <div className="mt-auto shrink-0">
+        <TemplatesLibraryActions
+          selectedTemplates={selectedTemplates}
+          kind={kind}
+          setKind={setKind}
+        />
+      </div>
     </div>
   );
 };

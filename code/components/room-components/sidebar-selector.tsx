@@ -16,7 +16,6 @@ import { cn } from "@/lib/utils";
 import { MENU_ITEM, MENU_SURFACE } from "@/components/room/room.menu-style";
 import { ChevronDown, ChevronUp } from "lucide-react";
 import { SidebarActive, useCollaborationRoom } from "@/store/store";
-import { ASSET_PANELS } from "@/lib/left-tabs";
 import { SIDEBAR_ELEMENTS } from "@/lib/constants";
 import { useWeave } from "@inditextech/weave-react";
 import { useIAChat } from "@/store/ia-chat";
@@ -67,8 +66,8 @@ export const SidebarSelector = ({ title }: Readonly<SidebarSelectorProps>) => {
     [setSidebarActive],
   );
 
-  // Docked, the strip has a tab for each panel: only the images and the videos share one
-  if (docked && !ASSET_PANELS.includes(sidebarActive as never)) {
+  // Docked, the strip has a tab for each panel
+  if (docked) {
     return <span className="font-inter text-[13px] font-normal">{title}</span>;
   }
 

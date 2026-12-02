@@ -105,7 +105,7 @@ export const Comments = () => {
       className={cn("w-full h-full", {
         ["hidden pointer-events-none"]:
           sidebarActive !== SIDEBAR_ELEMENTS.comments,
-        ["block pointer-events-auto"]:
+        ["flex flex-col pointer-events-auto"]:
           sidebarActive === SIDEBAR_ELEMENTS.comments,
       })}
     >
@@ -172,7 +172,7 @@ export const Comments = () => {
         <SidebarSelector title="Comments" />
       </SidebarHeader>
       {isLoading && (
-        <div className="w-full h-[calc(100%-44px-40px)] font-inter text-sm flex justify-center items-center">
+        <div className="w-full flex-1 min-h-0 font-inter text-sm flex justify-center items-center">
           Loading...
         </div>
       )}
@@ -185,8 +185,8 @@ export const Comments = () => {
         </div>
       )}
       {!isLoading && data.items.length > 0 && (
-        <ScrollArea className="w-full h-[calc(100%-44px-40px)] overflow-auto">
-          <div className="flex flex-col gap-3 w-full p-5">
+        <ScrollArea className="w-full flex-1 min-h-0 overflow-auto">
+          <div className="flex flex-col gap-3 w-full p-[12px]">
             {data.items.map((thread: ThreadEntity, index: number) => {
               return (
                 <CommentsComment
@@ -200,7 +200,7 @@ export const Comments = () => {
           </div>
         </ScrollArea>
       )}
-      <div className="w-full h-[40px] px-[24px] flex gap-3 justify-center items-center border-t border-[#c9c9c9]">
+      <div className="mt-auto shrink-0 w-full h-[40px] px-[24px] flex gap-3 justify-center items-center border-t border-[#c9c9c9]">
         <div className="flex justify-start items-center gap-2">
           <div className="flex flex-inline gap-1 font-inter text-xs text-[#cd4b00]">
             <Clock strokeWidth={1} size={16} /> pending

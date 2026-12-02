@@ -12,6 +12,7 @@ import {
   Palette,
   Ruler,
   Sparkles,
+  Video,
 } from "lucide-react";
 import { formatForDisplay } from "@tanstack/react-hotkeys";
 import { cn } from "@/lib/utils";
@@ -34,7 +35,8 @@ import { RoomRailStatus } from "./room.rail-status";
 
 const TABS: Record<LeftTab, { label: string; icon: React.ReactNode }> = {
   room: { label: "Layers & Pages", icon: <Layers /> },
-  assets: { label: "Assets", icon: <Images /> },
+  images: { label: "Images", icon: <Images /> },
+  videos: { label: "Videos", icon: <Video /> },
   frames: { label: "Frames", icon: <Frame /> },
   guides: { label: "Guides", icon: <Ruler /> },
   templates: { label: "Templates", icon: <LayoutTemplate /> },
@@ -55,7 +57,7 @@ const Separator = ({ first = false }: Readonly<{ first?: boolean }>) => (
 
 /** The tabs that go together, with a thin line between one group and the next. */
 const GROUPS: LeftTab[][] = [
-  ["room", "assets"],
+  ["room", "images", "videos"],
   ["frames", "guides", "templates", "colors"],
   ["comments", "agent"],
 ];

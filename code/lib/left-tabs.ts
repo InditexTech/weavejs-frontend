@@ -6,7 +6,8 @@ import { SIDEBAR_ELEMENTS } from "@/lib/constants";
 
 export type LeftTab =
   | "room"
-  | "assets"
+  | "images"
+  | "videos"
   | "frames"
   | "guides"
   | "templates"
@@ -16,15 +17,9 @@ export type LeftTab =
 
 type Panel = (typeof SIDEBAR_ELEMENTS)[keyof typeof SIDEBAR_ELEMENTS];
 
-/** What the assets hold: the images and the videos, to pick one of them. */
-export const ASSET_PANELS: Panel[] = [
-  SIDEBAR_ELEMENTS.images,
-  SIDEBAR_ELEMENTS.videos,
-];
-
 const PANEL_TAB: Partial<Record<Panel, LeftTab>> = {
-  [SIDEBAR_ELEMENTS.images]: "assets",
-  [SIDEBAR_ELEMENTS.videos]: "assets",
+  [SIDEBAR_ELEMENTS.images]: "images",
+  [SIDEBAR_ELEMENTS.videos]: "videos",
   [SIDEBAR_ELEMENTS.frames]: "frames",
   [SIDEBAR_ELEMENTS.guides]: "guides",
   [SIDEBAR_ELEMENTS.templates]: "templates",
@@ -44,11 +39,8 @@ export const LEFT_TABS: Record<
   { open: (last: Panel | null | undefined) => Panel }
 > = {
   room: { open: () => SIDEBAR_ELEMENTS.nodeProperties },
-  // the image or the video that the user was in, or the images
-  assets: {
-    open: (last) =>
-      last && ASSET_PANELS.includes(last) ? last : SIDEBAR_ELEMENTS.images,
-  },
+  images: { open: () => SIDEBAR_ELEMENTS.images },
+  videos: { open: () => SIDEBAR_ELEMENTS.videos },
   frames: { open: () => SIDEBAR_ELEMENTS.frames },
   guides: { open: () => SIDEBAR_ELEMENTS.guides },
   templates: { open: () => SIDEBAR_ELEMENTS.templates },

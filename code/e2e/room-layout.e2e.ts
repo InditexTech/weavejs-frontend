@@ -122,7 +122,7 @@ test("docked, nothing closes the sidebars and the tabs choose the panel", async 
     name: "Layers & Pages",
     exact: true,
   });
-  const assets = room.getByRole("button", { name: "Assets", exact: true });
+  const assets = room.getByRole("button", { name: "Images", exact: true });
   await expect(file).toHaveAttribute("aria-pressed", "true");
   // the title of the panel is the room, with the pages and the layers under it
   await expect(
@@ -164,7 +164,7 @@ test("docked, the properties are those of the page until something is selected",
   ).toHaveCount(0);
 
   // selecting does not take the left panel from the assets
-  await room.getByRole("button", { name: "Assets", exact: true }).click();
+  await room.getByRole("button", { name: "Images", exact: true }).click();
   await clickOnScreen(room, 550, 500);
   await expect(sidebar(room, "Library")).toBeVisible();
 });
@@ -369,14 +369,15 @@ test("the zoom menu zooms, fits, and has what is shown of the canvas", async ({
   );
 });
 
-test("the strip has a tab for the layers and pages, the assets, the frames, the guides, the templates and the colors", async ({
+test("the strip has a tab for the layers and pages, the images, the videos, the frames, the guides, the templates and the colors", async ({
   room,
 }) => {
   const tab = (name: string) =>
     rail(room).getByRole("button", { name, exact: true });
   for (const name of [
     "Layers & Pages",
-    "Assets",
+    "Images",
+    "Videos",
     "Frames",
     "Guides",
     "Templates",
@@ -401,20 +402,16 @@ test("the strip has a tab for the layers and pages, the assets, the frames, the 
   }
 });
 
-test("the assets are the images and the videos, and nothing else to pick from", async ({
+test("the images and the videos are each a tab, with no menu to pick from", async ({
   room,
 }) => {
-  await rail(room).getByRole("button", { name: "Assets", exact: true }).click();
   const library = sidebar(room, "Library");
-  await expect(library.getByText("Images", { exact: true })).toBeVisible();
-
-  await library.getByText("Images", { exact: true }).click();
-  await expect(room.getByRole("menuitem", { name: "Videos" })).toBeVisible();
-  for (const other of ["Frames", "Guides", "Templates", "Color tokens"]) {
-    await expect(room.getByRole("menuitem", { name: other })).toHaveCount(0);
+  for (const name of ["Images", "Videos"]) {
+    await rail(room).getByRole("button", { name, exact: true }).click();
+    await expect(library.getByText(name, { exact: true })).toBeVisible();
+    await library.getByText(name, { exact: true }).click();
+    await expect(room.getByRole("menuitem")).toHaveCount(0);
   }
-  await room.getByRole("menuitem", { name: "Videos" }).click();
-  await expect(library.getByText("Videos", { exact: true })).toBeVisible();
 });
 
 test("Alt and a number open the tabs of the strip, in order", async ({
@@ -424,8 +421,8 @@ test("Alt and a number open the tabs of the strip, in order", async ({
     rail(room).getByRole("button", { name, exact: true });
   await room.mouse.click(700, 150);
   await room.keyboard.press("Alt+2");
-  await expect(tab("Assets")).toHaveAttribute("aria-pressed", "true");
-  await room.keyboard.press("Alt+3");
+  await expect(tab("Images")).toHaveAttribute("aria-pressed", "true");
+  await room.keyboard.press("Alt+4");
   await expect(tab("Frames")).toHaveAttribute("aria-pressed", "true");
   await room.keyboard.press("Alt+1");
   await expect(tab("Layers & Pages")).toHaveAttribute("aria-pressed", "true");
@@ -448,7 +445,7 @@ test("every panel has a header of the same height, with its actions as the same 
   };
 
   await measure();
-  for (const name of ["Assets", "Frames", "Guides", "Templates", "Colors"]) {
+  for (const name of ["Images", "Frames", "Guides", "Templates", "Colors"]) {
     await rail(room).getByRole("button", { name, exact: true }).click();
     await measure();
   }
@@ -458,7 +455,7 @@ test("every panel has a header of the same height, with its actions as the same 
   expect(Math.abs(separator.y - (lines[0] - 1))).toBeLessThanOrEqual(2);
 
   // an action is a 28px square, whatever the panel, and it shows when it is on
-  await rail(room).getByRole("button", { name: "Assets", exact: true }).click();
+  await rail(room).getByRole("button", { name: "Images", exact: true }).click();
   const select = sidebar(room, "Library").getByRole("button", {
     name: "Select several",
   });
