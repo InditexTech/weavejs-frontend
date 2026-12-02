@@ -1,0 +1,61 @@
+code/components/room-components/ai-components/chatbot.prompt.tsx
+  s_483d62c6242f9c::t_3b8f018feb03cf 40,107
+code/components/room-components/context-bar/context-bar.tsx
+  s_483d62c6242f9c::t_8e0422c3ee1318 7,29,51,83-84
+code/components/room-components/elements-tree/elements-tree.tsx
+  s_483d62c6242f9c::t_7aeb4da6888fd4 285-286,408,423
+code/components/room-components/hooks/use-keyboard-handler.tsx
+  s_483d62c6242f9c::t_b753d3ce530a03 105,108,110
+code/components/room-components/hooks/use-load-room-user-config.tsx
+  s_483d62c6242f9c::t_2f45db7afe52c2 39,57-58,119
+code/components/room-components/hooks/use-sidebars-layout.ts
+  s_483d62c6242f9c::t_52550ccab97853 1-47
+code/components/room-components/overlay/tools-overlay.main.tsx
+  s_483d62c6242f9c::t_eac73ff8f579c9 229
+code/components/room-components/overlay/tools-overlay.tsx
+  s_483d62c6242f9c::t_42863607c8c38c 6,22,25-29
+code/components/room-components/sidebar-header.tsx
+  s_483d62c6242f9c::t_4770763828577c 23-25,35,51
+code/components/room/room.layout-switch.tsx
+  s_483d62c6242f9c::t_67c0182f2af792 1-123
+code/components/room/room.layout.tsx
+  s_483d62c6242f9c::t_1b7a9d58505c44 25,63,102-107
+code/components/room/room.left-sidebar.tsx
+  s_483d62c6242f9c::t_c8f9e94ff42651 17,29,47,52,54-60
+code/components/room/room.right-layout.tsx
+  s_483d62c6242f9c::t_04d102bfa3f44a 28-29,37,60,65-72,75-77
+code/components/room/room.sidebar-reveal.tsx
+  s_483d62c6242f9c::t_84fa7a9d08e11b 10-11,13-17,23-25,34,38,53-68
+code/components/utils/session-config.ts
+  s_483d62c6242f9c::t_1b1cca9c583018 6,9,39
+code/e2e/room-layout.e2e.ts
+  s_483d62c6242f9c::t_521bb597c8d7a0 116-119,122-134,136-142,144-168,170-194,197-200,204-205,208-209
+code/lib/context-bar-placement.test.ts
+  s_483d62c6242f9c::t_447ee31efbd792 34-43
+code/lib/context-bar-placement.ts
+  s_483d62c6242f9c::t_6add327d809611 23-25,34-41
+code/lib/pens-eraser/placement.ts
+  s_483d62c6242f9c::t_4e938a4bcde2ce 14
+code/lib/room-layout.test.ts
+  s_483d62c6242f9c::t_a00afd5fef51a9 69-85
+code/lib/room-layout.ts
+  s_483d62c6242f9c::t_f264da8ccb2e96 35-36,39,45,51-52,54-55
+code/store/store.ts
+  s_483d62c6242f9c::t_499a2f943e4f36 48-50,62,351,438,1043-1047
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "30b0625b11fab767851ebe8a9a7f945052403f9b",
+  "prompts": {},
+  "sessions": {
+    "s_483d62c6242f9c": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_de7bdd257ffeKtKn6CqBjz79MN",
+        "model": "claude-sonnet-5.5"
+      },
+      "human_author": "Jesús Manuel Piñeiro Cid <jesusmpc@inditex.com>"
+    }
+  }
+}
