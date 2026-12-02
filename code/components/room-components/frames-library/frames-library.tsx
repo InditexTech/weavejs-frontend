@@ -25,8 +25,8 @@ import { SIDEBAR_ELEMENTS } from "@/lib/constants";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { SidebarSelector } from "../sidebar-selector";
 import { SidebarHeader } from "../sidebar-header";
+import { HeaderAction } from "../header-action";
 import { cn } from "@/lib/utils";
-import { ToolbarButton } from "../toolbar/toolbar-button";
 
 export const FramesLibrary = () => {
   const instance = useWeave((state) => state.instance);
@@ -236,7 +236,7 @@ export const FramesLibrary = () => {
         <SidebarHeader
           actions={
             <>
-              {/* <ToolbarButton
+              {/* <HeaderAction
                 icon={
                   <Presentation
                     size={20}
@@ -249,13 +249,11 @@ export const FramesLibrary = () => {
                   setPresentationMode((prev) => !prev);
                 }}
                 label="Presentation mode"
-                size="small"
-                variant="squared"
-                tooltipSideOffset={4}
+                                                tooltipSideOffset={4}
                 tooltipSide="bottom"
                 tooltipAlign="end"
               /> */}
-              <ToolbarButton
+              <HeaderAction
                 icon={
                   <SquareCheck
                     size={20}
@@ -275,13 +273,11 @@ export const FramesLibrary = () => {
                   }
                 }}
                 label="Select all frames"
-                size="small"
-                variant="squared"
                 tooltipSideOffset={4}
                 tooltipSide="bottom"
                 tooltipAlign="end"
               />
-              <ToolbarButton
+              <HeaderAction
                 icon={
                   <FileDown
                     size={20}
@@ -292,8 +288,6 @@ export const FramesLibrary = () => {
                 disabled={selectedFrames.length === 0}
                 onClick={exportFramesHandler}
                 label="Export frames as PDF"
-                size="small"
-                variant="squared"
                 tooltipSideOffset={4}
                 tooltipSide="bottom"
                 tooltipAlign="end"
@@ -304,19 +298,19 @@ export const FramesLibrary = () => {
           <SidebarSelector title="Frames" />
         </SidebarHeader>
         {!loadingFrames && framesAvailable.length === 0 && (
-          <div className="col-span-1 w-full h-[calc(100%-57px)] flex flex-col justify-center items-center text-sm text-center font-inter font-light">
+          <div className="col-span-1 w-full h-[calc(100%-44px)] flex flex-col justify-center items-center text-sm text-center font-inter font-light">
             <b className="font-normal text-[18px]">No frames created</b>
             <span className="text-[14px]">Add a frame to the whiteboard</span>
           </div>
         )}
         {loadingFrames && (
-          <div className="col-span-1 w-full h-[calc(100%-57px)] flex flex-col justify-center items-center text-sm text-center font-inter font-light">
+          <div className="col-span-1 w-full h-[calc(100%-44px)] flex flex-col justify-center items-center text-sm text-center font-inter font-light">
             <b className="font-normal text-[18px]">Loading frames</b>
             <span className="text-[14px]">Please wait...</span>
           </div>
         )}
         {!loadingFrames && framesAvailable.length > 0 && (
-          <ScrollArea className="w-full h-[calc(100%-57px)]">
+          <ScrollArea className="w-full h-[calc(100%-44px)]">
             <div
               className={cn("flex flex-col gap-3 w-full h-full", {
                 ["p-0"]:

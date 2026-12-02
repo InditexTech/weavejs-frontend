@@ -27,8 +27,8 @@ import {
   WeaveCommentsRendererPlugin,
 } from "@inditextech/weave-sdk";
 import { SidebarHeader } from "../sidebar-header";
+import { HeaderAction } from "../header-action";
 import { cn } from "@/lib/utils";
-import { ToolbarButton } from "../toolbar/toolbar-button";
 import { CommentsComment } from "./comments.comment";
 
 export const Comments = () => {
@@ -112,7 +112,7 @@ export const Comments = () => {
         actions={
           <DropdownMenu open={menuOpen} onOpenChange={setMenuOpen}>
             <DropdownMenuTrigger asChild>
-              <ToolbarButton
+              <HeaderAction
                 icon={
                   <Ellipsis
                     size={20}
@@ -124,8 +124,6 @@ export const Comments = () => {
                 onClick={() => {
                   setMenuOpen(!menuOpen);
                 }}
-                size="small"
-                variant="squared"
                 tooltipSideOffset={4}
                 tooltipSide="bottom"
                 tooltipAlign="end"
@@ -173,17 +171,17 @@ export const Comments = () => {
         <SidebarSelector title="Comments" />
       </SidebarHeader>
       {isLoading && (
-        <div className="w-full h-[calc(100%-57px-40px)] font-inter text-sm flex justify-center items-center">
+        <div className="w-full h-[calc(100%-44px-40px)] font-inter text-sm flex justify-center items-center">
           Loading...
         </div>
       )}
       {!isLoading && data.items.length === 0 && (
-        <div className="w-full h-[calc(100%-57px-40px)] font-inter text-sm flex justify-center items-center">
+        <div className="w-full h-[calc(100%-44px-40px)] font-inter text-sm flex justify-center items-center">
           No comments yet
         </div>
       )}
       {!isLoading && data.items.length > 0 && (
-        <ScrollArea className="w-full h-[calc(100%-57px-40px)] overflow-auto">
+        <ScrollArea className="w-full h-[calc(100%-44px-40px)] overflow-auto">
           <div className="flex flex-col gap-3 w-full p-5">
             {data.items.map((thread: ThreadEntity, index: number) => {
               return (

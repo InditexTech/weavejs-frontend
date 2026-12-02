@@ -24,7 +24,8 @@ import { MemoryToolbar } from "../room-components/toolbars/memory.toolbar";
 import { AsyncAssetsToolbar } from "../room-components/toolbars/async-assets.toolbar";
 import { PresentationBuildStatus } from "../room-components/toolbars/presentation.toolbar";
 import { useSidebarsLayout } from "../room-components/hooks/use-sidebars-layout";
-import { RoomTitle } from "./room.title";
+import { RoomEditAction, RoomName } from "./room.name";
+import { SidebarHeader } from "../room-components/sidebar-header";
 import { RoomRail } from "./room.rail";
 import { RoomLayoutButton } from "./room.layout-button";
 import { LibraryPanels } from "./room.panels";
@@ -88,18 +89,21 @@ export const RoomLeftSidebar = () => {
       >
         {tab === "room" && (
           <>
-            <div className="shrink-0 border-b-[0.5px] border-[#c9c9c9] px-[12px] py-[8px] flex items-start gap-2">
-              <RoomTitle withPage={false} />
-              <RoomLayoutButton />
-            </div>
-            <div className="shrink-0 flex items-center border-b-[0.5px] border-[#c9c9c9] px-[16px]">
+            <SidebarHeader
+              actions={
+                <>
+                  <RoomEditAction />
+                  <RoomLayoutButton />
+                </>
+              }
+            >
               <DropdownMenu modal={false}>
                 <DropdownMenuTrigger
                   aria-label="Show"
-                  className="group flex gap-2 rounded-none h-[40px] font-inter font-light text-sm items-center cursor-pointer focus:outline-none data-[state=open]:text-[#c9c9c9]"
+                  className="group flex gap-[6px] rounded-none h-[32px] font-inter font-normal text-[13px] items-center cursor-pointer outline-none hover:text-[#595959] focus-visible:ring-2 focus-visible:ring-[#0d99ff] data-[state=open]:text-[#595959]"
                 >
                   <span className="capitalize">{fileView}</span>
-                  <ChevronDown size={16} strokeWidth={1} />
+                  <ChevronDown size={14} strokeWidth={1.25} />
                 </DropdownMenuTrigger>
                 <DropdownMenuContent
                   align="start"
@@ -109,7 +113,7 @@ export const RoomLeftSidebar = () => {
                   {FILE_VIEWS.map((name) => (
                     <DropdownMenuItem
                       key={name}
-                      className="font-normal text-sm cursor-pointer hover:rounded-none capitalize"
+                      className="text-[12px] cursor-pointer hover:rounded-none capitalize"
                       onSelect={() => setFileView(name)}
                     >
                       {name}
@@ -117,7 +121,8 @@ export const RoomLeftSidebar = () => {
                   ))}
                 </DropdownMenuContent>
               </DropdownMenu>
-            </div>
+            </SidebarHeader>
+            <RoomName />
             <div className="flex-1 min-h-0">
               {fileView === "pages" && connected && !isRoomSwitching && (
                 <PagesColumn />

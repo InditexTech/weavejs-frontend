@@ -55,7 +55,7 @@ export const ColorTokensLibrary = () => {
       <SidebarHeader>
         <SidebarSelector title="Color Tokens" />
       </SidebarHeader>
-      <ScrollArea className="w-full h-[calc(100%-57px)]">
+      <ScrollArea className="w-full h-[calc(100%-44px)]">
         <div className="flex flex-col gap-2 w-full h-full p-[24px]">
           <div
             className="grid grid-cols-2 gap-2 w-full weaveDraggable select-none"

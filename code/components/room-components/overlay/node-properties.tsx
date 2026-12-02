@@ -28,6 +28,7 @@ import { ImageTemplateProperties } from "../node-properties/image-template-prope
 import { RoomExportSection } from "@/components/room/room.export-section";
 import { SidebarSelector } from "../sidebar-selector";
 import { SidebarHeader } from "../sidebar-header";
+import { HeaderAction } from "../header-action";
 import { SIDEBAR_ELEMENTS } from "@/lib/constants";
 import { WEAVE_IMAGE_TOOL_ACTION_NAME } from "@inditextech/weave-sdk";
 import { cn } from "@/lib/utils";
@@ -124,80 +125,59 @@ export const NodeProperties = () => {
     >
       <SidebarHeader
         actions={
-          <div className="flex justify-end items-center gap-1">
-            {nodePropertiesAction === "update" && (
-              <>
-                <button
-                  className="cursor-pointer bg-transparent hover:bg-accent p-[2px]"
-                  onPointerDown={() => {
-                    if (!instance) return;
+          nodePropertiesAction === "update" && (
+            <>
+              <HeaderAction
+                icon={<EyeOff />}
+                ariaLabel="Hide or show"
+                label="Hide or show"
+                onClick={() => {
+                  if (!instance) return;
 
-                    for (const node of nodes) {
-                      const isVisible = instance.allNodesVisible([
-                        node.instance,
-                      ]);
+                  for (const node of nodes) {
+                    const isVisible = instance.allNodesVisible([node.instance]);
 
-                      if (!isVisible) {
-                        instance.showNode(node.instance);
-                        continue;
-                      }
-                      if (isVisible) {
-                        instance.hideNode(node.instance);
-                      }
+                    if (!isVisible) {
+                      instance.showNode(node.instance);
+                      continue;
                     }
-                  }}
-                  onClick={() => {
-                    if (!instance) return;
-
-                    for (const node of nodes) {
-                      const isVisible = instance.allNodesVisible([
-                        node.instance,
-                      ]);
-
-                      if (!isVisible) {
-                        instance.showNode(node.instance);
-                        continue;
-                      }
-                      if (isVisible) {
-                        instance.hideNode(node.instance);
-                      }
+                    if (isVisible) {
+                      instance.hideNode(node.instance);
                     }
-                  }}
-                >
-                  <EyeOff size={16} strokeWidth={1} />
-                </button>
-                <button
-                  className="cursor-pointer bg-transparent hover:bg-accent p-[2px]"
-                  onClick={() => {
-                    if (!instance) return;
+                  }
+                }}
+              />
+              <HeaderAction
+                icon={<Lock />}
+                ariaLabel="Lock or unlock"
+                label="Lock or unlock"
+                onClick={() => {
+                  if (!instance) return;
 
-                    for (const node of nodes) {
-                      const isLocked = instance.allNodesLocked([node.instance]);
+                  for (const node of nodes) {
+                    const isLocked = instance.allNodesLocked([node.instance]);
 
-                      if (!isLocked) {
-                        instance.lockNode(node.instance);
-                        continue;
-                      }
-                      if (isLocked) {
-                        instance.unlockNode(node.instance);
-                      }
+                    if (!isLocked) {
+                      instance.lockNode(node.instance);
+                      continue;
                     }
-                  }}
-                >
-                  <Lock size={16} strokeWidth={1} />
-                </button>
-              </>
-            )}
-          </div>
+                    if (isLocked) {
+                      instance.unlockNode(node.instance);
+                    }
+                  }
+                }}
+              />
+            </>
+          )
         }
       >
         {docked ? (
-          <span className="font-inter font-light text-lg">{title}</span>
+          <span className="font-inter text-[13px] font-normal">{title}</span>
         ) : (
           <SidebarSelector title={title} />
         )}
       </SidebarHeader>
-      <ScrollArea className="w-full h-[calc(100%-73px)]">
+      <ScrollArea className="w-full h-[calc(100%-60px)]">
         <div className="w-full flex flex-col">
           <MetaProperties />
           <ImageProperties />

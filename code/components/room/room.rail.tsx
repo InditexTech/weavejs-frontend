@@ -97,7 +97,7 @@ export const RoomRail = () => {
         aria-label="Navigation"
         className="w-full h-full flex flex-col items-center px-[8px]"
       >
-        <div className="shrink-0 h-[42px] flex items-center justify-center">
+        <div className="shrink-0 h-[44px] flex items-center justify-center">
           <RoomMenu />
         </div>
         <div className="w-full min-h-0 flex flex-col items-center overflow-x-hidden overflow-y-auto">

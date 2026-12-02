@@ -7,8 +7,6 @@ import { v4 as uuidv4 } from "uuid";
 import { toast } from "sonner";
 import { useOnInView } from "react-intersection-observer";
 import { Badge } from "@/components/ui/badge";
-import { Label } from "@/components/ui/label";
-import { Switch } from "@/components/ui/switch";
 import { Checkbox } from "@/components/ui/checkbox";
 import { useMutation, useInfiniteQuery } from "@tanstack/react-query";
 import {
@@ -52,6 +50,8 @@ import { cn } from "@/lib/utils";
 import { ImageEntity } from "./types";
 import { ImagesLibraryActions } from "./images-library.actions";
 import { SidebarHeader } from "../sidebar-header";
+import { HeaderAction } from "../header-action";
+import { ListChecks } from "lucide-react";
 import { useIAChat } from "@/store/ia-chat";
 import { useGetSession } from "../hooks/use-get-session";
 
@@ -428,27 +428,16 @@ export const ImagesLibrary = () => {
     >
       <SidebarHeader
         actions={
-          <div className="flex justify-end items-center gap-4">
-            <div className="flex items-center space-x-2">
-              <Switch
-                id="selection-mode"
-                checked={showSelection}
-                onCheckedChange={(checked) => {
-                  setShowSelection(checked);
-                  if (!checked) {
-                    setSelectedImages([]);
-                  }
-                }}
-                className="!w-[32px] cursor-pointer"
-              />
-              <Label
-                htmlFor="selection-mode"
-                className="!font-inter !text-xs cursor-pointer"
-              >
-                Selection
-              </Label>
-            </div>
-          </div>
+          <HeaderAction
+            icon={<ListChecks />}
+            ariaLabel="Select several"
+            label="Select several"
+            pressed={showSelection}
+            onClick={() => {
+              setShowSelection(!showSelection);
+              if (showSelection) setSelectedImages([]);
+            }}
+          />
         }
       >
         <SidebarSelector title="Images" />
@@ -485,7 +474,7 @@ export const ImagesLibrary = () => {
       {workloadsEnabled && (
         <>
           {imagesToRender.length === 0 && (
-            <div className="col-span-1 w-full h-[calc(100%-57px)] flex flex-col justify-center items-center text-sm text-center font-inter font-light">
+            <div className="col-span-1 w-full h-[calc(100%-44px)] flex flex-col justify-center items-center text-sm text-center font-inter font-light">
               <b className="font-normal text-[18px]">No images</b>
               <span className="text-[14px]">
                 {aiChatEnabled ? (
@@ -503,8 +492,8 @@ export const ImagesLibrary = () => {
           {imagesToRender.length > 0 && (
             <ScrollArea.Root
               className={cn("w-full overflow-hidden", {
-                ["h-[calc(100%-57px-40px-40px)]"]: showSelection,
-                ["h-[calc(100%-57px)]"]: !showSelection,
+                ["h-[calc(100%-44px-40px-40px)]"]: showSelection,
+                ["h-[calc(100%-44px)]"]: !showSelection,
               })}
             >
               <ScrollArea.Viewport className="h-full" ref={viewportRef}>

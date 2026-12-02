@@ -425,6 +425,43 @@ test("Alt and a number open the tabs of the strip, in order", async ({
   await expect(tab("Layers & Pages")).toHaveAttribute("aria-pressed", "true");
 });
 
+test("every panel has a header of the same height, with its actions as the same button", async ({
+  room,
+}) => {
+  const heights: number[] = [];
+  const lines: number[] = [];
+
+  const measure = async () => {
+    const header = room
+      .locator('aside[aria-label="Layers"], aside[aria-label="Library"]')
+      .locator("div.border-b-\\[0\\.5px\\]:visible")
+      .first();
+    const placed = await box(header);
+    heights.push(Math.round(placed.height));
+    lines.push(Math.round(placed.y + placed.height));
+  };
+
+  await measure();
+  for (const name of ["Assets", "Frames", "Guides", "Templates", "Colors"]) {
+    await rail(room).getByRole("button", { name, exact: true }).click();
+    await measure();
+  }
+  expect(new Set(heights)).toEqual(new Set([44]));
+  // and the line under it is the one under the logo in the strip
+  const separator = await box(rail(room).getByRole("separator").first());
+  expect(Math.abs(separator.y - (lines[0] - 1))).toBeLessThanOrEqual(2);
+
+  // an action is a 28px square, whatever the panel, and it shows when it is on
+  await rail(room).getByRole("button", { name: "Assets", exact: true }).click();
+  const select = sidebar(room, "Library").getByRole("button", {
+    name: "Select several",
+  });
+  const placed = await box(select);
+  expect(placed).toMatchObject({ width: 28, height: 28 });
+  await select.click();
+  await expect(select).toHaveAttribute("aria-pressed", "true");
+});
+
 test("the tools are a bar at the bottom centre of the canvas", async ({
   room,
 }) => {

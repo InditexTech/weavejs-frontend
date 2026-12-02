@@ -2,12 +2,12 @@
 //
 // SPDX-License-Identifier: Apache-2.0
 
-import { Maximize2, Minimize2 } from "lucide-react";
+import { PanelLeftClose, PanelLeftOpen } from "lucide-react";
 import { formatForDisplay } from "@tanstack/react-hotkeys";
 import { useWeave } from "@inditextech/weave-react";
 import { useCollaborationRoom } from "@/store/store";
 import { useChooseLayout } from "../room-components/hooks/use-choose-layout";
-import { ToolbarButton } from "../room-components/toolbar/toolbar-button";
+import { HeaderAction } from "../room-components/header-action";
 
 /**
  * Minimizes the interface to leave the canvas the room, or expands it back:
@@ -23,10 +23,8 @@ export const RoomLayoutButton = ({
   const label = docked ? "Minimize UI" : "Expand UI";
 
   return (
-    <ToolbarButton
-      icon={
-        docked ? <Minimize2 strokeWidth={1} /> : <Maximize2 strokeWidth={1} />
-      }
+    <HeaderAction
+      icon={docked ? <PanelLeftClose /> : <PanelLeftOpen />}
       ariaLabel={label}
       disabled={isRoomSwitching}
       onClick={() => choose()}
@@ -38,8 +36,6 @@ export const RoomLayoutButton = ({
           </span>
         </div>
       }
-      size="small"
-      variant="squared"
       tooltipSideOffset={8}
       tooltipSide={tooltipSide}
       tooltipAlign="center"

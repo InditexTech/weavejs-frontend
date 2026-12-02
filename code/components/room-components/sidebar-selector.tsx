@@ -84,7 +84,7 @@ export const SidebarSelector = ({ title }: Readonly<SidebarSelectorProps>) => {
 
   // Docked, the strip has a tab for each panel: only the images and the videos share one
   if (docked && !ASSET_PANELS.includes(sidebarActive as never)) {
-    return <span className="font-inter font-light text-lg">{title}</span>;
+    return <span className="font-inter text-[13px] font-normal">{title}</span>;
   }
 
   return (
@@ -95,10 +95,9 @@ export const SidebarSelector = ({ title }: Readonly<SidebarSelectorProps>) => {
     >
       <DropdownMenuTrigger
         className={cn(
-          "group flex gap-2 rounded-none h-[32px] font-inter font-light text-lg hover:text-[#c9c9c9] justify-start items-center cursor-pointer focus:outline-none",
+          "group flex gap-[6px] rounded-none h-[32px] font-inter font-normal text-[13px] hover:text-[#595959] justify-start items-center cursor-pointer focus:outline-none",
           {
-            ["font-light text-[#c9c9c9]"]: menuOpen,
-            ["font-light"]: !menuOpen,
+            ["text-[#595959]"]: menuOpen,
           },
         )}
       >
@@ -106,7 +105,7 @@ export const SidebarSelector = ({ title }: Readonly<SidebarSelectorProps>) => {
         {sidebarActive === SIDEBAR_ELEMENTS.images && imagesTotal !== null && (
           <Badge
             variant="secondary"
-            className="h-[18px] min-w-[18px] px-1 rounded-sm font-inter text-[11px] font-medium tabular-nums transition-colors group-hover:bg-zinc-200 group-hover:text-zinc-500"
+            className="h-[18px] min-w-[18px] px-1 rounded-none font-inter text-[10px] font-medium tabular-nums transition-colors group-hover:bg-zinc-200 group-hover:text-zinc-500"
           >
             {formatBadgeCount(imagesTotal)}
           </Badge>
@@ -114,7 +113,7 @@ export const SidebarSelector = ({ title }: Readonly<SidebarSelectorProps>) => {
         {sidebarActive === SIDEBAR_ELEMENTS.videos && videosTotal !== null && (
           <Badge
             variant="secondary"
-            className="h-[18px] min-w-[18px] px-1 rounded-sm font-inter text-[11px] font-medium tabular-nums transition-colors group-hover:bg-zinc-200 group-hover:text-zinc-500"
+            className="h-[18px] min-w-[18px] px-1 rounded-none font-inter text-[10px] font-medium tabular-nums transition-colors group-hover:bg-zinc-200 group-hover:text-zinc-500"
           >
             {formatBadgeCount(videosTotal)}
           </Badge>
@@ -122,7 +121,7 @@ export const SidebarSelector = ({ title }: Readonly<SidebarSelectorProps>) => {
         {sidebarActive === SIDEBAR_ELEMENTS.frames && framesCount !== null && (
           <Badge
             variant="secondary"
-            className="h-[18px] min-w-[18px] px-1 rounded-sm font-inter text-[11px] font-medium tabular-nums transition-colors group-hover:bg-zinc-200 group-hover:text-zinc-500"
+            className="h-[18px] min-w-[18px] px-1 rounded-none font-inter text-[10px] font-medium tabular-nums transition-colors group-hover:bg-zinc-200 group-hover:text-zinc-500"
           >
             {formatBadgeCount(framesCount)}
           </Badge>
@@ -131,15 +130,15 @@ export const SidebarSelector = ({ title }: Readonly<SidebarSelectorProps>) => {
           templatesTotal !== null && (
             <Badge
               variant="secondary"
-              className="h-[18px] min-w-[18px] px-1 rounded-sm font-inter text-[11px] font-medium tabular-nums transition-colors group-hover:bg-zinc-200 group-hover:text-zinc-500"
+              className="h-[18px] min-w-[18px] px-1 rounded-none font-inter text-[10px] font-medium tabular-nums transition-colors group-hover:bg-zinc-200 group-hover:text-zinc-500"
             >
               {formatBadgeCount(templatesTotal)}
             </Badge>
           )}
         {menuOpen ? (
-          <ChevronUp size={20} strokeWidth={1} />
+          <ChevronUp size={14} strokeWidth={1.25} />
         ) : (
-          <ChevronDown size={20} strokeWidth={1} />
+          <ChevronDown size={14} strokeWidth={1.25} />
         )}
       </DropdownMenuTrigger>
       <DropdownMenuContent

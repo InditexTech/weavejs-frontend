@@ -6,8 +6,6 @@ import React from "react";
 import { toast } from "sonner";
 import { useInView } from "react-intersection-observer";
 import { Badge } from "@/components/ui/badge";
-import { Label } from "@/components/ui/label";
-import { Switch } from "@/components/ui/switch";
 import { useMutation, useInfiniteQuery } from "@tanstack/react-query";
 import {
   ClipboardCopy,
@@ -38,6 +36,8 @@ import { TemplateEntity } from "./types";
 import Konva from "konva";
 import { setTemplateOnPosition } from "@/components/utils/templates";
 import { SidebarHeader } from "../sidebar-header";
+import { HeaderAction } from "../header-action";
+import { ListChecks } from "lucide-react";
 import { useGetSession } from "../hooks/use-get-session";
 import { useCreatePageFromTemplate } from "../hooks/use-create-page-from-template";
 
@@ -254,24 +254,15 @@ export const TemplatesLibrary = () => {
     >
       <SidebarHeader
         actions={
-          <div className="flex justify-end items-center gap-4">
-            <div className="flex items-center space-x-2">
-              <Switch
-                id="selection-mode"
-                checked={showSelection}
-                onCheckedChange={(checked) => {
-                  setShowSelection(checked);
-                }}
-                className="!w-[32px] cursor-pointer"
-              />
-              <Label
-                htmlFor="selection-mode"
-                className="!font-inter !text-xs cursor-pointer"
-              >
-                Selection
-              </Label>
-            </div>
-          </div>
+          <HeaderAction
+            icon={<ListChecks />}
+            ariaLabel="Select several"
+            label="Select several"
+            pressed={showSelection}
+            onClick={() => {
+              setShowSelection(!showSelection);
+            }}
+          />
         }
       >
         <SidebarSelector title="Templates" />
@@ -312,8 +303,8 @@ export const TemplatesLibrary = () => {
             className={cn(
               "col-span-1 w-full px-5 flex flex-col justify-center items-center text-sm text-center font-inter font-light",
               {
-                ["h-[calc(100%-57px-52px)]"]: !showSelection,
-                ["h-[calc(100%-57px-40px-52px)]"]: showSelection,
+                ["h-[calc(100%-44px-52px)]"]: !showSelection,
+                ["h-[calc(100%-44px-40px-52px)]"]: showSelection,
               },
             )}
           >
@@ -331,8 +322,8 @@ export const TemplatesLibrary = () => {
           className={cn(
             "col-span-1 w-full px-5 flex flex-col justify-center items-center text-sm text-center font-inter font-light",
             {
-              ["h-[calc(100%-57px-52px)]"]: !showSelection,
-              ["h-[calc(100%-57px-40px-52px)]"]: showSelection,
+              ["h-[calc(100%-44px-52px)]"]: !showSelection,
+              ["h-[calc(100%-44px-40px-52px)]"]: showSelection,
             },
           )}
         >
@@ -348,8 +339,8 @@ export const TemplatesLibrary = () => {
       {query.isFetched && templates.length > 0 && (
         <ScrollArea
           className={cn("w-full overflow-auto", {
-            ["h-[calc(100%-57px-52px)]"]: !showSelection,
-            ["h-[calc(100%-57px-40px-52px)]"]: showSelection,
+            ["h-[calc(100%-44px-52px)]"]: !showSelection,
+            ["h-[calc(100%-44px-40px-52px)]"]: showSelection,
           })}
         >
           <div

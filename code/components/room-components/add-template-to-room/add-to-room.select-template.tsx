@@ -98,7 +98,7 @@ export function AddToRoomSelectTemplate() {
               </div>
             )}
           {query.isLoading && !query.isFetchingNextPage && (
-            <div className="col-span-1 w-full h-[calc(100%-57px)] px-5 flex flex-col justify-center items-center text-sm text-center font-inter font-light">
+            <div className="col-span-1 w-full h-[calc(100%-44px)] px-5 flex flex-col justify-center items-center text-sm text-center font-inter font-light">
               <LoaderCircle
                 strokeWidth={1}
                 size={48}

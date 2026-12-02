@@ -251,7 +251,7 @@ export const GuidesLibrary = () => {
           <SidebarSelector title="Guides" />
         </SidebarHeader>
         {guidesToRender.length === 0 && (
-          <div className="col-span-1 w-full h-[calc(100%-57px)] flex flex-col justify-center items-center text-sm text-center font-inter font-light p-8">
+          <div className="col-span-1 w-full h-[calc(100%-44px)] flex flex-col justify-center items-center text-sm text-center font-inter font-light p-8">
             <b className="font-normal text-[18px]">No guides created</b>
             <span className="text-[14px]">
               Add a horizontal guide by pressing{" "}
@@ -269,7 +269,7 @@ export const GuidesLibrary = () => {
           </div>
         )}
         {guidesToRender.length > 0 && (
-          <ScrollArea className="w-full h-[calc(100%-57px)]">
+          <ScrollArea className="w-full h-[calc(100%-44px)]">
             <div className="flex flex-col justify-start items-start gap-8 w-full h-full p-[24px]">
               {guidesToRender.map((containerGuides) => {
                 return (

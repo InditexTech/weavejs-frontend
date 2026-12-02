@@ -7,11 +7,9 @@ import { toast } from "sonner";
 import { useInView } from "react-intersection-observer";
 import Masonry from "react-responsive-masonry";
 import { Badge } from "@/components/ui/badge";
-import { Label } from "@/components/ui/label";
-import { Switch } from "@/components/ui/switch";
 import { Checkbox } from "@/components/ui/checkbox";
 import { useMutation, useInfiniteQuery } from "@tanstack/react-query";
-import { Info, SquareCheck, SquareX, Trash2 } from "lucide-react";
+import { Info, SquareCheck, SquareX, Trash2, ListChecks } from "lucide-react";
 import {
   WeaveStateElement,
   WeaveElementAttributes,
@@ -34,6 +32,7 @@ import { VideoEntity } from "./types";
 import { VideosLibraryActions } from "./videos-ibrary.actions";
 import { getVideos } from "@/api/get-videos";
 import { SidebarHeader } from "../sidebar-header";
+import { HeaderAction } from "../header-action";
 import {
   VIDEO_TOOL_ACTION_NAME,
   WeaveVideoToolAction,
@@ -243,24 +242,15 @@ export const VideosLibrary = () => {
     >
       <SidebarHeader
         actions={
-          <div className="flex justify-end items-center gap-4">
-            <div className="flex items-center space-x-2">
-              <Switch
-                id="selection-mode"
-                checked={showSelection}
-                onCheckedChange={(checked) => {
-                  setShowSelection(checked);
-                }}
-                className="!w-[32px] cursor-pointer"
-              />
-              <Label
-                htmlFor="selection-mode"
-                className="!font-inter !text-xs cursor-pointer"
-              >
-                Selection
-              </Label>
-            </div>
-          </div>
+          <HeaderAction
+            icon={<ListChecks />}
+            ariaLabel="Select several"
+            label="Select several"
+            pressed={showSelection}
+            onClick={() => {
+              setShowSelection(!showSelection);
+            }}
+          />
         }
       >
         <SidebarSelector title="Videos" />
@@ -296,7 +286,7 @@ export const VideosLibrary = () => {
       )}
 
       {videos.length === 0 && (
-        <div className="col-span-1 w-full h-[calc(100%-57px)] flex flex-col justify-center items-center text-sm text-center font-inter font-light">
+        <div className="col-span-1 w-full h-[calc(100%-44px)] flex flex-col justify-center items-center text-sm text-center font-inter font-light">
           <b className="font-normal text-[18px]">No videos</b>
           <span className="text-[14px]">Add a video to the room.</span>
         </div>
@@ -304,8 +294,8 @@ export const VideosLibrary = () => {
       {videos.length > 0 && (
         <ScrollArea
           className={cn("w-full overflow-auto", {
-            ["h-[calc(100%-57px-40px-40px)]"]: showSelection,
-            ["h-[calc(100%-57px)]"]: !showSelection,
+            ["h-[calc(100%-44px-40px-40px)]"]: showSelection,
+            ["h-[calc(100%-44px)]"]: !showSelection,
           })}
         >
           <div
