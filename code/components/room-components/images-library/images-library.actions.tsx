@@ -6,7 +6,7 @@ import React from "react";
 import { v4 as uuidv4 } from "uuid";
 import { toast } from "sonner";
 import { useMutation } from "@tanstack/react-query";
-import { LayoutPanelTop, Trash } from "lucide-react";
+import { BrushCleaning, LayoutPanelTop, Trash } from "lucide-react";
 import { WeaveStateElement } from "@inditextech/weave-types";
 import { delImage } from "@/api/v2/del-image";
 import { useWeave } from "@inditextech/weave-react";
@@ -224,71 +224,90 @@ export const ImagesLibraryActions = ({
   const actions = React.useMemo(() => {
     const selectionActions = [];
 
-    if (realSelectedImages.length > 0 && inUseSelectedImages.length === 0) {
-      selectionActions.push(
-        <HeaderAction
-          key="delete-selected"
-          ariaLabel="Delete selected"
-          label="Delete selected"
-          icon={<Trash className="text-[#c62828]" />}
-          onClick={() => {
-            for (const image of realSelectedImages) {
-              handleDeleteImage(image);
-            }
-            setShowSelection(false);
+    const hasSelection = realSelectedImages.length > 0;
 
-            setSelectedImages([]);
-          }}
-        />,
-      );
-    }
+    selectionActions.push(
+      <HeaderAction
+        key="remove-background-selected-images"
+        ariaLabel="Remove the background of the selected"
+        label="Remove the background of the selected"
+        icon={<BrushCleaning />}
+        disabled={!hasSelection || !allRealImages}
+        onClick={() => {
+          for (const image of realSelectedImages) {
+            handleRemoveBackground(image);
+          }
+        }}
+      />,
+    );
 
-    if (realSelectedImages.length > 0 && allRealImages) {
-      selectionActions.push(
-        <HeaderAction
-          key="remove-background-selected"
-          ariaLabel="Create a page from a template"
-          label="Create a page from a template"
-          icon={<LayoutPanelTop />}
-          onClick={() => {
-            if (!room) return;
+    selectionActions.push(
+      <HeaderAction
+        key="delete-selected"
+        ariaLabel="Delete selected"
+        label={
+          inUseSelectedImages.length > 0
+            ? "Some are in use, they cannot be deleted"
+            : "Delete selected"
+        }
+        disabled={!hasSelection || inUseSelectedImages.length > 0}
+        icon={<Trash className="text-[#c62828]" />}
+        onClick={() => {
+          for (const image of realSelectedImages) {
+            handleDeleteImage(image);
+          }
+          setShowSelection(false);
 
-            if (!actualPageId) return;
+          setSelectedImages([]);
+        }}
+      />,
+    );
 
-            setRoomAddTemplateToPageDialog({
-              id: room,
-              name: "",
-              create: false,
-            });
-            setPageAddTemplateToPageDialog({
-              id: actualPageId,
-              name: "",
-            });
-            setStepAddTemplateToPageDialog("select-template");
-            setTemplateAddTemplateToPageDialog(undefined);
-            setTemplateParametersAddTemplateToPageDialog({});
+    selectionActions.push(
+      <HeaderAction
+        key="template-selected"
+        ariaLabel="Create a page from a template"
+        label="Create a page from a template"
+        disabled={!hasSelection || !allRealImages}
+        icon={<LayoutPanelTop />}
+        onClick={() => {
+          if (!room) return;
 
-            const selectedImagesInfo: ImageInfo[] = selectedImages.map(
-              (image) => ({
-                id: image.imageId,
-                url: `${apiEndpoint}/${hubName}/rooms/${room}/images/${image.imageId}`,
-                size: {
-                  width: image.width ?? 0,
-                  height: image.height ?? 0,
-                },
-              }),
-            );
-            const sortedSelectedImagesInfo = selectedImagesInfo.sort((a, b) =>
-              a.id.localeCompare(b.id),
-            );
+          if (!actualPageId) return;
 
-            setImagesAddTemplateToPageDialog(sortedSelectedImagesInfo);
-            setVisibleAddTemplateToPageDialog(true);
-            setInitializedAddTemplateToPageDialog(false);
-          }}
-        />,
-      );
-    }
+          setRoomAddTemplateToPageDialog({
+            id: room,
+            name: "",
+            create: false,
+          });
+          setPageAddTemplateToPageDialog({
+            id: actualPageId,
+            name: "",
+          });
+          setStepAddTemplateToPageDialog("select-template");
+          setTemplateAddTemplateToPageDialog(undefined);
+          setTemplateParametersAddTemplateToPageDialog({});
+
+          const selectedImagesInfo: ImageInfo[] = selectedImages.map(
+            (image) => ({
+              id: image.imageId,
+              url: `${apiEndpoint}/${hubName}/rooms/${room}/images/${image.imageId}`,
+              size: {
+                width: image.width ?? 0,
+                height: image.height ?? 0,
+              },
+            }),
+          );
+          const sortedSelectedImagesInfo = selectedImagesInfo.sort((a, b) =>
+            a.id.localeCompare(b.id),
+          );
+
+          setImagesAddTemplateToPageDialog(sortedSelectedImagesInfo);
+          setVisibleAddTemplateToPageDialog(true);
+          setInitializedAddTemplateToPageDialog(false);
+        }}
+      />,
+    );
 
     return selectionActions;
   }, [

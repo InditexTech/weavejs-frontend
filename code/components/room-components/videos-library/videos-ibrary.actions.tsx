@@ -90,21 +90,26 @@ export const VideosLibraryActions = ({
   const actions = React.useMemo(() => {
     const selectionActions = [];
 
-    if (realSelectedVideos.length > 0 && inUseSelectedVideos.length === 0) {
-      selectionActions.push(
-        <HeaderAction
-          key="delete-selected"
-          ariaLabel="Delete selected"
-          label="Delete selected"
-          icon={<Trash className="text-[#c62828]" />}
-          onClick={() => {
-            for (const video of realSelectedVideos) {
-              handleDeleteVideo(video);
-            }
-          }}
-        />,
-      );
-    }
+    selectionActions.push(
+      <HeaderAction
+        key="delete-selected"
+        ariaLabel="Delete selected"
+        label={
+          inUseSelectedVideos.length > 0
+            ? "Some are in use, they cannot be deleted"
+            : "Delete selected"
+        }
+        disabled={
+          realSelectedVideos.length === 0 || inUseSelectedVideos.length > 0
+        }
+        icon={<Trash className="text-[#c62828]" />}
+        onClick={() => {
+          for (const video of realSelectedVideos) {
+            handleDeleteVideo(video);
+          }
+        }}
+      />,
+    );
 
     return selectionActions;
   }, [handleDeleteVideo, inUseSelectedVideos.length, realSelectedVideos]);

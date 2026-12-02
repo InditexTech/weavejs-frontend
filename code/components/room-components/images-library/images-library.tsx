@@ -9,13 +9,7 @@ import { useOnInView } from "react-intersection-observer";
 import { Badge } from "@/components/ui/badge";
 import { Checkbox } from "@/components/ui/checkbox";
 import { useMutation, useInfiniteQuery } from "@tanstack/react-query";
-import {
-  BrushCleaning,
-  Info,
-  SquareCheck,
-  SquareX,
-  Trash2,
-} from "lucide-react";
+import { BrushCleaning, SquareCheck, SquareX, Trash2 } from "lucide-react";
 import {
   WeaveStateElement,
   WeaveElementAttributes,
@@ -40,16 +34,11 @@ import { getImages as getImagesV2 } from "@/api/v2/get-images";
 import { postRemoveBackground as postRemoveBackgroundV2 } from "@/api/v2/post-remove-background";
 import { UploadedImage } from "./uploaded.image";
 import { GeneratedImage } from "./generated-image.image";
-import {
-  ContextMenu,
-  ContextMenuContent,
-  ContextMenuItem,
-  ContextMenuSeparator,
-  ContextMenuTrigger,
-} from "@/components/ui/context-menu";
+import {} from "@/components/ui/context-menu";
 import { cn } from "@/lib/utils";
 import { ImageEntity } from "./types";
 import { ImagesLibraryActions } from "./images-library.actions";
+import { TileAction, TileActions } from "../tile-actions";
 import { SidebarHeader } from "../sidebar-header";
 import { HeaderAction } from "../header-action";
 import { ListChecks } from "lucide-react";
@@ -634,95 +623,64 @@ export const ImagesLibrary = () => {
                             }
                           }}
                         >
-                          <ContextMenu>
-                            <ContextMenuTrigger asChild>
-                              <div className="group relative w-full">
-                                {imageComponent}
-                                {pendingDeletions.has(image.imageId) && (
-                                  <div className="pulseOverlay" />
-                                )}
-                                {showSelection &&
-                                  ["completed"].includes(image.status) &&
-                                  image.removalJobId === null && (
-                                    <div className="absolute top-[8px] right-[8px] z-10">
-                                      <Checkbox
-                                        id="terms"
-                                        className="bg-white rounded-none cursor-pointer"
-                                        value={image.imageId}
-                                        checked={isChecked}
-                                        onCheckedChange={(checked: boolean) => {
-                                          handleCheckboxChange(checked, image);
-                                        }}
-                                      />
-                                    </div>
-                                  )}
-                                {typeof appImage !== "undefined" && (
-                                  <div className="absolute right-0 bottom-0 hidden group-hover:flex gap-1 justify-start items-end p-2">
-                                    <Badge
-                                      className="px-1 font-inter tabular-nums rounded font-inter text-[11px]"
-                                      variant="default"
-                                    >
-                                      In use
-                                    </Badge>
-                                  </div>
-                                )}
-                              </div>
-                            </ContextMenuTrigger>
-                            <ContextMenuContent className="w-[240px] rounded-none border-[0.5px] border-[#c9c9c9] drop-shadow">
-                              {typeof appImage !== "undefined" && (
-                                <>
-                                  <ContextMenuItem
-                                    disabled
-                                    className="rounded-none font-inter text-xs"
-                                  >
-                                    <Info
-                                      strokeWidth={1}
-                                      size={16}
-                                      className="mr-2"
-                                    />
-                                    In use
-                                  </ContextMenuItem>
-                                  <ContextMenuSeparator />
-                                </>
-                              )}
-                              {["completed"].includes(image.status) && (
-                                <ContextMenuItem
-                                  className="rounded-none font-inter text-xs"
-                                  onClick={() => {
-                                    handleRemoveBackground(image);
-                                  }}
-                                >
-                                  <BrushCleaning
-                                    strokeWidth={1}
-                                    size={16}
-                                    className="mr-2"
-                                  />
-                                  Remove background
-                                </ContextMenuItem>
-                              )}
-                              {typeof appImage === "undefined" && (
-                                <>
-                                  {["completed"].includes(image.status) && (
-                                    <ContextMenuSeparator />
-                                  )}
-                                  <ContextMenuItem
-                                    className="rounded-none font-inter text-xs"
-                                    disabled={typeof appImage !== "undefined"}
-                                    onClick={() => {
-                                      handleDeleteImage(image);
+                          <div className="group relative w-full">
+                            {imageComponent}
+                            {pendingDeletions.has(image.imageId) && (
+                              <div className="pulseOverlay" />
+                            )}
+                            {showSelection &&
+                              ["completed"].includes(image.status) &&
+                              image.removalJobId === null && (
+                                <div className="absolute top-[8px] right-[8px] z-10">
+                                  <Checkbox
+                                    id="terms"
+                                    className="bg-white rounded-none cursor-pointer"
+                                    value={image.imageId}
+                                    checked={isChecked}
+                                    onCheckedChange={(checked: boolean) => {
+                                      handleCheckboxChange(checked, image);
                                     }}
-                                  >
-                                    <Trash2
-                                      strokeWidth={1}
-                                      size={16}
-                                      className="mr-2"
-                                    />
-                                    Delete
-                                  </ContextMenuItem>
-                                </>
+                                  />
+                                </div>
                               )}
-                            </ContextMenuContent>
-                          </ContextMenu>
+                            {!showSelection &&
+                              !pendingDeletions.has(image.imageId) && (
+                                <TileActions>
+                                  {["completed"].includes(image.status) && (
+                                    <TileAction
+                                      label="Remove background"
+                                      onClick={() =>
+                                        handleRemoveBackground(image)
+                                      }
+                                    >
+                                      <BrushCleaning />
+                                    </TileAction>
+                                  )}
+                                  <TileAction
+                                    label={
+                                      typeof appImage === "undefined"
+                                        ? "Delete"
+                                        : "In use, it cannot be deleted"
+                                    }
+                                    danger
+                                    disabled={typeof appImage !== "undefined"}
+                                    onClick={() => handleDeleteImage(image)}
+                                  >
+                                    <Trash2 />
+                                  </TileAction>
+                                </TileActions>
+                              )}
+                            {typeof appImage !== "undefined" && (
+                              <div className="absolute right-0 bottom-0 hidden group-hover:flex gap-1 justify-start items-end p-2">
+                                <Badge
+                                  className="px-1 font-inter tabular-nums rounded font-inter text-[11px]"
+                                  variant="default"
+                                >
+                                  In use
+                                </Badge>
+                              </div>
+                            )}
+                          </div>
                         </div>
                       );
                     })}

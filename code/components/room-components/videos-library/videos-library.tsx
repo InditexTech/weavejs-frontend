@@ -8,7 +8,7 @@ import { useInView } from "react-intersection-observer";
 import { Badge } from "@/components/ui/badge";
 import { Checkbox } from "@/components/ui/checkbox";
 import { useMutation, useInfiniteQuery } from "@tanstack/react-query";
-import { Info, SquareCheck, SquareX, Trash2, ListChecks } from "lucide-react";
+import { SquareCheck, SquareX, Trash2, ListChecks } from "lucide-react";
 import {
   WeaveStateElement,
   WeaveElementAttributes,
@@ -21,16 +21,12 @@ import { ScrollArea } from "@/components/ui/scroll-area";
 import { PanelCountFooter } from "../panel-footer";
 import { SidebarSelector } from "../sidebar-selector";
 import { UploadedVideo } from "./uploaded.video";
-import {
-  ContextMenu,
-  ContextMenuContent,
-  ContextMenuItem,
-  ContextMenuTrigger,
-} from "@/components/ui/context-menu";
+import {} from "@/components/ui/context-menu";
 import { cn } from "@/lib/utils";
 import { VideoEntity } from "./types";
 import { VideosLibraryActions } from "./videos-ibrary.actions";
 import { getVideos } from "@/api/get-videos";
+import { TileAction, TileActions } from "../tile-actions";
 import { SidebarHeader } from "../sidebar-header";
 import { HeaderAction } from "../header-action";
 import {
@@ -355,80 +351,57 @@ export const VideosLibrary = () => {
                         }
                       }}
                     >
-                      <ContextMenu>
-                        <ContextMenuTrigger>
-                          <div className="group relative w-full">
-                            {videoComponent}
-                            {showSelection &&
-                              typeof appVideo === "undefined" &&
-                              !(
-                                ["pending", "working"].includes(video.status) ||
-                                (video.removalJobId !== null &&
-                                  video.removalStatus !== null &&
-                                  ["pending", "working"].includes(
-                                    video.removalStatus,
-                                  ))
-                              ) && (
-                                <div className="absolute top-[8px] right-[8px] z-10">
-                                  <Checkbox
-                                    id="terms"
-                                    className="bg-white rounded-none cursor-pointer"
-                                    value={video.videoId}
-                                    checked={isChecked}
-                                    onCheckedChange={(checked: boolean) => {
-                                      handleCheckboxChange(checked, video);
-                                    }}
-                                  />
-                                </div>
-                              )}
-                            {typeof appVideo !== "undefined" && (
-                              <div className="absolute right-0 bottom-0 hidden group-hover:flex gap-1 justify-start items-end p-2">
-                                <Badge
-                                  className="px-1 font-inter tabular-nums rounded font-inter text-[11px]"
-                                  variant="default"
-                                >
-                                  In use
-                                </Badge>
-                              </div>
-                            )}
-                          </div>
-                        </ContextMenuTrigger>
-                        <ContextMenuContent className="w-[240px] rounded-none border-[0.5px] border-[#c9c9c9] drop-shadow">
-                          {typeof appVideo !== "undefined" && (
-                            <>
-                              <ContextMenuItem
-                                disabled
-                                className="rounded-none font-inter text-xs"
-                              >
-                                <Info
-                                  strokeWidth={1}
-                                  size={16}
-                                  className="mr-2"
-                                />
-                                In use
-                              </ContextMenuItem>
-                            </>
-                          )}
-                          {typeof appVideo === "undefined" && (
-                            <>
-                              <ContextMenuItem
-                                className="rounded-none font-inter text-xs"
-                                disabled={typeof appVideo !== "undefined"}
-                                onClick={() => {
-                                  handleDeleteVideo(video);
+                      <div className="group relative w-full">
+                        {videoComponent}
+                        {showSelection &&
+                          typeof appVideo === "undefined" &&
+                          !(
+                            ["pending", "working"].includes(video.status) ||
+                            (video.removalJobId !== null &&
+                              video.removalStatus !== null &&
+                              ["pending", "working"].includes(
+                                video.removalStatus,
+                              ))
+                          ) && (
+                            <div className="absolute top-[8px] right-[8px] z-10">
+                              <Checkbox
+                                id="terms"
+                                className="bg-white rounded-none cursor-pointer"
+                                value={video.videoId}
+                                checked={isChecked}
+                                onCheckedChange={(checked: boolean) => {
+                                  handleCheckboxChange(checked, video);
                                 }}
-                              >
-                                <Trash2
-                                  strokeWidth={1}
-                                  size={16}
-                                  className="mr-2"
-                                />
-                                Delete
-                              </ContextMenuItem>
-                            </>
+                              />
+                            </div>
                           )}
-                        </ContextMenuContent>
-                      </ContextMenu>
+                        {!showSelection && (
+                          <TileActions>
+                            <TileAction
+                              label={
+                                typeof appVideo === "undefined"
+                                  ? "Delete"
+                                  : "In use, it cannot be deleted"
+                              }
+                              danger
+                              disabled={typeof appVideo !== "undefined"}
+                              onClick={() => handleDeleteVideo(video)}
+                            >
+                              <Trash2 />
+                            </TileAction>
+                          </TileActions>
+                        )}
+                        {typeof appVideo !== "undefined" && (
+                          <div className="absolute right-0 bottom-0 hidden group-hover:flex gap-1 justify-start items-end p-2">
+                            <Badge
+                              className="px-1 font-inter tabular-nums rounded font-inter text-[11px]"
+                              variant="default"
+                            >
+                              In use
+                            </Badge>
+                          </div>
+                        )}
+                      </div>
                     </div>
                   );
                 })}
