@@ -49,7 +49,7 @@ const Section = ({
       ["flex-1"]: open && className?.includes("fill"),
     })}
   >
-    <div className="shrink-0 h-[32px] pl-[4px] pr-[12px] flex items-center justify-between gap-2">
+    <div className="shrink-0 h-[36px] py-[4px] pl-[4px] pr-[12px] flex items-center justify-between gap-2">
       <button
         type="button"
         aria-expanded={open}
@@ -67,7 +67,7 @@ const Section = ({
         />
         {label}
       </button>
-      <div className="flex items-center gap-[2px]">{actions}</div>
+      <div className="flex items-center gap-[4px]">{actions}</div>
     </div>
     {open && children}
   </section>
@@ -166,7 +166,7 @@ const PagesSection = ({
       <ul
         ref={setRoot}
         aria-label="Pages"
-        className="max-h-[220px] min-h-[28px] overflow-y-auto pb-[4px]"
+        className="max-h-[220px] min-h-[28px] overflow-y-auto pb-[8px]"
       >
         {query.isFetching && pages.length === 0 && (
           <li className="px-[12px] py-[6px] font-inter text-[12px] text-[#757575]">
@@ -186,28 +186,27 @@ const PagesSection = ({
                   if (!current) switchPage(page.index, page.pageId);
                 }}
                 className={cn(
-                  "w-full h-[28px] pl-[12px] pr-[56px] flex items-center gap-2 text-left font-inter text-[12px] cursor-pointer outline-none transition-colors duration-100 motion-reduce:transition-none disabled:cursor-default disabled:opacity-50 focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#0d99ff]",
+                  "w-full h-[28px] pl-[28px] pr-[56px] flex items-center gap-2 text-left font-inter text-[11px] font-normal cursor-pointer outline-none transition-colors duration-100 motion-reduce:transition-none disabled:cursor-default disabled:opacity-50 focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#0d99ff]",
                   {
-                    ["bg-[#f2f2f2] font-medium"]: current,
+                    ["bg-[#f2f2f2]"]: current,
                     ["hover:bg-[#f7f7f7]"]: !current,
                   },
                 )}
               >
                 <FileText
                   aria-hidden="true"
-                  size={14}
+                  size={16}
                   strokeWidth={1.25}
-                  className="shrink-0 text-[#757575]"
+                  className="shrink-0 text-[#595959]"
                 />
                 <span className="truncate">{page.name}</span>
               </button>
-              <div className="absolute right-[8px] top-0 h-[28px] hidden group-hover:flex group-focus-within:flex items-center">
+              <div className="absolute right-[14px] top-0 h-[28px] hidden group-hover:flex group-focus-within:flex items-center gap-[4px]">
                 <HeaderAction
-                  className="!size-[24px]"
+                  className="!size-[24px] hover:!bg-black/10"
                   icon={<Pencil />}
                   ariaLabel={`Edit ${page.name}`}
                   label="Edit page"
-                  tooltipAlign="center"
                   onClick={() => {
                     setRoomsRoomId(roomId ?? "");
                     setRoomsPageId(page.pageId);
@@ -215,11 +214,10 @@ const PagesSection = ({
                   }}
                 />
                 <HeaderAction
-                  className="!size-[24px]"
+                  className="!size-[24px] hover:!bg-black/10"
                   icon={<Archive />}
                   ariaLabel={`Archive ${page.name}`}
                   label="Archive page"
-                  tooltipAlign="center"
                   onClick={() => {
                     setRoomsRoomId(roomId ?? "");
                     setRoomsPageId(page.pageId);
@@ -263,7 +261,7 @@ export const RoomLayersPages = ({
         onToggle={() => setLayersOpen(!layersOpen)}
         className="fill"
       >
-        <div className="flex-1 min-h-0">
+        <div className="flex-1 min-h-0 pb-[8px]">
           {showLayers && <ElementsTree key={SIDEBAR_ELEMENTS.nodesTree} />}
         </div>
       </Section>

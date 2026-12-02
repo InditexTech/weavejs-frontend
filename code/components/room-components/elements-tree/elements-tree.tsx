@@ -2,6 +2,7 @@
 //
 // SPDX-License-Identifier: Apache-2.0
 
+import { cn } from "@/lib/utils";
 import { TreeView, TreeDataItem } from "@/components/ui/tree-view";
 import {
   WEAVE_INSTANCE_STATUS,
@@ -74,6 +75,34 @@ const iconsMap: Record<string, any> = {
   measure: Ruler,
 };
 
+/** What a layer can do, a 24px button that is grey under the pointer, red for the one that deletes. */
+const TreeAction = ({
+  label,
+  danger = false,
+  onClick,
+  children,
+}: Readonly<{
+  label: string;
+  danger?: boolean;
+  onClick: (event: React.MouseEvent) => void;
+  children: React.ReactNode;
+}>) => (
+  <button
+    type="button"
+    aria-label={label}
+    title={label}
+    onClick={onClick}
+    className={cn(
+      "size-[24px] flex items-center justify-center bg-transparent text-[#595959] cursor-pointer outline-none transition-colors duration-100 motion-reduce:transition-none [&_svg]:size-[16px] [&_svg]:stroke-[1.25] focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#0d99ff]",
+      danger
+        ? "hover:bg-[#c62828]/15 hover:text-[#c62828]"
+        : "hover:bg-black/10 hover:text-black",
+    )}
+  >
+    {children}
+  </button>
+);
+
 function mapElementsToTree(
   instance: Weave,
   elements: WeaveStateElement[],
@@ -88,28 +117,16 @@ function mapElementsToTree(
       lockInfo: lockedNodes[element.key],
       disabled: Boolean(lockedNodes[element.key]),
       status: [
-        <div key="trash" className="px-1">
-          <Trash stroke="transparent" size={16} strokeWidth={1} />
-        </div>,
-        <div key="visibility" className="bg-white px-1 rounded-none">
-          <Eye
-            stroke={
-              typeof element.props.visible === "undefined" ||
-              element.props.visible
-                ? "transparent"
-                : "black"
-            }
-            size={16}
-            strokeWidth={1}
-          />
-        </div>,
-        <div key="locked" className="bg-white px-1 rounded-none">
-          <Lock
-            stroke={element.props.locked ? "black" : "transparent"}
-            size={16}
-            strokeWidth={1}
-          />
-        </div>,
+        element.props.visible === false ? (
+          <span key="hidden" title="Hidden" className="px-1 text-[#757575]">
+            <EyeOff size={16} strokeWidth={1.25} />
+          </span>
+        ) : null,
+        element.props.locked ? (
+          <span key="locked" title="Locked" className="px-1 text-[#757575]">
+            <Lock size={16} strokeWidth={1.25} />
+          </span>
+        ) : null,
       ],
       disabledActions: [
         <HoverCard key="locked-info">
@@ -176,27 +193,14 @@ function mapElementsToTree(
         </div>,
       ],
       actions: [
-        <div
-          key="remove"
-          tabIndex={0}
-          role="button"
-          className="bg-white p-1 cursor-pointer hover:bg-zinc-950 hover:text-white rounded-none"
-          onClick={(e) => {
-            e.stopPropagation();
-            const nodesSelectionPlugin =
-              instance?.getPlugin<WeaveNodesSelectionPlugin>("nodesSelection");
-            if (instance && nodesSelectionPlugin) {
-              nodesSelectionPlugin.removeElement(element);
-            }
-          }}
-        >
-          <Trash size={16} strokeWidth={1} />
-        </div>,
-        <div
+        <TreeAction
           key="show-hidden"
-          tabIndex={0}
-          role="button"
-          className="bg-white p-1 cursor-pointer hover:bg-zinc-950 hover:text-white rounded-none"
+          label={
+            typeof element.props.visible === "undefined" ||
+            element.props.visible
+              ? "Hide"
+              : "Show"
+          }
           onClick={(e) => {
             e.stopPropagation();
             if (!instance) return;
@@ -218,16 +222,14 @@ function mapElementsToTree(
         >
           {typeof element.props.visible === "undefined" ||
           element.props.visible ? (
-            <EyeOff size={16} strokeWidth={1} />
+            <EyeOff />
           ) : (
-            <Eye size={16} strokeWidth={1} />
+            <Eye />
           )}
-        </div>,
-        <div
+        </TreeAction>,
+        <TreeAction
           key="lock-unlock"
-          tabIndex={0}
-          role="button"
-          className="bg-white p-1 cursor-pointer hover:bg-zinc-950 hover:text-white rounded-none"
+          label={element.props.locked ? "Unlock" : "Lock"}
           onClick={(e) => {
             e.stopPropagation();
             if (!instance) return;
@@ -247,12 +249,23 @@ function mapElementsToTree(
             }
           }}
         >
-          {element.props.locked ? (
-            <LockOpen size={16} strokeWidth={1} />
-          ) : (
-            <Lock size={16} strokeWidth={1} />
-          )}
-        </div>,
+          {element.props.locked ? <LockOpen /> : <Lock />}
+        </TreeAction>,
+        <TreeAction
+          key="remove"
+          label="Delete"
+          danger
+          onClick={(e) => {
+            e.stopPropagation();
+            const nodesSelectionPlugin =
+              instance?.getPlugin<WeaveNodesSelectionPlugin>("nodesSelection");
+            if (instance && nodesSelectionPlugin) {
+              nodesSelectionPlugin.removeElement(element);
+            }
+          }}
+        >
+          <Trash />
+        </TreeAction>,
       ],
       ...((element.props.children ?? []).length > 0 && {
         children: mapElementsToTree(

@@ -10,11 +10,11 @@ import { cn } from "@/lib/utils";
 import { WeaveUser } from "@inditextech/weave-types";
 
 const treeVariants = cva(
-  "group hover:before:opacity-100 before:absolute before:rounded-none before:left-0 px-2 before:w-full before:opacity-0 before:bg-accent/70 before:h-[2rem] before:-z-10",
+  "group hover:before:opacity-100 before:absolute before:rounded-none before:left-0 px-2 before:w-full before:opacity-0 before:bg-[#f7f7f7] before:h-[2rem] before:-z-10",
 );
 
 const selectedTreeVariants = cva(
-  "before:opacity-100 before:bg-accent/70 text-accent-foreground bg-zinc-100 rounded-none",
+  "before:opacity-100 before:bg-[#f2f2f2] text-accent-foreground rounded-none",
 );
 
 const dragOverVariants = cva(
@@ -343,12 +343,14 @@ const TreeNode = ({
               isOpen={value.includes(item.id)}
               default={defaultNodeIcon}
             />
-            <span className="w-full text-[10px] truncate">{item.name}</span>
+            <span className="w-full text-[11px] font-normal truncate">
+              {item.name}
+            </span>
 
             {!item.disabled && (
               <TreeActions
-                isSelected={selectedItems?.includes(item.id) ?? false}
                 status={item.status}
+                selected={selectedItems?.includes(item.id) ?? false}
               >
                 {item.actions}
               </TreeActions>
@@ -470,13 +472,13 @@ const TreeLeaf = React.forwardRef<
           isSelected={selectedItems?.includes(item.id)}
           default={defaultLeafIcon}
         />
-        <span className="flex-grow w-full text-[10px] truncate">
+        <span className="flex-grow w-full text-[11px] font-normal truncate">
           {item.name}
         </span>
         {!item.disabled && (
           <TreeActions
-            isSelected={selectedItems?.includes(item.id) ?? false}
             status={item.status}
+            selected={selectedItems?.includes(item.id) ?? false}
           >
             {item.actions}
           </TreeActions>
@@ -505,7 +507,7 @@ const AccordionTrigger = React.forwardRef<
       )}
       {...props}
     >
-      <ChevronRight className="h-4 w-4 shrink-0 transition-transform duration-200 text-accent-foreground/50 mr-1" />
+      <ChevronRight className="ml-1 h-3 w-3 shrink-0 stroke-[1.5] transition-transform duration-200 text-accent-foreground/50 mr-1" />
       {children}
     </AccordionPrimitive.Trigger>
   </AccordionPrimitive.Header>
@@ -549,25 +551,29 @@ const TreeIcon = ({
   } else if (item.icon) {
     Icon = item.icon;
   }
-  return Icon ? <Icon className="h-4 w-4 shrink-0" /> : <></>;
+  return Icon ? (
+    <Icon className="h-4 w-4 shrink-0 stroke-[1.25] text-[#595959]" />
+  ) : (
+    <></>
+  );
 };
 
 const TreeActions = ({
   children,
   status,
-  isSelected,
+  selected = false,
 }: {
   children: React.ReactNode;
   status: React.ReactNode;
-  isSelected: boolean;
+  selected?: boolean;
 }) => {
   return (
-    <div className="relative">
+    <div className="relative min-h-[16px] mr-[6px]">
       <div
-        className={cn("absolute top-[-4px] right-0 group-hover:block", {
-          ["block"]: isSelected,
-          ["hidden"]: !isSelected,
-        })}
+        className={cn(
+          "absolute top-1/2 -translate-y-1/2 right-0 z-[1] hidden group-hover:block group-focus-within:block",
+          selected ? "bg-[#f2f2f2]" : "bg-[#f7f7f7]",
+        )}
       >
         <div className="flex gap-1 justify-end items-center">{children}</div>
       </div>
