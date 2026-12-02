@@ -102,11 +102,12 @@ export function useKeyboardHandler() {
 
   // GUIDES HOTKEYS
 
-  // Hides both sidebars, or brings them back, to leave the canvas alone.
+  // Hides both floating sidebars, or brings them back, to leave the canvas alone.
   useHotkey({ key: "\\", mod: true }, (e) => {
     e.preventDefault();
-    const { showLeftSidebar, showRightSidebar } =
+    const { layoutMode, showLeftSidebar, showRightSidebar } =
       useCollaborationRoom.getState();
+    if (layoutMode !== "floating") return;
     const show = !showLeftSidebar && !showRightSidebar;
     setShowLeftSidebar(show);
     setShowRightSidebar(show);

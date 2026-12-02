@@ -66,6 +66,23 @@ describe("the sidebars that are open", () => {
     });
   });
 
+  it("take a gap at each side more when they float, one off the edge and one off the canvas", () => {
+    expect(
+      sidebarInsets({
+        layoutMode: "floating",
+        leftSidebarOpen: true,
+        rightSidebarOpen: true,
+      }),
+    ).toEqual({
+      left: ROOM_LEFT_WIDTH + ROOM_FLOAT_GAP * 2,
+      right: ROOM_RIGHT_WIDTH + ROOM_FLOAT_GAP * 2,
+    });
+    expect(sidebarInsets({ layoutMode: "floating", ...closed })).toEqual({
+      left: 0,
+      right: 0,
+    });
+  });
+
   it("take the width the user chose", () => {
     expect(
       sidebarInsets({

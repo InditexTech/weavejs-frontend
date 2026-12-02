@@ -31,6 +31,16 @@ describe("contextBarArea", () => {
     expect(area.width).toBe(980 - 16);
   });
 
+  it("leaves the floating sidebars, which are over the canvas", () => {
+    const area = contextBarArea({
+      canvas,
+      insetLeft: 296,
+      insetRight: 356,
+    });
+    expect(area.x).toBe(296);
+    expect(area.width).toBe(1600 - 296 - 356);
+  });
+
   it("leaves the AI prompt, with a gap", () => {
     const area = contextBarArea({ canvas, promptHeight: 124 });
     expect(area.height).toBe(900 - 8 - 58 - 132);

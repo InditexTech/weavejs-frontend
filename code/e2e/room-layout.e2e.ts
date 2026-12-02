@@ -113,28 +113,100 @@ test("the tools are a bar at the bottom centre of the canvas", async ({
   expect(height - (bar.y + bar.height)).toBe(8);
 });
 
-test("a sidebar can be hidden and brought back, and the canvas takes its place", async ({
+const floatLayout = (page: Page) =>
+  page.getByRole("button", { name: "Floating layout" }).click();
+
+test("docked, the sidebars are always there: nothing closes them", async ({
   room,
 }) => {
-  const canvasWidth = async () => (await box(room.locator("#weave"))).width;
-  expect(await canvasWidth()).toBe(1600 - 280 - 340);
-
-  await room.getByRole("button", { name: "Hide layers" }).click();
-  await expect.poll(canvasWidth).toBe(1600 - 340);
-
-  await room.getByRole("button", { name: "Show layers" }).click();
-  await expect.poll(canvasWidth).toBe(1600 - 280 - 340);
+  await expect(room.getByRole("button", { name: "Hide layers" })).toHaveCount(
+    0,
+  );
+  await expect(room.getByRole("button", { name: "Show layers" })).toHaveCount(
+    0,
+  );
+  await expect(
+    room.getByRole("button", { name: "Show properties" }),
+  ).toHaveCount(0);
+  await expect(
+    room.getByRole("button", { name: "Docked layout" }),
+  ).toHaveAttribute("aria-pressed", "true");
 });
 
-test("Mod+\\ hides both sidebars and brings them back", async ({ room }) => {
-  const canvasWidth = async () => (await box(room.locator("#weave"))).width;
+test("floating, the canvas fills the room and the sidebars float over it", async ({
+  room,
+}) => {
+  await floatLayout(room);
+  await expect(
+    room.getByRole("button", { name: "Floating layout" }),
+  ).toHaveAttribute("aria-pressed", "true");
+
+  const { height } = room.viewportSize()!;
+  await expect
+    .poll(async () => (await box(room.locator("#weave"))).width)
+    .toBe(1600);
+  const left = await box(sidebar(room, "Layers"));
+  const right = await box(sidebar(room, "Properties"));
+  expect(left).toMatchObject({ x: 8, y: 8, width: 280, height: height - 16 });
+  expect(right).toMatchObject({ y: 8, width: 340, height: height - 16 });
+  expect(right.x + right.width).toBe(1600 - 8);
+
+  // the tools stay in the middle of what the sidebars leave free
+  const tools = await box(
+    selectTool(room).locator("xpath=ancestor::div[@role='toolbar'][1]"),
+  );
+  const free = (8 + 280 + 8 + (1600 - 8 - 340 - 8)) / 2;
+  expect(Math.abs(tools.x + tools.width / 2 - free)).toBeLessThanOrEqual(2);
+});
+
+test("floating, a sidebar can be hidden and brought back, and the layout kept", async ({
+  room,
+}) => {
+  await floatLayout(room);
+
+  await room.getByRole("button", { name: "Hide layers" }).click();
+  await expect(sidebar(room, "Layers")).toBeHidden();
+  await room.getByRole("button", { name: "Show layers" }).click();
+  await expect(sidebar(room, "Layers")).toBeVisible();
+
+  await room.getByRole("button", { name: "Close panel" }).first().click();
+  await expect(sidebar(room, "Properties")).toBeHidden();
+  // the layout can still be changed, and the sidebar brought back
+  await expect(
+    room.getByRole("button", { name: "Docked layout" }),
+  ).toBeVisible();
+  await room.getByRole("button", { name: "Show properties" }).click();
+  await expect(sidebar(room, "Properties")).toBeVisible();
+
+  // docking again shows both and takes the canvas to what is between them
+  await room.getByRole("button", { name: "Hide layers" }).click();
+  await room.getByRole("button", { name: "Docked layout" }).click();
+  await expect(sidebar(room, "Layers")).toBeVisible();
+  await expect
+    .poll(async () => (await box(room.locator("#weave"))).width)
+    .toBe(1600 - 280 - 340);
+
+  // and it is the layout that comes back with the room
+  await floatLayout(room);
+  await room.reload();
+  await expect(
+    room.getByRole("button", { name: "Floating layout" }),
+  ).toHaveAttribute("aria-pressed", "true", { timeout: 60_000 });
+});
+
+test("floating, Mod+\\ hides both sidebars and brings them back", async ({
+  room,
+}) => {
+  await floatLayout(room);
   await room.mouse.click(700, 300);
 
   await room.keyboard.press("ControlOrMeta+Backslash");
-  await expect.poll(canvasWidth).toBe(1600);
+  await expect(sidebar(room, "Layers")).toBeHidden();
+  await expect(sidebar(room, "Properties")).toBeHidden();
 
   await room.keyboard.press("ControlOrMeta+Backslash");
-  await expect.poll(canvasWidth).toBe(1600 - 280 - 340);
+  await expect(sidebar(room, "Layers")).toBeVisible();
+  await expect(sidebar(room, "Properties")).toBeVisible();
 });
 
 test("a sidebar is as wide as it is dragged, within limits, and keeps it", async ({

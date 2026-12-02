@@ -25,6 +25,8 @@ import { ViewToolbar } from "../room-components/toolbars/view.toolbar";
 import { AIToolbar } from "../room-components/toolbars/ai.toolbar";
 import { GroupsContextToolbar } from "../room-components/toolbars/groups-context.toolbar";
 import { Divider } from "../room-components/overlay/divider";
+import { useSidebarsLayout } from "../room-components/hooks/use-sidebars-layout";
+import { RoomLayoutSwitch } from "./room.layout-switch";
 import { SidebarResizeHandle } from "./room.sidebar-resize-handle";
 import { GuidesLibrary } from "../room-components/guides-library/guides-library";
 
@@ -32,12 +34,7 @@ export const RoomRightSidebar = () => {
   const weaveConnectionStatus = useWeave((state) => state.connection.status);
   const isRoomSwitching = useWeave((state) => state.room.switching);
 
-  const showRightSidebar = useCollaborationRoom(
-    (state) => state.showRightSidebar,
-  );
-  const imageCroppingEnabled = useCollaborationRoom(
-    (state) => state.images.cropping.enabled,
-  );
+  const { docked, rightOpen, rightWidth } = useSidebarsLayout();
 
   const aiChatEnabled = useIAChat((state) => state.enabled);
 
@@ -60,20 +57,24 @@ export const RoomRightSidebar = () => {
     return null;
   }
 
-  const hidden = imageCroppingEnabled || !showRightSidebar;
+  const hidden = !rightOpen;
 
   return (
     <aside
       aria-label="Properties"
-      className={cn(
-        "absolute z-[2] top-0 bottom-0 right-0 w-[var(--room-right-w)] bg-white border-l-[0.5px] border-l-[#c9c9c9] flex flex-col",
-        {
-          ["pointer-events-auto"]: !hidden,
-          ["hidden pointer-events-none"]: hidden,
-        },
-      )}
+      style={{ width: rightWidth }}
+      className={cn("absolute z-[2] bg-white flex flex-col", {
+        ["top-0 bottom-0 right-0 border-l-[0.5px] border-l-[#c9c9c9]"]: docked,
+        ["top-[8px] bottom-[8px] right-[8px] border-[0.5px] border-[#c9c9c9] rounded-[8px] drop-shadow"]:
+          !docked,
+        ["pointer-events-auto"]: !hidden,
+        ["hidden pointer-events-none"]: hidden,
+      })}
     >
       <div className="shrink-0 flex flex-col border-b-[0.5px] border-[#c9c9c9]">
+        <div className="px-[12px] pt-[8px]">
+          <RoomLayoutSwitch labelled />
+        </div>
         <div className="flex justify-end items-center gap-3 px-[12px] py-[8px] [&>div:first-child:empty]:hidden">
           <RoomActions />
           <Divider className="h-[20px]" />

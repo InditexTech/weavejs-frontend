@@ -14,6 +14,7 @@ import { PagesToolbar } from "../room-components/toolbars/pages.toolbar";
 import { MemoryToolbar } from "../room-components/toolbars/memory.toolbar";
 import { AsyncAssetsToolbar } from "../room-components/toolbars/async-assets.toolbar";
 import { PresentationBuildStatus } from "../room-components/toolbars/presentation.toolbar";
+import { useSidebarsLayout } from "../room-components/hooks/use-sidebars-layout";
 import { SidebarResizeHandle } from "./room.sidebar-resize-handle";
 
 /**
@@ -25,12 +26,7 @@ export const RoomLeftSidebar = () => {
   const weaveConnectionStatus = useWeave((state) => state.connection.status);
   const isRoomSwitching = useWeave((state) => state.room.switching);
 
-  const showLeftSidebar = useCollaborationRoom(
-    (state) => state.showLeftSidebar,
-  );
-  const imageCroppingEnabled = useCollaborationRoom(
-    (state) => state.images.cropping.enabled,
-  );
+  const { docked, leftOpen, leftWidth } = useSidebarsLayout();
   const afterLoadFit = useCollaborationRoom((state) => state.afterLoadFit);
   const roomPageFetching = useCollaborationRoom(
     (state) => state.pages.fetching,
@@ -48,14 +44,20 @@ export const RoomLeftSidebar = () => {
 
   const connected =
     WEAVE_STORE_CONNECTION_STATUS.CONNECTED === weaveConnectionStatus;
-  const hidden = imageCroppingEnabled || !showLeftSidebar;
+  const hidden = !leftOpen;
 
   return (
     <aside
       aria-label="Layers"
+      style={{ width: leftWidth }}
       className={cn(
-        "absolute z-[2] top-0 bottom-0 left-0 w-[var(--room-left-w)] bg-white border-r-[0.5px] border-r-[#c9c9c9] flex flex-col pointer-events-auto",
-        { ["hidden pointer-events-none"]: hidden },
+        "absolute z-[2] bg-white flex flex-col pointer-events-auto",
+        {
+          ["top-0 bottom-0 left-0 border-r-[0.5px] border-r-[#c9c9c9]"]: docked,
+          ["top-[8px] bottom-[8px] left-[8px] border-[0.5px] border-[#c9c9c9] rounded-[8px] drop-shadow"]:
+            !docked,
+          ["hidden pointer-events-none"]: hidden,
+        },
       )}
     >
       {/* the header loads the settings of the user, so it is always here */}

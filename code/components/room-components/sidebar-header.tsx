@@ -20,6 +20,9 @@ export const SidebarHeader = ({
   const setShowRightSidebar = useCollaborationRoom(
     (state) => state.setShowRightSidebar,
   );
+  // only a floating sidebar is closed: a docked one is always there
+  const floating =
+    useCollaborationRoom((state) => state.layoutMode) === "floating";
 
   return (
     <div className="w-full px-[24px] py-[12px] bg-white flex justify-between items-center border-b-[0.5px] border-[#c9c9c9]">
@@ -29,7 +32,7 @@ export const SidebarHeader = ({
       {actions && (
         <div className="flex justify-end items-center gap-3">
           {actions}
-          {
+          {floating && (
             <>
               <Divider className="h-[20px]" />
               <ToolbarButton
@@ -45,7 +48,7 @@ export const SidebarHeader = ({
                 tooltipAlign="start"
               />
             </>
-          }
+          )}
         </div>
       )}
     </div>

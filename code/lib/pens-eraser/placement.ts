@@ -11,6 +11,7 @@ import {
 export { ROOM_TOOLS_RESERVE };
 
 type PenBarPlacement = {
+  layoutMode?: "docked" | "floating";
   leftSidebarOpen: boolean;
   rightSidebarOpen: boolean;
   leftWidth?: number;

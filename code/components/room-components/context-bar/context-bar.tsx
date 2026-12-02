@@ -3,9 +3,8 @@
 // SPDX-License-Identifier: Apache-2.0
 
 import React from "react";
-import { useCollaborationRoom } from "@/store/store";
 import { useIAChat } from "@/store/ia-chat";
-import { useRoomSidebars } from "@/store/room-sidebars";
+import { useSidebarsLayout } from "@/components/room-components/hooks/use-sidebars-layout";
 import { useContextBar } from "@/store/context-bar";
 import {
   contextBarArea,
@@ -27,14 +26,7 @@ export function ContextBar() {
   const [size, setSize] = React.useState<Size | null>(null);
   const measured = React.useRef<Size | null>(null);
 
-  const leftWidth = useRoomSidebars((state) => state.leftWidth);
-  const rightWidth = useRoomSidebars((state) => state.rightWidth);
-  const leftSidebarOpen = useCollaborationRoom(
-    (state) => state.showLeftSidebar,
-  );
-  const rightSidebarOpen = useCollaborationRoom(
-    (state) => state.showRightSidebar,
-  );
+  const { layoutMode, insets, leftWidth, rightWidth } = useSidebarsLayout();
   const promptHeight = useIAChat((state) => state.promptHeight);
 
   const setRow = useContextBar((state) => state.setRow);
@@ -56,7 +48,7 @@ export function ContextBar() {
 
   const { anchor, canvas } = useSelectionAnchor(
     host,
-    `${leftSidebarOpen}-${rightSidebarOpen}-${leftWidth}-${rightWidth}`,
+    `${layoutMode}-${insets.left}-${insets.right}-${leftWidth}-${rightWidth}`,
   );
 
   const measure = React.useCallback(() => {
@@ -88,6 +80,8 @@ export function ContextBar() {
   const area = canvas
     ? contextBarArea({
         canvas,
+        insetLeft: layoutMode === "floating" ? insets.left : 0,
+        insetRight: layoutMode === "floating" ? insets.right : 0,
         promptHeight,
       })
     : null;

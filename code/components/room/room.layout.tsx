@@ -22,7 +22,7 @@ import { RoomCanvas } from "./room.canvas";
 import { RoomSidebarReveal } from "./room.sidebar-reveal";
 import { PagesGridView } from "../room-components/pages-library/pages.grid.view";
 import { PagesListView } from "../room-components/pages-library/pages.list.view";
-import { useRoomSidebars } from "@/store/room-sidebars";
+import { useSidebarsLayout } from "../room-components/hooks/use-sidebars-layout";
 import { useWeave, useWeaveEvents } from "@inditextech/weave-react";
 import { RoomLeftSidebar } from "./room.left-sidebar";
 import { RoomRightSidebar } from "./room.right-layout";
@@ -60,14 +60,7 @@ export const RoomLayout = React.memo(() => {
   const weaveConnectionStatus = useWeave((state) => state.connection.status);
 
   const roomInfo = useCollaborationRoom((state) => state.roomInfo.data);
-  const showLeftSidebar = useCollaborationRoom(
-    (state) => state.showLeftSidebar,
-  );
-  const showRightSidebar = useCollaborationRoom(
-    (state) => state.showRightSidebar,
-  );
-  const leftWidth = useRoomSidebars((state) => state.leftWidth);
-  const rightWidth = useRoomSidebars((state) => state.rightWidth);
+  const sidebars = useSidebarsLayout();
   const addingImages = useCollaborationRoom((state) => state.images.adding);
   const uploadingVideo = useCollaborationRoom(
     (state) => state.videos.uploading,
@@ -106,8 +99,12 @@ export const RoomLayout = React.memo(() => {
       <div
         style={
           {
-            "--room-left-w": `${showLeftSidebar && !imageCroppingEnabled ? leftWidth : 0}px`,
-            "--room-right-w": `${showRightSidebar && !imageCroppingEnabled ? rightWidth : 0}px`,
+            // what the canvas gives to the sidebars that are docked
+            "--room-left-w": `${sidebars.docked ? sidebars.insets.left : 0}px`,
+            "--room-right-w": `${sidebars.docked ? sidebars.insets.right : 0}px`,
+            // and what is kept clear of them in the middle, floating or not
+            "--room-left-i": `${sidebars.insets.left}px`,
+            "--room-right-i": `${sidebars.insets.right}px`,
           } as React.CSSProperties
         }
         className="absolute top-0 left-0 right-0 bottom-0 w-full h-full flex flex-col relative overflow-hidden"

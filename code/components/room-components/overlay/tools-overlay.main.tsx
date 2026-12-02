@@ -226,7 +226,7 @@ export function ToolsOverlayMain() {
   }
 
   return (
-    <div className="absolute flex justify-center items-end bottom-[8px] left-[var(--room-left-w)] right-[var(--room-right-w)] pointer-events-none z-1">
+    <div className="absolute flex justify-center items-end bottom-[8px] left-[var(--room-left-i)] right-[var(--room-right-i)] pointer-events-none z-1">
       <div className="drop-shadow">
         <Toolbar
           label="Tools"

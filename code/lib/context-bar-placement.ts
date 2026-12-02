@@ -20,6 +20,9 @@ export const CONTEXT_BAR_BELOW = 16;
 type AreaInput = {
   /** The canvas, in the same space as the bar is placed in. */
   canvas: Rect;
+  /** What the floating sidebars cover of the canvas at each side; docked ones are not in it. */
+  insetLeft?: number;
+  insetRight?: number;
   /** Height of the AI prompt that stands over the bottom of the canvas, 0 if it is not there. */
   promptHeight?: number;
 };
@@ -28,9 +31,14 @@ type AreaInput = {
  * Where a bar can stand: the canvas, without the bar of tools at the bottom and
  * the AI prompt over it. The sidebars are not in it: the canvas ends where they start.
  */
-export function contextBarArea({ canvas, promptHeight = 0 }: AreaInput): Rect {
-  const left = ROOM_FLOAT_GAP;
-  const right = ROOM_FLOAT_GAP;
+export function contextBarArea({
+  canvas,
+  insetLeft = 0,
+  insetRight = 0,
+  promptHeight = 0,
+}: AreaInput): Rect {
+  const left = Math.max(ROOM_FLOAT_GAP, insetLeft);
+  const right = Math.max(ROOM_FLOAT_GAP, insetRight);
   const top = ROOM_FLOAT_GAP;
   const bottom = ROOM_TOOLS_RESERVE + stackedAbove(promptHeight);
 

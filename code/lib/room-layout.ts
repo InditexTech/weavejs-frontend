@@ -32,23 +32,27 @@ export const clampSidebarWidth = (width: number) =>
   Math.min(ROOM_SIDEBAR_MAX_WIDTH, Math.max(ROOM_SIDEBAR_MIN_WIDTH, width));
 
 /**
- * How much room the sidebars that are open take from each edge: what the things
- * that stand in the middle of the room keep clear of, to stand in the canvas.
+ * How much room the sidebars that are open take from each edge, docked or
+ * floating: what the things that stand in the middle of the room keep clear of.
  */
 export function sidebarInsets({
+  layoutMode = "docked",
   leftSidebarOpen,
   rightSidebarOpen,
   leftWidth = ROOM_LEFT_WIDTH,
   rightWidth = ROOM_RIGHT_WIDTH,
 }: {
+  layoutMode?: "docked" | "floating";
   leftSidebarOpen: boolean;
   rightSidebarOpen: boolean;
   leftWidth?: number;
   rightWidth?: number;
 }): { left: number; right: number } {
+  // A floating sidebar is a gap off the edge, and what is in the middle keeps a gap off it.
+  const gaps = layoutMode === "floating" ? ROOM_FLOAT_GAP * 2 : 0;
   return {
-    left: leftSidebarOpen ? leftWidth : 0,
-    right: rightSidebarOpen ? rightWidth : 0,
+    left: leftSidebarOpen ? leftWidth + gaps : 0,
+    right: rightSidebarOpen ? rightWidth + gaps : 0,
   };
 }
 

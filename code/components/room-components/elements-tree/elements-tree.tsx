@@ -282,6 +282,8 @@ export const ElementsTree = () => {
     (state) => state.setSidebarActive,
   );
 
+  const floating =
+    useCollaborationRoom((state) => state.layoutMode) === "floating";
   const setShowLeftSidebar = useCollaborationRoom(
     (state) => state.setShowLeftSidebar,
   );
@@ -403,7 +405,7 @@ export const ElementsTree = () => {
     <div className="w-full h-full flex flex-col">
       <div className="shrink-0 flex px-[16px] py-[8px] gap-2 rounded-none font-inter font-light text-sm justify-between items-center border-b-[0.5px] border-[#c9c9c9]">
         <div>Layers</div>
-        {
+        {floating && (
           <div>
             <ToolbarButton
               icon={<X strokeWidth={1} />}
@@ -418,7 +420,7 @@ export const ElementsTree = () => {
               tooltipAlign="start"
             />
           </div>
-        }
+        )}
       </div>
       <ScrollArea className="w-full flex-1 min-h-0">
         <div className="flex flex-col gap-2 w-full h-full">
