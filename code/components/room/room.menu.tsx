@@ -42,13 +42,11 @@ import { useExportPageToImageServerSide } from "../room-components/hooks/use-exp
 import { HelpDrawerTrigger } from "../room-components/help/help-drawer";
 import { useIsRoomReady } from "../room-components/hooks/use-is-room-ready";
 import { formatForDisplay } from "@tanstack/react-hotkeys";
+import { MENU_ITEM, MENU_SURFACE } from "./room.menu-style";
 import { isBrushLabEnabled } from "@/lib/brush-lab/flag";
 
-// The items share one size, with an icon at the left of the same size
-const ITEM =
-  "h-[28px] gap-2 rounded-none px-[10px] py-0 text-[12px] cursor-pointer focus:bg-[#f2f2f2] [&_svg]:size-[14px] [&_svg]:shrink-0";
-const SURFACE =
-  "font-inter min-w-[168px] rounded-none border-[0.5px] border-[#c9c9c9] p-0 shadow-none drop-shadow";
+const ITEM = MENU_ITEM;
+const SURFACE = MENU_SURFACE;
 const SUB = `${ITEM} data-[state=open]:bg-accent`;
 
 export function RoomMenu() {
@@ -181,8 +179,8 @@ export function RoomMenu() {
         }}
         align="start"
         side="bottom"
-        alignOffset={-8}
-        sideOffset={8}
+        alignOffset={1}
+        sideOffset={-3}
         className={SURFACE}
       >
         {roomInfo?.roomUser?.role === "owner" && (

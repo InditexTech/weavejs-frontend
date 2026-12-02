@@ -25,6 +25,7 @@ import { useWeave } from "@inditextech/weave-react";
 import { useCollaborationRoom } from "@/store/store";
 import { SIDEBAR_ELEMENTS } from "@/lib/constants";
 import * as ScrollArea from "@radix-ui/react-scroll-area";
+import { PanelCountFooter } from "../panel-footer";
 import { SidebarSelector } from "../sidebar-selector";
 import {
   WEAVE_IMAGE_TOOL_ACTION_NAME,
@@ -342,6 +343,10 @@ export const ImagesLibrary = () => {
   //   );
   // }, [query.data]);
 
+  const imagesTotalCount =
+    (query.data as { pages?: { total?: number }[] } | undefined)?.pages?.[0]
+      ?.total ?? 0;
+
   const imagesToRender = React.useMemo(() => {
     const unsortedImages = [...Array.from(imageStoreRef.current.values())];
     const sortedImages = unsortedImages.toSorted((a, b) => {
@@ -419,7 +424,7 @@ export const ImagesLibrary = () => {
 
   return (
     <div
-      className={cn("w-full h-full", {
+      className={cn("w-full h-full flex flex-col", {
         ["hidden pointer-events-none"]:
           sidebarActive !== SIDEBAR_ELEMENTS.images,
         ["block pointer-events-auto"]:
@@ -474,7 +479,7 @@ export const ImagesLibrary = () => {
       {workloadsEnabled && (
         <>
           {imagesToRender.length === 0 && (
-            <div className="w-full my-[16px] flex flex-col justify-center items-center text-sm text-center font-inter font-light">
+            <div className="w-full py-[32px] px-[24px] flex flex-col justify-center items-center text-sm text-center font-inter font-light">
               <b className="font-normal text-[14px]">No images</b>
               <span className="text-[12px]">
                 {aiChatEnabled ? (
@@ -490,12 +495,7 @@ export const ImagesLibrary = () => {
             </div>
           )}
           {imagesToRender.length > 0 && (
-            <ScrollArea.Root
-              className={cn("w-full overflow-hidden", {
-                ["h-[calc(100%-44px-40px-40px)]"]: showSelection,
-                ["h-[calc(100%-44px)]"]: !showSelection,
-              })}
-            >
+            <ScrollArea.Root className="w-full flex-1 min-h-0 overflow-hidden">
               <ScrollArea.Viewport className="h-full" ref={viewportRef}>
                 <div
                   className="w-full weaveDraggable p-0"
@@ -744,6 +744,13 @@ export const ImagesLibrary = () => {
             </ScrollArea.Root>
           )}
         </>
+      )}
+      {!showSelection && imagesToRender.length > 0 && (
+        <PanelCountFooter
+          count={Math.max(imagesTotalCount, imagesToRender.length)}
+          singular="image"
+          plural="images"
+        />
       )}
       {showSelection && (
         <ImagesLibraryActions

@@ -12,6 +12,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { ScrollArea } from "@/components/ui/scroll-area";
+import { MENU_ITEM, MENU_SURFACE } from "@/components/room/room.menu-style";
 import { SidebarSelector } from "../sidebar-selector";
 import { useCollaborationRoom } from "@/store/store";
 import { Ellipsis, Check, Clock } from "lucide-react";
@@ -133,10 +134,10 @@ export const Comments = () => {
               side="bottom"
               align="end"
               sideOffset={12}
-              className="rounded-none p-0 !shadow-none !drop-shadow"
+              className={MENU_SURFACE}
             >
               <DropdownMenuItem
-                className="text-foreground cursor-default hover:rounded-none w-full text-xs"
+                className={MENU_ITEM}
                 onClick={() => {
                   if (!instance) {
                     return;
@@ -176,7 +177,7 @@ export const Comments = () => {
         </div>
       )}
       {!isLoading && data.items.length === 0 && (
-        <div className="w-full my-[16px] font-inter text-sm font-light flex flex-col justify-center items-center text-center">
+        <div className="w-full py-[32px] px-[24px] font-inter text-sm font-light flex flex-col justify-center items-center text-center">
           <b className="font-normal text-[14px]">No comments yet</b>
           <span className="text-[12px]">
             Comments added to the page show here

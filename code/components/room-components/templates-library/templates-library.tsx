@@ -299,7 +299,7 @@ export const TemplatesLibrary = () => {
       {!query.isLoading &&
         !query.isFetchingNextPage &&
         templates.length === 0 && (
-          <div className="w-full my-[16px] px-5 flex flex-col justify-center items-center text-sm text-center font-inter font-light">
+          <div className="w-full py-[32px] px-[24px] flex flex-col justify-center items-center text-sm text-center font-inter font-light">
             <b className="font-normal text-[14px]">No templates defined</b>
             <span className="text-[12px] max-w-[240px]">
               Save a node or a selection of nodes as a template.

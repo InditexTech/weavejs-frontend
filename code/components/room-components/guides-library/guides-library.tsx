@@ -8,6 +8,7 @@ import { SidebarActive, useCollaborationRoom } from "@/store/store";
 import { SIDEBAR_ELEMENTS } from "@/lib/constants";
 import { SidebarSelector } from "../sidebar-selector";
 import { SidebarHeader } from "../sidebar-header";
+import { HeaderAction } from "../header-action";
 import { cn } from "@/lib/utils";
 import { useWeave } from "@inditextech/weave-react";
 import {
@@ -198,6 +199,8 @@ export const GuidesLibrary = () => {
     );
   }, [instance]);
 
+  const roomGuidesVisible = guides["mainLayer"]?.visible ?? false;
+
   const guidesToRender = React.useMemo(() => {
     if (!instance) {
       return [];
@@ -247,11 +250,33 @@ export const GuidesLibrary = () => {
             sidebarActive === SIDEBAR_ELEMENTS.guides,
         })}
       >
-        <SidebarHeader>
+        <SidebarHeader
+          actions={
+            <HeaderAction
+              icon={roomGuidesVisible ? <EyeOff /> : <Eye />}
+              ariaLabel={
+                roomGuidesVisible
+                  ? "Hide the guides of the room"
+                  : "Show the guides of the room"
+              }
+              label={
+                roomGuidesVisible
+                  ? "Hide the guides of the room"
+                  : "Show the guides of the room"
+              }
+              disabled={!snappingManager}
+              onClick={() => {
+                snappingManager
+                  ?.getGuidesManager()
+                  .toggleCustomGuides("mainLayer");
+              }}
+            />
+          }
+        >
           <SidebarSelector title="Guides" />
         </SidebarHeader>
         {guidesToRender.length === 0 && (
-          <div className="w-full my-[16px] flex flex-col justify-center items-center text-sm text-center font-inter font-light p-8">
+          <div className="w-full py-[32px] px-[24px] flex flex-col justify-center items-center text-sm text-center font-inter font-light">
             <b className="font-normal text-[14px]">No guides created</b>
             <span className="text-[12px]">
               Add a horizontal guide by pressing{" "}

@@ -401,7 +401,7 @@ export const ElementsTree = () => {
     <ScrollArea className="w-full h-full">
       <div className="flex flex-col gap-2 w-full h-full">
         {elementsTree.length === 0 && (
-          <div className="col-span-2 w-full my-[16px] flex flex-col justify-center items-center text-sm text-center font-inter font-light">
+          <div className="col-span-2 w-full py-[32px] px-[24px] flex flex-col justify-center items-center text-sm text-center font-inter font-light">
             <b className="font-normal text-[14px]">No elements created</b>
             <span className="text-[12px]">
               Add an element to the whiteboard

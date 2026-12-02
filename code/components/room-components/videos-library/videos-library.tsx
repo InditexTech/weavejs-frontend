@@ -19,6 +19,7 @@ import { useWeave } from "@inditextech/weave-react";
 import { useCollaborationRoom } from "@/store/store";
 import { SIDEBAR_ELEMENTS } from "@/lib/constants";
 import { ScrollArea } from "@/components/ui/scroll-area";
+import { PanelCountFooter } from "../panel-footer";
 import { SidebarSelector } from "../sidebar-selector";
 import { UploadedVideo } from "./uploaded.video";
 import {
@@ -120,6 +121,10 @@ export const VideosLibrary = () => {
     },
     enabled: sidebarActive === "videos",
   });
+
+  const videosTotalCount =
+    (query.data as { pages?: { total?: number }[] } | undefined)?.pages?.[0]
+      ?.total ?? 0;
 
   const appVideos = React.useMemo(() => {
     function extractVideos(
@@ -233,7 +238,7 @@ export const VideosLibrary = () => {
 
   return (
     <div
-      className={cn("w-full h-full", {
+      className={cn("w-full h-full flex flex-col", {
         ["hidden pointer-events-none"]:
           sidebarActive !== SIDEBAR_ELEMENTS.videos,
         ["block pointer-events-auto"]:
@@ -286,18 +291,13 @@ export const VideosLibrary = () => {
       )}
 
       {videos.length === 0 && (
-        <div className="w-full my-[16px] flex flex-col justify-center items-center text-sm text-center font-inter font-light">
+        <div className="w-full py-[32px] px-[24px] flex flex-col justify-center items-center text-sm text-center font-inter font-light">
           <b className="font-normal text-[14px]">No videos</b>
           <span className="text-[12px]">Add a video to the room.</span>
         </div>
       )}
       {videos.length > 0 && (
-        <ScrollArea
-          className={cn("w-full overflow-auto", {
-            ["h-[calc(100%-44px-40px-40px)]"]: showSelection,
-            ["h-[calc(100%-44px)]"]: !showSelection,
-          })}
-        >
+        <ScrollArea className="w-full flex-1 min-h-0 overflow-auto">
           <div
             className="w-full weaveDraggable p-0"
             onDragStart={(e) => {
@@ -449,6 +449,13 @@ export const VideosLibrary = () => {
             )}
           </div>
         </ScrollArea>
+      )}
+      {!showSelection && videos.length > 0 && (
+        <PanelCountFooter
+          count={Math.max(videosTotalCount, videos.length)}
+          singular="video"
+          plural="videos"
+        />
       )}
       {showSelection && (
         <VideosLibraryActions

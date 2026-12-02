@@ -13,6 +13,7 @@ import {
   DropdownMenuSeparator,
 } from "@/components/ui/dropdown-menu";
 import { cn } from "@/lib/utils";
+import { MENU_ITEM, MENU_SURFACE } from "@/components/room/room.menu-style";
 import { ChevronDown, ChevronUp } from "lucide-react";
 import { SidebarActive, useCollaborationRoom } from "@/store/store";
 import { ASSET_PANELS } from "@/lib/left-tabs";
@@ -20,9 +21,8 @@ import { SIDEBAR_ELEMENTS } from "@/lib/constants";
 import { useWeave } from "@inditextech/weave-react";
 import { useIAChat } from "@/store/ia-chat";
 import { formatForDisplay } from "@tanstack/react-hotkeys";
-import { useQueryClient, useQuery } from "@tanstack/react-query";
+import { useQuery } from "@tanstack/react-query";
 import { Badge } from "@/components/ui/badge";
-import { getVideos } from "@/api/get-videos";
 import { getTemplates } from "@/api/get-templates";
 
 type SidebarSelectorProps = {
@@ -49,21 +49,6 @@ export const SidebarSelector = ({ title }: Readonly<SidebarSelectorProps>) => {
   const AI_AVAILABLE = import.meta.env.VITE_AI_AVAILABLE === "true";
 
   const framesCount = useCollaborationRoom((state) => state.frames.count);
-  const queryClient = useQueryClient();
-  const imagesQueryData = queryClient.getQueryData<{
-    pages: { total: number }[];
-  }>(["getImages", room]);
-  const imagesTotal = imagesQueryData?.pages?.[0]?.total ?? null;
-
-  const { data: videosCountData } = useQuery({
-    queryKey: ["getVideosCount", room],
-    queryFn: () => getVideos(room ?? "", 0, 1),
-    enabled: !!room,
-    staleTime: 30_000,
-  });
-  const videosTotal =
-    (videosCountData as { total?: number } | undefined)?.total ?? null;
-
   const { data: templatesCountData } = useQuery({
     queryKey: ["getTemplatesCount", room, "template"],
     queryFn: () => getTemplates(room ?? "", "template", undefined, 0, 1),
@@ -102,22 +87,6 @@ export const SidebarSelector = ({ title }: Readonly<SidebarSelectorProps>) => {
         )}
       >
         <span>{title}</span>
-        {sidebarActive === SIDEBAR_ELEMENTS.images && imagesTotal !== null && (
-          <Badge
-            variant="secondary"
-            className="h-[18px] min-w-[18px] px-1 rounded-none font-inter text-[10px] font-medium tabular-nums transition-colors group-hover:bg-zinc-200 group-hover:text-zinc-500"
-          >
-            {formatBadgeCount(imagesTotal)}
-          </Badge>
-        )}
-        {sidebarActive === SIDEBAR_ELEMENTS.videos && videosTotal !== null && (
-          <Badge
-            variant="secondary"
-            className="h-[18px] min-w-[18px] px-1 rounded-none font-inter text-[10px] font-medium tabular-nums transition-colors group-hover:bg-zinc-200 group-hover:text-zinc-500"
-          >
-            {formatBadgeCount(videosTotal)}
-          </Badge>
-        )}
         {sidebarActive === SIDEBAR_ELEMENTS.frames && framesCount !== null && (
           <Badge
             variant="secondary"
@@ -146,63 +115,63 @@ export const SidebarSelector = ({ title }: Readonly<SidebarSelectorProps>) => {
         side="bottom"
         alignOffset={0}
         sideOffset={9}
-        className="font-inter rounded-none min-w-[200px]"
+        className={MENU_SURFACE}
       >
         <DropdownMenuGroup>
           {!docked && (
             <>
               <DropdownMenuItem
-                className="font-normal text-sm cursor-pointer hover:rounded-none w-full"
+                className={MENU_ITEM}
                 onPointerDown={(e) => {
                   e.stopPropagation();
                   setMenuOpen(false);
                   sidebarToggle(SIDEBAR_ELEMENTS.nodeProperties);
                 }}
               >
-                <span className="flex-1 ml-2">
+                <span className="flex-1">
                   {selectedNodes.length > 0 ? "Selection" : "Page"}
                 </span>
               </DropdownMenuItem>
 
-              <DropdownMenuSeparator />
+              <DropdownMenuSeparator className="my-0 bg-[#e5e5e5]" />
             </>
           )}
           <DropdownMenuItem
-            className="group font-normal text-sm cursor-pointer hover:rounded-none w-full"
+            className={MENU_ITEM}
             onPointerDown={(e) => {
               e.stopPropagation();
               setMenuOpen(false);
               sidebarToggle(SIDEBAR_ELEMENTS.images);
             }}
           >
-            <span className="flex-1 ml-2">Images</span>
+            <span className="flex-1">Images</span>
             <DropdownMenuShortcut>
               {formatForDisplay("Shift+I")}
             </DropdownMenuShortcut>
           </DropdownMenuItem>
           <DropdownMenuItem
-            className="group font-normal text-sm cursor-pointer hover:rounded-none w-full"
+            className={MENU_ITEM}
             onPointerDown={(e) => {
               e.stopPropagation();
               setMenuOpen(false);
               sidebarToggle(SIDEBAR_ELEMENTS.videos);
             }}
           >
-            <span className="flex-1 ml-2">Videos</span>
+            <span className="flex-1">Videos</span>
             <DropdownMenuShortcut>
               {formatForDisplay("Shift+V")}
             </DropdownMenuShortcut>
           </DropdownMenuItem>
           {!docked && (
             <DropdownMenuItem
-              className="group font-normal text-sm cursor-pointer hover:rounded-none w-full"
+              className={MENU_ITEM}
               onPointerDown={(e) => {
                 e.stopPropagation();
                 setMenuOpen(false);
                 sidebarToggle(SIDEBAR_ELEMENTS.frames);
               }}
             >
-              <span className="flex-1 ml-2">Frames</span>
+              <span className="flex-1">Frames</span>
               <DropdownMenuShortcut>
                 {formatForDisplay("Shift+F")}
               </DropdownMenuShortcut>
@@ -210,14 +179,14 @@ export const SidebarSelector = ({ title }: Readonly<SidebarSelectorProps>) => {
           )}
           {!docked && (
             <DropdownMenuItem
-              className="font-normal text-sm cursor-pointer hover:rounded-none w-full"
+              className={MENU_ITEM}
               onPointerDown={(e) => {
                 e.stopPropagation();
                 setMenuOpen(false);
                 sidebarToggle(SIDEBAR_ELEMENTS.guides);
               }}
             >
-              <span className="flex-1 ml-2">Guides</span>
+              <span className="flex-1">Guides</span>
               <DropdownMenuShortcut>
                 {formatForDisplay("Shift+G")}
               </DropdownMenuShortcut>
@@ -225,14 +194,14 @@ export const SidebarSelector = ({ title }: Readonly<SidebarSelectorProps>) => {
           )}
           {!docked && (
             <DropdownMenuItem
-              className="group font-normal text-sm cursor-pointer hover:rounded-none w-full"
+              className={MENU_ITEM}
               onPointerDown={(e) => {
                 e.stopPropagation();
                 setMenuOpen(false);
                 sidebarToggle(SIDEBAR_ELEMENTS.templates);
               }}
             >
-              <span className="flex-1 ml-2">Templates</span>
+              <span className="flex-1">Templates</span>
               <DropdownMenuShortcut>
                 {formatForDisplay("Shift+T")}
               </DropdownMenuShortcut>
@@ -240,14 +209,14 @@ export const SidebarSelector = ({ title }: Readonly<SidebarSelectorProps>) => {
           )}
           {!docked && (
             <DropdownMenuItem
-              className="font-normal text-sm cursor-pointer hover:rounded-none w-full"
+              className={MENU_ITEM}
               onPointerDown={(e) => {
                 e.stopPropagation();
                 setMenuOpen(false);
                 sidebarToggle(SIDEBAR_ELEMENTS.colorTokens);
               }}
             >
-              <span className="flex-1 ml-2">Color tokens</span>
+              <span className="flex-1">Color tokens</span>
               <DropdownMenuShortcut>
                 {formatForDisplay("Shift+C")}
               </DropdownMenuShortcut>
@@ -255,14 +224,14 @@ export const SidebarSelector = ({ title }: Readonly<SidebarSelectorProps>) => {
           )}
           {!docked && threadsEnabled && (
             <DropdownMenuItem
-              className="font-normal text-sm cursor-pointer hover:rounded-none w-full"
+              className={MENU_ITEM}
               onPointerDown={(e) => {
                 e.stopPropagation();
                 setMenuOpen(false);
                 sidebarToggle(SIDEBAR_ELEMENTS.comments);
               }}
             >
-              <span className="flex-1 ml-2">Comments</span>
+              <span className="flex-1">Comments</span>
               <DropdownMenuShortcut>
                 {formatForDisplay("Shift+O")}
               </DropdownMenuShortcut>
@@ -270,16 +239,16 @@ export const SidebarSelector = ({ title }: Readonly<SidebarSelectorProps>) => {
           )}
           {!docked && aiChatEnabled && AI_AVAILABLE && (
             <>
-              <DropdownMenuSeparator />
+              <DropdownMenuSeparator className="my-0 bg-[#e5e5e5]" />
               <DropdownMenuItem
-                className="font-normal text-sm cursor-pointer hover:rounded-none w-full"
+                className={MENU_ITEM}
                 onPointerDown={(e) => {
                   e.stopPropagation();
                   setMenuOpen(false);
                   sidebarToggle(SIDEBAR_ELEMENTS.aiChat);
                 }}
               >
-                <span className="ml-2">AI Assistant</span>
+                <span className="flex-1">AI Assistant</span>
               </DropdownMenuItem>
             </>
           )}
