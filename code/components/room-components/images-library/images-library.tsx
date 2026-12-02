@@ -427,8 +427,7 @@ export const ImagesLibrary = () => {
       className={cn("w-full h-full flex flex-col", {
         ["hidden pointer-events-none"]:
           sidebarActive !== SIDEBAR_ELEMENTS.images,
-        ["block pointer-events-auto"]:
-          sidebarActive === SIDEBAR_ELEMENTS.images,
+        ["flex pointer-events-auto"]: sidebarActive === SIDEBAR_ELEMENTS.images,
       })}
     >
       <SidebarHeader

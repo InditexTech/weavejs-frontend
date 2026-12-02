@@ -152,7 +152,7 @@ export const ChatBot = () => {
         className={cn("w-full h-full", {
           ["hidden pointer-events-none"]:
             activeSidebar !== SIDEBAR_ELEMENTS.aiChat,
-          ["block pointer-events-auto"]:
+          ["flex flex-col pointer-events-auto"]:
             activeSidebar === SIDEBAR_ELEMENTS.aiChat,
         })}
       >
@@ -193,12 +193,7 @@ export const ChatBot = () => {
         {AI_AVAILABLE && (
           <>
             <ChatBotChatInfo chat={chatData?.chat} />
-            <div
-              className={cn("", {
-                ["h-[calc(100%-44px-67px)]"]: aiView === "chat",
-                ["h-[calc(100%-44px)]"]: aiView === "chats",
-              })}
-            >
+            <div className="flex-1 min-h-0">
               {isFetching && aiView === "chat" && (
                 <div className="w-full h-full flex flex-col justify-center items-center">
                   <OrbitProgress

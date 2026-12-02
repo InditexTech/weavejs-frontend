@@ -241,8 +241,7 @@ export const VideosLibrary = () => {
       className={cn("w-full h-full flex flex-col", {
         ["hidden pointer-events-none"]:
           sidebarActive !== SIDEBAR_ELEMENTS.videos,
-        ["block pointer-events-auto"]:
-          sidebarActive === SIDEBAR_ELEMENTS.videos,
+        ["flex pointer-events-auto"]: sidebarActive === SIDEBAR_ELEMENTS.videos,
       })}
     >
       <SidebarHeader
