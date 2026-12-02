@@ -80,8 +80,8 @@ export const RoomRightSidebar = () => {
     >
       {docked && (
         <div className="shrink-0 flex flex-col gap-2 px-[12px] py-[8px] border-b-[0.5px] border-[#c9c9c9]">
-          <RoomAccountBar />
-          <RoomViewControls />
+          <RoomAccountBar withExport={false} />
+          <RoomViewControls withExport />
         </div>
       )}
       {showContent && !isRoomSwitching && (

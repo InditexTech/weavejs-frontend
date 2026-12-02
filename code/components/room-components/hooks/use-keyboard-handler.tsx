@@ -4,6 +4,7 @@
 
 import React from "react";
 import { toast } from "sonner";
+import { LEFT_TABS, type LeftTab } from "@/lib/left-tabs";
 import { useChooseLayout } from "./use-choose-layout";
 import { useHotkey } from "@tanstack/react-hotkeys";
 import { useWeave } from "@inditextech/weave-react";
@@ -100,6 +101,30 @@ export function useKeyboardHandler() {
   const { copyGuides, pasteGuides, toggleContainerGuides } = useHandleGuides();
 
   // GUIDES HOTKEYS
+
+  // The tabs of the strip, as in Figma: Alt 1 is the file, 2 the assets, and so on.
+  const openTab = React.useCallback((tab: LeftTab) => {
+    const { layoutMode, sidebar, setSidebarActive } =
+      useCollaborationRoom.getState();
+    if (layoutMode !== "docked") return;
+    setSidebarActive(LEFT_TABS[tab].open(sidebar.active));
+  }, []);
+  useHotkey({ key: "1", alt: true }, (e) => {
+    e.preventDefault();
+    openTab("file");
+  });
+  useHotkey({ key: "2", alt: true }, (e) => {
+    e.preventDefault();
+    openTab("assets");
+  });
+  useHotkey({ key: "3", alt: true }, (e) => {
+    e.preventDefault();
+    openTab("comments");
+  });
+  useHotkey({ key: "4", alt: true }, (e) => {
+    e.preventDefault();
+    openTab("agent");
+  });
 
   // Hides every bar and panel, or brings them back, to leave the canvas alone.
   useHotkey({ key: "\\", mod: true }, (e) => {

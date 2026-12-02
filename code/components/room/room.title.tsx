@@ -11,7 +11,9 @@ import { ToolbarButton } from "../room-components/toolbar/toolbar-button";
 import { useIsRoomReady } from "../room-components/hooks/use-is-room-ready";
 
 /** The name of the room and of the page that is open, with what edits them. */
-export function RoomTitle() {
+export function RoomTitle({
+  withPage = true,
+}: Readonly<{ withPage?: boolean }>) {
   const selectionActive = useWeave((state) => state.selection.active);
   const isRoomSwitching = useWeave((state) => state.room.switching);
 
@@ -83,7 +85,7 @@ export function RoomTitle() {
           tooltipSide="top"
           tooltipAlign="center"
         />
-        {actualPageElement && (
+        {withPage && actualPageElement && (
           <>
             <div className="basis-full h-0" />
             <div

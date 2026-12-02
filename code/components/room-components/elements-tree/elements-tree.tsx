@@ -2,6 +2,8 @@
 //
 // SPDX-License-Identifier: Apache-2.0
 
+import { Input } from "@/components/ui/input";
+import { filterTree } from "@/lib/filter-tree";
 import { TreeView, TreeDataItem } from "@/components/ui/tree-view";
 import {
   WEAVE_INSTANCE_STATUS,
@@ -381,6 +383,8 @@ export const ElementsTree = () => {
       return lockedNodes;
     }, [session, usersLocks]);
 
+  const [find, setFind] = React.useState("");
+
   const treeData = React.useMemo<TreeDataItem[]>(() => {
     if (!instance) return [];
 
@@ -392,14 +396,33 @@ export const ElementsTree = () => {
     );
   }, [instance, elementsTree, lockedNodes, selectedNodes]);
 
+  const shown = React.useMemo(
+    () => filterTree(treeData, find),
+    [treeData, find],
+  );
+
   if (!instance) {
     return null;
   }
 
   return (
     <div className="w-full h-full flex flex-col">
-      <div className="shrink-0 flex px-[16px] py-[8px] gap-2 rounded-none font-inter font-light text-sm justify-between items-center border-b-[0.5px] border-[#c9c9c9]">
+      <div className="shrink-0 flex flex-col px-[16px] py-[8px] gap-2 rounded-none font-inter font-light text-sm border-b-[0.5px] border-[#c9c9c9]">
         <div>Layers</div>
+        <Input
+          type="search"
+          aria-label="Find layers"
+          placeholder="Find layers"
+          value={find}
+          onChange={(event) => setFind(event.target.value)}
+          onFocus={() => {
+            window.weaveOnFieldFocus = true;
+          }}
+          onBlur={() => {
+            window.weaveOnFieldFocus = false;
+          }}
+          className="h-[28px] rounded-none text-xs"
+        />
       </div>
       <ScrollArea className="w-full flex-1 min-h-0">
         <div className="flex flex-col gap-2 w-full h-full">
@@ -411,9 +434,15 @@ export const ElementsTree = () => {
               </span>
             </div>
           )}
-          {elementsTree.length > 0 && (
+          {elementsTree.length > 0 && shown.length === 0 && (
+            <div className="w-full mt-[24px] text-center text-[14px] font-inter font-light">
+              No layers match
+            </div>
+          )}
+          {elementsTree.length > 0 && shown.length > 0 && (
             <TreeView
-              data={treeData}
+              data={shown}
+              expandAll={find.trim() !== ""}
               initialSelectedItems={selectedNodes}
               onSelectedItemsChange={(items: string[]) => {
                 const stage = instance.getStage();

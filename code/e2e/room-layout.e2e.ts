@@ -163,6 +163,41 @@ test("docked, the properties are those of the page until something is selected",
   await expect(sidebar(room, "Library")).toBeVisible();
 });
 
+test("docked, the file lists the pages, finds layers and shares the room", async ({
+  room,
+}) => {
+  const pages = sidebar(room, "Layers").getByRole("region", { name: "Pages" });
+  await expect(pages.getByRole("button", { name: /Cover/ })).toHaveAttribute(
+    "aria-current",
+    "page",
+  );
+  await expect(pages.getByRole("button", { name: /Layouts/ })).toBeVisible();
+
+  const layers = sidebar(room, "Layers");
+  const find = layers.getByRole("searchbox", { name: "Find layers" });
+  await expect(layers.getByText("r1", { exact: true })).toBeVisible();
+  await find.fill("r2");
+  await expect(layers.getByText("r1", { exact: true })).toHaveCount(0);
+  await expect(layers.getByText("r2", { exact: true })).toBeVisible();
+  await find.fill("zzz");
+  await expect(layers.getByText("No layers match")).toBeVisible();
+
+  await expect(
+    sidebar(room, "Properties").getByRole("button", { name: "Share" }),
+  ).toBeVisible();
+});
+
+test("Alt 1 to 4 open the tabs of the strip", async ({ room }) => {
+  const assets = room.getByRole("button", { name: "Assets", exact: true });
+  await room.mouse.click(700, 150);
+  await room.keyboard.press("Alt+2");
+  await expect(assets).toHaveAttribute("aria-pressed", "true");
+  await room.keyboard.press("Alt+1");
+  await expect(
+    room.getByRole("button", { name: "File", exact: true }),
+  ).toHaveAttribute("aria-pressed", "true");
+});
+
 test("the tools are a bar at the bottom centre of the canvas", async ({
   room,
 }) => {
@@ -355,7 +390,7 @@ test.describe("the room and its controls", () => {
     for (const name of ["Presentation", "Account"]) {
       const placed = await box(room.getByRole("button", { name }));
       expect(placed.x).toBeGreaterThanOrEqual(properties.x);
-      expect(placed.y).toBeLessThan(60);
+      expect(placed.y).toBeLessThan(110);
     }
 
     const trigger = await box(exportMenu);

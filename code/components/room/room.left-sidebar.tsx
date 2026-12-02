@@ -11,7 +11,7 @@ import { leftTabOf } from "@/lib/left-tabs";
 import { useWeave } from "@inditextech/weave-react";
 import { WEAVE_STORE_CONNECTION_STATUS } from "@inditextech/weave-types";
 import { cn } from "@/lib/utils";
-import { PagesToolbar } from "../room-components/toolbars/pages.toolbar";
+import { RoomPagesPanel } from "./room.pages-panel";
 import { MemoryToolbar } from "../room-components/toolbars/memory.toolbar";
 import { AsyncAssetsToolbar } from "../room-components/toolbars/async-assets.toolbar";
 import { PresentationBuildStatus } from "../room-components/toolbars/presentation.toolbar";
@@ -78,14 +78,10 @@ export const RoomLeftSidebar = () => {
         {tab === "file" && (
           <>
             <div className="shrink-0 border-b-[0.5px] border-[#c9c9c9] px-[12px] py-[8px] flex items-start gap-2">
-              <RoomTitle />
+              <RoomTitle withPage={false} />
               <RoomLayoutButton />
             </div>
-            {connected && !isRoomSwitching && (
-              <div className="shrink-0 flex items-center gap-1 px-[12px] py-[4px] border-b-[0.5px] border-[#c9c9c9] [&>div:first-child:empty]:hidden">
-                <PagesToolbar />
-              </div>
-            )}
+            {connected && !isRoomSwitching && <RoomPagesPanel />}
             <div className="flex-1 min-h-0">
               {showContent && connected && !isRoomSwitching && (
                 <ElementsTree key={SIDEBAR_ELEMENTS.nodesTree} />
