@@ -105,7 +105,6 @@ interface CollaborationRoomState {
     fetching: boolean;
     adding: boolean;
     removing: boolean;
-    listVisible: boolean;
     gridVisible: boolean;
     amount: number;
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -355,7 +354,6 @@ interface CollaborationRoomState {
   setShowLeftSidebar: (newShowLeftSidebar: boolean) => void;
   setShowRightSidebar: (newShowRightSidebar: boolean) => void;
   setReferenceAreaSize: (newSize: string) => void;
-  setPagesListVisible: (newVisible: boolean) => void;
   setPagesGridVisible: (newVisible: boolean) => void;
   setPagesAmount: (newAmount: number) => void;
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -526,7 +524,6 @@ export const useCollaborationRoom = create<CollaborationRoomState>()((set) => {
       fetching: false,
       adding: false,
       removing: false,
-      listVisible: false,
       gridVisible: false,
       amount: 0,
       actualPages: [],
@@ -1070,14 +1067,6 @@ export const useCollaborationRoom = create<CollaborationRoomState>()((set) => {
         referenceArea: {
           ...state.referenceArea,
           size: newSize,
-        },
-      })),
-    setPagesListVisible: (newVisible) =>
-      set((state) => ({
-        ...state,
-        pages: {
-          ...state.pages,
-          listVisible: newVisible,
         },
       })),
     setPagesGridVisible: (newVisible) =>

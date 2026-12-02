@@ -32,9 +32,6 @@ export const useHandleRoomEvents = () => {
   const setPagesActualPageId = useCollaborationRoom(
     (state) => state.setPagesActualPageId,
   );
-  const setPagesListVisible = useCollaborationRoom(
-    (state) => state.setPagesListVisible,
-  );
   const setPagesGridVisible = useCollaborationRoom(
     (state) => state.setPagesGridVisible,
   );
@@ -203,7 +200,6 @@ export const useHandleRoomEvents = () => {
         setRoomPageRemoving(false);
         setPagesActualPage(goToPage.index);
         setPagesActualPageId(goToPage.pageId);
-        setPagesListVisible(false);
         setPagesGridVisible(false);
       }
     };
@@ -224,7 +220,6 @@ export const useHandleRoomEvents = () => {
     setPagesActualPage,
     setPagesActualPageId,
     setPagesGridVisible,
-    setPagesListVisible,
     setRoomDataStatus,
     setRoomImageFallback,
   ]);

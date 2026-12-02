@@ -22,11 +22,8 @@ export function RoomTitle({
   const actualPageElement = useCollaborationRoom(
     (state) => state.pages.actualPageElement,
   );
-  const pagesListVisible = useCollaborationRoom(
-    (state) => state.pages.listVisible,
-  );
-  const setPagesListVisible = useCollaborationRoom(
-    (state) => state.setPagesListVisible,
+  const pagesGridVisible = useCollaborationRoom(
+    (state) => state.pages.gridVisible,
   );
   const setPagesGridVisible = useCollaborationRoom(
     (state) => state.setPagesGridVisible,
@@ -42,10 +39,7 @@ export function RoomTitle({
 
   const isRoomReady = useIsRoomReady();
 
-  const togglePagesList = () => {
-    setPagesGridVisible(false);
-    setPagesListVisible(!pagesListVisible);
-  };
+  const togglePagesGrid = () => setPagesGridVisible(!pagesGridVisible);
 
   return (
     <div
@@ -101,11 +95,11 @@ export function RoomTitle({
                 },
               )}
               tabIndex={0}
-              onClick={togglePagesList}
+              onClick={togglePagesGrid}
               onKeyDown={(event) => {
                 if (event.key === "Enter" || event.key === " ") {
                   event.preventDefault();
-                  togglePagesList();
+                  togglePagesGrid();
                 }
               }}
             >

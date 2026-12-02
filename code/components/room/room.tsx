@@ -87,9 +87,6 @@ const RoomInternal = React.memo(() => {
   const setReferenceMeasurePixels = useCollaborationRoom(
     (state) => state.setReferenceMeasurePixels,
   );
-  const setPagesListVisible = useCollaborationRoom(
-    (state) => state.setPagesListVisible,
-  );
   const setPagesGridVisible = useCollaborationRoom(
     (state) => state.setPagesGridVisible,
   );
@@ -137,10 +134,9 @@ const RoomInternal = React.memo(() => {
   }, [roomInfo]);
 
   React.useEffect(() => {
-    setPagesListVisible(false);
     setPagesGridVisible(false);
     setPresentationVisible(false);
-  }, [setPagesListVisible, setPagesGridVisible, setPresentationVisible]);
+  }, [setPagesGridVisible, setPresentationVisible]);
 
   const getUser = React.useCallback(() => {
     return {

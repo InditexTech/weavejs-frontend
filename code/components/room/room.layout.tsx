@@ -22,7 +22,7 @@ import { RoomCanvas } from "./room.canvas";
 import { RoomFloatingChrome } from "./room.floating-chrome";
 import { useLoadRoomUserConfig } from "../room-components/hooks/use-load-room-user-config";
 import { PagesGridView } from "../room-components/pages-library/pages.grid.view";
-import { PagesListView } from "../room-components/pages-library/pages.list.view";
+import { usePagesData } from "../room-components/hooks/use-pages-data";
 import { useSidebarsLayout } from "../room-components/hooks/use-sidebars-layout";
 import { useWeave, useWeaveEvents } from "@inditextech/weave-react";
 import { RoomLeftSidebar } from "./room.left-sidebar";
@@ -88,6 +88,7 @@ export const RoomLayout = React.memo(() => {
   useHandleFontsLoaded();
   useHandleStageResize();
   useLoadRoomUserConfig();
+  usePagesData();
 
   useToolsEvents();
   useKeyboardHandler();
@@ -159,7 +160,6 @@ export const RoomLayout = React.memo(() => {
           !isRoomSwitching && (
             <div className="pointer-events-none [&>*]:pointer-events-auto absolute top-0 bottom-0 left-[var(--room-left-w)] right-[var(--room-right-w)]">
               <PagesGridView key="pagesGrid" />
-              <PagesListView key="pagesList" />
             </div>
           )}
         {addingImages && (

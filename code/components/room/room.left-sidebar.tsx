@@ -11,8 +11,15 @@ import { leftTabOf } from "@/lib/left-tabs";
 import { useWeave } from "@inditextech/weave-react";
 import { WEAVE_STORE_CONNECTION_STATUS } from "@inditextech/weave-types";
 import { cn } from "@/lib/utils";
-import { PagesToolbar } from "../room-components/toolbars/pages.toolbar";
-import { RoomPagesPanel } from "./room.pages-panel";
+import { PagesColumn } from "../room-components/pages-library/pages.column";
+import { RoomPagesFooter } from "./room.pages-footer";
+import { ChevronDown } from "lucide-react";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import { MemoryToolbar } from "../room-components/toolbars/memory.toolbar";
 import { AsyncAssetsToolbar } from "../room-components/toolbars/async-assets.toolbar";
 import { PresentationBuildStatus } from "../room-components/toolbars/presentation.toolbar";
@@ -29,6 +36,8 @@ import { SidebarResizeHandle } from "./room.sidebar-resize-handle";
  * room, its pages and its layers; the others have the libraries, the comments
  * or the chat. What is going on in the room is at the bottom.
  */
+const FILE_VIEWS = ["layers", "pages"] as const;
+
 export const RoomLeftSidebar = () => {
   const weaveConnectionStatus = useWeave((state) => state.connection.status);
   const isRoomSwitching = useWeave((state) => state.room.switching);
@@ -83,41 +92,35 @@ export const RoomLeftSidebar = () => {
               <RoomTitle withPage={false} />
               <RoomLayoutButton />
             </div>
-            <div className="shrink-0 flex items-stretch border-b-[0.5px] border-[#c9c9c9]">
-              <div
-                role="tablist"
-                aria-label="File"
-                className="flex-1 grid grid-cols-2"
-              >
-                {(["pages", "layers"] as const).map((name) => (
-                  <button
-                    key={name}
-                    type="button"
-                    role="tab"
-                    aria-selected={fileView === name}
-                    onClick={() => setFileView(name)}
-                    className={cn(
-                      "h-[32px] font-inter text-xs capitalize cursor-pointer border-b-2 focus-visible:outline-none focus-visible:bg-[#f4f4f4]",
-                      {
-                        ["border-black font-normal"]: fileView === name,
-                        ["border-transparent font-light text-zinc-500 hover:text-black"]:
-                          fileView !== name,
-                      },
-                    )}
-                  >
-                    {name}
-                  </button>
-                ))}
-              </div>
-              {connected && !isRoomSwitching && (
-                <div className="flex items-center gap-1 px-[8px] border-l-[0.5px] border-[#c9c9c9] [&>div:first-child:empty]:hidden">
-                  <PagesToolbar />
-                </div>
-              )}
+            <div className="shrink-0 flex items-center border-b-[0.5px] border-[#c9c9c9] px-[16px]">
+              <DropdownMenu modal={false}>
+                <DropdownMenuTrigger
+                  aria-label="Show"
+                  className="group flex gap-2 rounded-none h-[40px] font-inter font-light text-sm items-center cursor-pointer focus:outline-none data-[state=open]:text-[#c9c9c9]"
+                >
+                  <span className="capitalize">{fileView}</span>
+                  <ChevronDown size={16} strokeWidth={1} />
+                </DropdownMenuTrigger>
+                <DropdownMenuContent
+                  align="start"
+                  sideOffset={4}
+                  className="font-inter rounded-none min-w-[160px]"
+                >
+                  {FILE_VIEWS.map((name) => (
+                    <DropdownMenuItem
+                      key={name}
+                      className="font-normal text-sm cursor-pointer hover:rounded-none capitalize"
+                      onSelect={() => setFileView(name)}
+                    >
+                      {name}
+                    </DropdownMenuItem>
+                  ))}
+                </DropdownMenuContent>
+              </DropdownMenu>
             </div>
-            <div role="tabpanel" className="flex-1 min-h-0">
+            <div className="flex-1 min-h-0">
               {fileView === "pages" && connected && !isRoomSwitching && (
-                <RoomPagesPanel />
+                <PagesColumn />
               )}
               {fileView === "layers" &&
                 showContent &&
@@ -126,6 +129,9 @@ export const RoomLeftSidebar = () => {
                   <ElementsTree key={SIDEBAR_ELEMENTS.nodesTree} />
                 )}
             </div>
+            {fileView === "pages" && connected && !isRoomSwitching && (
+              <RoomPagesFooter />
+            )}
           </>
         )}
         {tab !== "file" && (

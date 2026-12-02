@@ -17,25 +17,21 @@ type PageProps = {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   page: any;
   index: number;
+  /** Takes the width of what holds it, instead of the width of a card of the strip. */
+  fluid?: boolean;
 };
 
-export const Page = ({ page, index }: Readonly<PageProps>) => {
+export const Page = ({ page, index, fluid = false }: Readonly<PageProps>) => {
   const elementRef = React.useRef<HTMLDivElement | null>(null);
   const imageRef = React.useRef<HTMLImageElement | null>(null);
   const imageFallbackRef = React.useRef<HTMLDivElement | null>(null);
 
   const instance = useWeave((state) => state.instance);
 
-  const pagesListVisible = useCollaborationRoom(
-    (state) => state.pages.listVisible,
-  );
   const roomId = useCollaborationRoom((state) => state.room);
   const actualPages = useCollaborationRoom((state) => state.pages.actualPages);
   const actualPageId = useCollaborationRoom(
     (state) => state.pages.actualPageId,
-  );
-  const setPagesListVisible = useCollaborationRoom(
-    (state) => state.setPagesListVisible,
   );
   const setPagesGridVisible = useCollaborationRoom(
     (state) => state.setPagesGridVisible,
@@ -88,7 +84,6 @@ export const Page = ({ page, index }: Readonly<PageProps>) => {
         page.pageId,
       );
 
-      setPagesListVisible(false);
       setPagesGridVisible(false);
 
       if (!data) {
@@ -119,7 +114,6 @@ export const Page = ({ page, index }: Readonly<PageProps>) => {
     queryClient,
     setPagesActualPage,
     setPagesActualPageId,
-    setPagesListVisible,
     setPagesGridVisible,
     actualPages,
   ]);
@@ -127,26 +121,24 @@ export const Page = ({ page, index }: Readonly<PageProps>) => {
   const thumbnail = useHandlePageThumbnailChange({ page });
 
   React.useEffect(() => {
-    if (
-      pagesListVisible &&
-      actualPageId === page.pageId &&
-      elementRef.current
-    ) {
+    if (actualPageId === page.pageId && elementRef.current) {
       elementRef.current.scrollIntoView({
         behavior: "instant",
         inline: "center",
         block: "nearest",
       });
     }
-  }, [pagesListVisible, actualPageId, page.pageId]);
+  }, [actualPageId, page.pageId]);
 
   return (
     <div ref={elementRef} className="flex flex-col gap-2">
       <div
         role="button"
         className={cn(
-          "group relative aspect-video w-[400px] border-[0.5px] border-[#c9c9c9] rounded-lg overflow-hidden flex justify-start items-end ml-3 hover:bg-[#f0f0f0] transition-colors cursor-pointer",
+          "group relative aspect-video border-[0.5px] border-[#c9c9c9] rounded-lg overflow-hidden flex justify-start items-end hover:bg-[#f0f0f0] transition-colors cursor-pointer",
           {
+            ["w-full"]: fluid,
+            ["w-[400px] ml-3"]: !fluid,
             ["outline outline-2 outline-offset-2 outline-[#171717]"]:
               actualPageId === page.pageId,
           },
@@ -209,7 +201,12 @@ export const Page = ({ page, index }: Readonly<PageProps>) => {
           </button>
         </div>
       </div>
-      <div className="w-[calc(400px-12px)] flex justify-center items-center ml-3 px-2">
+      <div
+        className={cn("flex justify-center items-center px-2", {
+          ["w-full"]: fluid,
+          ["w-[calc(400px-12px)] ml-3"]: !fluid,
+        })}
+      >
         <div className="w-full text-sm font-light text-center">
           {index + 1}. {page.name.trim()}
         </div>

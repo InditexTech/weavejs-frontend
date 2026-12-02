@@ -35,9 +35,6 @@ export const PageGrid = ({ page, index }: Readonly<PageGridProps>) => {
   const setPagesActualPageId = useCollaborationRoom(
     (state) => state.setPagesActualPageId,
   );
-  const setPagesListVisible = useCollaborationRoom(
-    (state) => state.setPagesListVisible,
-  );
   const setPagesGridVisible = useCollaborationRoom(
     (state) => state.setPagesGridVisible,
   );
@@ -91,7 +88,6 @@ export const PageGrid = ({ page, index }: Readonly<PageGridProps>) => {
 
     setPagesActualPage(page.index);
     setPagesActualPageId(page.pageId);
-    setPagesListVisible(false);
     setPagesGridVisible(false);
   }, [
     instance,
@@ -101,7 +97,6 @@ export const PageGrid = ({ page, index }: Readonly<PageGridProps>) => {
     setPagesActualPage,
     setPagesActualPageId,
     setPagesGridVisible,
-    setPagesListVisible,
   ]);
 
   const thumbnail = useHandlePageThumbnailChange({ page });
