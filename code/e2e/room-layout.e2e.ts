@@ -124,7 +124,10 @@ test("docked, nothing closes the sidebars and the tabs choose the panel", async 
     room.getByRole("button", { name: "Show properties" }),
   ).toHaveCount(0);
 
-  const file = room.getByRole("button", { name: "Room", exact: true });
+  const file = room.getByRole("button", {
+    name: "Layers & Pages",
+    exact: true,
+  });
   const assets = room.getByRole("button", { name: "Assets", exact: true });
   await expect(file).toHaveAttribute("aria-pressed", "true");
   await expect(
@@ -360,13 +363,13 @@ test("the zoom menu zooms, fits, and has what is shown of the canvas", async ({
   );
 });
 
-test("the strip has a tab for the room, the assets, the frames, the guides, the templates and the colors", async ({
+test("the strip has a tab for the layers and pages, the assets, the frames, the guides, the templates and the colors", async ({
   room,
 }) => {
   const tab = (name: string) =>
     rail(room).getByRole("button", { name, exact: true });
   for (const name of [
-    "Room",
+    "Layers & Pages",
     "Assets",
     "Frames",
     "Guides",
@@ -375,7 +378,7 @@ test("the strip has a tab for the room, the assets, the frames, the guides, the 
   ]) {
     await expect(tab(name)).toBeVisible();
   }
-  await expect(tab("Room")).toHaveAttribute("aria-pressed", "true");
+  await expect(tab("Layers & Pages")).toHaveAttribute("aria-pressed", "true");
 
   // each opens its own panel, in the panel beside the strip
   for (const [name, title] of [
@@ -419,7 +422,7 @@ test("Alt and a number open the tabs of the strip, in order", async ({
   await room.keyboard.press("Alt+3");
   await expect(tab("Frames")).toHaveAttribute("aria-pressed", "true");
   await room.keyboard.press("Alt+1");
-  await expect(tab("Room")).toHaveAttribute("aria-pressed", "true");
+  await expect(tab("Layers & Pages")).toHaveAttribute("aria-pressed", "true");
 });
 
 test("the tools are a bar at the bottom centre of the canvas", async ({
@@ -443,7 +446,7 @@ test("minimized, the strip and the panel are gone for good, and the room is at t
   await expect(rail(room)).toBeHidden();
   await expect(sidebar(room, "Layers")).toBeHidden();
   await expect(
-    room.getByRole("button", { name: "Room", exact: true }),
+    room.getByRole("button", { name: "Layers & Pages", exact: true }),
   ).toBeHidden();
   await expect(room.getByRole("button", { name: "Hide layers" })).toHaveCount(
     0,
@@ -650,23 +653,27 @@ test("the diagnostics are off until they are asked for", async ({ room }) => {
   await expect(memory).toBeVisible();
 });
 
-test("the account is in the menu of the room, with who it is and how to sign out", async ({
+test("the menu of the room is small and square, with no account in it", async ({
   room,
 }) => {
-  await expect(room.getByRole("button", { name: "Account" })).toHaveCount(0);
+  await room.getByRole("button", { name: "Room menu" }).click();
+  const menu = room.getByRole("menu");
+  await expect(menu).toBeVisible();
+
+  for (const name of ["Edit", "Access link", "Archive", "Help", "Exit"]) {
+    await expect(menu.getByRole("menuitem", { name })).toBeVisible();
+  }
+  // who is in the room is not here, and neither is the way out of the session
   await expect(room.getByText("Ana Torres")).toHaveCount(0);
+  await expect(room.getByText("ana.torres@example.com")).toHaveCount(0);
+  await expect(menu.getByRole("menuitem", { name: "Sign out" })).toHaveCount(0);
 
-  await room.getByRole("button", { name: "Room menu" }).click();
-  await expect(room.getByText("Ana Torres")).toBeVisible();
-  await expect(room.getByText("ana.torres@example.com")).toBeVisible();
-  await expect(room.getByRole("menuitem", { name: "Sign out" })).toBeVisible();
-});
-
-test("signing out from the menu of the room asks first", async ({ room }) => {
-  await room.getByRole("button", { name: "Room menu" }).click();
-  await room.getByRole("menuitem", { name: "Sign out" }).click();
-
-  await expect(room.getByText("Do you really want to sign out?")).toBeVisible();
+  const placed = await box(menu);
+  expect(placed.width).toBeLessThanOrEqual(200);
+  const radius = await menu.evaluate(
+    (el) => getComputedStyle(el).borderTopLeftRadius,
+  );
+  expect(radius).toBe("0px");
 });
 
 const penBar = (page: Page) => page.getByRole("toolbar", { name: "Pen bar" });

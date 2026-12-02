@@ -33,7 +33,7 @@ import { RoomMenu } from "./room.menu";
 import { RoomRailStatus } from "./room.rail-status";
 
 const TABS: Record<LeftTab, { label: string; icon: React.ReactNode }> = {
-  room: { label: "Room", icon: <Layers /> },
+  room: { label: "Layers & Pages", icon: <Layers /> },
   assets: { label: "Assets", icon: <Images /> },
   frames: { label: "Frames", icon: <Frame /> },
   guides: { label: "Guides", icon: <Ruler /> },
@@ -119,7 +119,7 @@ export const RoomRail = () => {
                           aria-pressed={active}
                           onClick={() => choose(tab)}
                           className={cn(
-                            "relative size-[40px] shrink-0 rounded-[6px] flex items-center justify-center cursor-pointer outline-none",
+                            "relative size-[40px] shrink-0 rounded-none flex items-center justify-center cursor-pointer outline-none",
                             "transition-[background-color,color,transform] duration-100 motion-reduce:transition-none active:scale-[0.96]",
                             "focus-visible:ring-2 focus-visible:ring-[#0d99ff] focus-visible:ring-offset-1 [&_svg]:size-[20px] [&_svg]:stroke-[1.25]",
                             {
@@ -133,7 +133,7 @@ export const RoomRail = () => {
                           {active && (
                             <span
                               aria-hidden="true"
-                              className="absolute -left-[8px] top-[10px] bottom-[10px] w-[2px] rounded-r bg-[#2d2d2d]"
+                              className="absolute -left-[8px] top-[10px] bottom-[10px] w-[2px] bg-[#2d2d2d]"
                             />
                           )}
                           {icon}

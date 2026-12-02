@@ -71,7 +71,7 @@ export const RoomRailStatus = () => {
           type="button"
           aria-label={`${label}: details`}
           title={label}
-          className="relative mb-[8px] size-[40px] flex items-center justify-center rounded-[6px] cursor-pointer text-[#595959] outline-none transition-colors duration-100 motion-reduce:transition-none hover:bg-[#f2f2f2] focus-visible:ring-2 focus-visible:ring-[#0d99ff] focus-visible:ring-offset-1 [&_svg]:size-[18px]"
+          className="relative mb-[8px] size-[40px] flex items-center justify-center rounded-none cursor-pointer text-[#595959] outline-none transition-colors duration-100 motion-reduce:transition-none hover:bg-[#f2f2f2] focus-visible:ring-2 focus-visible:ring-[#0d99ff] focus-visible:ring-offset-1 [&_svg]:size-[18px]"
         >
           {(percent !== null || building) && (
             <svg
@@ -110,7 +110,7 @@ export const RoomRailStatus = () => {
         side="right"
         align="end"
         sideOffset={8}
-        className="w-[300px] rounded-[8px] border-[0.5px] border-[#c9c9c9] p-[12px] shadow-md"
+        className="w-[300px] rounded-none border-[0.5px] border-[#c9c9c9] p-[12px] shadow-none drop-shadow"
       >
         <div className="flex flex-col gap-3 font-inter text-xs">
           {loadingAssets && (

@@ -14,7 +14,6 @@ import {
   DropdownMenuSubTrigger,
   DropdownMenuItem,
   DropdownMenuSeparator,
-  DropdownMenuLabel,
   DropdownMenuTrigger,
   DropdownMenuShortcut,
   DropdownMenuPortal,
@@ -30,7 +29,6 @@ import {
   DoorOpen,
   ExternalLink,
   Link2,
-  LogOut,
   Pencil,
   Settings2,
 } from "lucide-react";
@@ -42,15 +40,15 @@ import {
 import { useIAChat } from "@/store/ia-chat";
 import { useExportPageToImageServerSide } from "../room-components/hooks/use-export-page-to-image-server-side";
 import { HelpDrawerTrigger } from "../room-components/help/help-drawer";
-import { useGetSession } from "../room-components/hooks/use-get-session";
-import { useSignOut } from "@/store/sign-out";
 import { useIsRoomReady } from "../room-components/hooks/use-is-room-ready";
 import { formatForDisplay } from "@tanstack/react-hotkeys";
 import { isBrushLabEnabled } from "@/lib/brush-lab/flag";
 
 // The items share one size, with an icon at the left of the same size
 const ITEM =
-  "gap-2 rounded-[4px] text-[13px] cursor-pointer [&_svg]:size-[16px] [&_svg]:shrink-0";
+  "h-[28px] gap-2 rounded-none px-[10px] py-0 text-[12px] cursor-pointer focus:bg-[#f2f2f2] [&_svg]:size-[14px] [&_svg]:shrink-0";
+const SURFACE =
+  "font-inter min-w-[168px] rounded-none border-[0.5px] border-[#c9c9c9] p-0 shadow-none drop-shadow";
 const SUB = `${ITEM} data-[state=open]:bg-accent`;
 
 export function RoomMenu() {
@@ -134,9 +132,6 @@ export function RoomMenu() {
     setRoomsDeleteVisible(true);
   }, [room, setRoomsRoomId, setRoomsDeleteVisible]);
 
-  const { session } = useGetSession();
-  const askSignOut = useSignOut((state) => state.ask);
-
   const handleExitRoom = React.useCallback(async () => {
     sessionStorage.removeItem(`weave.js_${room}`);
     await instance?.getStore().disconnect();
@@ -164,7 +159,7 @@ export function RoomMenu() {
       <DropdownMenuTrigger
         aria-label="Room menu"
         className={cn(
-          "rounded-[6px] cursor-pointer outline-none transition-colors duration-100 motion-reduce:transition-none",
+          "rounded-none cursor-pointer outline-none transition-colors duration-100 motion-reduce:transition-none",
           "hover:bg-[#f2f2f2] focus-visible:ring-2 focus-visible:ring-[#0d99ff] focus-visible:ring-offset-1",
           { ["bg-[#f2f2f2]"]: menuOpen },
         )}
@@ -188,33 +183,8 @@ export function RoomMenu() {
         side="bottom"
         alignOffset={-8}
         sideOffset={8}
-        className="font-inter min-w-[220px] rounded-[8px] border-[0.5px] border-[#c9c9c9] p-[4px] shadow-md"
+        className={SURFACE}
       >
-        {session?.user && (
-          <>
-            <DropdownMenuLabel className="flex flex-col px-2 py-[6px] font-normal leading-tight">
-              <span className="truncate text-[13px] font-normal">
-                {session.user.name}
-              </span>
-              <span className="truncate text-xs font-light text-[#757575]">
-                {session.user.email}
-              </span>
-            </DropdownMenuLabel>
-            <DropdownMenuItem
-              className={ITEM}
-              onSelect={() => {
-                setMenuOpen(false);
-                askSignOut(async () => {
-                  sessionStorage.removeItem(`weave.js_${room}`);
-                  await instance?.getStore().disconnect();
-                });
-              }}
-            >
-              <LogOut strokeWidth={1.25} /> Sign out
-            </DropdownMenuItem>
-            <DropdownMenuSeparator />
-          </>
-        )}
         {roomInfo?.roomUser?.role === "owner" && (
           <DropdownMenuItem
             disabled={!isRoomReady}
@@ -237,7 +207,7 @@ export function RoomMenu() {
                 >
                   Configuration
                 </DropdownMenuItem> */}
-        <DropdownMenuSeparator />
+        <DropdownMenuSeparator className="my-0 bg-[#e5e5e5]" />
         <DropdownMenuItem
           disabled={!isRoomReady}
           className={ITEM}
@@ -255,7 +225,7 @@ export function RoomMenu() {
               >
                 <Archive strokeWidth={1.25} /> Archive
               </DropdownMenuItem>
-              <DropdownMenuSeparator />
+              <DropdownMenuSeparator className="my-0 bg-[#e5e5e5]" />
             </>
           )}
         <DropdownMenuSub>
@@ -263,7 +233,7 @@ export function RoomMenu() {
             <CircleHelp strokeWidth={1.25} /> Help
           </DropdownMenuSubTrigger>
           <DropdownMenuPortal>
-            <DropdownMenuSubContent className="rounded-[8px] border-[0.5px] border-[#c9c9c9] p-[4px] shadow-md">
+            <DropdownMenuSubContent className={SURFACE}>
               <HelpDrawerTrigger
                 onClick={() => {
                   setMenuOpen(false);
@@ -297,7 +267,7 @@ export function RoomMenu() {
             <Settings2 strokeWidth={1.25} /> Extra
           </DropdownMenuSubTrigger>
           <DropdownMenuPortal>
-            <DropdownMenuSubContent className="rounded-[8px] border-[0.5px] border-[#c9c9c9] p-[4px] shadow-md">
+            <DropdownMenuSubContent className={SURFACE}>
               <DropdownMenuItem
                 className={ITEM}
                 onPointerDown={handleToggleDiagnostics}
@@ -383,7 +353,7 @@ export function RoomMenu() {
             </DropdownMenuSubContent>
           </DropdownMenuPortal>
         </DropdownMenuSub>
-        <DropdownMenuSeparator />
+        <DropdownMenuSeparator className="my-0 bg-[#e5e5e5]" />
         <DropdownMenuItem className={ITEM} onPointerDown={handleExitRoom}>
           <DoorOpen strokeWidth={1.25} /> Exit
         </DropdownMenuItem>
