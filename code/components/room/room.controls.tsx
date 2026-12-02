@@ -12,7 +12,7 @@ import { RoomActions } from "./room.actions";
 export const RoomAccountBar = ({
   children,
 }: Readonly<{ children?: React.ReactNode }>) => (
-  <div className="flex justify-end items-center gap-3 [&>div:first-child:empty]:hidden">
+  <div className="flex justify-between items-center gap-3">
     <RoomActions />
     {children}
   </div>
