@@ -38,6 +38,7 @@ import { Label } from "@/components/ui/label";
 import { CheckIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { sidebarInsets } from "@/lib/room-layout";
+import { useRoomSidebars } from "@/store/room-sidebars";
 import { useWeave } from "@inditextech/weave-react";
 import {
   Attachment,
@@ -104,6 +105,8 @@ const ChatBotPrompt = () => {
   const threadId = useIAChat((state) => state.threadId);
   const hidden = useIAChat((state) => state.hidden);
   const setPromptHeight = useIAChat((state) => state.setPromptHeight);
+  const leftWidth = useRoomSidebars((state) => state.leftWidth);
+  const rightWidth = useRoomSidebars((state) => state.rightWidth);
   const leftSidebarOpen = useCollaborationRoom(
     (state) => state.showLeftSidebar,
   );
@@ -228,9 +231,9 @@ const ChatBotPrompt = () => {
   }, [setPromptHeight]);
 
   // It stands between the sidebars that are open, not under them.
-  const layoutMode = useCollaborationRoom((state) => state.layoutMode);
   const insets = sidebarInsets({
-    layoutMode,
+    leftWidth,
+    rightWidth,
     leftSidebarOpen,
     rightSidebarOpen,
   });
@@ -244,7 +247,7 @@ const ChatBotPrompt = () => {
       }}
       className={cn("pointer-events-none fixed justify-center items-center", {
         ["hidden"]: hidden,
-        ["flex drop-shadow bottom-[48px]"]: !hidden,
+        ["flex drop-shadow bottom-[66px]"]: !hidden,
       })}
     >
       <div

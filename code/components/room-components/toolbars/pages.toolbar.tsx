@@ -13,8 +13,6 @@ import { getPages } from "@/api/pages/get-pages";
 import { useWeave } from "@inditextech/weave-react";
 import { WeaveStoreAzureWebPubsub } from "@inditextech/weave-store-azure-web-pubsub/client";
 import { getPageByIndex } from "@/api/pages/get-page-by-index";
-import { Divider } from "../overlay/divider";
-import { useBreakpoint } from "../overlay/hooks/use-breakpoint";
 import { Badge } from "@/components/ui/badge";
 import { useIsRoomReady } from "../hooks/use-is-room-ready";
 import { getRoomData } from "@/components/utils/data";
@@ -35,8 +33,6 @@ export const PagesToolbar = () => {
     (state) => state.pages.actualPageElement,
   );
   const pagesAmount = useCollaborationRoom((state) => state.pages.amount);
-
-  const breakpoint = useBreakpoint();
 
   React.useEffect(() => {
     if (actualPage) {
@@ -226,13 +222,13 @@ export const PagesToolbar = () => {
         size="small"
         variant="squared"
         tooltipSideOffset={14}
-        tooltipSide="top"
+        tooltipSide="bottom"
         tooltipAlign="center"
       />
       <ToolbarMenu
         icon={<PanelBottom />}
         label="Pages"
-        side="top"
+        side="bottom"
         align="end"
         disabled={!isRoomReady || isRoomSwitching}
       >
@@ -257,7 +253,6 @@ export const PagesToolbar = () => {
           Pages grid
         </DropdownMenuCheckboxItem>
       </ToolbarMenu>
-      {["2xl"].includes(breakpoint) && <Divider className="h-[20px]" />}
     </>
   );
 };

@@ -4,9 +4,7 @@
 
 import {
   ROOM_FLOAT_GAP,
-  ROOM_FLOAT_LEFT,
-  ROOM_LEFT_WIDTH,
-  ROOM_RIGHT_WIDTH,
+  ROOM_TOOLS_RESERVE,
   stackedAbove,
 } from "@/lib/room-layout";
 
@@ -19,42 +17,22 @@ export const CONTEXT_BAR_ABOVE = 64;
 /** Below a selection: its handles, and a gap to the bar. */
 export const CONTEXT_BAR_BELOW = 16;
 
-/** The rail of tools at the left, with its gap on each side. */
-export const ROOM_RAIL_CLEARANCE = 66;
-
 type AreaInput = {
   /** The canvas, in the same space as the bar is placed in. */
   canvas: Rect;
-  /** Docked sidebars are not over the canvas; floating ones are. */
-  layoutMode?: "docked" | "floating";
-  leftSidebarOpen?: boolean;
-  rightSidebarOpen?: boolean;
   /** Height of the AI prompt that stands over the bottom of the canvas, 0 if it is not there. */
   promptHeight?: number;
 };
 
 /**
- * Where a bar can stand: the canvas, without the rail of tools and the AI
- * prompt. The panels that are open are not in it: the canvas ends where they start.
+ * Where a bar can stand: the canvas, without the bar of tools at the bottom and
+ * the AI prompt over it. The sidebars are not in it: the canvas ends where they start.
  */
-export function contextBarArea({
-  canvas,
-  layoutMode = "docked",
-  leftSidebarOpen = false,
-  rightSidebarOpen = false,
-  promptHeight = 0,
-}: AreaInput): Rect {
-  const floating = layoutMode === "floating";
-  const left =
-    floating && leftSidebarOpen
-      ? ROOM_FLOAT_LEFT + ROOM_LEFT_WIDTH + ROOM_FLOAT_GAP
-      : ROOM_RAIL_CLEARANCE;
-  const right =
-    floating && rightSidebarOpen
-      ? ROOM_RIGHT_WIDTH + ROOM_FLOAT_GAP * 2
-      : ROOM_FLOAT_GAP;
+export function contextBarArea({ canvas, promptHeight = 0 }: AreaInput): Rect {
+  const left = ROOM_FLOAT_GAP;
+  const right = ROOM_FLOAT_GAP;
   const top = ROOM_FLOAT_GAP;
-  const bottom = ROOM_FLOAT_GAP + stackedAbove(promptHeight);
+  const bottom = ROOM_TOOLS_RESERVE + stackedAbove(promptHeight);
 
   return {
     x: canvas.x + left,

@@ -26,16 +26,15 @@ import {
 import { useOtherTools } from "./hooks/use-other-tools";
 import { useTextTools } from "./hooks/use-text-tools";
 import { ToolGroup, type ToolGroupItem } from "./tool-group";
-import { useBreakpoint } from "./hooks/use-breakpoint";
 import { useIsRoomReady } from "../hooks/use-is-room-ready";
 import { formatForDisplay } from "@tanstack/react-hotkeys";
 import { STICKY_NOTE_ENABLED } from "@/lib/sticky-note";
 import { IMAGE_WITH_TITLE_ACTION_NAME } from "@/components/actions/image-with-title-tool/constants";
 
 export function ToolsOverlayMain() {
-  const [barOrientation, setBarOrientation] = React.useState<
-    "horizontal" | "vertical"
-  >("horizontal");
+  const [barOrientation] = React.useState<"horizontal" | "vertical">(
+    "horizontal",
+  );
 
   const [openGroup, setOpenGroup] = React.useState<string | null>(null);
 
@@ -46,10 +45,6 @@ export function ToolsOverlayMain() {
 
   const imageCroppingEnabled = useCollaborationRoom(
     (state) => state.images.cropping.enabled,
-  );
-  const layoutMode = useCollaborationRoom((state) => state.layoutMode);
-  const showLeftSidebar = useCollaborationRoom(
-    (state) => state.showLeftSidebar,
   );
   const threadsEnabled = useCollaborationRoom(
     (state) => state.features.threads,
@@ -220,16 +215,6 @@ export function ToolsOverlayMain() {
     [OTHER_TOOLS, threadsEnabled],
   );
 
-  const breakpoint = useBreakpoint();
-
-  React.useEffect(() => {
-    if (["2xl"].includes(breakpoint)) {
-      setBarOrientation("vertical");
-    } else {
-      setBarOrientation("vertical");
-    }
-  }, [breakpoint]);
-
   const isRoomReady = useIsRoomReady();
 
   if (!isRoomReady || !showContent) {
@@ -241,14 +226,7 @@ export function ToolsOverlayMain() {
   }
 
   return (
-    <div
-      className={cn(
-        "absolute flex gap-2 justify-center items-center top-[0px] bottom-[0px] bg-transparent border-r-[#c9c9c9] pointer-events-none z-1",
-        showLeftSidebar && layoutMode === "docked"
-          ? "left-[calc(var(--room-left-w)+8px)]"
-          : "left-[8px]",
-      )}
-    >
+    <div className="absolute flex justify-center items-end bottom-[8px] left-[var(--room-left-w)] right-[var(--room-right-w)] pointer-events-none z-1">
       <div className="drop-shadow">
         <Toolbar
           label="Tools"

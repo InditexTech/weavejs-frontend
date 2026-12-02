@@ -3,7 +3,8 @@
 // SPDX-License-Identifier: Apache-2.0
 
 import { PenBar } from "./pen-bar";
-import { penBarInsets, ROOM_FOOTER_HEIGHT } from "@/lib/pens-eraser/placement";
+import { useRoomSidebars } from "@/store/room-sidebars";
+import { penBarInsets, ROOM_TOOLS_RESERVE } from "@/lib/pens-eraser/placement";
 import React from "react";
 import Konva from "konva";
 import { useWeave } from "@inditextech/weave-react";
@@ -24,12 +25,14 @@ export function ToolsOverlay() {
   const showRightSidebar = useCollaborationRoom(
     (state) => state.showRightSidebar,
   );
+  const leftWidth = useRoomSidebars((state) => state.leftWidth);
+  const rightWidth = useRoomSidebars((state) => state.rightWidth);
   const promptHeight = useIAChat((state) => state.promptHeight);
-  const layoutMode = useCollaborationRoom((state) => state.layoutMode);
   const insets = penBarInsets({
-    layoutMode,
     leftSidebarOpen: showLeftSidebar,
     rightSidebarOpen: showRightSidebar,
+    leftWidth,
+    rightWidth,
     promptHeight,
   });
 
@@ -74,7 +77,7 @@ export function ToolsOverlay() {
   return (
     <>
       <ToolsOverlayMain />
-      <PenBar footerHeight={ROOM_FOOTER_HEIGHT} {...insets} />
+      <PenBar footerHeight={ROOM_TOOLS_RESERVE} {...insets} />
       <ToolsNodeOverlay />
       <ToolsNodeOverlayV2 />
     </>

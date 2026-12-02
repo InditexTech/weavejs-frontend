@@ -14,7 +14,7 @@ export const PagesListView = () => {
   return (
     <div
       className={cn(
-        "absolute bg-white left-0 right-0 bottom-[40px] border-t-[0.5px] border-[#c9c9c9] z-[10]",
+        "absolute bg-white left-0 right-0 bottom-0 border-t-[0.5px] border-[#c9c9c9] z-[10]",
         {
           ["hidden"]: !pagesListVisible,
           ["block"]: pagesListVisible,

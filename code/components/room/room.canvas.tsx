@@ -37,16 +37,6 @@ export const RoomCanvas = React.memo(() => {
   const actualPageElement = useCollaborationRoom(
     (state) => state.pages.actualPageElement,
   );
-  const layoutMode = useCollaborationRoom((state) => state.layoutMode);
-  const showLeftSidebar = useCollaborationRoom(
-    (state) => state.showLeftSidebar,
-  );
-  const showRightSidebar = useCollaborationRoom(
-    (state) => state.showRightSidebar,
-  );
-  const imageCroppingEnabled = useCollaborationRoom(
-    (state) => state.images.cropping.enabled,
-  );
   const showMinimap = useCollaborationRoom((state) => state.ui.minimap);
   const backgroundColor = useCollaborationRoom(
     (state) => state.backgroundColor,
@@ -80,22 +70,8 @@ export const RoomCanvas = React.memo(() => {
     );
   }, [weaveConnectionStatus, isRoomSwitching]);
 
-  const docked = layoutMode === "docked";
-
   return (
-    <section
-      className={cn(
-        "absolute top-[var(--room-toolbar-h)] bottom-[var(--room-footer-h)] flex z-0 overflow-hidden",
-        {
-          ["left-[var(--room-left-w)]"]:
-            docked && showLeftSidebar && !imageCroppingEnabled,
-          ["left-0"]: !docked || !showLeftSidebar || imageCroppingEnabled,
-          ["right-[var(--room-right-w)]"]:
-            docked && showRightSidebar && !imageCroppingEnabled,
-          ["right-0"]: !docked || !showRightSidebar || imageCroppingEnabled,
-        },
-      )}
-    >
+    <section className="absolute top-0 bottom-0 left-[var(--room-left-w)] right-[var(--room-right-w)] flex z-0 overflow-hidden">
       <div
         id="weave"
         tabIndex={0}

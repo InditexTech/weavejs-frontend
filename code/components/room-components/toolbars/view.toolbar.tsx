@@ -19,7 +19,6 @@ import {
   DropdownMenuRadioItem,
   DropdownMenuSeparator,
 } from "@/components/ui/dropdown-menu";
-import { Divider } from "../overlay/divider";
 import { ToolbarMenu } from "../toolbar/toolbar-menu";
 import { useIsRoomReady } from "../hooks/use-is-room-ready";
 import { useRoomView } from "../hooks/use-room-view";
@@ -50,11 +49,10 @@ export const ViewToolbar = () => {
 
   return (
     <>
-      <Divider className="h-[20px]" />
       <ToolbarMenu
         icon={<Eye />}
         label="View"
-        side="top"
+        side="bottom"
         align="start"
         contentClassName="min-w-[220px]"
       >

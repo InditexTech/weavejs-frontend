@@ -6,12 +6,14 @@ import { readFileSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 import {
+  clampSidebarWidth,
   ROOM_FLOAT_GAP,
-  ROOM_FLOAT_LEFT,
-  ROOM_FOOTER_HEIGHT,
-  ROOM_HEADER_HEIGHT,
   ROOM_LEFT_WIDTH,
   ROOM_RIGHT_WIDTH,
+  ROOM_SIDEBAR_MAX_WIDTH,
+  ROOM_SIDEBAR_MIN_WIDTH,
+  ROOM_TOOLS_HEIGHT,
+  ROOM_TOOLS_RESERVE,
   sidebarInsets,
   stackedAbove,
 } from "./room-layout";
@@ -28,15 +30,12 @@ const variable = (name: string) => {
 
 describe("the measures of the room page", () => {
   it("are the same in the CSS variables and in the code", () => {
-    expect(variable("room-left-w")).toBe(ROOM_LEFT_WIDTH);
-    expect(variable("room-right-w")).toBe(ROOM_RIGHT_WIDTH);
-    expect(variable("room-footer-h")).toBe(ROOM_FOOTER_HEIGHT);
-    expect(variable("room-toolbar-h")).toBe(ROOM_HEADER_HEIGHT);
+    expect(variable("room-tools-h")).toBe(ROOM_TOOLS_HEIGHT);
     expect(variable("room-float-gap")).toBe(ROOM_FLOAT_GAP);
-    expect(variable("room-float-left")).toBe(ROOM_FLOAT_LEFT);
-    expect(variable("room-float-top")).toBe(
-      ROOM_HEADER_HEIGHT + ROOM_FLOAT_GAP,
-    );
+  });
+
+  it("keep the bar of tools a gap from the bottom", () => {
+    expect(ROOM_TOOLS_RESERVE).toBe(ROOM_TOOLS_HEIGHT + ROOM_FLOAT_GAP);
   });
 });
 
@@ -57,27 +56,38 @@ describe("the sidebars that are open", () => {
     expect(sidebarInsets(closed)).toEqual({ left: 0, right: 0 });
   });
 
-  it("reach as far as their edge and a gap when they float, the left one after the rail", () => {
-    expect(
-      sidebarInsets({
-        layoutMode: "floating",
-        leftSidebarOpen: true,
-        rightSidebarOpen: true,
-      }),
-    ).toEqual({ left: 430, right: 428 });
-    expect(sidebarInsets({ layoutMode: "floating", ...closed })).toEqual({
-      left: 0,
-      right: 0,
-    });
-  });
-
   it("take their width from their edge", () => {
     expect(
       sidebarInsets({ leftSidebarOpen: true, rightSidebarOpen: true }),
-    ).toEqual({ left: 360, right: 420 });
+    ).toEqual({ left: ROOM_LEFT_WIDTH, right: ROOM_RIGHT_WIDTH });
     expect(sidebarInsets({ ...closed, rightSidebarOpen: true })).toEqual({
       left: 0,
-      right: 420,
+      right: ROOM_RIGHT_WIDTH,
     });
+  });
+
+  it("take the width the user chose", () => {
+    expect(
+      sidebarInsets({
+        leftSidebarOpen: true,
+        rightSidebarOpen: true,
+        leftWidth: 300,
+        rightWidth: 400,
+      }),
+    ).toEqual({ left: 300, right: 400 });
+  });
+});
+
+describe("the width of a sidebar", () => {
+  it("is kept between the least and the most", () => {
+    expect(clampSidebarWidth(100)).toBe(ROOM_SIDEBAR_MIN_WIDTH);
+    expect(clampSidebarWidth(9999)).toBe(ROOM_SIDEBAR_MAX_WIDTH);
+    expect(clampSidebarWidth(300)).toBe(300);
+  });
+
+  it("starts within those limits", () => {
+    for (const width of [ROOM_LEFT_WIDTH, ROOM_RIGHT_WIDTH]) {
+      expect(clampSidebarWidth(width)).toBe(width);
+    }
   });
 });

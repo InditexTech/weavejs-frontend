@@ -18,13 +18,20 @@ import { TemplatesLibrary } from "../room-components/templates-library/templates
 import { ChatBot } from "../room-components/ai-components/chatbot";
 import { useIAChat } from "@/store/ia-chat";
 import { useWeave } from "@inditextech/weave-react";
+import { RoomUser } from "./room.user";
+import { RoomActions } from "./room.actions";
+import { ZoomToolbar } from "../room-components/toolbars/zoom.toolbar";
+import { ViewToolbar } from "../room-components/toolbars/view.toolbar";
+import { AIToolbar } from "../room-components/toolbars/ai.toolbar";
+import { GroupsContextToolbar } from "../room-components/toolbars/groups-context.toolbar";
+import { Divider } from "../room-components/overlay/divider";
+import { SidebarResizeHandle } from "./room.sidebar-resize-handle";
 import { GuidesLibrary } from "../room-components/guides-library/guides-library";
 
 export const RoomRightSidebar = () => {
   const weaveConnectionStatus = useWeave((state) => state.connection.status);
   const isRoomSwitching = useWeave((state) => state.room.switching);
 
-  const layoutMode = useCollaborationRoom((state) => state.layoutMode);
   const showRightSidebar = useCollaborationRoom(
     (state) => state.showRightSidebar,
   );
@@ -53,52 +60,48 @@ export const RoomRightSidebar = () => {
     return null;
   }
 
+  const hidden = imageCroppingEnabled || !showRightSidebar;
+
   return (
-    <section
+    <aside
+      aria-label="Properties"
       className={cn(
-        "z-0 top-0 right-0 w-[var(--room-right-w)] flex flex-col justify-between",
+        "absolute z-[2] top-0 bottom-0 right-0 w-[var(--room-right-w)] bg-white border-l-[0.5px] border-l-[#c9c9c9] flex flex-col",
         {
-          ["absolute top-[var(--room-toolbar-h)] border-l-[0.5px] border-l-[#c9c9c9]"]:
-            layoutMode === "docked",
-          ["absolute top-[var(--room-float-top)] right-[var(--room-float-gap)] border-[0.5px] border-[#c9c9c9] drop-shadow"]:
-            layoutMode === "floating",
-          ["h-[65px]"]: imageCroppingEnabled,
-          ["bottom-[var(--room-footer-h)]"]:
-            !imageCroppingEnabled && layoutMode === "docked",
-          ["bottom-[calc(var(--room-footer-h)+var(--room-float-gap))]"]:
-            !imageCroppingEnabled && layoutMode === "floating",
-          ["visible pointer-events-auto"]:
-            !imageCroppingEnabled && showRightSidebar,
-          ["invisible pointer-events-none"]:
-            imageCroppingEnabled || !showRightSidebar,
+          ["pointer-events-auto"]: !hidden,
+          ["hidden pointer-events-none"]: hidden,
         },
       )}
     >
-      <div className="w-full h-full flex flex-col">
-        {WEAVE_STORE_CONNECTION_STATUS.CONNECTED === weaveConnectionStatus &&
-          showContent &&
-          !isRoomSwitching && (
-            <div className="w-full flex-1 min-h-0 bg-white">
-              <AnimatePresence>
-                {WEAVE_STORE_CONNECTION_STATUS.CONNECTED ===
-                  weaveConnectionStatus && (
-                  <>
-                    <NodeProperties />
-                    <ImagesLibrary key={SIDEBAR_ELEMENTS.images} />
-                    <GuidesLibrary key={SIDEBAR_ELEMENTS.guides} />
-                    <TemplatesLibrary key={SIDEBAR_ELEMENTS.templates} />
-                    <VideosLibrary key={SIDEBAR_ELEMENTS.videos} />
-                    <FramesLibrary key={SIDEBAR_ELEMENTS.frames} />
-                    <ColorTokensLibrary key={SIDEBAR_ELEMENTS.colorTokens} />
-                    <Comments key={SIDEBAR_ELEMENTS.comments} />
-                    {/* <ElementsTree key={SIDEBAR_ELEMENTS.nodesTree} /> */}
-                    {aiChatEnabled && <ChatBot key={SIDEBAR_ELEMENTS.aiChat} />}
-                  </>
-                )}
-              </AnimatePresence>
-            </div>
-          )}
+      <div className="shrink-0 flex flex-col border-b-[0.5px] border-[#c9c9c9]">
+        <div className="flex justify-end items-center gap-3 px-[12px] py-[8px] [&>div:first-child:empty]:hidden">
+          <RoomActions />
+          <Divider className="h-[20px]" />
+          <RoomUser />
+        </div>
+        <div className="flex justify-end items-center gap-1 px-[12px] pb-[8px]">
+          {aiChatEnabled && <AIToolbar />}
+          <GroupsContextToolbar />
+          <ViewToolbar />
+          <ZoomToolbar />
+        </div>
       </div>
-    </section>
+      {showContent && !isRoomSwitching && (
+        <div className="w-full flex-1 min-h-0 bg-white">
+          <AnimatePresence>
+            <NodeProperties />
+            <ImagesLibrary key={SIDEBAR_ELEMENTS.images} />
+            <GuidesLibrary key={SIDEBAR_ELEMENTS.guides} />
+            <TemplatesLibrary key={SIDEBAR_ELEMENTS.templates} />
+            <VideosLibrary key={SIDEBAR_ELEMENTS.videos} />
+            <FramesLibrary key={SIDEBAR_ELEMENTS.frames} />
+            <ColorTokensLibrary key={SIDEBAR_ELEMENTS.colorTokens} />
+            <Comments key={SIDEBAR_ELEMENTS.comments} />
+            {aiChatEnabled && <ChatBot key={SIDEBAR_ELEMENTS.aiChat} />}
+          </AnimatePresence>
+        </div>
+      )}
+      <SidebarResizeHandle side="right" />
+    </aside>
   );
 };

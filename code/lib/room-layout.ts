@@ -4,61 +4,58 @@
 
 /**
  * The measures of the room page, in px, for what has to do arithmetic with
- * them. The CSS variables of `globals.css` (`--room-left-w` and the rest) hold
+ * them. The CSS variables of `globals.css` (`--room-tools-h` and the rest) hold
  * the same numbers for the classes, and `room-layout.test.ts` keeps both in step.
+ * The widths of the sidebars are the user's to change, within these limits.
  */
 
-/** The bar at the top of the floating layout. */
-export const ROOM_HEADER_HEIGHT = 54;
+/** The sidebar of the layers and the pages, at the left. */
+export const ROOM_LEFT_WIDTH = 280;
 
-/** The bar at the bottom; the overlay layer runs underneath it. */
-export const ROOM_FOOTER_HEIGHT = 40;
+/** The sidebar of the properties and the libraries, at the right. */
+export const ROOM_RIGHT_WIDTH = 340;
 
-/** The sidebar of the elements, at the left. */
-export const ROOM_LEFT_WIDTH = 360;
+/** How narrow and how wide a sidebar can be made. */
+export const ROOM_SIDEBAR_MIN_WIDTH = 240;
+export const ROOM_SIDEBAR_MAX_WIDTH = 480;
 
-/** The sidebar of the libraries and the properties, at the right. */
-export const ROOM_RIGHT_WIDTH = 420;
+/** The bar of tools at the bottom centre of the canvas. */
+export const ROOM_TOOLS_HEIGHT = 50;
 
-/** The floating panel of the left starts here, after the rail of tools. */
-export const ROOM_FLOAT_LEFT = 62;
-
-/** What floats over the canvas sits this far from the edges and from the bars. */
+/** What floats over the canvas sits this far from the edges and from each other. */
 export const ROOM_FLOAT_GAP = 8;
 
+/** What the bar of tools takes from the bottom of the canvas, with its gap. */
+export const ROOM_TOOLS_RESERVE = ROOM_TOOLS_HEIGHT + ROOM_FLOAT_GAP;
+
+export const clampSidebarWidth = (width: number) =>
+  Math.min(ROOM_SIDEBAR_MAX_WIDTH, Math.max(ROOM_SIDEBAR_MIN_WIDTH, width));
+
 /**
- * How much room the sidebars that are open take from each edge (docked), or reach
- * into the canvas (floating): what the things
+ * How much room the sidebars that are open take from each edge: what the things
  * that stand in the middle of the room keep clear of, to stand in the canvas.
  */
 export function sidebarInsets({
-  layoutMode = "docked",
   leftSidebarOpen,
   rightSidebarOpen,
+  leftWidth = ROOM_LEFT_WIDTH,
+  rightWidth = ROOM_RIGHT_WIDTH,
 }: {
-  layoutMode?: "docked" | "floating";
   leftSidebarOpen: boolean;
   rightSidebarOpen: boolean;
+  leftWidth?: number;
+  rightWidth?: number;
 }): { left: number; right: number } {
-  if (layoutMode === "floating") {
-    // They sit a little off the edge, the left one after the rail.
-    return {
-      left: leftSidebarOpen
-        ? ROOM_FLOAT_LEFT + ROOM_LEFT_WIDTH + ROOM_FLOAT_GAP
-        : 0,
-      right: rightSidebarOpen ? ROOM_RIGHT_WIDTH + ROOM_FLOAT_GAP : 0,
-    };
-  }
   return {
-    left: leftSidebarOpen ? ROOM_LEFT_WIDTH : 0,
-    right: rightSidebarOpen ? ROOM_RIGHT_WIDTH : 0,
+    left: leftSidebarOpen ? leftWidth : 0,
+    right: rightSidebarOpen ? rightWidth : 0,
   };
 }
 
 /**
- * How far up something that stands above the footer pushes what is stacked on
- * it at the bottom centre: its own height and a gap, and nothing when it is not
- * there.
+ * How far up something that stands above the bar of tools pushes what is
+ * stacked on it at the bottom centre: its own height and a gap, and nothing
+ * when it is not there.
  */
 export const stackedAbove = (height: number) =>
   height > 0 ? height + ROOM_FLOAT_GAP : 0;

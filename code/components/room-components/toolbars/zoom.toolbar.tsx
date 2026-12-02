@@ -5,14 +5,13 @@
 import React from "react";
 import { formatForDisplay } from "@tanstack/react-hotkeys";
 import { useWeave } from "@inditextech/weave-react";
-import { ChevronUp, ZoomIn, ZoomOut } from "lucide-react";
+import { ChevronDown, ZoomIn, ZoomOut } from "lucide-react";
 import { ToolbarButton } from "../toolbar/toolbar-button";
 import { ToolbarMenu } from "../toolbar/toolbar-menu";
 import {
   DropdownMenuItem,
   DropdownMenuShortcut,
 } from "@/components/ui/dropdown-menu";
-import { Divider } from "../overlay/divider";
 import { useIsRoomReady } from "../hooks/use-is-room-ready";
 
 export function ZoomToolbar() {
@@ -79,7 +78,7 @@ export function ZoomToolbar() {
         size="small"
         variant="squared"
         tooltipSideOffset={14}
-        tooltipSide="top"
+        tooltipSide="bottom"
         tooltipAlign="center"
       />
       <ToolbarMenu
@@ -88,10 +87,10 @@ export function ZoomToolbar() {
         text={
           <span className="flex w-[64px] items-center justify-center gap-1 font-mono text-xs">
             {parseFloat(`${zoomValue * 100}`).toFixed(0)}%
-            <ChevronUp aria-hidden="true" size={12} strokeWidth={1} />
+            <ChevronDown aria-hidden="true" size={12} strokeWidth={1} />
           </span>
         }
-        side="top"
+        side="bottom"
         align="end"
         contentClassName="min-w-[200px]"
       >
@@ -140,10 +139,9 @@ export function ZoomToolbar() {
         size="small"
         variant="squared"
         tooltipSideOffset={14}
-        tooltipSide="top"
+        tooltipSide="bottom"
         tooltipAlign="center"
       />
-      <Divider className="h-[20px]" />
     </>
   );
 }

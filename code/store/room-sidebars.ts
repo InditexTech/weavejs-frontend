@@ -1,0 +1,34 @@
+// SPDX-FileCopyrightText: 2025 2025 INDUSTRIA DE DISEÑO TEXTIL S.A. (INDITEX S.A.)
+//
+// SPDX-License-Identifier: Apache-2.0
+
+import { create } from "zustand";
+import { createJSONStorage, persist } from "zustand/middleware";
+import {
+  clampSidebarWidth,
+  ROOM_LEFT_WIDTH,
+  ROOM_RIGHT_WIDTH,
+} from "@/lib/room-layout";
+
+type RoomSidebarsState = {
+  leftWidth: number;
+  rightWidth: number;
+  setLeftWidth: (width: number) => void;
+  setRightWidth: (width: number) => void;
+};
+
+/** How wide the user left the sidebars of the room, kept between visits. */
+export const useRoomSidebars = create<RoomSidebarsState>()(
+  persist(
+    (set) => ({
+      leftWidth: ROOM_LEFT_WIDTH,
+      rightWidth: ROOM_RIGHT_WIDTH,
+      setLeftWidth: (width) => set({ leftWidth: clampSidebarWidth(width) }),
+      setRightWidth: (width) => set({ rightWidth: clampSidebarWidth(width) }),
+    }),
+    {
+      name: "weave.room-sidebars",
+      storage: createJSONStorage(() => localStorage),
+    },
+  ),
+);

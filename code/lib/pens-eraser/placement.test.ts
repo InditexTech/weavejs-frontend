@@ -19,25 +19,26 @@ describe("penBarInsets", () => {
   it("keeps clear of the sidebar at the right while it is open", () => {
     expect(penBarInsets({ ...closed, rightSidebarOpen: true })).toMatchObject({
       insetLeft: 0,
-      insetRight: 420,
+      insetRight: 340,
     });
   });
 
   it("keeps clear of the sidebar at the left while it is open", () => {
     expect(penBarInsets({ ...closed, leftSidebarOpen: true })).toMatchObject({
-      insetLeft: 360,
+      insetLeft: 280,
       insetRight: 0,
     });
   });
 
-  it("keeps clear of the floating sidebars, which sit off the edge", () => {
+  it("keeps clear of the width the user chose", () => {
     expect(
       penBarInsets({
-        layoutMode: "floating",
         leftSidebarOpen: true,
         rightSidebarOpen: true,
+        leftWidth: 300,
+        rightWidth: 400,
       }),
-    ).toMatchObject({ insetLeft: 430, insetRight: 428 });
+    ).toMatchObject({ insetLeft: 300, insetRight: 400 });
   });
 
   it("keeps above the AI prompt, with a gap", () => {

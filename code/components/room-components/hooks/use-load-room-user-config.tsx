@@ -36,7 +36,6 @@ export const useLoadRoomUserConfig = () => {
     (state) => state.setUIDiagnosticsVisible,
   );
 
-  const setLayoutMode = useCollaborationRoom((state) => state.setLayoutMode);
   const setAiChatHidden = useIAChat((state) => state.setHidden);
 
   React.useEffect(() => {
@@ -53,8 +52,6 @@ export const useLoadRoomUserConfig = () => {
     }
 
     const sessionConfig = getSessionConfig(roomInfo.room.roomId);
-
-    setLayoutMode(sessionConfig.layoutMode);
 
     // Set AI prompt visibility
     setAiChatHidden(sessionConfig.ai.prompt.hidden);
@@ -116,7 +113,6 @@ export const useLoadRoomUserConfig = () => {
     status,
     roomInfo,
     setAiChatHidden,
-    setLayoutMode,
     setUIUsersPointersVisible,
     setUICommentsVisible,
     setUIReferenceAreaVisible,

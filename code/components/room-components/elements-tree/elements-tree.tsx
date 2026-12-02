@@ -400,14 +400,14 @@ export const ElementsTree = () => {
   }
 
   return (
-    <div className="w-full h-full">
-      <div className="flex px-[28px] py-[16px] gap-2 rounded-none font-inter font-light text-base justify-between items-center border-t-[0.5px] border-b-[0.5px] border-[#c9c9c9]">
-        <div>Elements</div>
+    <div className="w-full h-full flex flex-col">
+      <div className="shrink-0 flex px-[16px] py-[8px] gap-2 rounded-none font-inter font-light text-sm justify-between items-center border-b-[0.5px] border-[#c9c9c9]">
+        <div>Layers</div>
         {
           <div>
             <ToolbarButton
               icon={<X strokeWidth={1} />}
-              ariaLabel="Close elements"
+              ariaLabel="Hide layers"
               onClick={() => {
                 setShowLeftSidebar(false);
               }}
@@ -420,7 +420,7 @@ export const ElementsTree = () => {
           </div>
         }
       </div>
-      <ScrollArea className="w-full h-[calc(100%-57px-33px)]">
+      <ScrollArea className="w-full flex-1 min-h-0">
         <div className="flex flex-col gap-2 w-full h-full">
           {elementsTree.length === 0 && (
             <div className="col-span-2 w-full mt-[24px] flex flex-col justify-center items-center text-sm text-center font-inter font-light">
@@ -450,7 +450,7 @@ export const ElementsTree = () => {
           )}
         </div>
       </ScrollArea>
-      <div className="px-[24px] py-[8px] text-[13px] border-t-[0.5px] border-[#c9c9c9]">
+      <div className="shrink-0 px-[16px] py-[8px] text-[13px] border-t-[0.5px] border-[#c9c9c9]">
         Nodes: {amountOfNodes}
       </div>
     </div>

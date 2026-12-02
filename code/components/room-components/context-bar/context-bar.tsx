@@ -5,6 +5,7 @@
 import React from "react";
 import { useCollaborationRoom } from "@/store/store";
 import { useIAChat } from "@/store/ia-chat";
+import { useRoomSidebars } from "@/store/room-sidebars";
 import { useContextBar } from "@/store/context-bar";
 import {
   contextBarArea,
@@ -26,6 +27,8 @@ export function ContextBar() {
   const [size, setSize] = React.useState<Size | null>(null);
   const measured = React.useRef<Size | null>(null);
 
+  const leftWidth = useRoomSidebars((state) => state.leftWidth);
+  const rightWidth = useRoomSidebars((state) => state.rightWidth);
   const leftSidebarOpen = useCollaborationRoom(
     (state) => state.showLeftSidebar,
   );
@@ -51,11 +54,9 @@ export function ContextBar() {
     [setRow],
   );
 
-  const layoutMode = useCollaborationRoom((state) => state.layoutMode);
-
   const { anchor, canvas } = useSelectionAnchor(
     host,
-    `${layoutMode}-${leftSidebarOpen}-${rightSidebarOpen}`,
+    `${leftSidebarOpen}-${rightSidebarOpen}-${leftWidth}-${rightWidth}`,
   );
 
   const measure = React.useCallback(() => {
@@ -87,9 +88,6 @@ export function ContextBar() {
   const area = canvas
     ? contextBarArea({
         canvas,
-        layoutMode,
-        leftSidebarOpen,
-        rightSidebarOpen,
         promptHeight,
       })
     : null;

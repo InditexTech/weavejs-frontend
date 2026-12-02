@@ -35,6 +35,9 @@ export function useKeyboardHandler() {
   const setShowRightSidebar = useCollaborationRoom(
     (state) => state.setShowRightSidebar,
   );
+  const setShowLeftSidebar = useCollaborationRoom(
+    (state) => state.setShowLeftSidebar,
+  );
   const setSidebarActive = useCollaborationRoom(
     (state) => state.setSidebarActive,
   );
@@ -98,6 +101,16 @@ export function useKeyboardHandler() {
   const { copyGuides, pasteGuides, toggleContainerGuides } = useHandleGuides();
 
   // GUIDES HOTKEYS
+
+  // Hides both sidebars, or brings them back, to leave the canvas alone.
+  useHotkey({ key: "\\", mod: true }, (e) => {
+    e.preventDefault();
+    const { showLeftSidebar, showRightSidebar } =
+      useCollaborationRoom.getState();
+    const show = !showLeftSidebar && !showRightSidebar;
+    setShowLeftSidebar(show);
+    setShowRightSidebar(show);
+  });
 
   useHotkey({ key: "G" }, () => {
     setGuidesSequence(true);

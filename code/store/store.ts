@@ -45,9 +45,6 @@ export type TransformingOperation =
   | "image-edition"
   | undefined;
 
-/** The sidebars take their own space, or float over the canvas. */
-export type LayoutMode = "docked" | "floating";
-
 type FinishUploadCallback = (imageURL: string) => void;
 
 type DrawerKeyKeys = keyof typeof DRAWER_ELEMENTS;
@@ -59,7 +56,6 @@ export type SidebarActive = (typeof SIDEBAR_ELEMENTS)[SidebarActiveKeys] | null;
 interface CollaborationRoomState {
   afterLoadFit: boolean;
   signingIn: boolean;
-  layoutMode: LayoutMode;
   showLeftSidebar: boolean;
   showRightSidebar: boolean;
   grid: {
@@ -348,7 +344,6 @@ interface CollaborationRoomState {
   setFramesExporting: (newExporting: boolean) => void;
   setFramesPages: (newPages: { title: string; nodes: string[] }[]) => void;
   setFramesCount: (newCount: number | null) => void;
-  setLayoutMode: (layoutMode: LayoutMode) => void;
   setShowLeftSidebar: (newShowLeftSidebar: boolean) => void;
   setShowRightSidebar: (newShowRightSidebar: boolean) => void;
   setReferenceAreaSize: (newSize: string) => void;
@@ -435,9 +430,8 @@ export const useCollaborationRoom = create<CollaborationRoomState>()((set) => {
   return {
     afterLoadFit: false,
     signingIn: false,
-    layoutMode: "docked",
-    showLeftSidebar: false,
-    showRightSidebar: false,
+    showLeftSidebar: true,
+    showRightSidebar: true,
     grid: {
       enabled: false,
       type: WEAVE_GRID_TYPES.DOTS,
@@ -1039,11 +1033,6 @@ export const useCollaborationRoom = create<CollaborationRoomState>()((set) => {
           ...state.frames,
           pages: newPages,
         },
-      })),
-    setLayoutMode: (newLayoutMode) =>
-      set((state) => ({
-        ...state,
-        layoutMode: newLayoutMode,
       })),
     setShowLeftSidebar: (newShowSidebar) =>
       set((state) => ({

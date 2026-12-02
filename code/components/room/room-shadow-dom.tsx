@@ -264,7 +264,7 @@ export const Room = () => {
             <UploadImageWithTitle />
             <UploadImages />
             <UploadVideo />
-            <RoomLayout inShadowDom />
+            <RoomLayout />
             <HelpDrawer />
           </WeaveProvider>
         )}

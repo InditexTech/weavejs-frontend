@@ -96,9 +96,6 @@ const RoomInternal = React.memo(() => {
   const setPresentationVisible = useCollaborationRoom(
     (state) => state.setPresentationVisible,
   );
-  const setShowRightSidebar = useCollaborationRoom(
-    (state) => state.setShowRightSidebar,
-  );
   const roomImageFallback = useCollaborationRoom(
     (state) => state.roomImageFallback,
   );
@@ -143,13 +140,7 @@ const RoomInternal = React.memo(() => {
     setPagesListVisible(false);
     setPagesGridVisible(false);
     setPresentationVisible(false);
-    setShowRightSidebar(false);
-  }, [
-    setPagesListVisible,
-    setPagesGridVisible,
-    setPresentationVisible,
-    setShowRightSidebar,
-  ]);
+  }, [setPagesListVisible, setPagesGridVisible, setPresentationVisible]);
 
   const getUser = React.useCallback(() => {
     return {
@@ -399,7 +390,7 @@ const RoomInternal = React.memo(() => {
             <UploadImageWithTitle />
             <UploadImages />
             <UploadVideo />
-            <RoomLayout inShadowDom={false} />
+            <RoomLayout />
             <HelpDrawer />
           </WeaveProvider>
         </ChatBotPromptProvider>

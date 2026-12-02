@@ -36,12 +36,7 @@ import {
 import { useIAChat } from "@/store/ia-chat";
 import { useExportPageToImageServerSide } from "../room-components/hooks/use-export-page-to-image-server-side";
 import { HelpDrawerTrigger } from "../room-components/help/help-drawer";
-import { Divider } from "../room-components/overlay/divider";
-import { RightSidebarToolbar } from "../room-components/toolbars/right-sidebar.toolbar";
-import { LeftSidebarToolbar } from "../room-components/toolbars/left-sidebar.toolbar";
 import { ToolbarButton } from "../room-components/toolbar/toolbar-button";
-import { RoomUser } from "./room.user";
-import { RoomActions } from "./room.actions";
 import { useLoadRoomUserConfig } from "../room-components/hooks/use-load-room-user-config";
 import { useIsRoomReady } from "../room-components/hooks/use-is-room-ready";
 import { formatForDisplay } from "@tanstack/react-hotkeys";
@@ -94,10 +89,6 @@ export function RoomHeader() {
   );
   const setRoomsDeleteVisible = useCollaborationRoom(
     (state) => state.setRoomsDeleteVisible,
-  );
-
-  const showLeftSidebar = useCollaborationRoom(
-    (state) => state.showLeftSidebar,
   );
 
   const diagnosticsVisible = useCollaborationRoom(
@@ -172,19 +163,16 @@ export function RoomHeader() {
   return (
     <>
       <div
-        className={cn("w-auto z-2 flex gap-1 justify-start items-center", {
-          ["pointer-events-none"]: selectionActive,
-          ["pointer-events-auto"]: !selectionActive,
-          "absolute top-0 left-0 right-0 bg-white border-b-[0.5px] border-[#c9c9c9]": true,
-        })}
+        className={cn(
+          "w-full shrink-0 bg-white border-b-[0.5px] border-[#c9c9c9]",
+          {
+            ["pointer-events-none"]: selectionActive,
+            ["pointer-events-auto"]: !selectionActive,
+          },
+        )}
       >
-        <div
-          className={cn(
-            "w-full bg-white flex justify-between items-center gap-0 py-0",
-            "px-[16px]",
-          )}
-        >
-          <div className="w-full flex justify-start items-center gap-3">
+        <div className="w-full px-[12px] py-[8px]">
+          <div className="w-full min-w-0 flex flex-wrap items-center gap-x-2 gap-y-1">
             <DropdownMenu
               open={menuOpen}
               onOpenChange={(open: boolean) => {
@@ -411,11 +399,11 @@ export function RoomHeader() {
             </Badge> */}
             {
               <>
-                <div className="flex justify-start w-auto max-w-[400px] items-center gap-2 whitespace-nowrap font-inter text-lg overflow-hidden text-ellipsis">
+                <div className="flex flex-1 min-w-0 justify-start items-center gap-2 whitespace-nowrap font-inter text-sm overflow-hidden">
                   <Badge variant="secondary" className="text-sm font-mono">
                     Room
                   </Badge>
-                  <div className="font-light max-w-[calc(100%-52px)] truncate">
+                  <div className="font-light min-w-0 truncate">
                     {roomInfo?.room?.name || room}
                   </div>
                 </div>
@@ -440,11 +428,11 @@ export function RoomHeader() {
                 />
                 {actualPageElement && (
                   <>
-                    <Divider className="h-[20px]" />
+                    <div className="basis-full h-0" />
                     <div
                       role="button"
                       className={cn(
-                        "cursor-pointer w-auto max-w-[400px] flex justify-start whitespace-nowrap items-center gap-2 text-lg focus:outline-none",
+                        "cursor-pointer min-w-0 max-w-[calc(100%-40px)] flex justify-start whitespace-nowrap items-center gap-2 text-sm focus:outline-none",
                         {
                           ["hover:text-muted-foreground"]: !(
                             isRoomSwitching || !isRoomReady
@@ -461,7 +449,7 @@ export function RoomHeader() {
                       <Badge variant="secondary" className="text-sm font-mono">
                         Page
                       </Badge>
-                      <div className="font-light max-w-[calc(100%-52px)] truncate">
+                      <div className="font-light min-w-0 truncate">
                         {actualPageElement.name}
                       </div>
                     </div>
@@ -489,20 +477,7 @@ export function RoomHeader() {
                 )}
               </>
             }
-            {!showLeftSidebar && isRoomReady && !isRoomSwitching && (
-              <>
-                <LeftSidebarToolbar />
-              </>
-            )}
           </div>
-          {
-            <div className="w-full flex justify-end items-center gap-3 [&>div:first-child:empty]:hidden">
-              <RoomActions />
-              <Divider className="h-[20px]" />
-              <RoomUser />
-              <RightSidebarToolbar />
-            </div>
-          }
         </div>
       </div>
     </>

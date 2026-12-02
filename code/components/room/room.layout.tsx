@@ -19,7 +19,10 @@ import { useKeyboardHandler } from "../room-components/hooks/use-keyboard-handle
 import { SaveTemplateDialog } from "../room-components/overlay/save-template";
 import { useUserChanges } from "../room-components/hooks/use-user-changes";
 import { RoomCanvas } from "./room.canvas";
-import { RoomFooter } from "./room.footer";
+import { RoomSidebarReveal } from "./room.sidebar-reveal";
+import { PagesGridView } from "../room-components/pages-library/pages.grid.view";
+import { PagesListView } from "../room-components/pages-library/pages.list.view";
+import { useRoomSidebars } from "@/store/room-sidebars";
 import { useWeave, useWeaveEvents } from "@inditextech/weave-react";
 import { RoomLeftSidebar } from "./room.left-sidebar";
 import { RoomRightSidebar } from "./room.right-layout";
@@ -34,10 +37,7 @@ import ChatBotPrompt from "../room-components/ai-components/chatbot.prompt";
 import { ContextMenuRender } from "../room-components/context-menu";
 import { WeaveContextMenuPlugin } from "@inditextech/weave-sdk";
 import { useIAChat } from "@/store/ia-chat";
-import { RoomHeaderShadowDom } from "../room-components/overlay/room-header-shadow-dom";
-import { RoomHeader } from "./room.header";
 import { useHandleStageResize } from "../room-components/hooks/use-handle-stage-resize";
-import { useInspectorOnSelection } from "../room-components/hooks/use-inspector-on-selection";
 import { useHandleFontsLoaded } from "../room-components/hooks/use-handle-fonts-loaded";
 import { useHandleRoomEvents } from "../room-components/hooks/use-handle-room-events";
 import { ExportRoomToPdfConfigDialog } from "../room-components/overlay/export-room-to-pdf-config";
@@ -46,129 +46,144 @@ import { ExportFramesToPDFConfigDialog } from "../room-components/overlay/export
 import { PresentationMode } from "./presentation-mode/presentation-mode";
 import { AddToRoomDialog } from "../room-components/add-template-to-room/add-to-room.dialog";
 
-type RoomLayoutProps = {
-  inShadowDom: boolean;
-};
+export const RoomLayout = React.memo(() => {
+  useWeaveEvents();
+  useUserChanges();
+  useContextMenu();
+  useCopyPaste();
+  useHandleRoomEvents();
 
-export const RoomLayout = React.memo(
-  ({ inShadowDom }: Readonly<RoomLayoutProps>) => {
-    useWeaveEvents();
-    useUserChanges();
-    useContextMenu();
-    useCopyPaste();
-    useHandleRoomEvents();
+  const instance = useWeave((state) => state.instance);
+  const isRoomSwitching = useWeave((state) => state.room.switching);
+  const status = useWeave((state) => state.status);
+  const roomLoaded = useWeave((state) => state.room.loaded);
+  const weaveConnectionStatus = useWeave((state) => state.connection.status);
 
-    const instance = useWeave((state) => state.instance);
-    const status = useWeave((state) => state.status);
-    const roomLoaded = useWeave((state) => state.room.loaded);
-    const weaveConnectionStatus = useWeave((state) => state.connection.status);
+  const roomInfo = useCollaborationRoom((state) => state.roomInfo.data);
+  const showLeftSidebar = useCollaborationRoom(
+    (state) => state.showLeftSidebar,
+  );
+  const showRightSidebar = useCollaborationRoom(
+    (state) => state.showRightSidebar,
+  );
+  const leftWidth = useRoomSidebars((state) => state.leftWidth);
+  const rightWidth = useRoomSidebars((state) => state.rightWidth);
+  const addingImages = useCollaborationRoom((state) => state.images.adding);
+  const uploadingVideo = useCollaborationRoom(
+    (state) => state.videos.uploading,
+  );
 
-    const roomInfo = useCollaborationRoom((state) => state.roomInfo.data);
-    const addingImages = useCollaborationRoom((state) => state.images.adding);
-    const uploadingVideo = useCollaborationRoom(
-      (state) => state.videos.uploading,
-    );
+  const contextMenuShow = useCollaborationRoom(
+    (state) => state.contextMenu.show,
+  );
+  const contextMenuPosition = useCollaborationRoom(
+    (state) => state.contextMenu.position,
+  );
+  const contextMenuOptions = useCollaborationRoom(
+    (state) => state.contextMenu.options,
+  );
+  const setContextMenuShow = useCollaborationRoom(
+    (state) => state.setContextMenuShow,
+  );
+  const imageCroppingEnabled = useCollaborationRoom(
+    (state) => state.images.cropping.enabled,
+  );
 
-    const contextMenuShow = useCollaborationRoom(
-      (state) => state.contextMenu.show,
-    );
-    const contextMenuPosition = useCollaborationRoom(
-      (state) => state.contextMenu.position,
-    );
-    const contextMenuOptions = useCollaborationRoom(
-      (state) => state.contextMenu.options,
-    );
-    const setContextMenuShow = useCollaborationRoom(
-      (state) => state.setContextMenuShow,
-    );
-    const imageCroppingEnabled = useCollaborationRoom(
-      (state) => state.images.cropping.enabled,
-    );
+  const aiChatEnabled = useIAChat((state) => state.enabled);
 
-    const aiChatEnabled = useIAChat((state) => state.enabled);
+  useHandleFontsLoaded();
+  useHandleStageResize();
 
-    useHandleFontsLoaded();
-    useHandleStageResize();
-    useInspectorOnSelection();
+  useToolsEvents();
+  useKeyboardHandler();
 
-    useToolsEvents();
-    useKeyboardHandler();
+  const roomFullyLoaded = React.useMemo(() => {
+    return status === WEAVE_INSTANCE_STATUS.RUNNING && roomLoaded;
+  }, [status, roomLoaded]);
 
-    const roomFullyLoaded = React.useMemo(() => {
-      return status === WEAVE_INSTANCE_STATUS.RUNNING && roomLoaded;
-    }, [status, roomLoaded]);
-
-    return (
-      <>
-        <div className="absolute top-0 left-0 right-0 bottom-0 w-full h-full flex flex-col relative overflow-hidden">
-          <RoomCanvas />
-          {inShadowDom && <RoomHeaderShadowDom />}
-          {!inShadowDom && <RoomHeader />}
-          {roomLoaded && <ContextBar />}
-          {roomLoaded && <ToolHint />}
-          {roomLoaded && <NodeToolbar />}
-          {roomLoaded && <TextToolbar />}
-          {<ToolsOverlay />}
-          {roomFullyLoaded && (
-            <>
-              {aiChatEnabled &&
-                !imageCroppingEnabled &&
-                WEAVE_STORE_CONNECTION_STATUS.CONNECTED ===
-                  weaveConnectionStatus && <ChatBotPrompt />}
-              <ContextMenuRender
-                show={contextMenuShow}
-                onChanged={(show: boolean) => {
-                  if (!show) {
-                    instance
-                      ?.getPlugin<WeaveContextMenuPlugin>("contextMenu")
-                      ?.closeContextMenu();
-                  }
-                  setContextMenuShow(show);
-                }}
-                position={contextMenuPosition}
-                options={contextMenuOptions}
-              />
-              <ManageIdleDisconnection />
-              <MaskSlider />
-              <SaveTemplateDialog />
-              <RemoveBackgroundActionPopup />
-              <ExportPageToImageConfigDialog />
-              <ExportRoomToPdfConfigDialog />
-              <ExportFramesToPDFConfigDialog />
-              <LlmSetupDialog />
-              <AppConfigurationDialog />
-              <AddToRoomDialog />
-            </>
-          )}
-          {/* <div className="absolute right-[420px] bottom-[60px] z-[100] bg-white border-[0.5px] border-[#c9c9c9]">
+  return (
+    <>
+      <div
+        style={
+          {
+            "--room-left-w": `${showLeftSidebar && !imageCroppingEnabled ? leftWidth : 0}px`,
+            "--room-right-w": `${showRightSidebar && !imageCroppingEnabled ? rightWidth : 0}px`,
+          } as React.CSSProperties
+        }
+        className="absolute top-0 left-0 right-0 bottom-0 w-full h-full flex flex-col relative overflow-hidden"
+      >
+        <RoomCanvas />
+        {roomLoaded && <ContextBar />}
+        {roomLoaded && <ToolHint />}
+        {roomLoaded && <NodeToolbar />}
+        {roomLoaded && <TextToolbar />}
+        {<ToolsOverlay />}
+        {roomFullyLoaded && (
+          <>
+            {aiChatEnabled &&
+              !imageCroppingEnabled &&
+              WEAVE_STORE_CONNECTION_STATUS.CONNECTED ===
+                weaveConnectionStatus && <ChatBotPrompt />}
+            <ContextMenuRender
+              show={contextMenuShow}
+              onChanged={(show: boolean) => {
+                if (!show) {
+                  instance
+                    ?.getPlugin<WeaveContextMenuPlugin>("contextMenu")
+                    ?.closeContextMenu();
+                }
+                setContextMenuShow(show);
+              }}
+              position={contextMenuPosition}
+              options={contextMenuOptions}
+            />
+            <ManageIdleDisconnection />
+            <MaskSlider />
+            <SaveTemplateDialog />
+            <RemoveBackgroundActionPopup />
+            <ExportPageToImageConfigDialog />
+            <ExportRoomToPdfConfigDialog />
+            <ExportFramesToPDFConfigDialog />
+            <LlmSetupDialog />
+            <AppConfigurationDialog />
+            <AddToRoomDialog />
+          </>
+        )}
+        {/* <div className="absolute right-[420px] bottom-[60px] z-[100] bg-white border-[0.5px] border-[#c9c9c9]">
           <div id="weave_stage_minimap" className="w-full h-full"></div>
         </div> */}
-          <RoomLeftSidebar />
-          <RoomRightSidebar />
-          <RoomFooter />
-          {addingImages && (
-            <div className="bg-black/5 flex justify-center items-center absolute top-0 left-0 right-0 bottom-0 z-[100]">
-              <div className="flex flex-col gap-5 bg-white p-11 py-8 justify-center items-center">
-                <Logo kind="large" variant="no-text" />
-                <div className="font-inter text-base">
-                  Adding images, please wait...
-                </div>
-              </div>
+        <RoomLeftSidebar />
+        <RoomRightSidebar />
+        <RoomSidebarReveal />
+        {WEAVE_STORE_CONNECTION_STATUS.CONNECTED === weaveConnectionStatus &&
+          !isRoomSwitching && (
+            <div className="pointer-events-none [&>*]:pointer-events-auto absolute top-0 bottom-0 left-[var(--room-left-w)] right-[var(--room-right-w)]">
+              <PagesGridView key="pagesGrid" />
+              <PagesListView key="pagesList" />
             </div>
           )}
-          {uploadingVideo && (
-            <div className="bg-black/5 flex justify-center items-center absolute top-0 left-0 right-0 bottom-0 z-[100]">
-              <div className="flex flex-col gap-5 bg-white p-11 py-8 justify-center items-center">
-                <Logo kind="large" variant="no-text" />
-                <div className="font-inter text-base">
-                  Uploading video, please wait...
-                </div>
+        {addingImages && (
+          <div className="bg-black/5 flex justify-center items-center absolute top-0 left-0 right-0 bottom-0 z-[100]">
+            <div className="flex flex-col gap-5 bg-white p-11 py-8 justify-center items-center">
+              <Logo kind="large" variant="no-text" />
+              <div className="font-inter text-base">
+                Adding images, please wait...
               </div>
             </div>
-          )}
-          <PresentationMode key={roomInfo?.roomId} />
-        </div>
-      </>
-    );
-  },
-);
+          </div>
+        )}
+        {uploadingVideo && (
+          <div className="bg-black/5 flex justify-center items-center absolute top-0 left-0 right-0 bottom-0 z-[100]">
+            <div className="flex flex-col gap-5 bg-white p-11 py-8 justify-center items-center">
+              <Logo kind="large" variant="no-text" />
+              <div className="font-inter text-base">
+                Uploading video, please wait...
+              </div>
+            </div>
+          </div>
+        )}
+        <PresentationMode key={roomInfo?.roomId} />
+      </div>
+    </>
+  );
+});

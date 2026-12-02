@@ -3,10 +3,9 @@
 // SPDX-License-Identifier: Apache-2.0
 
 import { mergeExceptArrays } from "@inditextech/weave-sdk";
-import { BACKGROUND_COLOR, BackgroundColor, LayoutMode } from "@/store/store";
+import { BACKGROUND_COLOR, BackgroundColor } from "@/store/store";
 
 type WeaveSessionConfig = {
-  layoutMode: LayoutMode;
   ai: {
     prompt: {
       /** The prompt of the AI chat starts hidden, until it is asked for. */
@@ -36,7 +35,6 @@ type WeaveSessionConfig = {
 };
 
 const defaultSessionConfig: WeaveSessionConfig = {
-  layoutMode: "docked",
   ai: {
     prompt: {
       hidden: true,

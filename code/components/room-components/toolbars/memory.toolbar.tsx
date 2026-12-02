@@ -4,7 +4,6 @@
 
 import React from "react";
 import { Progress } from "@/components/ui/progress";
-import { Divider } from "../overlay/divider";
 import { MemoryStick } from "lucide-react";
 import { useIsRoomReady } from "../hooks/use-is-room-ready";
 import { useWeave } from "@inditextech/weave-react";
@@ -69,7 +68,6 @@ export const MemoryToolbar = () => {
 
   return (
     <>
-      <Divider className="h-[20px]" />
       <MemoryStick strokeWidth={1} size={20} />
       <div className="flex flex-col gap-8 justify-center items-center">
         <div className="flex gap-3 justify-center items-center">

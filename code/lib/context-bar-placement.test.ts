@@ -10,56 +10,35 @@ import {
   placeContextBar,
 } from "./context-bar-placement";
 
-// the canvas under a header of 54px, in a window of 1600x900 with a footer of 40px
-const canvas = { x: 0, y: 54, width: 1600, height: 806 };
+// the canvas fills a window of 1600x900 between the sidebars, which are not in it
+const canvas = { x: 0, y: 0, width: 1600, height: 900 };
 
 describe("contextBarArea", () => {
-  it("is the canvas without the rail of tools and a gap", () => {
+  it("is the canvas without the bar of tools and a gap", () => {
     expect(contextBarArea({ canvas })).toEqual({
-      x: 66,
-      y: 62,
-      width: 1526,
-      height: 790,
+      x: 8,
+      y: 8,
+      width: 1584,
+      height: 900 - 8 - 58,
     });
   });
 
   it("follows the canvas, which ends where the panels start", () => {
     const area = contextBarArea({
-      canvas: { x: 360, y: 54, width: 820, height: 806 },
+      canvas: { x: 280, y: 0, width: 980, height: 900 },
     });
-    expect(area.x).toBe(360 + 66);
-    expect(area.width).toBe(820 - 66 - 8);
-  });
-
-  it("leaves the floating panels that are open, the left one after the rail", () => {
-    const area = contextBarArea({
-      canvas,
-      layoutMode: "floating",
-      leftSidebarOpen: true,
-      rightSidebarOpen: true,
-    });
-    expect(area.x).toBe(430);
-    expect(area.width).toBe(1600 - 430 - 436);
-  });
-
-  it("does not leave docked panels: the canvas ends where they start", () => {
-    const area = contextBarArea({
-      canvas,
-      layoutMode: "docked",
-      leftSidebarOpen: true,
-      rightSidebarOpen: true,
-    });
-    expect(area).toEqual({ x: 66, y: 62, width: 1526, height: 790 });
+    expect(area.x).toBe(280 + 8);
+    expect(area.width).toBe(980 - 16);
   });
 
   it("leaves the AI prompt, with a gap", () => {
     const area = contextBarArea({ canvas, promptHeight: 124 });
-    expect(area.height).toBe(790 - 132);
+    expect(area.height).toBe(900 - 8 - 58 - 132);
   });
 
   it("is never negative in a narrow window", () => {
     const area = contextBarArea({
-      canvas: { x: 0, y: 54, width: 30, height: 200 },
+      canvas: { x: 0, y: 0, width: 10, height: 200 },
     });
     expect(area.width).toBe(0);
   });
@@ -144,10 +123,10 @@ describe("placeContextBar", () => {
 
   it("stands where a sidebar leaves room for it", () => {
     const withPanel = contextBarArea({
-      canvas: { x: 360, y: 54, width: 1240, height: 806 },
+      canvas: { x: 280, y: 0, width: 1320, height: 900 },
     });
-    const anchor = { x: 440, y: 500, width: 40, height: 40 };
+    const anchor = { x: 300, y: 500, width: 40, height: 40 };
     const placed = placeContextBar({ anchor, size, area: withPanel });
-    expect(placed.left).toBe(426);
+    expect(placed.left).toBe(288);
   });
 });
