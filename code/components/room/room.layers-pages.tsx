@@ -8,7 +8,7 @@ import {
   Archive,
   ChevronRight,
   FileText,
-  LayoutGrid,
+  GalleryVertical,
   List,
   Pencil,
   Plus,
@@ -18,6 +18,7 @@ import { useOnInView } from "react-intersection-observer";
 import { useWeave } from "@inditextech/weave-react";
 import { cn } from "@/lib/utils";
 import { useCollaborationRoom } from "@/store/store";
+import { useRoomSidebars } from "@/store/room-sidebars";
 import { SIDEBAR_ELEMENTS } from "@/lib/constants";
 import { ElementsTree } from "../room-components/elements-tree/elements-tree";
 import { HeaderAction } from "../room-components/header-action";
@@ -146,7 +147,7 @@ const PageThumb = ({
             current ? "font-medium" : "font-normal",
           )}
         >
-          {page.index}. {page.name}
+          {page.index} {page.name}
         </div>
       </div>
     </li>
@@ -170,7 +171,8 @@ const PagesSection = ({
   const actualPageId = useCollaborationRoom(
     (state) => state.pages.actualPageId,
   );
-  const [view, setView] = React.useState<"list" | "grid">("list");
+  const view = useRoomSidebars((state) => state.pagesView);
+  const setView = useRoomSidebars((state) => state.setPagesView);
   const setPagesGridVisible = useCollaborationRoom(
     (state) => state.setPagesGridVisible,
   );
@@ -214,6 +216,18 @@ const PagesSection = ({
 
   const pages = allPages as PageItem[];
 
+  // the page that is open is in view when the section shows, in either view
+  React.useEffect(() => {
+    if (!root || !open) return;
+    const current = root.querySelector<HTMLElement>('[aria-current="page"]');
+    if (!current) return;
+    const row = current.closest("li") ?? current;
+    root.scrollTop = Math.max(
+      0,
+      row.offsetTop - (root.clientHeight - row.offsetHeight) / 2,
+    );
+  }, [root, open, view, actualPageId, pages.length]);
+
   return (
     <Section
       label="Pages"
@@ -235,10 +249,12 @@ const PagesSection = ({
             }}
           />
           <HeaderAction
-            icon={view === "grid" ? <List /> : <LayoutGrid />}
-            ariaLabel={view === "grid" ? "Pages list" : "Pages grid"}
-            label={view === "grid" ? "Show as a list" : "Show as a grid"}
-            onClick={() => setView(view === "grid" ? "list" : "grid")}
+            icon={view === "previews" ? <List /> : <GalleryVertical />}
+            ariaLabel={view === "previews" ? "Pages list" : "Pages previews"}
+            label={
+              view === "previews" ? "Show as a list" : "Show with previews"
+            }
+            onClick={() => setView(view === "previews" ? "list" : "previews")}
           />
         </>
       }
@@ -247,8 +263,8 @@ const PagesSection = ({
         ref={setRoot}
         aria-label="Pages"
         className={cn(
-          "min-h-[28px] flex-1 overflow-y-auto pb-[8px]",
-          view === "grid" &&
+          "relative min-h-[28px] flex-1 overflow-y-auto pb-[8px]",
+          view === "previews" &&
             "grid grid-cols-1 content-start gap-y-[12px] px-[12px] pb-[12px] pt-[4px]",
         )}
       >
@@ -257,7 +273,7 @@ const PagesSection = ({
             loading pages
           </li>
         )}
-        {view === "grid" &&
+        {view === "previews" &&
           pages.map((page) => (
             <PageThumb
               key={page.pageId}

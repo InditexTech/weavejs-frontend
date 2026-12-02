@@ -15,9 +15,11 @@ type RoomSidebarsState = {
   rightWidth: number;
   setLeftWidth: (width: number) => void;
   setRightWidth: (width: number) => void;
+  pagesView: "list" | "previews";
+  setPagesView: (view: "list" | "previews") => void;
 };
 
-/** How wide the user left the sidebars of the room, kept between visits. */
+/** How wide the user left the sidebars of the room, and how the pages show, kept between visits. */
 export const useRoomSidebars = create<RoomSidebarsState>()(
   persist(
     (set) => ({
@@ -25,6 +27,8 @@ export const useRoomSidebars = create<RoomSidebarsState>()(
       rightWidth: ROOM_RIGHT_WIDTH,
       setLeftWidth: (width) => set({ leftWidth: clampSidebarWidth(width) }),
       setRightWidth: (width) => set({ rightWidth: clampSidebarWidth(width) }),
+      pagesView: "list",
+      setPagesView: (pagesView) => set({ pagesView }),
     }),
     {
       // v2: the panel at the left is wider than it was (400px), so the widths kept before are let go

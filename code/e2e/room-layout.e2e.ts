@@ -217,11 +217,17 @@ test("docked, a page is added, and the grid shown, from the head of the pages", 
   await expect(pages.getByRole("button", { name: "New page" })).toBeVisible();
 
   // the thumbnails are in the same section, with the toggle swapping the list for them
-  const grid = pages.getByRole("button", { name: "Pages grid" });
+  const grid = pages.getByRole("button", { name: "Pages previews" });
   await grid.click();
   await expect(
     pages.getByRole("button", { name: "Cover", exact: true }),
   ).toHaveAttribute("aria-current", "page");
+  await expect(pages.getByRole("button", { name: "Pages list" })).toBeVisible();
+  // the view stays when another page is opened
+  await pages.getByRole("button", { name: "Layouts", exact: true }).click();
+  await expect(
+    pages.getByRole("button", { name: "Layouts", exact: true }),
+  ).toHaveAttribute("aria-current", "page", { timeout: 30_000 });
   await expect(pages.getByRole("button", { name: "Pages list" })).toBeVisible();
   await pages.getByRole("button", { name: "Pages list" }).click();
   await expect(grid).toBeVisible();
