@@ -40,6 +40,11 @@ export function RoomTitle() {
 
   const isRoomReady = useIsRoomReady();
 
+  const togglePagesList = () => {
+    setPagesGridVisible(false);
+    setPagesListVisible(!pagesListVisible);
+  };
+
   return (
     <div
       className={cn(
@@ -93,9 +98,13 @@ export function RoomTitle() {
                     isRoomSwitching || !isRoomReady,
                 },
               )}
-              onClick={() => {
-                setPagesGridVisible(false);
-                setPagesListVisible(!pagesListVisible);
+              tabIndex={0}
+              onClick={togglePagesList}
+              onKeyDown={(event) => {
+                if (event.key === "Enter" || event.key === " ") {
+                  event.preventDefault();
+                  togglePagesList();
+                }
               }}
             >
               <Badge variant="secondary" className="text-sm font-mono">
