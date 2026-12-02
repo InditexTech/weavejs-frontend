@@ -1,0 +1,41 @@
+code/components/room-components/guides-library/guides-library.tsx
+  s_483d62c6242f9c::t_252a867838ed96 65,67-72,179,192-202
+code/components/room-components/images-library/images-library.actions.tsx
+  s_483d62c6242f9c::t_3f5843b167d959 15,229,231-233,242,248,250-252,289,309-317
+code/components/room-components/images-library/images-library.tsx
+  s_483d62c6242f9c::t_db056563eb22c7 438-454,761-764
+code/components/room-components/videos-library/videos-ibrary.actions.tsx
+  s_483d62c6242f9c::t_06e8f21c3a6167 13,95,97-99,105,117-125
+code/components/room-components/videos-library/videos-library.tsx
+  s_21064194bc9145::t_fac9cc881aa6ae 251-255,321,341,435,453-456
+code/components/room/room.floating-chrome.tsx
+  s_483d62c6242f9c::t_19aff1316503ff 10,65,67
+code/components/room/room.rail-status.tsx
+  s_483d62c6242f9c::t_8e366a96720181 5,14-24,26-70,75-78,93-95,99-100,103-124,126,128-129
+code/e2e/room-layout.e2e.ts
+  s_483d62c6242f9c::t_390d5221d73a73 686
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "4d41696d19e1e7b3c2becf30e34bfc323a952771",
+  "prompts": {},
+  "sessions": {
+    "s_21064194bc9145": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_dc89e9ef0ffeo036asw3IDACfH",
+        "model": "claude-sonnet-5.5"
+      },
+      "human_author": "Jesús Manuel Piñeiro Cid <jesusmpc@inditex.com>"
+    },
+    "s_483d62c6242f9c": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_de7bdd257ffeKtKn6CqBjz79MN",
+        "model": "claude-sonnet-5.5"
+      },
+      "human_author": "Jesús Manuel Piñeiro Cid <jesusmpc@inditex.com>"
+    }
+  }
+}
