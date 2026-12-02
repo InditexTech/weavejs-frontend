@@ -10,6 +10,7 @@ import { WeaveStateElement } from "@inditextech/weave-types";
 import { delVideo } from "@/api/del-video";
 import { useWeave } from "@inditextech/weave-react";
 import { useCollaborationRoom } from "@/store/store";
+import { HeaderAction } from "../header-action";
 import { VideoEntity } from "./types";
 import { useGetSession } from "../hooks/use-get-session";
 
@@ -91,17 +92,17 @@ export const VideosLibraryActions = ({
 
     if (realSelectedVideos.length > 0 && inUseSelectedVideos.length === 0) {
       selectionActions.push(
-        <button
+        <HeaderAction
           key="delete-selected"
-          className="cursor-pointer flex gap-2 justify-center items-center h-[40px] font-inter text-xs text-center bg-transparent hover:text-[#c9c9c9]"
+          ariaLabel="Delete selected"
+          label="Delete selected"
+          icon={<Trash className="text-[#c62828]" />}
           onClick={() => {
             for (const video of realSelectedVideos) {
               handleDeleteVideo(video);
             }
           }}
-        >
-          <Trash strokeWidth={1} size={16} stroke="red" />
-        </button>,
+        />,
       );
     }
 
@@ -113,11 +114,14 @@ export const VideosLibraryActions = ({
   }
 
   return (
-    <div className="w-full h-[40px] shrink-0 mt-auto px-[12px] bg-white flex justify-between items-center border-t-[0.5px] border-[#c9c9c9]">
-      <div className="flex items-center font-inter font-light text-xs tabular-nums">
-        {realSelectedVideos.length} selected
-      </div>
-      <div className="flex gap-2 justify-end items-center">{actions}</div>
-    </div>
+    <>
+      {actions}
+      {actions.length > 0 && (
+        <div
+          role="separator"
+          className="mx-[4px] h-[16px] w-[1px] shrink-0 bg-[#c9c9c9]"
+        />
+      )}
+    </>
   );
 };

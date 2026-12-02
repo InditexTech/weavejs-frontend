@@ -7,9 +7,7 @@ import { WEAVE_STORE_CONNECTION_STATUS } from "@inditextech/weave-types";
 import { useCollaborationRoom } from "@/store/store";
 import { ROOM_FLOAT_GAP } from "@/lib/room-layout";
 import { PagesToolbar } from "../room-components/toolbars/pages.toolbar";
-import { MemoryToolbar } from "../room-components/toolbars/memory.toolbar";
-import { AsyncAssetsToolbar } from "../room-components/toolbars/async-assets.toolbar";
-import { PresentationBuildStatus } from "../room-components/toolbars/presentation.toolbar";
+import { RoomRailStatus } from "./room.rail-status";
 import { RoomMenu } from "./room.menu";
 import { RoomTitle } from "./room.title";
 import { RoomLayoutButton } from "./room.layout-button";
@@ -64,11 +62,9 @@ export const RoomFloatingChrome = () => {
       <div
         data-room-ui=""
         style={{ bottom: ROOM_FLOAT_GAP, left: ROOM_FLOAT_GAP }}
-        className={`${CARD} hidden has-[*]:flex items-center gap-3 px-[8px]`}
+        className="w-[40px] empty:hidden"
       >
-        <MemoryToolbar />
-        <AsyncAssetsToolbar />
-        <PresentationBuildStatus />
+        <RoomRailStatus />
       </div>
     </>
   );

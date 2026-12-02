@@ -5,7 +5,6 @@
 import React from "react";
 import { toast } from "sonner";
 import { useInView } from "react-intersection-observer";
-import Masonry from "react-responsive-masonry";
 import { Badge } from "@/components/ui/badge";
 import { Checkbox } from "@/components/ui/checkbox";
 import { useMutation, useInfiniteQuery } from "@tanstack/react-query";
@@ -249,6 +248,11 @@ export const VideosLibrary = () => {
           <>
             {showSelection && (
               <>
+                <VideosLibraryActions
+                  videos={videos}
+                  appVideos={appVideos}
+                  selectedVideos={selectedVideos}
+                />
                 <HeaderAction
                   icon={<SquareX />}
                   ariaLabel="Select none"
@@ -314,7 +318,7 @@ export const VideosLibrary = () => {
               }
             }}
           >
-            <Masonry columnsCount={2} gutter="1px">
+            <div className="w-full" style={{ columns: 2, columnGap: "1px" }}>
               {videos.length > 0 &&
                 videos.map((video) => {
                   const appVideo = appVideos.find(
@@ -334,7 +338,7 @@ export const VideosLibrary = () => {
                   return (
                     <div
                       key={video.videoId}
-                      className="w-full"
+                      className="w-full break-inside-avoid mb-[1px]"
                       onClick={() => {
                         if (
                           showSelection &&
@@ -428,7 +432,7 @@ export const VideosLibrary = () => {
                     </div>
                   );
                 })}
-            </Masonry>
+            </div>
             <div ref={ref} className="h-[0px]" />
             {query.isFetchingNextPage && (
               <p className="font-inter text-xs text-center py-4">
@@ -446,10 +450,10 @@ export const VideosLibrary = () => {
         />
       )}
       {showSelection && (
-        <VideosLibraryActions
-          videos={videos}
-          appVideos={appVideos}
-          selectedVideos={selectedVideos}
+        <PanelCountFooter
+          count={realSelectedVideos.length}
+          singular="selected"
+          plural="selected"
         />
       )}
     </div>

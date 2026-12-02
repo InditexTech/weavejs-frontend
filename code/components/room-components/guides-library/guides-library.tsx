@@ -62,13 +62,14 @@ export const GuidesLibrary = () => {
       return;
     }
 
-    const customGuides = snappingManager
-      .getGuidesManager()
-      .getAllCustomGuides();
+    const guidesManager = snappingManager.getGuidesManager();
 
-    const customGuidesVisible = snappingManager
-      .getGuidesManager()
-      .getAllCustomGuidesVisible();
+    if (!guidesManager) {
+      return;
+    }
+
+    const customGuides = guidesManager.getAllCustomGuides();
+    const customGuidesVisible = guidesManager.getAllCustomGuidesVisible();
 
     const model: Record<string, GuidesRenderData> = {};
     for (const containerId in customGuides) {
@@ -175,7 +176,7 @@ export const GuidesLibrary = () => {
         "snappingManager:onCustomGuideSelected",
         handleGuideSelected,
       );
-      instance.addEventListener(
+      instance.removeEventListener(
         "snappingManager:onCustomGuideSelectedChange",
         handleSelectedGuidesChange,
       );
@@ -187,6 +188,17 @@ export const GuidesLibrary = () => {
     handleGuideSelected,
     handleSelectedGuidesChange,
   ]);
+
+  // The guides can be ready before this panel is, so read them when it shows too
+  React.useEffect(() => {
+    if (sidebarActive === SIDEBAR_ELEMENTS.guides) {
+      handleGuidesInitialization();
+    }
+  }, [sidebarActive, handleGuidesInitialization]);
+
+  React.useEffect(() => {
+    handleGuidesInitialization();
+  }, [handleGuidesInitialization]);
 
   const snappingManager = React.useMemo(() => {
     if (!instance) {

@@ -12,6 +12,7 @@ import { delImage } from "@/api/v2/del-image";
 import { useWeave } from "@inditextech/weave-react";
 import { useCollaborationRoom } from "@/store/store";
 import { postRemoveBackground as postRemoveBackgroundV2 } from "@/api/v2/post-remove-background";
+import { HeaderAction } from "../header-action";
 import { ImageEntity } from "./types";
 import { useGetSession } from "../hooks/use-get-session";
 import { ImageInfo, useAddTemplateToRoom } from "@/store/add-template-to-room";
@@ -225,9 +226,11 @@ export const ImagesLibraryActions = ({
 
     if (realSelectedImages.length > 0 && inUseSelectedImages.length === 0) {
       selectionActions.push(
-        <button
+        <HeaderAction
           key="delete-selected"
-          className="cursor-pointer flex gap-2 justify-center items-center h-[40px] font-inter text-xs text-center bg-transparent hover:text-[#c9c9c9]"
+          ariaLabel="Delete selected"
+          label="Delete selected"
+          icon={<Trash className="text-[#c62828]" />}
           onClick={() => {
             for (const image of realSelectedImages) {
               handleDeleteImage(image);
@@ -236,17 +239,17 @@ export const ImagesLibraryActions = ({
 
             setSelectedImages([]);
           }}
-        >
-          <Trash strokeWidth={1} size={16} stroke="red" />
-        </button>,
+        />,
       );
     }
 
     if (realSelectedImages.length > 0 && allRealImages) {
       selectionActions.push(
-        <button
+        <HeaderAction
           key="remove-background-selected"
-          className="cursor-pointer flex gap-2 justify-center items-center h-[40px] font-inter text-xs text-center bg-transparent hover:text-[#c9c9c9]"
+          ariaLabel="Create a page from a template"
+          label="Create a page from a template"
+          icon={<LayoutPanelTop />}
           onClick={() => {
             if (!room) return;
 
@@ -283,9 +286,7 @@ export const ImagesLibraryActions = ({
             setVisibleAddTemplateToPageDialog(true);
             setInitializedAddTemplateToPageDialog(false);
           }}
-        >
-          <LayoutPanelTop strokeWidth={1} size={16} />
-        </button>,
+        />,
       );
     }
 
@@ -305,11 +306,14 @@ export const ImagesLibraryActions = ({
   }
 
   return (
-    <div className="w-full h-[40px] shrink-0 mt-auto px-[12px] bg-white flex justify-between items-center border-t-[0.5px] border-[#c9c9c9]">
-      <div className="flex items-center font-inter font-light text-xs tabular-nums">
-        {realSelectedImages.length} selected
-      </div>
-      <div className="flex gap-2 justify-end items-center">{actions}</div>
-    </div>
+    <>
+      {actions}
+      {actions.length > 0 && (
+        <div
+          role="separator"
+          className="mx-[4px] h-[16px] w-[1px] shrink-0 bg-[#c9c9c9]"
+        />
+      )}
+    </>
   );
 };

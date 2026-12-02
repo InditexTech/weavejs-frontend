@@ -435,6 +435,23 @@ export const ImagesLibrary = () => {
           <>
             {showSelection && (
               <>
+                <ImagesLibraryActions
+                  images={imagesToRender}
+                  appImages={appImages}
+                  selectedImages={selectedImages}
+                  setShowSelection={setShowSelection}
+                  setSelectedImages={setSelectedImages}
+                  onOptimisticDelete={(imageId) => {
+                    setPendingDeletions((prev) => new Set([...prev, imageId]));
+                  }}
+                  onRollbackDelete={(imageId) => {
+                    setPendingDeletions((prev) => {
+                      const next = new Set(prev);
+                      next.delete(imageId);
+                      return next;
+                    });
+                  }}
+                />
                 <HeaderAction
                   icon={<SquareX />}
                   ariaLabel="Select none"
@@ -741,22 +758,10 @@ export const ImagesLibrary = () => {
         />
       )}
       {showSelection && (
-        <ImagesLibraryActions
-          images={imagesToRender}
-          appImages={appImages}
-          selectedImages={selectedImages}
-          setShowSelection={setShowSelection}
-          setSelectedImages={setSelectedImages}
-          onOptimisticDelete={(imageId) => {
-            setPendingDeletions((prev) => new Set([...prev, imageId]));
-          }}
-          onRollbackDelete={(imageId) => {
-            setPendingDeletions((prev) => {
-              const next = new Set(prev);
-              next.delete(imageId);
-              return next;
-            });
-          }}
+        <PanelCountFooter
+          count={realSelectedImages.length}
+          singular="selected"
+          plural="selected"
         />
       )}
     </div>

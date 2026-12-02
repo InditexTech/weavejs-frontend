@@ -683,7 +683,7 @@ test.describe("the room and its controls", () => {
 });
 
 test("the diagnostics are off until they are asked for", async ({ room }) => {
-  const memory = room.getByText(/\d+ \/ \d+ MB/);
+  const memory = room.getByRole("status", { name: "Diagnostics" });
   await expect(memory).toHaveCount(0);
 
   await room.getByRole("button", { name: "Room menu" }).click();

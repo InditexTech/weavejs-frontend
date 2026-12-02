@@ -2,37 +2,80 @@
 //
 // SPDX-License-Identifier: Apache-2.0
 
+import React from "react";
 import { BookImage, Hammer, MemoryStick } from "lucide-react";
 import { useWeave } from "@inditextech/weave-react";
 import { useCollaborationRoom } from "@/store/store";
 import { cn } from "@/lib/utils";
-import {
-  Popover,
-  PopoverContent,
-  PopoverTrigger,
-} from "@/components/ui/popover";
-import { MemoryToolbar } from "../room-components/toolbars/memory.toolbar";
-import { AsyncAssetsToolbar } from "../room-components/toolbars/async-assets.toolbar";
-import { PresentationBuildStatus } from "../room-components/toolbars/presentation.toolbar";
 import { useIsRoomReady } from "../room-components/hooks/use-is-room-ready";
 
 const RING = 2 * Math.PI * 15;
 
-const Row = ({
+type StatusItemProps = {
+  label: string;
+  icon: React.ReactNode;
+  caption?: string;
+  // 0 to 100 to fill the ring, or null to turn it
+  percent: number | null;
+};
+
+/** One thing that is going on, always in view: a ring with its icon, and its number under it. */
+const StatusItem = ({
+  label,
   icon,
-  children,
-}: Readonly<{ icon: React.ReactNode; children: React.ReactNode }>) => (
-  <div className="flex items-center gap-3 [&_svg]:shrink-0">
-    {icon}
-    <div className="min-w-0 flex-1">{children}</div>
+  caption,
+  percent,
+}: Readonly<StatusItemProps>) => (
+  <div
+    role="status"
+    aria-label={caption ? `${label}: ${caption}` : label}
+    title={caption ? `${label}: ${caption}` : label}
+    className="w-full flex flex-col items-center gap-[2px] text-[#595959] select-none"
+  >
+    <div className="relative size-[40px] flex items-center justify-center [&_svg]:size-[18px]">
+      <svg
+        aria-hidden="true"
+        viewBox="0 0 36 36"
+        className={cn(
+          "absolute inset-0 !size-full -rotate-90",
+          percent === null && "motion-safe:animate-spin",
+        )}
+      >
+        <circle
+          cx="18"
+          cy="18"
+          r="15"
+          fill="none"
+          stroke="#e5e5e5"
+          strokeWidth="2"
+        />
+        <circle
+          cx="18"
+          cy="18"
+          r="15"
+          fill="none"
+          stroke="#2d2d2d"
+          strokeWidth="2"
+          strokeLinecap="round"
+          strokeDasharray={RING}
+          strokeDashoffset={RING * (1 - (percent ?? 25) / 100)}
+        />
+      </svg>
+      {icon}
+    </div>
+    {caption && (
+      <span className="font-inter text-[10px] leading-none tabular-nums">
+        {caption}
+      </span>
+    )}
   </div>
 );
 
 /**
- * What is going on in the room, at the foot of the strip, as Figma has its file
- * notifications there: nothing while nothing is, and a button with a ring when
- * something is. It opens to the detail: the loading of the assets of the page, the
- * build of the presentation and, when the diagnostics are on, the memory.
+ * What is going on in the room, at the foot of the strip: the loading of the assets of
+ * the page, the build of the presentation and, when the diagnostics are on, the memory.
+ * The assets and the presentation show as a ring, the diagnostics as just its icon,
+ * nothing to click or to hover, and nothing while there is nothing to tell.
  */
 export const RoomRailStatus = () => {
   const isRoomReady = useIsRoomReady();
@@ -46,94 +89,43 @@ export const RoomRailStatus = () => {
     (state) => state.ui.diagnostics.visible,
   );
 
-  const loadingAssets = asyncState !== "loaded";
   const busy = isRoomReady && !isRoomSwitching;
-  if (!busy || !(loadingAssets || building || diagnostics)) {
+  const loadingAssets = busy && asyncState !== "loaded";
+
+  if (!(loadingAssets || building || diagnostics)) {
     return null;
   }
 
-  // the ring follows the assets while they load, and turns while the presentation is built
-  const percent =
-    loadingAssets && asyncTotal > 0
-      ? Math.round((asyncLoaded / asyncTotal) * 100)
-      : null;
-  const Icon = loadingAssets ? BookImage : building ? Hammer : MemoryStick;
-  const label = loadingAssets
-    ? "Loading the assets"
-    : building
-      ? "Building the presentation"
-      : "Diagnostics";
+  const assetsPercent =
+    asyncTotal > 0 ? Math.round((asyncLoaded / asyncTotal) * 100) : null;
 
   return (
-    <Popover>
-      <PopoverTrigger asChild>
-        <button
-          type="button"
-          aria-label={`${label}: details`}
-          title={label}
-          className="relative mb-[8px] size-[40px] flex items-center justify-center rounded-none cursor-pointer text-[#595959] outline-none transition-colors duration-100 motion-reduce:transition-none hover:bg-[#f2f2f2] focus-visible:ring-2 focus-visible:ring-[#0d99ff] focus-visible:ring-offset-1 [&_svg]:size-[18px]"
+    <div className="w-full flex flex-col items-center gap-[8px] mb-[8px]">
+      {loadingAssets && (
+        <StatusItem
+          label="Loading the assets"
+          icon={<BookImage strokeWidth={1.25} />}
+          caption={assetsPercent === null ? undefined : `${assetsPercent}%`}
+          percent={assetsPercent}
+        />
+      )}
+      {busy && building && (
+        <StatusItem
+          label="Building the presentation"
+          icon={<Hammer strokeWidth={1.25} />}
+          percent={null}
+        />
+      )}
+      {diagnostics && (
+        <div
+          role="status"
+          aria-label="Diagnostics"
+          title="Diagnostics"
+          className="size-[40px] flex items-center justify-center text-[#595959] [&_svg]:size-[18px]"
         >
-          {(percent !== null || building) && (
-            <svg
-              aria-hidden="true"
-              viewBox="0 0 36 36"
-              className={cn(
-                "absolute inset-0 !size-full -rotate-90",
-                building && percent === null && "motion-safe:animate-spin",
-              )}
-            >
-              <circle
-                cx="18"
-                cy="18"
-                r="15"
-                fill="none"
-                stroke="#e5e5e5"
-                strokeWidth="2"
-              />
-              <circle
-                cx="18"
-                cy="18"
-                r="15"
-                fill="none"
-                stroke="#2d2d2d"
-                strokeWidth="2"
-                strokeLinecap="round"
-                strokeDasharray={RING}
-                strokeDashoffset={RING * (1 - (percent ?? 25) / 100)}
-              />
-            </svg>
-          )}
-          <Icon strokeWidth={1.25} />
-        </button>
-      </PopoverTrigger>
-      <PopoverContent
-        side="right"
-        align="end"
-        sideOffset={8}
-        className="w-[300px] rounded-none border-[0.5px] border-[#c9c9c9] p-[12px] shadow-none drop-shadow"
-      >
-        <div className="flex flex-col gap-3 font-inter text-xs">
-          {loadingAssets && (
-            <Row icon={<BookImage strokeWidth={1.25} size={16} />}>
-              <div className="flex items-center gap-2">
-                <AsyncAssetsToolbar />
-              </div>
-            </Row>
-          )}
-          {building && (
-            <Row icon={<Hammer strokeWidth={1.25} size={16} />}>
-              <PresentationBuildStatus />
-            </Row>
-          )}
-          {diagnostics && (
-            <Row icon={<MemoryStick strokeWidth={1.25} size={16} />}>
-              <div className="flex items-center gap-2">
-                <MemoryToolbar />
-              </div>
-            </Row>
-          )}
+          <MemoryStick strokeWidth={1.25} />
         </div>
-      </PopoverContent>
-    </Popover>
+      )}
+    </div>
   );
 };

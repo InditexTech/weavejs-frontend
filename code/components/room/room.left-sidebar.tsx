@@ -9,9 +9,6 @@ import { leftTabOf } from "@/lib/left-tabs";
 import { useWeave } from "@inditextech/weave-react";
 import { WEAVE_STORE_CONNECTION_STATUS } from "@inditextech/weave-types";
 import { cn } from "@/lib/utils";
-import { MemoryToolbar } from "../room-components/toolbars/memory.toolbar";
-import { AsyncAssetsToolbar } from "../room-components/toolbars/async-assets.toolbar";
-import { PresentationBuildStatus } from "../room-components/toolbars/presentation.toolbar";
 import { useSidebarsLayout } from "../room-components/hooks/use-sidebars-layout";
 import { RoomEditAction, RoomName } from "./room.name";
 import { RoomLayersPages } from "./room.layers-pages";
@@ -98,11 +95,6 @@ export const RoomLeftSidebar = () => {
             {showContent && connected && !isRoomSwitching && <LibraryPanels />}
           </div>
         )}
-        <div className="shrink-0 flex items-center gap-3 px-[12px] border-t-[0.5px] border-[#c9c9c9] empty:hidden [&>div:first-child:empty]:hidden">
-          <MemoryToolbar />
-          <AsyncAssetsToolbar />
-          <PresentationBuildStatus />
-        </div>
         <SidebarResizeHandle side="left" />
       </aside>
     </>
