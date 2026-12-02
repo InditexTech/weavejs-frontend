@@ -1,0 +1,39 @@
+code/components/room-components/comment/comments.tsx
+  s_483d62c6242f9c::t_7571223b3a82e4 15,137,140,180
+code/components/room-components/elements-tree/elements-tree.tsx
+  s_483d62c6242f9c::t_52748674347ad9 404
+code/components/room-components/frames-library/frames-library.tsx
+  s_483d62c6242f9c::t_f73c1170dd5205 301,307
+code/components/room-components/guides-library/guides-library.tsx
+  s_483d62c6242f9c::t_48bfc37a677b4a 11,202-203,253-275,279
+code/components/room-components/images-library/images-library.tsx
+  s_483d62c6242f9c::t_737d4a2612af42 28,346-349,427,482,498,748-754
+code/components/room-components/panel-footer.tsx
+  s_483d62c6242f9c::t_41fce2b0044ce7 1-22
+code/components/room-components/sidebar-selector.tsx
+  s_483d62c6242f9c::t_77c8352c7ba876 16,24,118,124,131,136,140,147,153,160,167,174,182,189,197,204,212,219,227,234,242,244,251
+code/components/room-components/templates-library/templates-library.tsx
+  s_483d62c6242f9c::t_1d5761e2928e21 302
+code/components/room-components/videos-library/videos-library.tsx
+  s_483d62c6242f9c::t_7f3c80fcc345f7 22,125-128,241,294,300,453-459
+code/components/room/room.menu-style.ts
+  s_483d62c6242f9c::t_a41f9083df00f9 1-9
+code/components/room/room.menu.tsx
+  s_483d62c6242f9c::t_3d91414c8f2eb6 45,48-49,182-183
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "ee136cfde91bec1467681e3cd24593230379a7e6",
+  "prompts": {},
+  "sessions": {
+    "s_483d62c6242f9c": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_de7bdd257ffeKtKn6CqBjz79MN",
+        "model": "claude-sonnet-5.5"
+      },
+      "human_author": "Jesús Manuel Piñeiro Cid <jesusmpc@inditex.com>"
+    }
+  }
+}
