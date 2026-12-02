@@ -10,7 +10,6 @@ import { Divider } from "../room-components/overlay/divider";
 import { ConnectedUsers } from "../room-components/connected-users";
 import { ConnectionStatus } from "../room-components/connection-status";
 import { ShareToolbar } from "../room-components/toolbars/share.toolbar";
-import { ExportToolbar } from "../room-components/toolbars/export.toolbar";
 import { PresentationToolbar } from "../room-components/toolbars/presentation.toolbar";
 import { useIsRoomReady } from "../room-components/hooks/use-is-room-ready";
 
@@ -19,9 +18,7 @@ import { useIsRoomReady } from "../room-components/hooks/use-is-room-ready";
  * connection, who else is in the room, and what is made of it. Its dividers
  * are for the bar to hide when nothing comes before them.
  */
-export function RoomActions({
-  withExport = true,
-}: Readonly<{ withExport?: boolean }>) {
+export function RoomActions() {
   const isRoomSwitching = useWeave((state) => state.room.switching);
   const archived = useCollaborationRoom(
     (state) => state.roomInfo.data?.room?.status === "archived",
@@ -36,7 +33,6 @@ export function RoomActions({
       {isRoomReady && !isRoomSwitching && <Divider className="h-[20px]" />}
       {/* the presentation keeps what it built, so it is always here */}
       <ShareToolbar />
-      {withExport && <ExportToolbar side="bottom" />}
       <PresentationToolbar side="bottom" />
     </>
   );

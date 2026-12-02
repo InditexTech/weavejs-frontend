@@ -4,7 +4,6 @@
 
 import { cn } from "@/lib/utils";
 import { useWeave } from "@inditextech/weave-react";
-import { Badge } from "@/components/ui/badge";
 import { useCollaborationRoom } from "@/store/store";
 import { SquarePen } from "lucide-react";
 import { ToolbarButton } from "../room-components/toolbar/toolbar-button";
@@ -53,9 +52,6 @@ export function RoomTitle({
     >
       <>
         <div className="flex flex-1 min-w-0 justify-start items-center gap-2 whitespace-nowrap font-inter text-sm overflow-hidden">
-          <Badge variant="secondary" className="text-sm font-mono">
-            Room
-          </Badge>
           <div className="font-light min-w-0 truncate">
             {roomInfo?.room?.name || room}
           </div>
@@ -85,7 +81,7 @@ export function RoomTitle({
             <div
               role="button"
               className={cn(
-                "cursor-pointer min-w-0 max-w-[calc(100%-40px)] flex justify-start whitespace-nowrap items-center gap-2 text-sm focus:outline-none",
+                "cursor-pointer min-w-0 max-w-[calc(100%-40px)] flex justify-start whitespace-nowrap items-center gap-2 text-sm text-zinc-500 focus:outline-none",
                 {
                   ["hover:text-muted-foreground"]: !(
                     isRoomSwitching || !isRoomReady
@@ -103,9 +99,6 @@ export function RoomTitle({
                 }
               }}
             >
-              <Badge variant="secondary" className="text-sm font-mono">
-                Page
-              </Badge>
               <div className="font-light min-w-0 truncate">
                 {actualPageElement.name}
               </div>

@@ -14,6 +14,7 @@ import {
   DropdownMenuSubTrigger,
   DropdownMenuItem,
   DropdownMenuSeparator,
+  DropdownMenuLabel,
   DropdownMenuTrigger,
   DropdownMenuShortcut,
   DropdownMenuPortal,
@@ -29,6 +30,8 @@ import {
 import { useIAChat } from "@/store/ia-chat";
 import { useExportPageToImageServerSide } from "../room-components/hooks/use-export-page-to-image-server-side";
 import { HelpDrawerTrigger } from "../room-components/help/help-drawer";
+import { useGetSession } from "../room-components/hooks/use-get-session";
+import { useSignOut } from "@/store/sign-out";
 import { useIsRoomReady } from "../room-components/hooks/use-is-room-ready";
 import { formatForDisplay } from "@tanstack/react-hotkeys";
 import { isBrushLabEnabled } from "@/lib/brush-lab/flag";
@@ -114,6 +117,9 @@ export function RoomMenu() {
     setRoomsDeleteVisible(true);
   }, [room, setRoomsRoomId, setRoomsDeleteVisible]);
 
+  const { session } = useGetSession();
+  const askSignOut = useSignOut((state) => state.ask);
+
   const handleExitRoom = React.useCallback(async () => {
     sessionStorage.removeItem(`weave.js_${room}`);
     await instance?.getStore().disconnect();
@@ -139,6 +145,7 @@ export function RoomMenu() {
       }}
     >
       <DropdownMenuTrigger
+        aria-label="Room menu"
         className={cn("rounded-none cursor-pointer focus:outline-none", {
           ["font-normal"]: menuOpen,
           ["font-extralight"]: !menuOpen,
@@ -340,6 +347,31 @@ export function RoomMenu() {
         >
           Exit
         </DropdownMenuItem>
+        {session?.user && (
+          <>
+            <DropdownMenuSeparator />
+            <DropdownMenuLabel className="flex flex-col px-2 py-1 font-normal leading-tight">
+              <span className="truncate text-xs font-light">
+                {session.user.name}
+              </span>
+              <span className="truncate text-xs font-light text-[#757575]">
+                {session.user.email}
+              </span>
+            </DropdownMenuLabel>
+            <DropdownMenuItem
+              className="text-xs cursor-pointer hover:rounded-none"
+              onSelect={() => {
+                setMenuOpen(false);
+                askSignOut(async () => {
+                  sessionStorage.removeItem(`weave.js_${room}`);
+                  await instance?.getStore().disconnect();
+                });
+              }}
+            >
+              Sign out
+            </DropdownMenuItem>
+          </>
+        )}
       </DropdownMenuContent>
     </DropdownMenu>
   );

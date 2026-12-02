@@ -152,9 +152,8 @@ test("docked, the properties are those of the page until something is selected",
   await expect(
     properties.getByText("Background", { exact: true }),
   ).toBeVisible();
-  await expect(
-    properties.getByRole("switch", { name: "Show grid" }),
-  ).toBeVisible();
+  // the view is in the zoom menu, not here
+  await expect(properties.getByRole("switch")).toHaveCount(0);
 
   await clickOnScreen(room, 550, 500);
   await expect(properties.getByText("Fill color (#RGBA)")).toBeVisible();
@@ -230,21 +229,68 @@ test("docked, the layers can be found by name", async ({ room }) => {
   await expect(layers.getByText("No layers match")).toBeVisible();
 });
 
-test("docked, who is in the room and the share are in the properties, and the view is in the page panel", async ({
+test("docked, the share is in the properties, and the export is its last section", async ({
   room,
 }) => {
   const properties = sidebar(room, "Properties");
   await expect(properties.getByRole("button", { name: "Share" })).toBeVisible();
-  // you are in the room too, so there is always someone
-  await expect(
-    properties.getByRole("button", { name: "Account" }),
-  ).toBeVisible();
+  // no avatar of the account, no eye: the account is in the menu of the room
+  await expect(properties.getByRole("button", { name: "Account" })).toHaveCount(
+    0,
+  );
   await expect(properties.getByRole("button", { name: "View" })).toHaveCount(0);
 
-  const grid = properties.getByRole("switch", { name: "Show grid" });
+  const exportSection = properties.getByRole("region", { name: "Export" });
+  await expect(
+    exportSection.getByRole("button", { name: "Export page as image" }),
+  ).toBeVisible();
+  await expect(
+    exportSection.getByRole("button", { name: "Export room as PDF" }),
+  ).toBeVisible();
+
+  // last, whatever is above it: at the foot of the sidebar, under the page and under a shape
+  const foot = async () => {
+    const section = await box(exportSection);
+    const sidebarBox = await box(properties);
+    return Math.abs(
+      section.y + section.height - (sidebarBox.y + sidebarBox.height),
+    );
+  };
+  expect(await foot()).toBeLessThanOrEqual(2);
+  await clickOnScreen(room, 550, 500);
+  await expect(properties.getByText("Fill color (#RGBA)")).toBeVisible();
+  expect(await foot()).toBeLessThanOrEqual(2);
+});
+
+test("the zoom menu zooms, fits, and has what is shown of the canvas", async ({
+  room,
+}) => {
+  await expect(room.getByRole("button", { name: "Zoom in" })).toHaveCount(0);
+  await room.getByRole("button", { name: "Zoom", exact: true }).click();
+  for (const item of [
+    "Zoom in",
+    "Zoom out",
+    "Fit to screen",
+    "Fit to selection",
+    "Fit to page",
+  ]) {
+    await expect(room.getByRole("menuitem", { name: item })).toBeVisible();
+  }
+
+  const grid = room.getByRole("menuitemcheckbox", { name: "Show grid" });
   await expect(grid).not.toBeChecked();
   await grid.click();
   await expect(grid).toBeChecked();
+  // the menu stays open for the next choice
+  await expect(
+    room.getByRole("menuitemcheckbox", { name: "Comments" }),
+  ).toBeChecked();
+  await expect(
+    room.getByRole("menuitemcheckbox", { name: "Users pointers" }),
+  ).toBeVisible();
+  await expect(
+    room.getByRole("menuitemcheckbox", { name: "Page area reference" }),
+  ).toBeVisible();
 });
 
 test("Alt 1 to 4 open the tabs of the strip", async ({ room }) => {
@@ -297,19 +343,16 @@ test("minimized, the strip and the panel are gone for good, and the room is at t
 
   // and who is in the room, the share and the zoom are in the sidebar at the right
   const properties = await box(sidebar(room, "Properties"));
-  for (const name of [
-    "Share",
-    "Presentation",
-    "Account",
-    "Zoom in",
-    "Export",
-  ]) {
+  for (const name of ["Share", "Presentation", "Zoom"]) {
     const placed = await box(
       sidebar(room, "Properties").getByRole("button", { name, exact: true }),
     );
     expect(placed.x).toBeGreaterThanOrEqual(properties.x);
     expect(placed.y).toBeLessThan(110);
   }
+  await expect(
+    sidebar(room, "Properties").getByRole("region", { name: "Export" }),
+  ).toBeVisible();
 });
 
 test("minimized, the properties are always there, floating, and nothing closes them", async ({
@@ -451,47 +494,30 @@ test.describe("the room and its controls", () => {
     expect(name.x + name.width).toBeLessThanOrEqual(layers.x + layers.width);
   });
 
-  test("export, presentation and the account are at the top of the right sidebar, and the menus open down", async ({
+  test("the share and the presentation are at the top of the right sidebar", async ({
     room,
   }) => {
     const properties = await box(sidebar(room, "Properties"));
-    const exportMenu = room.getByRole("button", {
-      name: "Export",
-      exact: true,
-    });
-    for (const name of ["Presentation", "Account"]) {
-      const placed = await box(room.getByRole("button", { name }));
+    for (const name of ["Share", "Presentation"]) {
+      const placed = await box(room.getByRole("button", { name, exact: true }));
       expect(placed.x).toBeGreaterThanOrEqual(properties.x);
       expect(placed.y).toBeLessThan(110);
     }
-
-    const trigger = await box(exportMenu);
-    await exportMenu.click();
-    const item = await box(
-      room.getByRole("menuitem", { name: "Export page as image" }),
-    );
-    expect(item.y).toBeGreaterThan(trigger.y);
   });
 
   for (const width of [1024, 1280]) {
-    test(`fit at ${width}px, with the account at the right`, async ({
-      room,
-    }) => {
+    test(`fit at ${width}px, inside the sidebar`, async ({ room }) => {
       await room.setViewportSize({ width, height: 700 });
-      const account = await box(room.getByRole("button", { name: "Account" }));
-      const present = await box(
-        room.getByRole("button", { name: "Presentation", exact: true }),
-      );
-      expect(present.x + present.width).toBeLessThan(account.x);
-      expect(account.x + account.width).toBeLessThanOrEqual(width);
+      const properties = await box(sidebar(room, "Properties"));
+      for (const name of ["Share", "Presentation"]) {
+        const placed = await box(
+          room.getByRole("button", { name, exact: true }),
+        );
+        expect(placed.x + placed.width).toBeLessThanOrEqual(
+          properties.x + properties.width,
+        );
+      }
     });
-  }
-});
-
-test("the zoom menu has the fits", async ({ room }) => {
-  await room.getByRole("button", { name: "Zoom", exact: true }).click();
-  for (const fit of ["Fit to screen", "Fit to selection", "Fit to page"]) {
-    await expect(room.getByRole("menuitem", { name: fit })).toBeVisible();
   }
 });
 
@@ -499,36 +525,27 @@ test("the diagnostics are off until they are asked for", async ({ room }) => {
   const memory = room.getByText(/\d+ \/ \d+ MB/);
   await expect(memory).toHaveCount(0);
 
-  await byIcon(room, "chevron-down").click();
+  await room.getByRole("button", { name: "Room menu" }).click();
   await room.getByRole("menuitem", { name: "Extra" }).click();
   await room.getByRole("menuitem", { name: "Diagnostics" }).click();
 
   await expect(memory).toBeVisible();
 });
 
-test("the account is an avatar, and the menu says who it is", async ({
+test("the account is in the menu of the room, with who it is and how to sign out", async ({
   room,
 }) => {
-  const account = room.getByRole("button", { name: "Account" });
-  await expect(account).toBeVisible();
-
-  const box = await account.boundingBox();
-  expect(box!.width).toBeLessThanOrEqual(40);
-
-  // who they are is in the menu, not taking room in the header
+  await expect(room.getByRole("button", { name: "Account" })).toHaveCount(0);
   await expect(room.getByText("Ana Torres")).toHaveCount(0);
-  await expect(room.getByText("ana.torres@example.com")).toHaveCount(0);
 
-  await account.click();
+  await room.getByRole("button", { name: "Room menu" }).click();
   await expect(room.getByText("Ana Torres")).toBeVisible();
   await expect(room.getByText("ana.torres@example.com")).toBeVisible();
-  await expect(room.getByText("owner", { exact: true })).toBeVisible();
-  await expect(room.getByText("Connected to the room")).toBeVisible();
   await expect(room.getByRole("menuitem", { name: "Sign out" })).toBeVisible();
 });
 
-test("signing out from the account menu asks first", async ({ room }) => {
-  await room.getByRole("button", { name: "Account" }).click();
+test("signing out from the menu of the room asks first", async ({ room }) => {
+  await room.getByRole("button", { name: "Room menu" }).click();
   await room.getByRole("menuitem", { name: "Sign out" }).click();
 
   await expect(room.getByText("Do you really want to sign out?")).toBeVisible();
@@ -644,7 +661,8 @@ test.describe("the context bar", () => {
     await expect(contextBar(room)).toBeVisible();
     const before = await box(contextBar(room));
 
-    await room.getByRole("button", { name: "Zoom in" }).click();
+    await room.getByRole("button", { name: "Zoom", exact: true }).click();
+    await room.getByRole("menuitem", { name: "Zoom in" }).click();
     await expect
       .poll(async () => (await box(contextBar(room))).y)
       .not.toBe(before.y);

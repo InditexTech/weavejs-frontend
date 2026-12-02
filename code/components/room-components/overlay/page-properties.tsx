@@ -3,14 +3,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 import React from "react";
-import {
-  WEAVE_GRID_DOT_TYPES,
-  WEAVE_GRID_TYPES,
-  type WeaveStageGridDotType,
-  type WeaveStageGridType,
-} from "@inditextech/weave-sdk";
 import { cn } from "@/lib/utils";
-import { Switch } from "@/components/ui/switch";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { BACKGROUND_COLOR, type BackgroundColor } from "@/store/store";
 import { useRoomView } from "../hooks/use-room-view";
@@ -28,29 +21,6 @@ const Section = ({
     <h3 className="mb-[8px] font-inter text-xs font-medium">{title}</h3>
     <div className="flex flex-col gap-[8px]">{children}</div>
   </section>
-);
-
-const Toggle = ({
-  label,
-  checked,
-  onChange,
-  disabled,
-}: Readonly<{
-  label: string;
-  checked: boolean;
-  onChange: () => void;
-  disabled?: boolean;
-}>) => (
-  <label className="flex items-center justify-between gap-2 font-inter text-xs font-light">
-    {label}
-    <Switch
-      size="sm"
-      aria-label={label}
-      checked={checked}
-      disabled={disabled}
-      onCheckedChange={onChange}
-    />
-  </label>
 );
 
 const Choice = <T extends string>({
@@ -96,9 +66,6 @@ const Choice = <T extends string>({
 /** What is of the page and not of a shape: shown while nothing is selected. */
 export const PageProperties = () => {
   const view = useRoomView();
-  const dotsDisabled =
-    !view.gridEnabled || view.gridType === WEAVE_GRID_TYPES.LINES;
-
   return (
     <div className="w-full h-full flex flex-col">
       <div className="shrink-0 px-[16px] py-[12px] bg-white border-b-[0.5px] border-[#c9c9c9] font-inter font-light text-lg">
@@ -114,50 +81,6 @@ export const PageProperties = () => {
               name,
             }))}
             onChange={view.changeBackgroundColor}
-          />
-        </Section>
-        <Section title="Grid">
-          <Toggle
-            label="Show grid"
-            checked={view.gridEnabled}
-            onChange={view.toggleGrid}
-          />
-          <Choice<WeaveStageGridType>
-            label="Grid type"
-            value={view.gridType}
-            disabled={!view.gridEnabled}
-            options={[
-              { value: WEAVE_GRID_TYPES.LINES, name: "Lines" },
-              { value: WEAVE_GRID_TYPES.DOTS, name: "Dots" },
-            ]}
-            onChange={view.changeGridType}
-          />
-          <Choice<WeaveStageGridDotType>
-            label="Dots"
-            value={view.gridDotsKind}
-            disabled={dotsDisabled}
-            options={[
-              { value: WEAVE_GRID_DOT_TYPES.CIRCLE, name: "Circle" },
-              { value: WEAVE_GRID_DOT_TYPES.SQUARE, name: "Square" },
-            ]}
-            onChange={view.changeGridDotsKind}
-          />
-        </Section>
-        <Section title="Show">
-          <Toggle
-            label="Users pointers"
-            checked={view.usersPointersVisible}
-            onChange={view.toggleUsersPointers}
-          />
-          <Toggle
-            label="Comments"
-            checked={view.commentsVisible}
-            onChange={view.toggleComments}
-          />
-          <Toggle
-            label="Page area reference"
-            checked={view.referenceAreaVisible}
-            onChange={view.toggleReferenceArea}
           />
         </Section>
       </ScrollArea>

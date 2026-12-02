@@ -12,6 +12,7 @@ import { PageProperties } from "../room-components/overlay/page-properties";
 import { useSidebarsLayout } from "../room-components/hooks/use-sidebars-layout";
 import { RoomAccountBar, RoomViewControls } from "./room.controls";
 import { LibraryPanels, PropertiesPanel } from "./room.panels";
+import { RoomExportSection } from "./room.export-section";
 import { SidebarResizeHandle } from "./room.sidebar-resize-handle";
 
 /**
@@ -70,8 +71,8 @@ export const RoomRightSidebar = () => {
       })}
     >
       <div className="shrink-0 flex flex-col gap-2 px-[12px] py-[8px] border-b-[0.5px] border-[#c9c9c9]">
-        <RoomAccountBar withExport={false} />
-        <RoomViewControls withExport />
+        <RoomAccountBar />
+        <RoomViewControls />
       </div>
       {showContent && !isRoomSwitching && (
         <div className="w-full flex-1 min-h-0 bg-white">
@@ -79,6 +80,7 @@ export const RoomRightSidebar = () => {
           {!library && (ofShape ? <PropertiesPanel /> : <PageProperties />)}
         </div>
       )}
+      <RoomExportSection />
       {docked && <SidebarResizeHandle side="right" />}
     </aside>
   );

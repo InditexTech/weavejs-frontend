@@ -408,7 +408,6 @@ export const ElementsTree = () => {
   return (
     <div className="w-full h-full flex flex-col">
       <div className="shrink-0 flex flex-col px-[16px] py-[8px] gap-2 rounded-none font-inter font-light text-sm border-b-[0.5px] border-[#c9c9c9]">
-        <div>Layers</div>
         <Input
           type="search"
           aria-label="Find layers"
