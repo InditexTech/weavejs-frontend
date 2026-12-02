@@ -251,9 +251,9 @@ export const GuidesLibrary = () => {
           <SidebarSelector title="Guides" />
         </SidebarHeader>
         {guidesToRender.length === 0 && (
-          <div className="col-span-1 w-full h-[calc(100%-44px)] flex flex-col justify-center items-center text-sm text-center font-inter font-light p-8">
-            <b className="font-normal text-[18px]">No guides created</b>
-            <span className="text-[14px]">
+          <div className="w-full my-[16px] flex flex-col justify-center items-center text-sm text-center font-inter font-light p-8">
+            <b className="font-normal text-[14px]">No guides created</b>
+            <span className="text-[12px]">
               Add a horizontal guide by pressing{" "}
               <KbdGroup>
                 <Kbd>G</Kbd>

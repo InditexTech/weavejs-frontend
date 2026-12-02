@@ -176,8 +176,11 @@ export const Comments = () => {
         </div>
       )}
       {!isLoading && data.items.length === 0 && (
-        <div className="w-full h-[calc(100%-44px-40px)] font-inter text-sm flex justify-center items-center">
-          No comments yet
+        <div className="w-full my-[16px] font-inter text-sm font-light flex flex-col justify-center items-center text-center">
+          <b className="font-normal text-[14px]">No comments yet</b>
+          <span className="text-[12px]">
+            Comments added to the page show here
+          </span>
         </div>
       )}
       {!isLoading && data.items.length > 0 && (
