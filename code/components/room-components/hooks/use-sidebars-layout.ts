@@ -7,15 +7,15 @@ import { useRoomSidebars } from "@/store/room-sidebars";
 import { sidebarInsets } from "@/lib/room-layout";
 
 /**
- * Where the sidebars stand: docked, they are always there; floating, they are
- * there when they are shown. `insets` is how much of each edge they take from
- * what stands in the middle of the room.
+ * Where the sidebars stand. Docked, the strip and its panel at the left and the
+ * properties at the right are always there. Floating, the left side is gone for
+ * good and the properties are there while they are shown. With the interface
+ * hidden, or an image being cropped, none of them is.
+ * `insets` is how much of each edge they take from what stands in the middle.
  */
 export function useSidebarsLayout() {
   const layoutMode = useCollaborationRoom((state) => state.layoutMode);
-  const showLeftSidebar = useCollaborationRoom(
-    (state) => state.showLeftSidebar,
-  );
+  const uiHidden = useCollaborationRoom((state) => state.uiHidden);
   const showRightSidebar = useCollaborationRoom(
     (state) => state.showRightSidebar,
   );
@@ -26,12 +26,14 @@ export function useSidebarsLayout() {
   const rightWidth = useRoomSidebars((state) => state.rightWidth);
 
   const docked = layoutMode === "docked";
-  const leftOpen = (docked || showLeftSidebar) && !imageCroppingEnabled;
-  const rightOpen = (docked || showRightSidebar) && !imageCroppingEnabled;
+  const shown = !uiHidden && !imageCroppingEnabled;
+  const leftOpen = docked && shown;
+  const rightOpen = shown && (docked || showRightSidebar);
 
   return {
     layoutMode,
     docked,
+    uiHidden,
     leftOpen,
     rightOpen,
     leftWidth,

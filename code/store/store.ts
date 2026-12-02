@@ -60,6 +60,8 @@ interface CollaborationRoomState {
   afterLoadFit: boolean;
   signingIn: boolean;
   layoutMode: LayoutMode;
+  /** Every bar and panel is out of the way, to leave the canvas alone. */
+  uiHidden: boolean;
   showLeftSidebar: boolean;
   showRightSidebar: boolean;
   grid: {
@@ -349,6 +351,7 @@ interface CollaborationRoomState {
   setFramesPages: (newPages: { title: string; nodes: string[] }[]) => void;
   setFramesCount: (newCount: number | null) => void;
   setLayoutMode: (layoutMode: LayoutMode) => void;
+  setUiHidden: (uiHidden: boolean) => void;
   setShowLeftSidebar: (newShowLeftSidebar: boolean) => void;
   setShowRightSidebar: (newShowRightSidebar: boolean) => void;
   setReferenceAreaSize: (newSize: string) => void;
@@ -436,6 +439,7 @@ export const useCollaborationRoom = create<CollaborationRoomState>()((set) => {
     afterLoadFit: false,
     signingIn: false,
     layoutMode: "docked",
+    uiHidden: false,
     showLeftSidebar: false,
     showRightSidebar: true,
     grid: {
@@ -1040,14 +1044,18 @@ export const useCollaborationRoom = create<CollaborationRoomState>()((set) => {
           pages: newPages,
         },
       })),
+    setUiHidden: (newUiHidden) =>
+      set((state) => ({
+        ...state,
+        uiHidden: newUiHidden,
+      })),
     setLayoutMode: (newLayoutMode) =>
       set((state) => ({
         ...state,
         layoutMode: newLayoutMode,
-        // Floating, the layers stay out of the way until they are asked for
-        // and the properties are there; docked, they are both always there.
+        // Floating, the properties come with the selection; docked, they are always there.
         ...(newLayoutMode === "floating" && state.layoutMode !== "floating"
-          ? { showLeftSidebar: false, showRightSidebar: true }
+          ? { showRightSidebar: false }
           : {}),
       })),
     setShowLeftSidebar: (newShowSidebar) =>

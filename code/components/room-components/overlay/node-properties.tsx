@@ -40,6 +40,8 @@ export const NodeProperties = () => {
   const setNode = useWeave((state) => state.setNode);
 
   const sidebarActive = useCollaborationRoom((state) => state.sidebar.active);
+  // docked, the properties have a sidebar of their own and what the left shows is left alone
+  const docked = useCollaborationRoom((state) => state.layoutMode) === "docked";
   const setSidebarActive = useCollaborationRoom(
     (state) => state.setSidebarActive,
   );
@@ -72,15 +74,22 @@ export const NodeProperties = () => {
       ].includes(actualAction)
     ) {
       setNodePropertiesAction("create");
-      setSidebarActive(SIDEBAR_ELEMENTS.nodeProperties);
+      if (!docked) setSidebarActive(SIDEBAR_ELEMENTS.nodeProperties);
       return;
     }
 
     if (node) {
       setNodePropertiesAction("update");
-      setSidebarActive(SIDEBAR_ELEMENTS.nodeProperties);
+      if (!docked) setSidebarActive(SIDEBAR_ELEMENTS.nodeProperties);
     }
-  }, [actualAction, node, nodes, setSidebarActive, setNodePropertiesAction]);
+  }, [
+    actualAction,
+    node,
+    nodes,
+    docked,
+    setSidebarActive,
+    setNodePropertiesAction,
+  ]);
 
   React.useEffect(() => {
     if (!instance) return;
@@ -99,7 +108,7 @@ export const NodeProperties = () => {
 
   const title = useNodeActionName();
 
-  if (sidebarActive !== "nodeProperties") {
+  if (!docked && sidebarActive !== "nodeProperties") {
     return null;
   }
 
@@ -107,9 +116,9 @@ export const NodeProperties = () => {
     <div
       className={cn("w-full h-full", {
         ["hidden pointer-events-none"]:
-          sidebarActive !== SIDEBAR_ELEMENTS.nodeProperties,
+          !docked && sidebarActive !== SIDEBAR_ELEMENTS.nodeProperties,
         ["block pointer-events-auto"]:
-          sidebarActive === SIDEBAR_ELEMENTS.nodeProperties,
+          docked || sidebarActive === SIDEBAR_ELEMENTS.nodeProperties,
       })}
     >
       <SidebarHeader
@@ -181,7 +190,11 @@ export const NodeProperties = () => {
           </div>
         }
       >
-        <SidebarSelector title={title} />
+        {docked ? (
+          <span className="font-inter font-light text-lg">{title}</span>
+        ) : (
+          <SidebarSelector title={title} />
+        )}
       </SidebarHeader>
       <ScrollArea className="w-full h-[calc(100%-73px)]">
         <div className="w-full flex flex-col">

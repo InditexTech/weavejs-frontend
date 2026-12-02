@@ -7,6 +7,7 @@ import { cn } from "@/lib/utils";
 import {
   clampSidebarWidth,
   ROOM_LEFT_WIDTH,
+  ROOM_RAIL_WIDTH,
   ROOM_RIGHT_WIDTH,
 } from "@/lib/room-layout";
 import { useRoomSidebars } from "@/store/room-sidebars";
@@ -29,7 +30,7 @@ export const SidebarResizeHandle = ({
 
   const widthAt = React.useCallback(
     (clientX: number) =>
-      side === "left" ? clientX : window.innerWidth - clientX,
+      side === "left" ? clientX - ROOM_RAIL_WIDTH : window.innerWidth - clientX,
     [side],
   );
 

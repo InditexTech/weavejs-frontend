@@ -19,7 +19,8 @@ import { useKeyboardHandler } from "../room-components/hooks/use-keyboard-handle
 import { SaveTemplateDialog } from "../room-components/overlay/save-template";
 import { useUserChanges } from "../room-components/hooks/use-user-changes";
 import { RoomCanvas } from "./room.canvas";
-import { RoomSidebarReveal } from "./room.sidebar-reveal";
+import { RoomFloatingChrome } from "./room.floating-chrome";
+import { useLoadRoomUserConfig } from "../room-components/hooks/use-load-room-user-config";
 import { PagesGridView } from "../room-components/pages-library/pages.grid.view";
 import { PagesListView } from "../room-components/pages-library/pages.list.view";
 import { useSidebarsLayout } from "../room-components/hooks/use-sidebars-layout";
@@ -37,6 +38,7 @@ import ChatBotPrompt from "../room-components/ai-components/chatbot.prompt";
 import { ContextMenuRender } from "../room-components/context-menu";
 import { WeaveContextMenuPlugin } from "@inditextech/weave-sdk";
 import { useIAChat } from "@/store/ia-chat";
+import { useInspectorOnSelection } from "../room-components/hooks/use-inspector-on-selection";
 import { useHandleStageResize } from "../room-components/hooks/use-handle-stage-resize";
 import { useHandleFontsLoaded } from "../room-components/hooks/use-handle-fonts-loaded";
 import { useHandleRoomEvents } from "../room-components/hooks/use-handle-room-events";
@@ -86,6 +88,8 @@ export const RoomLayout = React.memo(() => {
 
   useHandleFontsLoaded();
   useHandleStageResize();
+  useInspectorOnSelection();
+  useLoadRoomUserConfig();
 
   useToolsEvents();
   useKeyboardHandler();
@@ -97,6 +101,7 @@ export const RoomLayout = React.memo(() => {
   return (
     <>
       <div
+        data-ui-hidden={sidebars.uiHidden}
         style={
           {
             // what the canvas gives to the sidebars that are docked
@@ -151,7 +156,7 @@ export const RoomLayout = React.memo(() => {
         </div> */}
         <RoomLeftSidebar />
         <RoomRightSidebar />
-        <RoomSidebarReveal />
+        <RoomFloatingChrome />
         {WEAVE_STORE_CONNECTION_STATUS.CONNECTED === weaveConnectionStatus &&
           !isRoomSwitching && (
             <div className="pointer-events-none [&>*]:pointer-events-auto absolute top-0 bottom-0 left-[var(--room-left-w)] right-[var(--room-right-w)]">

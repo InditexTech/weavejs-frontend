@@ -37,6 +37,8 @@ export function ToolsNodeOverlay() {
   const nodeCreateProps = useCollaborationRoom(
     (state) => state.nodeProperties.createProps,
   );
+  // docked, what the left shows is the user's, and the properties have their own sidebar
+  const docked = useCollaborationRoom((state) => state.layoutMode) === "docked";
   const setSidebarActive = useCollaborationRoom(
     (state) => state.setSidebarActive,
   );
@@ -68,24 +70,27 @@ export function ToolsNodeOverlay() {
       ].includes(actualAction)
     ) {
       setNodePropertiesAction("create");
-      setSidebarActive(SIDEBAR_ELEMENTS.nodeProperties);
+      if (!docked) setSidebarActive(SIDEBAR_ELEMENTS.nodeProperties);
       return;
     }
 
     if ((!actualAction || !node) && nodes.length === 0 && !selectedGuide) {
       setNodePropertiesAction(undefined);
-      setSidebarActive(
-        aiChatEnabled ? SIDEBAR_ELEMENTS.aiChat : SIDEBAR_ELEMENTS.images,
-      );
+      if (!docked) {
+        setSidebarActive(
+          aiChatEnabled ? SIDEBAR_ELEMENTS.aiChat : SIDEBAR_ELEMENTS.images,
+        );
+      }
       return;
     }
 
     if (node) {
       setNodePropertiesAction("update");
-      setSidebarActive(SIDEBAR_ELEMENTS.nodeProperties);
+      if (!docked) setSidebarActive(SIDEBAR_ELEMENTS.nodeProperties);
     }
   }, [
     aiChatEnabled,
+    docked,
     actualAction,
     selectedGuide,
     node,

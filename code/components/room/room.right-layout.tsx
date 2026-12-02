@@ -5,39 +5,34 @@
 import React from "react";
 import { useCollaborationRoom } from "@/store/store";
 import { WEAVE_STORE_CONNECTION_STATUS } from "@inditextech/weave-types";
-import { AnimatePresence } from "framer-motion";
 import { cn } from "@/lib/utils";
-import { ImagesLibrary } from "../room-components/images-library/images-library";
-import { FramesLibrary } from "../room-components/frames-library/frames-library";
-import { ColorTokensLibrary } from "../room-components/color-tokens-library/color-tokens-library";
-import { NodeProperties } from "../room-components/overlay/node-properties";
-import { SIDEBAR_ELEMENTS } from "@/lib/constants";
-import { Comments } from "../room-components/comment/comments";
-import { VideosLibrary } from "../room-components/videos-library/videos-library";
-import { TemplatesLibrary } from "../room-components/templates-library/templates-library";
-import { ChatBot } from "../room-components/ai-components/chatbot";
-import { useIAChat } from "@/store/ia-chat";
+import { ROOM_FLOAT_BOTTOM, ROOM_FLOAT_TOP } from "@/lib/room-layout";
+import { leftTabOf } from "@/lib/left-tabs";
 import { useWeave } from "@inditextech/weave-react";
-import { RoomUser } from "./room.user";
-import { RoomActions } from "./room.actions";
-import { ZoomToolbar } from "../room-components/toolbars/zoom.toolbar";
-import { ViewToolbar } from "../room-components/toolbars/view.toolbar";
-import { AIToolbar } from "../room-components/toolbars/ai.toolbar";
-import { GroupsContextToolbar } from "../room-components/toolbars/groups-context.toolbar";
-import { Divider } from "../room-components/overlay/divider";
+import { PageProperties } from "../room-components/overlay/page-properties";
 import { useSidebarsLayout } from "../room-components/hooks/use-sidebars-layout";
-import { RoomLayoutSwitch } from "./room.layout-switch";
+import { RoomAccountBar, RoomViewControls } from "./room.controls";
+import { LibraryPanels, PropertiesPanel } from "./room.panels";
 import { SidebarResizeHandle } from "./room.sidebar-resize-handle";
-import { GuidesLibrary } from "../room-components/guides-library/guides-library";
 
+/**
+ * The sidebar at the right. Docked, it is over the whole height with the
+ * account and the zoom on top and the properties below: those of the selection,
+ * or of the page when there is none. Floating, it is a panel that is there
+ * while there is something to show, over the canvas: the properties, or the
+ * library that a tool asked for.
+ */
 export const RoomRightSidebar = () => {
   const weaveConnectionStatus = useWeave((state) => state.connection.status);
   const isRoomSwitching = useWeave((state) => state.room.switching);
+  const actualAction = useWeave((state) => state.actions.actual);
+  const hasSelection = useWeave((state) => state.selection.nodes.length > 0);
 
   const { docked, rightOpen, rightWidth } = useSidebarsLayout();
-
-  const aiChatEnabled = useIAChat((state) => state.enabled);
-
+  const sidebarActive = useCollaborationRoom((state) => state.sidebar.active);
+  const nodePropertiesAction = useCollaborationRoom(
+    (state) => state.nodeProperties.action,
+  );
   const afterLoadFit = useCollaborationRoom((state) => state.afterLoadFit);
   const roomPageFetching = useCollaborationRoom(
     (state) => state.pages.fetching,
@@ -57,52 +52,46 @@ export const RoomRightSidebar = () => {
     return null;
   }
 
-  const hidden = !rightOpen;
+  const ofShape =
+    hasSelection ||
+    (nodePropertiesAction === "create" && actualAction !== "selectionTool");
+  const library = !docked && leftTabOf(sidebarActive) !== "file";
 
   return (
     <aside
+      data-room-ui=""
       aria-label="Properties"
-      style={{ width: rightWidth }}
+      style={
+        docked
+          ? { width: rightWidth }
+          : {
+              width: rightWidth,
+              top: ROOM_FLOAT_TOP,
+              bottom: ROOM_FLOAT_BOTTOM,
+            }
+      }
       className={cn("absolute z-[2] bg-white flex flex-col", {
         ["top-0 bottom-0 right-0 border-l-[0.5px] border-l-[#c9c9c9]"]: docked,
-        ["top-[8px] bottom-[8px] right-[8px] border-[0.5px] border-[#c9c9c9] rounded-[8px] drop-shadow"]:
+        ["right-[8px] border-[0.5px] border-[#c9c9c9] rounded-[8px] drop-shadow"]:
           !docked,
-        ["pointer-events-auto"]: !hidden,
-        ["hidden pointer-events-none"]: hidden,
+        ["pointer-events-auto"]: rightOpen,
+        ["hidden pointer-events-none"]: !rightOpen,
       })}
     >
-      <div className="shrink-0 flex flex-col border-b-[0.5px] border-[#c9c9c9]">
-        <div className="px-[12px] pt-[8px]">
-          <RoomLayoutSwitch labelled />
-        </div>
-        <div className="flex justify-end items-center gap-3 px-[12px] py-[8px] [&>div:first-child:empty]:hidden">
-          <RoomActions />
-          <Divider className="h-[20px]" />
-          <RoomUser />
-        </div>
-        <div className="flex justify-end items-center gap-1 px-[12px] pb-[8px]">
-          {aiChatEnabled && <AIToolbar />}
-          <GroupsContextToolbar />
-          <ViewToolbar />
-          <ZoomToolbar />
-        </div>
-      </div>
-      {showContent && !isRoomSwitching && (
-        <div className="w-full flex-1 min-h-0 bg-white">
-          <AnimatePresence>
-            <NodeProperties />
-            <ImagesLibrary key={SIDEBAR_ELEMENTS.images} />
-            <GuidesLibrary key={SIDEBAR_ELEMENTS.guides} />
-            <TemplatesLibrary key={SIDEBAR_ELEMENTS.templates} />
-            <VideosLibrary key={SIDEBAR_ELEMENTS.videos} />
-            <FramesLibrary key={SIDEBAR_ELEMENTS.frames} />
-            <ColorTokensLibrary key={SIDEBAR_ELEMENTS.colorTokens} />
-            <Comments key={SIDEBAR_ELEMENTS.comments} />
-            {aiChatEnabled && <ChatBot key={SIDEBAR_ELEMENTS.aiChat} />}
-          </AnimatePresence>
+      {docked && (
+        <div className="shrink-0 flex flex-col gap-2 px-[12px] py-[8px] border-b-[0.5px] border-[#c9c9c9]">
+          <RoomAccountBar />
+          <RoomViewControls />
         </div>
       )}
-      <SidebarResizeHandle side="right" />
+      {showContent && !isRoomSwitching && (
+        <div className="w-full flex-1 min-h-0 bg-white">
+          {library && <LibraryPanels />}
+          {!library &&
+            (ofShape ? <PropertiesPanel /> : docked && <PageProperties />)}
+        </div>
+      )}
+      {docked && <SidebarResizeHandle side="right" />}
     </aside>
   );
 };

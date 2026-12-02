@@ -4,6 +4,7 @@
 
 import React from "react";
 import { toast } from "sonner";
+import { useChooseLayout } from "./use-choose-layout";
 import { useHotkey } from "@tanstack/react-hotkeys";
 import { useWeave } from "@inditextech/weave-react";
 import { SidebarActive, useCollaborationRoom } from "@/store/store";
@@ -35,9 +36,7 @@ export function useKeyboardHandler() {
   const setShowRightSidebar = useCollaborationRoom(
     (state) => state.setShowRightSidebar,
   );
-  const setShowLeftSidebar = useCollaborationRoom(
-    (state) => state.setShowLeftSidebar,
-  );
+  const chooseLayout = useChooseLayout();
   const setSidebarActive = useCollaborationRoom(
     (state) => state.setSidebarActive,
   );
@@ -102,15 +101,17 @@ export function useKeyboardHandler() {
 
   // GUIDES HOTKEYS
 
-  // Hides both floating sidebars, or brings them back, to leave the canvas alone.
+  // Hides every bar and panel, or brings them back, to leave the canvas alone.
   useHotkey({ key: "\\", mod: true }, (e) => {
     e.preventDefault();
-    const { layoutMode, showLeftSidebar, showRightSidebar } =
-      useCollaborationRoom.getState();
-    if (layoutMode !== "floating") return;
-    const show = !showLeftSidebar && !showRightSidebar;
-    setShowLeftSidebar(show);
-    setShowRightSidebar(show);
+    const { uiHidden, setUiHidden } = useCollaborationRoom.getState();
+    setUiHidden(!uiHidden);
+  });
+
+  // Minimizes the interface to the canvas and what floats over it, or expands it.
+  useHotkey({ key: "\\", mod: true, shift: true }, (e) => {
+    e.preventDefault();
+    chooseLayout();
   });
 
   useHotkey({ key: "G" }, () => {

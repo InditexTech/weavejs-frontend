@@ -2,15 +2,16 @@
 //
 // SPDX-License-Identifier: Apache-2.0
 
-import React from "react";
 import { cn } from "@/lib/utils";
 import { useWeave } from "@inditextech/weave-react";
 import { Badge } from "@/components/ui/badge";
 import { useCollaborationRoom } from "@/store/store";
 import { SquarePen } from "lucide-react";
 import { ToolbarButton } from "../room-components/toolbar/toolbar-button";
+import { useIsRoomReady } from "../room-components/hooks/use-is-room-ready";
 
-export function RoomPageSelector() {
+/** The name of the room and of the page that is open, with what edits them. */
+export function RoomTitle() {
   const selectionActive = useWeave((state) => state.selection.active);
   const isRoomSwitching = useWeave((state) => state.room.switching);
 
@@ -30,29 +31,33 @@ export function RoomPageSelector() {
   );
   const setRoomsRoomId = useCollaborationRoom((state) => state.setRoomsRoomId);
   const setRoomsPageId = useCollaborationRoom((state) => state.setRoomsPageId);
-  const setRoomsEditVisible = useCollaborationRoom(
-    (state) => state.setRoomsEditVisible,
-  );
   const setRoomsPageEditVisible = useCollaborationRoom(
     (state) => state.setRoomsPageEditVisible,
   );
+  const setRoomsEditVisible = useCollaborationRoom(
+    (state) => state.setRoomsEditVisible,
+  );
+
+  const isRoomReady = useIsRoomReady();
 
   return (
     <div
       className={cn(
-        "w-auto z-1 flex flex-col gap-1 justify-start items-start py-3 px-6",
+        "w-full min-w-0 flex flex-wrap items-center gap-x-2 gap-y-1",
         {
           ["pointer-events-none"]: selectionActive,
           ["pointer-events-auto"]: !selectionActive,
         },
       )}
     >
-      <div className="w-full flex justify-start items-center gap-2 whitespace-nowrap max-w-[calc(100%)] font-inter text-base overflow-hidden text-ellipsis">
-        <Badge variant="secondary" className="text-sm font-mono">
-          Room
-        </Badge>
-        <div className="font-light w-[calc(100%-52px-8px-8px-20px)] truncate">
-          {roomInfo?.room?.name || room}
+      <>
+        <div className="flex flex-1 min-w-0 justify-start items-center gap-2 whitespace-nowrap font-inter text-sm overflow-hidden">
+          <Badge variant="secondary" className="text-sm font-mono">
+            Room
+          </Badge>
+          <div className="font-light min-w-0 truncate">
+            {roomInfo?.room?.name || room}
+          </div>
         </div>
         <ToolbarButton
           icon={<SquarePen strokeWidth={1} />}
@@ -61,7 +66,7 @@ export function RoomPageSelector() {
             setRoomsPageId(actualPageElement.pageId ?? "");
             setRoomsEditVisible(true);
           }}
-          disabled={isRoomSwitching}
+          disabled={isRoomSwitching || !isRoomReady}
           label={
             <div className="flex gap-3 justify-start items-center">
               <p>Edit room</p>
@@ -70,16 +75,24 @@ export function RoomPageSelector() {
           size="small"
           variant="squared"
           tooltipSideOffset={14}
-          tooltipSide="right"
+          tooltipSide="top"
           tooltipAlign="center"
         />
-      </div>
-      {actualPageElement && (
-        <>
-          <div className="w-full flex gap-2 justify-start items-center max-w-[calc(100%)]">
+        {actualPageElement && (
+          <>
+            <div className="basis-full h-0" />
             <div
               role="button"
-              className="w-full cursor-pointer flex justify-start whitespace-nowrap items-center gap-2 text-base hover:text-muted-foreground focus:outline-none"
+              className={cn(
+                "cursor-pointer min-w-0 max-w-[calc(100%-40px)] flex justify-start whitespace-nowrap items-center gap-2 text-sm focus:outline-none",
+                {
+                  ["hover:text-muted-foreground"]: !(
+                    isRoomSwitching || !isRoomReady
+                  ),
+                  ["pointer-events-none cursor-default text-black opacity-50"]:
+                    isRoomSwitching || !isRoomReady,
+                },
+              )}
               onClick={() => {
                 setPagesGridVisible(false);
                 setPagesListVisible(!pagesListVisible);
@@ -88,33 +101,33 @@ export function RoomPageSelector() {
               <Badge variant="secondary" className="text-sm font-mono">
                 Page
               </Badge>
-              <div className="font-light w-[calc(100%-52px-8px-8px-20px)] truncate">
+              <div className="font-light min-w-0 truncate">
                 {actualPageElement.name}
               </div>
-              <ToolbarButton
-                icon={<SquarePen strokeWidth={1} />}
-                onClick={(e) => {
-                  e.stopPropagation();
-                  setRoomsRoomId(actualPageElement.roomId ?? "");
-                  setRoomsPageId(actualPageElement.pageId ?? "");
-                  setRoomsPageEditVisible(true);
-                }}
-                disabled={isRoomSwitching}
-                label={
-                  <div className="flex gap-3 justify-start items-center">
-                    <p>Edit page</p>
-                  </div>
-                }
-                size="small"
-                variant="squared"
-                tooltipSideOffset={14}
-                tooltipSide="right"
-                tooltipAlign="center"
-              />
             </div>
-          </div>
-        </>
-      )}
+            <ToolbarButton
+              icon={<SquarePen strokeWidth={1} />}
+              onClick={(e) => {
+                e.stopPropagation();
+                setRoomsRoomId(actualPageElement.roomId ?? "");
+                setRoomsPageId(actualPageElement.pageId ?? "");
+                setRoomsPageEditVisible(true);
+              }}
+              disabled={isRoomSwitching || !isRoomReady}
+              label={
+                <div className="flex gap-3 justify-start items-center">
+                  <p>Edit page</p>
+                </div>
+              }
+              size="small"
+              variant="squared"
+              tooltipSideOffset={14}
+              tooltipSide="top"
+              tooltipAlign="center"
+            />
+          </>
+        )}
+      </>
     </div>
   );
 }

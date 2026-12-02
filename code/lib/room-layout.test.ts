@@ -9,6 +9,7 @@ import {
   clampSidebarWidth,
   ROOM_FLOAT_GAP,
   ROOM_LEFT_WIDTH,
+  ROOM_RAIL_WIDTH,
   ROOM_RIGHT_WIDTH,
   ROOM_SIDEBAR_MAX_WIDTH,
   ROOM_SIDEBAR_MIN_WIDTH,
@@ -56,30 +57,16 @@ describe("the sidebars that are open", () => {
     expect(sidebarInsets(closed)).toEqual({ left: 0, right: 0 });
   });
 
-  it("take their width from their edge", () => {
+  it("take the strip and the panel at the left, and the sidebar at the right, when docked", () => {
     expect(
       sidebarInsets({ leftSidebarOpen: true, rightSidebarOpen: true }),
-    ).toEqual({ left: ROOM_LEFT_WIDTH, right: ROOM_RIGHT_WIDTH });
+    ).toEqual({
+      left: ROOM_RAIL_WIDTH + ROOM_LEFT_WIDTH,
+      right: ROOM_RIGHT_WIDTH,
+    });
     expect(sidebarInsets({ ...closed, rightSidebarOpen: true })).toEqual({
       left: 0,
       right: ROOM_RIGHT_WIDTH,
-    });
-  });
-
-  it("take a gap at each side more when they float, one off the edge and one off the canvas", () => {
-    expect(
-      sidebarInsets({
-        layoutMode: "floating",
-        leftSidebarOpen: true,
-        rightSidebarOpen: true,
-      }),
-    ).toEqual({
-      left: ROOM_LEFT_WIDTH + ROOM_FLOAT_GAP * 2,
-      right: ROOM_RIGHT_WIDTH + ROOM_FLOAT_GAP * 2,
-    });
-    expect(sidebarInsets({ layoutMode: "floating", ...closed })).toEqual({
-      left: 0,
-      right: 0,
     });
   });
 
@@ -91,7 +78,21 @@ describe("the sidebars that are open", () => {
         leftWidth: 300,
         rightWidth: 400,
       }),
-    ).toEqual({ left: 300, right: 400 });
+    ).toEqual({ left: ROOM_RAIL_WIDTH + 300, right: 400 });
+  });
+
+  it("take nothing at the left when they float, and a gap at each side of the one at the right", () => {
+    expect(
+      sidebarInsets({
+        layoutMode: "floating",
+        leftSidebarOpen: true,
+        rightSidebarOpen: true,
+      }),
+    ).toEqual({ left: 0, right: ROOM_RIGHT_WIDTH + ROOM_FLOAT_GAP * 2 });
+    expect(sidebarInsets({ layoutMode: "floating", ...closed })).toEqual({
+      left: 0,
+      right: 0,
+    });
   });
 });
 

@@ -25,7 +25,7 @@ describe("penBarInsets", () => {
 
   it("keeps clear of the sidebar at the left while it is open", () => {
     expect(penBarInsets({ ...closed, leftSidebarOpen: true })).toMatchObject({
-      insetLeft: 280,
+      insetLeft: 56 + 280,
       insetRight: 0,
     });
   });
@@ -38,7 +38,7 @@ describe("penBarInsets", () => {
         leftWidth: 300,
         rightWidth: 400,
       }),
-    ).toMatchObject({ insetLeft: 300, insetRight: 400 });
+    ).toMatchObject({ insetLeft: 56 + 300, insetRight: 400 });
   });
 
   it("keeps above the AI prompt, with a gap", () => {

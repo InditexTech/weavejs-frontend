@@ -41,6 +41,7 @@ export const SidebarSelector = ({ title }: Readonly<SidebarSelectorProps>) => {
     (state) => state.features.threads,
   );
   const room = useCollaborationRoom((state) => state.room);
+  const docked = useCollaborationRoom((state) => state.layoutMode) === "docked";
 
   const aiChatEnabled = useIAChat((state) => state.enabled);
 
@@ -143,7 +144,7 @@ export const SidebarSelector = ({ title }: Readonly<SidebarSelectorProps>) => {
         className="font-inter rounded-none min-w-[200px]"
       >
         <DropdownMenuGroup>
-          {selectedNodes.length > 0 && (
+          {!docked && selectedNodes.length > 0 && (
             <>
               <DropdownMenuItem
                 className="font-normal text-sm cursor-pointer hover:rounded-none w-full"

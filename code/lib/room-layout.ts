@@ -9,10 +9,13 @@
  * The widths of the sidebars are the user's to change, within these limits.
  */
 
-/** The sidebar of the layers and the pages, at the left. */
+/** The strip of tabs at the far left, with an icon and a label each. */
+export const ROOM_RAIL_WIDTH = 56;
+
+/** The panel of the content of the tab, next to the strip; its width is the user's. */
 export const ROOM_LEFT_WIDTH = 280;
 
-/** The sidebar of the properties and the libraries, at the right. */
+/** The sidebar of the properties, at the right. */
 export const ROOM_RIGHT_WIDTH = 340;
 
 /** How narrow and how wide a sidebar can be made. */
@@ -31,9 +34,16 @@ export const ROOM_TOOLS_RESERVE = ROOM_TOOLS_HEIGHT + ROOM_FLOAT_GAP;
 export const clampSidebarWidth = (width: number) =>
   Math.min(ROOM_SIDEBAR_MAX_WIDTH, Math.max(ROOM_SIDEBAR_MIN_WIDTH, width));
 
+/** What the floating panel of the properties leaves free at the top, for what stays shown there. */
+export const ROOM_FLOAT_TOP = 64;
+
+/** and at the bottom, for the zoom. */
+export const ROOM_FLOAT_BOTTOM = 56;
+
 /**
  * How much room the sidebars that are open take from each edge, docked or
  * floating: what the things that stand in the middle of the room keep clear of.
+ * Floating, there is nothing at the left: the strip and its panel are gone.
  */
 export function sidebarInsets({
   layoutMode = "docked",
@@ -48,11 +58,15 @@ export function sidebarInsets({
   leftWidth?: number;
   rightWidth?: number;
 }): { left: number; right: number } {
-  // A floating sidebar is a gap off the edge, and what is in the middle keeps a gap off it.
-  const gaps = layoutMode === "floating" ? ROOM_FLOAT_GAP * 2 : 0;
+  if (layoutMode === "floating") {
+    return {
+      left: 0,
+      right: rightSidebarOpen ? rightWidth + ROOM_FLOAT_GAP * 2 : 0,
+    };
+  }
   return {
-    left: leftSidebarOpen ? leftWidth + gaps : 0,
-    right: rightSidebarOpen ? rightWidth + gaps : 0,
+    left: leftSidebarOpen ? ROOM_RAIL_WIDTH + leftWidth : 0,
+    right: rightSidebarOpen ? rightWidth : 0,
   };
 }
 

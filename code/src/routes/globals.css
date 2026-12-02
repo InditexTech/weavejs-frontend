@@ -108,6 +108,10 @@
   scrollbar-gutter: stable;
 }
 
+[data-ui-hidden="true"] [data-room-ui] {
+  display: none !important;
+}
+
 :root {
   --room-tools-h: 50px;
   --room-float-gap: 8px;

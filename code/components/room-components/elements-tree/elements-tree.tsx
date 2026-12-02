@@ -36,7 +36,6 @@ import {
   Ruler,
   Video,
   Focus,
-  X,
 } from "lucide-react";
 import {
   HoverCard,
@@ -52,7 +51,6 @@ import { SIDEBAR_ELEMENTS } from "@/lib/constants";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { stringToColor } from "@/lib/utils";
 import { OPERATIONS_MAP } from "@/components/utils/weave/constants";
-import { ToolbarButton } from "../toolbar/toolbar-button";
 import { useGetSession } from "../hooks/use-get-session";
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -282,12 +280,6 @@ export const ElementsTree = () => {
     (state) => state.setSidebarActive,
   );
 
-  const floating =
-    useCollaborationRoom((state) => state.layoutMode) === "floating";
-  const setShowLeftSidebar = useCollaborationRoom(
-    (state) => state.setShowLeftSidebar,
-  );
-
   const [elementsTree, setElementsTree] = React.useState<WeaveStateElement[]>(
     [],
   );
@@ -335,7 +327,10 @@ export const ElementsTree = () => {
   React.useEffect(() => {
     function handleOnNodesSelectedChange(nodes: WeaveSelection[]) {
       React.startTransition(() => {
-        if (nodes.length > 1) {
+        if (
+          nodes.length > 1 &&
+          useCollaborationRoom.getState().layoutMode !== "docked"
+        ) {
           setSidebarActive(SIDEBAR_ELEMENTS.nodeProperties);
         }
 
@@ -405,22 +400,6 @@ export const ElementsTree = () => {
     <div className="w-full h-full flex flex-col">
       <div className="shrink-0 flex px-[16px] py-[8px] gap-2 rounded-none font-inter font-light text-sm justify-between items-center border-b-[0.5px] border-[#c9c9c9]">
         <div>Layers</div>
-        {floating && (
-          <div>
-            <ToolbarButton
-              icon={<X strokeWidth={1} />}
-              ariaLabel="Hide layers"
-              onClick={() => {
-                setShowLeftSidebar(false);
-              }}
-              size="small"
-              variant="squared"
-              tooltipSideOffset={4}
-              tooltipSide="top"
-              tooltipAlign="start"
-            />
-          </div>
-        )}
       </div>
       <ScrollArea className="w-full flex-1 min-h-0">
         <div className="flex flex-col gap-2 w-full h-full">
