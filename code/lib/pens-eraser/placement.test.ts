@@ -25,7 +25,7 @@ describe("penBarInsets", () => {
 
   it("keeps clear of the sidebar at the left while it is open", () => {
     expect(penBarInsets({ ...closed, leftSidebarOpen: true })).toMatchObject({
-      insetLeft: 56 + 320,
+      insetLeft: 56 + 400,
       insetRight: 0,
     });
   });

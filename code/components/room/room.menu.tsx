@@ -169,7 +169,7 @@ export function RoomMenu() {
           { ["bg-[#f2f2f2]"]: menuOpen },
         )}
       >
-        <div className="flex gap-[2px] justify-center items-center min-w-0 px-[4px] h-[32px]">
+        <div className="flex gap-[2px] justify-center items-center w-[40px] h-[32px]">
           <span className="[&_img]:!w-[26px] [&_img]:!h-[19px]">
             <Logo kind="only-logo" variant="no-text" />
           </span>

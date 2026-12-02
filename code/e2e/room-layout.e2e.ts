@@ -20,8 +20,8 @@ const selectTool = (page: Page) => byIcon(page, "mouse-pointer");
 // Where a point of the page is on the screen once it has been fitted: the
 // scale and the corner of the page for the viewports that the specs use.
 const FIT = {
-  "1600x900": { scale: 0.2089, x: 818.3, y: 450.8 },
-  "1280x800": { scale: 0.1256, x: 658.3, y: 400.6 },
+  "1600x900": { scale: 0.1878, x: 858.7, y: 451 },
+  "1280x800": { scale: 0.1044, x: 698.7, y: 400.9 },
 };
 const onScreen = (page: Page, x: number, y: number) => {
   const { width, height } = page.viewportSize()!;
@@ -98,7 +98,7 @@ test("docked, the strip, its panel and the properties run the whole height", asy
   expect(await box(sidebar(room, "Layers"))).toMatchObject({
     x: 56,
     y: 0,
-    width: 320,
+    width: 400,
     height,
   });
   expect(await box(sidebar(room, "Properties"))).toMatchObject({
@@ -107,9 +107,9 @@ test("docked, the strip, its panel and the properties run the whole height", asy
     height,
   });
   expect(await canvasBox(room)).toMatchObject({
-    x: 376,
+    x: 456,
     y: 0,
-    width: 1600 - 376 - 340,
+    width: 1600 - 456 - 340,
     height,
   });
 });
@@ -430,7 +430,7 @@ test("the tools are a bar at the bottom centre of the canvas", async ({
     selectTool(room).locator("xpath=ancestor::div[@role='toolbar'][1]"),
   );
   expect(
-    Math.abs(bar.x + bar.width / 2 - (376 + (1600 - 376 - 340) / 2)),
+    Math.abs(bar.x + bar.width / 2 - (456 + (1600 - 456 - 340) / 2)),
   ).toBeLessThanOrEqual(2);
   expect(height - (bar.y + bar.height)).toBe(8);
 });
@@ -523,7 +523,7 @@ test("minimized, the tools stay at the middle of what the properties leave free,
   await expect(sidebar(room, "Properties")).toBeVisible();
   await expect
     .poll(async () => (await canvasBox(room)).width)
-    .toBe(1600 - 376 - 340);
+    .toBe(1600 - 456 - 340);
 });
 
 test("the layout is kept with the room", async ({ room }) => {
@@ -581,7 +581,7 @@ test("a sidebar is as wide as it is dragged, within limits, and keeps it", async
   await handle.dblclick();
   await expect
     .poll(async () => (await box(sidebar(room, "Layers"))).width)
-    .toBe(320);
+    .toBe(400);
 });
 
 test("a page the server has no data for opens from the list, and the canvas is not left waiting", async ({
@@ -690,8 +690,8 @@ test.describe("with the AI prompt at the bottom", () => {
       const field = await box(
         room.getByPlaceholder("What do you want to create..."),
       );
-      // the strip and its panel are 376px wide, and the properties 340px
-      expect(field.x).toBeGreaterThanOrEqual(376);
+      // the strip and its panel are 456px wide, and the properties 340px
+      expect(field.x).toBeGreaterThanOrEqual(456);
       expect(field.x + field.width).toBeLessThanOrEqual(1280 - 340);
     });
   });
@@ -731,7 +731,7 @@ test("the pen bar keeps between the two sidebars", async ({ room }) => {
 
   const bar = (await penBar(room).boundingBox())!;
   const width = room.viewportSize()!.width;
-  expect(bar.x).toBeGreaterThanOrEqual(376);
+  expect(bar.x).toBeGreaterThanOrEqual(456);
   expect(bar.x + bar.width).toBeLessThanOrEqual(width - 340);
   // and above the bar of tools, with a gap
   const tools = await box(
@@ -744,17 +744,15 @@ test.describe("the context bar", () => {
   test("stands above the selection, centred on it and clear of its handle", async ({
     room,
   }) => {
-    // the blue square of the page: 61px at the fit of 1600x900, from (902, 524)
+    // the blue square of the page: 55px at the fit of 1600x900, from (934, 516)
     await clickOnScreen(room, 550, 500);
     const bar = contextBar(room);
     await expect(bar).toBeVisible();
     await expect(bar).toHaveAttribute("data-placement", "above");
 
     const placed = await box(bar);
-    expect(Math.abs(placed.x + placed.width / 2 - 932.5)).toBeLessThanOrEqual(
-      2,
-    );
-    expect(placed.y + placed.height).toBeLessThanOrEqual(524 - 40);
+    expect(Math.abs(placed.x + placed.width / 2 - 961)).toBeLessThanOrEqual(2);
+    expect(placed.y + placed.height).toBeLessThanOrEqual(516 - 40);
   });
 
   test("shows the formatting of a text under the actions, not over them", async ({
@@ -878,7 +876,7 @@ test.describe("the context bar", () => {
     test("the bar of an image is next to the actions, above it", async ({
       room,
     }) => {
-      // the image is 70px wide at the fit of 1600x900, from (1076, 513)
+      // the image is 70px wide at the fit of 1600x900, from (1106, 507)
       await clickOnScreen(room, 1400, 400);
       const type = await box(barOf(room, "Crop"));
       const actions = await box(barOf(room, "Copy"));
@@ -893,7 +891,7 @@ test.describe("the context bar", () => {
           Math.abs((await box(barOf(room, "Lock image"))).y - actions.y),
         )
         .toBeLessThan(2);
-      expect(actions.y + actions.height).toBeLessThanOrEqual(513 - 40);
+      expect(actions.y + actions.height).toBeLessThanOrEqual(507 - 40);
     });
 
     test("cropping an image puts Apply and Cancel in the bar, and nothing else", async ({
