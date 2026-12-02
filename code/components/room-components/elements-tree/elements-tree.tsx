@@ -2,7 +2,7 @@
 //
 // SPDX-License-Identifier: Apache-2.0
 
-import { cn } from "@/lib/utils";
+import { TreeAction } from "../tree-action";
 import { TreeView, TreeDataItem } from "@/components/ui/tree-view";
 import {
   WEAVE_INSTANCE_STATUS,
@@ -74,34 +74,6 @@ const iconsMap: Record<string, any> = {
   arrow: MoveUpRight,
   measure: Ruler,
 };
-
-/** What a layer can do, a 24px button that is grey under the pointer, red for the one that deletes. */
-const TreeAction = ({
-  label,
-  danger = false,
-  onClick,
-  children,
-}: Readonly<{
-  label: string;
-  danger?: boolean;
-  onClick: (event: React.MouseEvent) => void;
-  children: React.ReactNode;
-}>) => (
-  <button
-    type="button"
-    aria-label={label}
-    title={label}
-    onClick={onClick}
-    className={cn(
-      "size-[24px] flex items-center justify-center bg-transparent text-foreground cursor-pointer outline-none transition-colors duration-100 motion-reduce:transition-none [&_svg]:size-[16px] [&_svg]:stroke-[1.25] focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#0d99ff]",
-      danger
-        ? "hover:bg-[#c62828]/15 hover:text-[#c62828]"
-        : "hover:bg-black/10 hover:text-black",
-    )}
-  >
-    {children}
-  </button>
-);
 
 function mapElementsToTree(
   instance: Weave,

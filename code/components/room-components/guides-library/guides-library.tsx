@@ -17,10 +17,9 @@ import {
   WEAVE_NODES_SNAPPING_PLUGIN_KEY,
 } from "@inditextech/weave-sdk";
 import { ScrollArea } from "@/components/ui/scroll-area";
-import { Badge } from "@/components/ui/badge";
 import { Clipboard, Eye, EyeOff, Trash } from "lucide-react";
 import { Kbd, KbdGroup } from "@/components/ui/kbd";
-import { GuideItem } from "./guide-item";
+import { GuidesTree, type GuidesGroup } from "./guides-tree";
 
 type GuidesRenderData = {
   visible: boolean;
@@ -300,6 +299,23 @@ export const GuidesLibrary = () => {
     return guidesLinear;
   }, [instance, snappingManager, guides]);
 
+  const treeGroups = React.useMemo<GuidesGroup[]>(
+    () =>
+      guidesToRender.map((group) => {
+        const isRoom = group.containerId === "mainLayer";
+        return {
+          containerId: group.containerId,
+          title: isRoom
+            ? "Room"
+            : group.container?.getAttrs().title || group.containerId,
+          isVisible: group.isVisible,
+          isFrame: !isRoom,
+          guides: [...group.horizontalGuides, ...group.verticalGuides],
+        };
+      }),
+    [guidesToRender],
+  );
+
   return (
     <>
       <div
@@ -361,60 +377,8 @@ export const GuidesLibrary = () => {
         )}
         {guidesToRender.length > 0 && (
           <ScrollArea className="w-full flex-1 min-h-0">
-            <div className="flex flex-col justify-start items-start gap-6 w-full p-[12px]">
-              {guidesToRender.map((containerGuides) => {
-                return (
-                  <div
-                    key={containerGuides.containerId}
-                    className="w-full bg-light-background-1 flex flex-col justify-start items-start gap-1"
-                  >
-                    <div className="w-full flex gap-2 justify-between items-center">
-                      <div className="flex gap-2 justify-start items-center">
-                        <Badge variant="secondary" className="font-mono">
-                          {containerGuides.container?.getAttrs().nodeType ??
-                            "-"}
-                        </Badge>
-                        <div className="font-light text-base">
-                          {containerGuides.containerId === "mainLayer" &&
-                            "Room"}
-                          {containerGuides.containerId !== "mainLayer" &&
-                            (containerGuides.container?.getAttrs().title ||
-                              containerGuides.containerId)}
-                        </div>
-                      </div>
-                    </div>
-                    <div className="w-full h-[0.5px] bg-[#c9c9c9] mt-2" />
-                    {containerGuides.horizontalGuides.length > 0 && (
-                      <>
-                        <div className="w-full flex gap-2 justify-between items-center mt-2">
-                          <div className="font-sans text-sm">Horizontal</div>
-                        </div>
-                        <div className="w-full flex flex-col gap-1 justify-start items-start mt-2">
-                          {containerGuides.horizontalGuides.map((guide) => {
-                            return (
-                              <GuideItem key={guide.guideId} guide={guide} />
-                            );
-                          })}
-                        </div>
-                      </>
-                    )}
-                    {containerGuides.verticalGuides.length > 0 && (
-                      <>
-                        <div className="w-full flex gap-2 justify-between items-center mt-2">
-                          <div className="font-sans text-sm">Vertical</div>
-                        </div>
-                        <div className="w-full flex flex-col gap-1 justify-start items-start mt-2">
-                          {containerGuides.verticalGuides.map((guide) => {
-                            return (
-                              <GuideItem key={guide.guideId} guide={guide} />
-                            );
-                          })}
-                        </div>
-                      </>
-                    )}
-                  </div>
-                );
-              })}
+            <div className="w-full py-[4px]">
+              <GuidesTree groups={treeGroups} />
             </div>
           </ScrollArea>
         )}

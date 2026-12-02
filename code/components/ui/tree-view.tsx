@@ -125,6 +125,21 @@ const TreeView = React.forwardRef<HTMLDivElement, TreeProps>(
     );
 
     const expandedItemIds = React.useMemo(() => {
+      if (expandAll) {
+        // every group open, whatever is selected
+        const open: string[] = [];
+        const collect = (items: TreeDataItem[] | TreeDataItem) => {
+          for (const item of Array.isArray(items) ? items : [items]) {
+            if (item.children?.length) {
+              open.push(item.id);
+              collect(item.children);
+            }
+          }
+        };
+        collect(data);
+        return open;
+      }
+
       if (!initialSelectedItems) {
         return [] as string[];
       }
