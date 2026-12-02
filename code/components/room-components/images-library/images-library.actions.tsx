@@ -22,7 +22,6 @@ type ImagesLibraryActions = {
   appImages: WeaveStateElement[];
   selectedImages: ImageEntity[];
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  setShowSelection: any;
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   setSelectedImages: any;
   onOptimisticDelete: (imageId: string) => void;
@@ -33,7 +32,6 @@ export const ImagesLibraryActions = ({
   images,
   appImages,
   selectedImages,
-  setShowSelection,
   setSelectedImages,
   onOptimisticDelete,
   onRollbackDelete,
@@ -228,43 +226,6 @@ export const ImagesLibraryActions = ({
 
     selectionActions.push(
       <HeaderAction
-        key="remove-background-selected-images"
-        ariaLabel="Remove the background of the selected"
-        label="Remove the background of the selected"
-        icon={<BrushCleaning />}
-        disabled={!hasSelection || !allRealImages}
-        onClick={() => {
-          for (const image of realSelectedImages) {
-            handleRemoveBackground(image);
-          }
-        }}
-      />,
-    );
-
-    selectionActions.push(
-      <HeaderAction
-        key="delete-selected"
-        ariaLabel="Delete selected"
-        label={
-          inUseSelectedImages.length > 0
-            ? "Some are in use, they cannot be deleted"
-            : "Delete selected"
-        }
-        disabled={!hasSelection || inUseSelectedImages.length > 0}
-        icon={<Trash className="text-[#c62828]" />}
-        onClick={() => {
-          for (const image of realSelectedImages) {
-            handleDeleteImage(image);
-          }
-          setShowSelection(false);
-
-          setSelectedImages([]);
-        }}
-      />,
-    );
-
-    selectionActions.push(
-      <HeaderAction
         key="template-selected"
         ariaLabel="Create a page from a template"
         label="Create a page from a template"
@@ -309,6 +270,49 @@ export const ImagesLibraryActions = ({
       />,
     );
 
+    selectionActions.push(
+      <div
+        key="template-separator"
+        role="separator"
+        className="mx-[4px] h-[16px] w-[1px] shrink-0 bg-[#c9c9c9]"
+      />,
+    );
+
+    selectionActions.push(
+      <HeaderAction
+        key="remove-background-selected-images"
+        ariaLabel="Remove the background of the selected"
+        label="Remove the background of the selected"
+        icon={<BrushCleaning />}
+        disabled={!hasSelection || !allRealImages}
+        onClick={() => {
+          for (const image of realSelectedImages) {
+            handleRemoveBackground(image);
+          }
+        }}
+      />,
+    );
+
+    selectionActions.push(
+      <HeaderAction
+        key="delete-selected"
+        ariaLabel="Delete selected"
+        label={
+          inUseSelectedImages.length > 0
+            ? "Some are in use, they cannot be deleted"
+            : "Delete selected"
+        }
+        disabled={!hasSelection || inUseSelectedImages.length > 0}
+        icon={<Trash className="text-[#c62828]" />}
+        onClick={() => {
+          for (const image of realSelectedImages) {
+            handleDeleteImage(image);
+          }
+          setSelectedImages([]);
+        }}
+      />,
+    );
+
     return selectionActions;
   }, [
     handleDeleteImage,
@@ -317,7 +321,6 @@ export const ImagesLibraryActions = ({
     realSelectedImages,
     allRealImages,
     setSelectedImages,
-    setShowSelection,
   ]);
 
   if (!instance) {

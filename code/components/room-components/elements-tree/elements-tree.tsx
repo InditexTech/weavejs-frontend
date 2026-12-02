@@ -93,7 +93,7 @@ const TreeAction = ({
     title={label}
     onClick={onClick}
     className={cn(
-      "size-[24px] flex items-center justify-center bg-transparent text-[#595959] cursor-pointer outline-none transition-colors duration-100 motion-reduce:transition-none [&_svg]:size-[16px] [&_svg]:stroke-[1.25] focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#0d99ff]",
+      "size-[24px] flex items-center justify-center bg-transparent text-foreground cursor-pointer outline-none transition-colors duration-100 motion-reduce:transition-none [&_svg]:size-[16px] [&_svg]:stroke-[1.25] focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#0d99ff]",
       danger
         ? "hover:bg-[#c62828]/15 hover:text-[#c62828]"
         : "hover:bg-black/10 hover:text-black",

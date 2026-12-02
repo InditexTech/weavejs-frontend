@@ -455,7 +455,9 @@ test("every panel has a header of the same height, with its actions as the same 
   expect(Math.abs(separator.y - (lines[0] - 1))).toBeLessThanOrEqual(2);
 
   // an action is a 28px square, whatever the panel, and it shows when it is on
-  await rail(room).getByRole("button", { name: "Images", exact: true }).click();
+  await rail(room)
+    .getByRole("button", { name: "Templates", exact: true })
+    .click();
   const select = sidebar(room, "Library").getByRole("button", {
     name: "Select several",
   });

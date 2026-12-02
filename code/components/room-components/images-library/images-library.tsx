@@ -9,7 +9,7 @@ import { useOnInView } from "react-intersection-observer";
 import { Badge } from "@/components/ui/badge";
 import { Checkbox } from "@/components/ui/checkbox";
 import { useMutation, useInfiniteQuery } from "@tanstack/react-query";
-import { BrushCleaning, SquareCheck, SquareX, Trash2 } from "lucide-react";
+import { BrushCleaning, Trash2 } from "lucide-react";
 import {
   WeaveStateElement,
   WeaveElementAttributes,
@@ -39,9 +39,8 @@ import { cn } from "@/lib/utils";
 import { ImageEntity } from "./types";
 import { ImagesLibraryActions } from "./images-library.actions";
 import { TileAction, TileActions } from "../tile-actions";
+import { SelectAllToggle } from "../select-all-toggle";
 import { SidebarHeader } from "../sidebar-header";
-import { HeaderAction } from "../header-action";
-import { ListChecks } from "lucide-react";
 import { useIAChat } from "@/store/ia-chat";
 import { useGetSession } from "../hooks/use-get-session";
 
@@ -67,7 +66,6 @@ export const ImagesLibrary = () => {
 
   const [selectedImages, setSelectedImages] = React.useState<ImageEntity[]>([]);
   // const [images, setImages] = React.useState<ImageEntity[]>([]);
-  const [showSelection, setShowSelection] = React.useState<boolean>(false);
 
   const { session } = useGetSession();
 
@@ -375,6 +373,15 @@ export const ImagesLibrary = () => {
     setSelectedImages([]);
   }, []);
 
+  const selectableImages = React.useMemo(
+    () =>
+      imagesToRender.filter(
+        (image) =>
+          ["completed"].includes(image.status) && image.removalJobId === null,
+      ).length,
+    [imagesToRender],
+  );
+
   const handleCheckAll = React.useCallback(() => {
     const newSelectedImages = [];
 
@@ -422,49 +429,30 @@ export const ImagesLibrary = () => {
       <SidebarHeader
         actions={
           <>
-            {showSelection && (
-              <>
-                <ImagesLibraryActions
-                  images={imagesToRender}
-                  appImages={appImages}
-                  selectedImages={selectedImages}
-                  setShowSelection={setShowSelection}
-                  setSelectedImages={setSelectedImages}
-                  onOptimisticDelete={(imageId) => {
-                    setPendingDeletions((prev) => new Set([...prev, imageId]));
-                  }}
-                  onRollbackDelete={(imageId) => {
-                    setPendingDeletions((prev) => {
-                      const next = new Set(prev);
-                      next.delete(imageId);
-                      return next;
-                    });
-                  }}
-                />
-                <HeaderAction
-                  icon={<SquareX />}
-                  ariaLabel="Select none"
-                  label="Select none"
-                  onClick={handleCheckNone}
-                />
-                <HeaderAction
-                  icon={<SquareCheck />}
-                  ariaLabel="Select all"
-                  label="Select all"
-                  onClick={handleCheckAll}
-                />
-              </>
-            )}
-            <HeaderAction
-              icon={<ListChecks />}
-              ariaLabel="Select several"
-              label="Select several"
-              pressed={showSelection}
-              onClick={() => {
-                setShowSelection(!showSelection);
-                if (showSelection) setSelectedImages([]);
-              }}
-            />
+            <>
+              <ImagesLibraryActions
+                images={imagesToRender}
+                appImages={appImages}
+                selectedImages={selectedImages}
+                setSelectedImages={setSelectedImages}
+                onOptimisticDelete={(imageId) => {
+                  setPendingDeletions((prev) => new Set([...prev, imageId]));
+                }}
+                onRollbackDelete={(imageId) => {
+                  setPendingDeletions((prev) => {
+                    const next = new Set(prev);
+                    next.delete(imageId);
+                    return next;
+                  });
+                }}
+              />
+              <SelectAllToggle
+                selected={realSelectedImages.length}
+                total={selectableImages}
+                onSelectAll={handleCheckAll}
+                onClear={handleCheckNone}
+              />
+            </>
           </>
         }
       >
@@ -608,17 +596,14 @@ export const ImagesLibrary = () => {
                           )}
                           style={{ breakInside: "avoid", marginBottom: "1px" }}
                           onClick={() => {
-                            if (
-                              showSelection &&
-                              !(
-                                ["pending", "working"].includes(image.status) ||
-                                (image.removalJobId !== null &&
-                                  image.removalStatus !== null &&
-                                  ["pending", "working"].includes(
-                                    image.removalStatus,
-                                  ))
-                              )
-                            ) {
+                            if (!(
+                              ["pending", "working"].includes(image.status) ||
+                              (image.removalJobId !== null &&
+                                image.removalStatus !== null &&
+                                ["pending", "working"].includes(
+                                  image.removalStatus,
+                                ))
+                            )) {
                               handleCheckboxChange(!isChecked, image);
                             }
                           }}
@@ -628,12 +613,11 @@ export const ImagesLibrary = () => {
                             {pendingDeletions.has(image.imageId) && (
                               <div className="pulseOverlay" />
                             )}
-                            {showSelection &&
-                              ["completed"].includes(image.status) &&
+                            {["completed"].includes(image.status) &&
                               image.removalJobId === null && (
-                                <div className="absolute top-[8px] right-[8px] z-10">
+                                <div className="absolute top-[8px] left-[8px] z-20">
                                   <Checkbox
-                                    id="terms"
+                                    aria-label="Select image"
                                     className="bg-white rounded-none cursor-pointer"
                                     value={image.imageId}
                                     checked={isChecked}
@@ -643,33 +627,32 @@ export const ImagesLibrary = () => {
                                   />
                                 </div>
                               )}
-                            {!showSelection &&
-                              !pendingDeletions.has(image.imageId) && (
-                                <TileActions>
-                                  {["completed"].includes(image.status) && (
-                                    <TileAction
-                                      label="Remove background"
-                                      onClick={() =>
-                                        handleRemoveBackground(image)
-                                      }
-                                    >
-                                      <BrushCleaning />
-                                    </TileAction>
-                                  )}
+                            {!pendingDeletions.has(image.imageId) && (
+                              <TileActions>
+                                {["completed"].includes(image.status) && (
                                   <TileAction
-                                    label={
-                                      typeof appImage === "undefined"
-                                        ? "Delete"
-                                        : "In use, it cannot be deleted"
+                                    label="Remove background"
+                                    onClick={() =>
+                                      handleRemoveBackground(image)
                                     }
-                                    danger
-                                    disabled={typeof appImage !== "undefined"}
-                                    onClick={() => handleDeleteImage(image)}
                                   >
-                                    <Trash2 />
+                                    <BrushCleaning />
                                   </TileAction>
-                                </TileActions>
-                              )}
+                                )}
+                                <TileAction
+                                  label={
+                                    typeof appImage === "undefined"
+                                      ? "Delete"
+                                      : "In use, it cannot be deleted"
+                                  }
+                                  danger
+                                  disabled={typeof appImage !== "undefined"}
+                                  onClick={() => handleDeleteImage(image)}
+                                >
+                                  <Trash2 />
+                                </TileAction>
+                              </TileActions>
+                            )}
                             {typeof appImage !== "undefined" && (
                               <div className="absolute right-0 bottom-0 hidden group-hover:flex gap-1 justify-start items-end p-2">
                                 <Badge
@@ -708,16 +691,17 @@ export const ImagesLibrary = () => {
           )}
         </>
       )}
-      {!showSelection && imagesToRender.length > 0 && (
+      {realSelectedImages.length === 0 && imagesToRender.length > 0 && (
         <PanelCountFooter
           count={Math.max(imagesTotalCount, imagesToRender.length)}
           singular="image"
           plural="images"
         />
       )}
-      {showSelection && (
+      {realSelectedImages.length > 0 && (
         <PanelCountFooter
           count={realSelectedImages.length}
+          of={selectableImages}
           singular="selected"
           plural="selected"
         />

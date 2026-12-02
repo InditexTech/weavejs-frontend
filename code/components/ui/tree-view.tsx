@@ -507,7 +507,7 @@ const AccordionTrigger = React.forwardRef<
       )}
       {...props}
     >
-      <ChevronRight className="ml-1 h-3 w-3 shrink-0 stroke-[1.5] transition-transform duration-200 text-accent-foreground/50 mr-1" />
+      <ChevronRight className="ml-1 h-3 w-3 shrink-0 stroke-[1.5] transition-transform duration-200 text-[#1a1a1a] mr-1" />
       {children}
     </AccordionPrimitive.Trigger>
   </AccordionPrimitive.Header>

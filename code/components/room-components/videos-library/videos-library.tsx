@@ -8,7 +8,7 @@ import { useInView } from "react-intersection-observer";
 import { Badge } from "@/components/ui/badge";
 import { Checkbox } from "@/components/ui/checkbox";
 import { useMutation, useInfiniteQuery } from "@tanstack/react-query";
-import { SquareCheck, SquareX, Trash2, ListChecks } from "lucide-react";
+import { Trash2 } from "lucide-react";
 import {
   WeaveStateElement,
   WeaveElementAttributes,
@@ -27,8 +27,8 @@ import { VideoEntity } from "./types";
 import { VideosLibraryActions } from "./videos-ibrary.actions";
 import { getVideos } from "@/api/get-videos";
 import { TileAction, TileActions } from "../tile-actions";
+import { SelectAllToggle } from "../select-all-toggle";
 import { SidebarHeader } from "../sidebar-header";
-import { HeaderAction } from "../header-action";
 import {
   VIDEO_TOOL_ACTION_NAME,
   WeaveVideoToolAction,
@@ -43,7 +43,6 @@ export const VideosLibrary = () => {
 
   const [selectedVideos, setSelectedVideos] = React.useState<VideoEntity[]>([]);
   const [videos, setVideos] = React.useState<VideoEntity[]>([]);
-  const [showSelection, setShowSelection] = React.useState<boolean>(false);
 
   const { session } = useGetSession();
 
@@ -187,6 +186,19 @@ export const VideosLibrary = () => {
     setSelectedVideos([]);
   }, []);
 
+  const selectableVideos = React.useMemo(
+    () =>
+      videos.filter(
+        (video) =>
+          typeof appVideos.find(
+            (appVideo) => appVideo.props.videoId === video.videoId,
+          ) === "undefined" &&
+          ["completed"].includes(video.status) &&
+          video.removalJobId === null,
+      ).length,
+    [videos, appVideos],
+  );
+
   const handleCheckAll = React.useCallback(() => {
     const newSelectedVideos = [];
 
@@ -242,36 +254,19 @@ export const VideosLibrary = () => {
       <SidebarHeader
         actions={
           <>
-            {showSelection && (
-              <>
-                <VideosLibraryActions
-                  videos={videos}
-                  appVideos={appVideos}
-                  selectedVideos={selectedVideos}
-                />
-                <HeaderAction
-                  icon={<SquareX />}
-                  ariaLabel="Select none"
-                  label="Select none"
-                  onClick={handleCheckNone}
-                />
-                <HeaderAction
-                  icon={<SquareCheck />}
-                  ariaLabel="Select all"
-                  label="Select all"
-                  onClick={handleCheckAll}
-                />
-              </>
-            )}
-            <HeaderAction
-              icon={<ListChecks />}
-              ariaLabel="Select several"
-              label="Select several"
-              pressed={showSelection}
-              onClick={() => {
-                setShowSelection(!showSelection);
-              }}
-            />
+            <>
+              <VideosLibraryActions
+                videos={videos}
+                appVideos={appVideos}
+                selectedVideos={selectedVideos}
+              />
+              <SelectAllToggle
+                selected={realSelectedVideos.length}
+                total={selectableVideos}
+                onSelectAll={handleCheckAll}
+                onClear={handleCheckNone}
+              />
+            </>
           </>
         }
       >
@@ -336,46 +331,36 @@ export const VideosLibrary = () => {
                       key={video.videoId}
                       className="w-full break-inside-avoid mb-[1px]"
                       onClick={() => {
-                        if (
-                          showSelection &&
-                          !(
-                            ["pending", "working"].includes(video.status) ||
-                            (video.removalJobId !== null &&
-                              video.removalStatus !== null &&
-                              ["pending", "working"].includes(
-                                video.removalStatus,
-                              ))
-                          )
-                        ) {
+                        if (!(
+                          ["pending", "working"].includes(video.status) ||
+                          (video.removalJobId !== null &&
+                            video.removalStatus !== null &&
+                            ["pending", "working"].includes(
+                              video.removalStatus,
+                            ))
+                        )) {
                           handleCheckboxChange(!isChecked, video);
                         }
                       }}
                     >
                       <div className="group relative w-full">
                         {videoComponent}
-                        {showSelection &&
-                          typeof appVideo === "undefined" &&
-                          !(
-                            ["pending", "working"].includes(video.status) ||
-                            (video.removalJobId !== null &&
-                              video.removalStatus !== null &&
-                              ["pending", "working"].includes(
-                                video.removalStatus,
-                              ))
-                          ) && (
-                            <div className="absolute top-[8px] right-[8px] z-10">
-                              <Checkbox
-                                id="terms"
-                                className="bg-white rounded-none cursor-pointer"
-                                value={video.videoId}
-                                checked={isChecked}
-                                onCheckedChange={(checked: boolean) => {
-                                  handleCheckboxChange(checked, video);
-                                }}
-                              />
-                            </div>
-                          )}
-                        {!showSelection && (
+                        <div className="absolute top-[8px] left-[8px] z-20">
+                          <Checkbox
+                            aria-label="Select video"
+                            className="bg-white rounded-none cursor-pointer"
+                            value={video.videoId}
+                            checked={isChecked}
+                            disabled={
+                              typeof appVideo !== "undefined" ||
+                              ["pending", "working"].includes(video.status)
+                            }
+                            onCheckedChange={(checked: boolean) => {
+                              handleCheckboxChange(checked, video);
+                            }}
+                          />
+                        </div>
+                        {
                           <TileActions>
                             <TileAction
                               label={
@@ -390,7 +375,7 @@ export const VideosLibrary = () => {
                               <Trash2 />
                             </TileAction>
                           </TileActions>
-                        )}
+                        }
                         {typeof appVideo !== "undefined" && (
                           <div className="absolute right-0 bottom-0 hidden group-hover:flex gap-1 justify-start items-end p-2">
                             <Badge
@@ -415,16 +400,17 @@ export const VideosLibrary = () => {
           </div>
         </ScrollArea>
       )}
-      {!showSelection && videos.length > 0 && (
+      {realSelectedVideos.length === 0 && videos.length > 0 && (
         <PanelCountFooter
           count={Math.max(videosTotalCount, videos.length)}
           singular="video"
           plural="videos"
         />
       )}
-      {showSelection && (
+      {realSelectedVideos.length > 0 && (
         <PanelCountFooter
           count={realSelectedVideos.length}
+          of={selectableVideos}
           singular="selected"
           plural="selected"
         />
