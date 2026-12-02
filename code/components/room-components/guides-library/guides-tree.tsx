@@ -9,15 +9,10 @@ import {
   WEAVE_NODES_SNAPPING_PLUGIN_KEY,
 } from "@inditextech/weave-sdk";
 import { useWeave } from "@inditextech/weave-react";
-import { Eye, EyeOff, Frame, Layers, Minus, Pencil, Trash } from "lucide-react";
+import { Eye, EyeOff, Frame, Minus, Trash } from "lucide-react";
 import { useCollaborationRoom } from "@/store/store";
 import { cn } from "@/lib/utils";
 import { TreeView, type TreeDataItem } from "@/components/ui/tree-view";
-import {
-  Popover,
-  PopoverContent,
-  PopoverTrigger,
-} from "@/components/ui/popover";
 import { TreeAction } from "../tree-action";
 
 export type GuidesGroup = {
@@ -35,58 +30,47 @@ const VerticalIcon = ({ className }: { className?: string }) => (
   <Minus className={cn(className, "rotate-90")} />
 );
 
-/** The position of a guide, in a small popover that opens from its row: Enter sets it. */
-const PositionAction = ({
+/** The position of a guide, always a text box: Enter or leaving it sets it, Escape puts it back. */
+const GuideValue = ({
   guide,
   onSet,
 }: Readonly<{ guide: Guide; onSet: (value: number) => void }>) => {
-  const [open, setOpen] = React.useState(false);
-  const [value, setValue] = React.useState(`${guide.value ?? ""}`);
+  const current = `${guide.value ?? ""}`;
+  const [value, setValue] = React.useState(current);
+
+  React.useEffect(() => {
+    setValue(current);
+  }, [current]);
+
+  const apply = () => {
+    if (value === "" || value === "-") {
+      setValue(current);
+      return;
+    }
+    if (value !== current) onSet(Number(value));
+  };
 
   return (
-    <Popover
-      open={open}
-      onOpenChange={(next) => {
-        setOpen(next);
-        if (next) setValue(`${guide.value ?? ""}`);
+    <input
+      aria-label={`Position of the ${guide.orientation === "H" ? "horizontal" : "vertical"} guide`}
+      inputMode="numeric"
+      value={value}
+      onClick={(e) => e.stopPropagation()}
+      onFocus={(e) => e.target.select()}
+      onChange={(e) => {
+        if (/^-?\d*$/.test(e.target.value)) setValue(e.target.value);
       }}
-    >
-      <PopoverTrigger asChild>
-        <TreeAction
-          label="Edit the position"
-          onClick={(e) => e.stopPropagation()}
-        >
-          <Pencil />
-        </TreeAction>
-      </PopoverTrigger>
-      <PopoverContent
-        side="bottom"
-        align="end"
-        sideOffset={4}
-        onClick={(e) => e.stopPropagation()}
-        className="w-[160px] rounded-none border-[0.5px] border-[#c9c9c9] p-[8px] shadow-none drop-shadow"
-      >
-        <label className="flex flex-col gap-[4px] font-inter text-[11px] font-normal text-[#595959]">
-          Position
-          <input
-            autoFocus
-            inputMode="numeric"
-            value={value}
-            onFocus={(e) => e.target.select()}
-            onChange={(e) => {
-              if (/^-?\d*$/.test(e.target.value)) setValue(e.target.value);
-            }}
-            onKeyDown={(e) => {
-              if (e.key === "Enter" && value !== "" && value !== "-") {
-                onSet(Number(value));
-                setOpen(false);
-              }
-            }}
-            className="h-[28px] w-full border-[0.5px] border-[#c9c9c9] px-2 text-right font-mono text-xs outline-none focus-visible:border-black"
-          />
-        </label>
-      </PopoverContent>
-    </Popover>
+      onBlur={apply}
+      onKeyDown={(e) => {
+        e.stopPropagation();
+        if (e.key === "Enter") e.currentTarget.blur();
+        if (e.key === "Escape") {
+          setValue(current);
+          e.currentTarget.blur();
+        }
+      }}
+      className="mr-[26px] h-[22px] w-[64px] border-[0.5px] border-[#c9c9c9] bg-white px-[6px] text-right font-mono text-[11px] outline-none transition-colors duration-100 hover:border-[#8c8c8c] focus-visible:border-black motion-reduce:transition-none"
+    />
   );
 };
 
@@ -108,19 +92,47 @@ export const GuidesTree = ({ groups }: Readonly<{ groups: GuidesGroup[] }>) => {
     );
   }, [instance]);
 
-  const data = React.useMemo<TreeDataItem[]>(
-    () =>
-      groups.map((group) => ({
+  const data = React.useMemo<TreeDataItem[]>(() => {
+    const leaf = (guide: Guide): TreeDataItem => ({
+      id: guide.guideId,
+      name: guide.orientation === "H" ? "Horizontal" : "Vertical",
+      icon: guide.orientation === "H" ? HorizontalIcon : VerticalIcon,
+      status: [
+        <GuideValue
+          key="value"
+          guide={guide}
+          onSet={(value) => {
+            manager?.editCustomGuide({ ...guide, value });
+            manager?.renderCustomGuides(guide.containerId);
+          }}
+        />,
+      ],
+      actions: [
+        <TreeAction
+          key="delete"
+          label="Delete the guide"
+          danger
+          onClick={(e) => {
+            e.stopPropagation();
+            manager?.deleteGuide(guide);
+          }}
+        >
+          <Trash />
+        </TreeAction>,
+      ],
+    });
+
+    // the guides of the room are at the first level, and each frame is a group of its own
+    const room = groups.filter((group) => !group.isFrame);
+    const frames = groups.filter((group) => group.isFrame);
+
+    return [
+      ...room.flatMap((group) => group.guides.map(leaf)),
+      ...frames.map((group): TreeDataItem => ({
         id: group.containerId,
         name: group.title,
-        icon: group.isFrame ? Frame : Layers,
+        icon: Frame,
         status: [
-          <span
-            key="count"
-            className="px-1 font-inter text-[11px] font-normal text-[#757575] tabular-nums"
-          >
-            {group.guides.length}
-          </span>,
           group.isVisible ? null : (
             <span key="hidden" title="Hidden" className="px-1 text-[#595959]">
               <EyeOff size={16} strokeWidth={1.25} />
@@ -139,35 +151,10 @@ export const GuidesTree = ({ groups }: Readonly<{ groups: GuidesGroup[] }>) => {
             {group.isVisible ? <EyeOff /> : <Eye />}
           </TreeAction>,
         ],
-        children: group.guides.map((guide) => ({
-          id: guide.guideId,
-          name: `${guide.orientation === "H" ? "Horizontal" : "Vertical"} · ${guide.value}`,
-          icon: guide.orientation === "H" ? HorizontalIcon : VerticalIcon,
-          actions: [
-            <PositionAction
-              key="position"
-              guide={guide}
-              onSet={(value) => {
-                manager?.editCustomGuide({ ...guide, value });
-                manager?.renderCustomGuides(guide.containerId);
-              }}
-            />,
-            <TreeAction
-              key="delete"
-              label="Delete the guide"
-              danger
-              onClick={(e) => {
-                e.stopPropagation();
-                manager?.deleteGuide(guide);
-              }}
-            >
-              <Trash />
-            </TreeAction>,
-          ],
-        })),
+        children: group.guides.map(leaf),
       })),
-    [groups, manager],
-  );
+    ];
+  }, [groups, manager]);
 
   const selected = React.useMemo(
     () => (selectedGuide ? [selectedGuide.guideId] : []),
