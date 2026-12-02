@@ -13,7 +13,7 @@
 export const ROOM_RAIL_WIDTH = 56;
 
 /** The panel of the content of the tab, next to the strip; its width is the user's. */
-export const ROOM_LEFT_WIDTH = 280;
+export const ROOM_LEFT_WIDTH = 320;
 
 /** The sidebar of the properties, at the right. */
 export const ROOM_RIGHT_WIDTH = 340;

@@ -79,14 +79,14 @@ export const RoomLeftSidebar = () => {
       </aside>
       <aside
         data-room-ui=""
-        aria-label={tab === "file" ? "Layers" : "Library"}
+        aria-label={tab === "room" ? "Layers" : "Library"}
         style={{ width: leftWidth, left: ROOM_RAIL_WIDTH }}
         className={cn(
           "absolute z-[2] top-0 bottom-0 bg-white border-r-[0.5px] border-r-[#c9c9c9] flex flex-col pointer-events-auto",
           { ["hidden pointer-events-none"]: hidden },
         )}
       >
-        {tab === "file" && (
+        {tab === "room" && (
           <>
             <div className="shrink-0 border-b-[0.5px] border-[#c9c9c9] px-[12px] py-[8px] flex items-start gap-2">
               <RoomTitle withPage={false} />
@@ -134,7 +134,7 @@ export const RoomLeftSidebar = () => {
             )}
           </>
         )}
-        {tab !== "file" && (
+        {tab !== "room" && (
           <div className="flex-1 min-h-0">
             {showContent && connected && !isRoomSwitching && <LibraryPanels />}
           </div>

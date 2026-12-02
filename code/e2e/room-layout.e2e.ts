@@ -20,8 +20,8 @@ const selectTool = (page: Page) => byIcon(page, "mouse-pointer");
 // Where a point of the page is on the screen once it has been fitted: the
 // scale and the corner of the page for the viewports that the specs use.
 const FIT = {
-  "1600x900": { scale: 0.2189, x: 798.3, y: 450.3 },
-  "1280x800": { scale: 0.1356, x: 638.3, y: 400.1 },
+  "1600x900": { scale: 0.2089, x: 818.3, y: 450.8 },
+  "1280x800": { scale: 0.1256, x: 658.3, y: 400.6 },
 };
 const onScreen = (page: Page, x: number, y: number) => {
   const { width, height } = page.viewportSize()!;
@@ -77,7 +77,8 @@ test("P picks the polygon tool", async ({ room }) => {
 
 const sidebar = (page: Page, name: string) =>
   page.getByRole("complementary", { name });
-const rail = (page: Page) => page.getByRole("navigation", { name: "Room" });
+const rail = (page: Page) =>
+  page.getByRole("navigation", { name: "Navigation" });
 const minimize = (page: Page) =>
   page.getByRole("button", { name: "Minimize UI" }).click();
 const canvasBox = (page: Page) => box(page.locator("#weave"));
@@ -97,7 +98,7 @@ test("docked, the strip, its panel and the properties run the whole height", asy
   expect(await box(sidebar(room, "Layers"))).toMatchObject({
     x: 56,
     y: 0,
-    width: 280,
+    width: 320,
     height,
   });
   expect(await box(sidebar(room, "Properties"))).toMatchObject({
@@ -106,9 +107,9 @@ test("docked, the strip, its panel and the properties run the whole height", asy
     height,
   });
   expect(await canvasBox(room)).toMatchObject({
-    x: 336,
+    x: 376,
     y: 0,
-    width: 1600 - 336 - 340,
+    width: 1600 - 376 - 340,
     height,
   });
 });
@@ -123,7 +124,7 @@ test("docked, nothing closes the sidebars and the tabs choose the panel", async 
     room.getByRole("button", { name: "Show properties" }),
   ).toHaveCount(0);
 
-  const file = room.getByRole("button", { name: "File", exact: true });
+  const file = room.getByRole("button", { name: "Room", exact: true });
   const assets = room.getByRole("button", { name: "Assets", exact: true });
   await expect(file).toHaveAttribute("aria-pressed", "true");
   await expect(
@@ -359,15 +360,66 @@ test("the zoom menu zooms, fits, and has what is shown of the canvas", async ({
   );
 });
 
-test("Alt 1 to 4 open the tabs of the strip", async ({ room }) => {
-  const assets = room.getByRole("button", { name: "Assets", exact: true });
+test("the strip has a tab for the room, the assets, the frames, the guides, the templates and the colors", async ({
+  room,
+}) => {
+  const tab = (name: string) =>
+    rail(room).getByRole("button", { name, exact: true });
+  for (const name of [
+    "Room",
+    "Assets",
+    "Frames",
+    "Guides",
+    "Templates",
+    "Colors",
+  ]) {
+    await expect(tab(name)).toBeVisible();
+  }
+  await expect(tab("Room")).toHaveAttribute("aria-pressed", "true");
+
+  // each opens its own panel, in the panel beside the strip
+  for (const [name, title] of [
+    ["Frames", "Frames"],
+    ["Guides", "Guides"],
+    ["Templates", "Templates"],
+    ["Colors", "Color Tokens"],
+  ]) {
+    await tab(name).click();
+    await expect(tab(name)).toHaveAttribute("aria-pressed", "true");
+    await expect(
+      sidebar(room, "Library").getByText(title, { exact: true }),
+    ).toBeVisible();
+  }
+});
+
+test("the assets are the images and the videos, and nothing else to pick from", async ({
+  room,
+}) => {
+  await rail(room).getByRole("button", { name: "Assets", exact: true }).click();
+  const library = sidebar(room, "Library");
+  await expect(library.getByText("Images", { exact: true })).toBeVisible();
+
+  await library.getByText("Images", { exact: true }).click();
+  await expect(room.getByRole("menuitem", { name: "Videos" })).toBeVisible();
+  for (const other of ["Frames", "Guides", "Templates", "Color tokens"]) {
+    await expect(room.getByRole("menuitem", { name: other })).toHaveCount(0);
+  }
+  await room.getByRole("menuitem", { name: "Videos" }).click();
+  await expect(library.getByText("Videos", { exact: true })).toBeVisible();
+});
+
+test("Alt and a number open the tabs of the strip, in order", async ({
+  room,
+}) => {
+  const tab = (name: string) =>
+    rail(room).getByRole("button", { name, exact: true });
   await room.mouse.click(700, 150);
   await room.keyboard.press("Alt+2");
-  await expect(assets).toHaveAttribute("aria-pressed", "true");
+  await expect(tab("Assets")).toHaveAttribute("aria-pressed", "true");
+  await room.keyboard.press("Alt+3");
+  await expect(tab("Frames")).toHaveAttribute("aria-pressed", "true");
   await room.keyboard.press("Alt+1");
-  await expect(
-    room.getByRole("button", { name: "File", exact: true }),
-  ).toHaveAttribute("aria-pressed", "true");
+  await expect(tab("Room")).toHaveAttribute("aria-pressed", "true");
 });
 
 test("the tools are a bar at the bottom centre of the canvas", async ({
@@ -378,7 +430,7 @@ test("the tools are a bar at the bottom centre of the canvas", async ({
     selectTool(room).locator("xpath=ancestor::div[@role='toolbar'][1]"),
   );
   expect(
-    Math.abs(bar.x + bar.width / 2 - (336 + (1600 - 336 - 340) / 2)),
+    Math.abs(bar.x + bar.width / 2 - (376 + (1600 - 376 - 340) / 2)),
   ).toBeLessThanOrEqual(2);
   expect(height - (bar.y + bar.height)).toBe(8);
 });
@@ -391,7 +443,7 @@ test("minimized, the strip and the panel are gone for good, and the room is at t
   await expect(rail(room)).toBeHidden();
   await expect(sidebar(room, "Layers")).toBeHidden();
   await expect(
-    room.getByRole("button", { name: "File", exact: true }),
+    room.getByRole("button", { name: "Room", exact: true }),
   ).toBeHidden();
   await expect(room.getByRole("button", { name: "Hide layers" })).toHaveCount(
     0,
@@ -471,7 +523,7 @@ test("minimized, the tools stay at the middle of what the properties leave free,
   await expect(sidebar(room, "Properties")).toBeVisible();
   await expect
     .poll(async () => (await canvasBox(room)).width)
-    .toBe(1600 - 336 - 340);
+    .toBe(1600 - 376 - 340);
 });
 
 test("the layout is kept with the room", async ({ room }) => {
@@ -529,7 +581,7 @@ test("a sidebar is as wide as it is dragged, within limits, and keeps it", async
   await handle.dblclick();
   await expect
     .poll(async () => (await box(sidebar(room, "Layers"))).width)
-    .toBe(280);
+    .toBe(320);
 });
 
 test("a page the server has no data for opens from the list, and the canvas is not left waiting", async ({
@@ -638,8 +690,8 @@ test.describe("with the AI prompt at the bottom", () => {
       const field = await box(
         room.getByPlaceholder("What do you want to create..."),
       );
-      // the strip and its panel are 336px wide, and the properties 340px
-      expect(field.x).toBeGreaterThanOrEqual(336);
+      // the strip and its panel are 376px wide, and the properties 340px
+      expect(field.x).toBeGreaterThanOrEqual(376);
       expect(field.x + field.width).toBeLessThanOrEqual(1280 - 340);
     });
   });
@@ -679,7 +731,7 @@ test("the pen bar keeps between the two sidebars", async ({ room }) => {
 
   const bar = (await penBar(room).boundingBox())!;
   const width = room.viewportSize()!.width;
-  expect(bar.x).toBeGreaterThanOrEqual(336);
+  expect(bar.x).toBeGreaterThanOrEqual(376);
   expect(bar.x + bar.width).toBeLessThanOrEqual(width - 340);
   // and above the bar of tools, with a gap
   const tools = await box(
@@ -692,15 +744,17 @@ test.describe("the context bar", () => {
   test("stands above the selection, centred on it and clear of its handle", async ({
     room,
   }) => {
-    // the blue square of the page: 64px at the fit of 1600x900, from (886, 527)
+    // the blue square of the page: 61px at the fit of 1600x900, from (902, 524)
     await clickOnScreen(room, 550, 500);
     const bar = contextBar(room);
     await expect(bar).toBeVisible();
     await expect(bar).toHaveAttribute("data-placement", "above");
 
     const placed = await box(bar);
-    expect(Math.abs(placed.x + placed.width / 2 - 918)).toBeLessThanOrEqual(2);
-    expect(placed.y + placed.height).toBeLessThanOrEqual(527 - 40);
+    expect(Math.abs(placed.x + placed.width / 2 - 932.5)).toBeLessThanOrEqual(
+      2,
+    );
+    expect(placed.y + placed.height).toBeLessThanOrEqual(524 - 40);
   });
 
   test("shows the formatting of a text under the actions, not over them", async ({
@@ -824,7 +878,7 @@ test.describe("the context bar", () => {
     test("the bar of an image is next to the actions, above it", async ({
       room,
     }) => {
-      // the image is 70px wide at the fit of 1600x900, from (1061, 516)
+      // the image is 70px wide at the fit of 1600x900, from (1076, 513)
       await clickOnScreen(room, 1400, 400);
       const type = await box(barOf(room, "Crop"));
       const actions = await box(barOf(room, "Copy"));
@@ -839,7 +893,7 @@ test.describe("the context bar", () => {
           Math.abs((await box(barOf(room, "Lock image"))).y - actions.y),
         )
         .toBeLessThan(2);
-      expect(actions.y + actions.height).toBeLessThanOrEqual(516 - 40);
+      expect(actions.y + actions.height).toBeLessThanOrEqual(513 - 40);
     });
 
     test("cropping an image puts Apply and Cancel in the bar, and nothing else", async ({

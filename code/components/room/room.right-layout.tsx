@@ -54,7 +54,7 @@ export const RoomRightSidebar = () => {
   const ofShape =
     hasSelection ||
     (nodePropertiesAction === "create" && actualAction !== "selectionTool");
-  const library = !docked && leftTabOf(sidebarActive) !== "file";
+  const library = !docked && leftTabOf(sidebarActive) !== "room";
 
   return (
     <aside

@@ -27,7 +27,8 @@ export const useRoomSidebars = create<RoomSidebarsState>()(
       setRightWidth: (width) => set({ rightWidth: clampSidebarWidth(width) }),
     }),
     {
-      name: "weave.room-sidebars",
+      // v2: the panel at the left is wider than it was, so the widths kept before are let go
+      name: "weave.room-sidebars.v2",
       storage: createJSONStorage(() => localStorage),
     },
   ),

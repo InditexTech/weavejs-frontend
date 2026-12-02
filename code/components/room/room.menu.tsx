@@ -21,7 +21,19 @@ import {
   DropdownMenuSubContent,
 } from "@/components/ui/dropdown-menu";
 import { Logo } from "@/components/utils/logo";
-import { ChevronDown, ChevronUp, Check, ExternalLink } from "lucide-react";
+import {
+  Archive,
+  Check,
+  ChevronDown,
+  ChevronUp,
+  CircleHelp,
+  DoorOpen,
+  ExternalLink,
+  Link2,
+  LogOut,
+  Pencil,
+  Settings2,
+} from "lucide-react";
 import { DOCUMENTATION_URL, GITHUB_URL } from "@/lib/constants";
 import {
   getSessionConfig,
@@ -35,6 +47,11 @@ import { useSignOut } from "@/store/sign-out";
 import { useIsRoomReady } from "../room-components/hooks/use-is-room-ready";
 import { formatForDisplay } from "@tanstack/react-hotkeys";
 import { isBrushLabEnabled } from "@/lib/brush-lab/flag";
+
+// The items share one size, with an icon at the left of the same size
+const ITEM =
+  "gap-2 rounded-[4px] text-[13px] cursor-pointer [&_svg]:size-[16px] [&_svg]:shrink-0";
+const SUB = `${ITEM} data-[state=open]:bg-accent`;
 
 export function RoomMenu() {
   const navigate = useNavigate();
@@ -146,19 +163,20 @@ export function RoomMenu() {
     >
       <DropdownMenuTrigger
         aria-label="Room menu"
-        className={cn("rounded-none cursor-pointer focus:outline-none", {
-          ["font-normal"]: menuOpen,
-          ["font-extralight"]: !menuOpen,
-        })}
+        className={cn(
+          "rounded-[6px] cursor-pointer outline-none transition-colors duration-100 motion-reduce:transition-none",
+          "hover:bg-[#f2f2f2] focus-visible:ring-2 focus-visible:ring-[#0d99ff] focus-visible:ring-offset-1",
+          { ["bg-[#f2f2f2]"]: menuOpen },
+        )}
       >
-        <div className="flex gap-1 justify-start items-center min-w-0">
-          <div className="h-[40px] flex justify-start items-center">
+        <div className="flex gap-[2px] justify-center items-center min-w-0 px-[4px] h-[32px]">
+          <span className="[&_img]:!w-[26px] [&_img]:!h-[19px]">
             <Logo kind="only-logo" variant="no-text" />
-          </div>
+          </span>
           {menuOpen ? (
-            <ChevronUp size={16} strokeWidth={1} />
+            <ChevronUp size={10} strokeWidth={1.5} />
           ) : (
-            <ChevronDown size={16} strokeWidth={1} />
+            <ChevronDown size={10} strokeWidth={1.5} />
           )}
         </div>
       </DropdownMenuTrigger>
@@ -170,19 +188,44 @@ export function RoomMenu() {
         side="bottom"
         alignOffset={-8}
         sideOffset={8}
-        className="font-inter rounded-none !shadow-none !drop-shadow"
+        className="font-inter min-w-[220px] rounded-[8px] border-[0.5px] border-[#c9c9c9] p-[4px] shadow-md"
       >
+        {session?.user && (
+          <>
+            <DropdownMenuLabel className="flex flex-col px-2 py-[6px] font-normal leading-tight">
+              <span className="truncate text-[13px] font-normal">
+                {session.user.name}
+              </span>
+              <span className="truncate text-xs font-light text-[#757575]">
+                {session.user.email}
+              </span>
+            </DropdownMenuLabel>
+            <DropdownMenuItem
+              className={ITEM}
+              onSelect={() => {
+                setMenuOpen(false);
+                askSignOut(async () => {
+                  sessionStorage.removeItem(`weave.js_${room}`);
+                  await instance?.getStore().disconnect();
+                });
+              }}
+            >
+              <LogOut strokeWidth={1.25} /> Sign out
+            </DropdownMenuItem>
+            <DropdownMenuSeparator />
+          </>
+        )}
         {roomInfo?.roomUser?.role === "owner" && (
           <DropdownMenuItem
             disabled={!isRoomReady}
-            className="text-xs cursor-pointer hover:rounded-none"
+            className={ITEM}
             onPointerDown={handleEditRoom}
           >
-            Edit
+            <Pencil strokeWidth={1.25} /> Edit
           </DropdownMenuItem>
         )}
         {/* <DropdownMenuItem
-                  className="text-xs cursor-pointer hover:rounded-none"
+                  className={ITEM}
                   disabled={
                     weaveConnectionStatus !==
                     WEAVE_STORE_CONNECTION_STATUS.CONNECTED
@@ -197,37 +240,37 @@ export function RoomMenu() {
         <DropdownMenuSeparator />
         <DropdownMenuItem
           disabled={!isRoomReady}
-          className="text-xs cursor-pointer hover:rounded-none"
+          className={ITEM}
           onPointerDown={handleAccessLinkRoom}
         >
-          Access link
+          <Link2 strokeWidth={1.25} /> Access link
         </DropdownMenuItem>
         {roomInfo?.roomUser?.role === "owner" &&
           roomInfo?.room.status !== "archived" && (
             <>
               <DropdownMenuItem
                 disabled={!isRoomReady}
-                className="text-xs cursor-pointer text-[#ff2c2c] hover:rounded-none"
+                className={cn(ITEM, "text-[#ff2c2c] focus:text-[#ff2c2c]")}
                 onPointerDown={handleArchiveRoom}
               >
-                Archive
+                <Archive strokeWidth={1.25} /> Archive
               </DropdownMenuItem>
               <DropdownMenuSeparator />
             </>
           )}
         <DropdownMenuSub>
-          <DropdownMenuSubTrigger className="text-xs rounded-none">
-            Help
+          <DropdownMenuSubTrigger className={SUB}>
+            <CircleHelp strokeWidth={1.25} /> Help
           </DropdownMenuSubTrigger>
           <DropdownMenuPortal>
-            <DropdownMenuSubContent className="rounded-none">
+            <DropdownMenuSubContent className="rounded-[8px] border-[0.5px] border-[#c9c9c9] p-[4px] shadow-md">
               <HelpDrawerTrigger
                 onClick={() => {
                   setMenuOpen(false);
                 }}
               />
               <DropdownMenuItem
-                className="text-xs cursor-pointer hover:rounded-none"
+                className={ITEM}
                 onPointerDown={() => {
                   window.open(GITHUB_URL, "_blank", "noopener,noreferrer");
                 }}
@@ -235,7 +278,7 @@ export function RoomMenu() {
                 <ExternalLink size={16} strokeWidth={1} /> GitHub
               </DropdownMenuItem>
               <DropdownMenuItem
-                className="text-xs cursor-pointer hover:rounded-none"
+                className={ITEM}
                 onPointerDown={() => {
                   window.open(
                     DOCUMENTATION_URL,
@@ -250,13 +293,13 @@ export function RoomMenu() {
           </DropdownMenuPortal>
         </DropdownMenuSub>
         <DropdownMenuSub>
-          <DropdownMenuSubTrigger className="text-xs rounded-none">
-            Extra
+          <DropdownMenuSubTrigger className={SUB}>
+            <Settings2 strokeWidth={1.25} /> Extra
           </DropdownMenuSubTrigger>
           <DropdownMenuPortal>
-            <DropdownMenuSubContent className="rounded-none">
+            <DropdownMenuSubContent className="rounded-[8px] border-[0.5px] border-[#c9c9c9] p-[4px] shadow-md">
               <DropdownMenuItem
-                className="text-xs cursor-pointer hover:rounded-none"
+                className={ITEM}
                 onPointerDown={handleToggleDiagnostics}
               >
                 {diagnosticsVisible ? (
@@ -267,7 +310,7 @@ export function RoomMenu() {
                 Diagnostics
               </DropdownMenuItem>
               <DropdownMenuItem
-                className="text-xs cursor-pointer hover:rounded-none"
+                className={ITEM}
                 onPointerDown={() => {
                   setConnectionTestsShow(!connectionTestsShow);
                   setMenuOpen(false);
@@ -282,7 +325,7 @@ export function RoomMenu() {
               </DropdownMenuItem>
               {isBrushLabEnabled() && (
                 <DropdownMenuItem
-                  className="text-xs cursor-pointer hover:rounded-none"
+                  className={ITEM}
                   onPointerDown={() => {
                     setBrushLabShow(!brushLabShow);
                     setMenuOpen(false);
@@ -298,7 +341,7 @@ export function RoomMenu() {
               )}
               {AI_AVAILABLE && (
                 <DropdownMenuItem
-                  className="text-xs cursor-pointer hover:rounded-none"
+                  className={ITEM}
                   disabled={!isRoomReady || (isRoomReady && aiChatEnabled)}
                   onPointerDown={() => {
                     setAiChatSetupVisible(true);
@@ -314,7 +357,7 @@ export function RoomMenu() {
                 </DropdownMenuItem>
               )}
               <DropdownMenuItem
-                className="text-xs cursor-pointer hover:rounded-none w-full"
+                className={ITEM}
                 disabled={!isRoomReady}
                 onPointerDown={handlePrintToConsoleState}
               >
@@ -324,7 +367,7 @@ export function RoomMenu() {
                 </DropdownMenuShortcut>
               </DropdownMenuItem>
               <DropdownMenuItem
-                className="text-xs cursor-pointer hover:rounded-none w-full"
+                className={ITEM}
                 disabled={!isRoomReady}
                 onPointerDown={() => {
                   handlePrintStateSnapshotToClipboard();
@@ -341,37 +384,9 @@ export function RoomMenu() {
           </DropdownMenuPortal>
         </DropdownMenuSub>
         <DropdownMenuSeparator />
-        <DropdownMenuItem
-          className="text-xs cursor-pointer hover:rounded-none"
-          onPointerDown={handleExitRoom}
-        >
-          Exit
+        <DropdownMenuItem className={ITEM} onPointerDown={handleExitRoom}>
+          <DoorOpen strokeWidth={1.25} /> Exit
         </DropdownMenuItem>
-        {session?.user && (
-          <>
-            <DropdownMenuSeparator />
-            <DropdownMenuLabel className="flex flex-col px-2 py-1 font-normal leading-tight">
-              <span className="truncate text-xs font-light">
-                {session.user.name}
-              </span>
-              <span className="truncate text-xs font-light text-[#757575]">
-                {session.user.email}
-              </span>
-            </DropdownMenuLabel>
-            <DropdownMenuItem
-              className="text-xs cursor-pointer hover:rounded-none"
-              onSelect={() => {
-                setMenuOpen(false);
-                askSignOut(async () => {
-                  sessionStorage.removeItem(`weave.js_${room}`);
-                  await instance?.getStore().disconnect();
-                });
-              }}
-            >
-              Sign out
-            </DropdownMenuItem>
-          </>
-        )}
       </DropdownMenuContent>
     </DropdownMenu>
   );

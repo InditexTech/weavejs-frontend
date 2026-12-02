@@ -15,6 +15,7 @@ import {
 import { cn } from "@/lib/utils";
 import { ChevronDown, ChevronUp } from "lucide-react";
 import { SidebarActive, useCollaborationRoom } from "@/store/store";
+import { ASSET_PANELS } from "@/lib/left-tabs";
 import { SIDEBAR_ELEMENTS } from "@/lib/constants";
 import { useWeave } from "@inditextech/weave-react";
 import { useIAChat } from "@/store/ia-chat";
@@ -80,6 +81,11 @@ export const SidebarSelector = ({ title }: Readonly<SidebarSelectorProps>) => {
     },
     [setSidebarActive],
   );
+
+  // Docked, the strip has a tab for each panel: only the images and the videos share one
+  if (docked && !ASSET_PANELS.includes(sidebarActive as never)) {
+    return <span className="font-inter font-light text-lg">{title}</span>;
+  }
 
   return (
     <DropdownMenu
@@ -188,59 +194,67 @@ export const SidebarSelector = ({ title }: Readonly<SidebarSelectorProps>) => {
               {formatForDisplay("Shift+V")}
             </DropdownMenuShortcut>
           </DropdownMenuItem>
-          <DropdownMenuItem
-            className="group font-normal text-sm cursor-pointer hover:rounded-none w-full"
-            onPointerDown={(e) => {
-              e.stopPropagation();
-              setMenuOpen(false);
-              sidebarToggle(SIDEBAR_ELEMENTS.frames);
-            }}
-          >
-            <span className="flex-1 ml-2">Frames</span>
-            <DropdownMenuShortcut>
-              {formatForDisplay("Shift+F")}
-            </DropdownMenuShortcut>
-          </DropdownMenuItem>
-          <DropdownMenuItem
-            className="font-normal text-sm cursor-pointer hover:rounded-none w-full"
-            onPointerDown={(e) => {
-              e.stopPropagation();
-              setMenuOpen(false);
-              sidebarToggle(SIDEBAR_ELEMENTS.guides);
-            }}
-          >
-            <span className="flex-1 ml-2">Guides</span>
-            <DropdownMenuShortcut>
-              {formatForDisplay("Shift+G")}
-            </DropdownMenuShortcut>
-          </DropdownMenuItem>
-          <DropdownMenuItem
-            className="group font-normal text-sm cursor-pointer hover:rounded-none w-full"
-            onPointerDown={(e) => {
-              e.stopPropagation();
-              setMenuOpen(false);
-              sidebarToggle(SIDEBAR_ELEMENTS.templates);
-            }}
-          >
-            <span className="flex-1 ml-2">Templates</span>
-            <DropdownMenuShortcut>
-              {formatForDisplay("Shift+T")}
-            </DropdownMenuShortcut>
-          </DropdownMenuItem>
-          <DropdownMenuItem
-            className="font-normal text-sm cursor-pointer hover:rounded-none w-full"
-            onPointerDown={(e) => {
-              e.stopPropagation();
-              setMenuOpen(false);
-              sidebarToggle(SIDEBAR_ELEMENTS.colorTokens);
-            }}
-          >
-            <span className="flex-1 ml-2">Color tokens</span>
-            <DropdownMenuShortcut>
-              {formatForDisplay("Shift+C")}
-            </DropdownMenuShortcut>
-          </DropdownMenuItem>
-          {threadsEnabled && (
+          {!docked && (
+            <DropdownMenuItem
+              className="group font-normal text-sm cursor-pointer hover:rounded-none w-full"
+              onPointerDown={(e) => {
+                e.stopPropagation();
+                setMenuOpen(false);
+                sidebarToggle(SIDEBAR_ELEMENTS.frames);
+              }}
+            >
+              <span className="flex-1 ml-2">Frames</span>
+              <DropdownMenuShortcut>
+                {formatForDisplay("Shift+F")}
+              </DropdownMenuShortcut>
+            </DropdownMenuItem>
+          )}
+          {!docked && (
+            <DropdownMenuItem
+              className="font-normal text-sm cursor-pointer hover:rounded-none w-full"
+              onPointerDown={(e) => {
+                e.stopPropagation();
+                setMenuOpen(false);
+                sidebarToggle(SIDEBAR_ELEMENTS.guides);
+              }}
+            >
+              <span className="flex-1 ml-2">Guides</span>
+              <DropdownMenuShortcut>
+                {formatForDisplay("Shift+G")}
+              </DropdownMenuShortcut>
+            </DropdownMenuItem>
+          )}
+          {!docked && (
+            <DropdownMenuItem
+              className="group font-normal text-sm cursor-pointer hover:rounded-none w-full"
+              onPointerDown={(e) => {
+                e.stopPropagation();
+                setMenuOpen(false);
+                sidebarToggle(SIDEBAR_ELEMENTS.templates);
+              }}
+            >
+              <span className="flex-1 ml-2">Templates</span>
+              <DropdownMenuShortcut>
+                {formatForDisplay("Shift+T")}
+              </DropdownMenuShortcut>
+            </DropdownMenuItem>
+          )}
+          {!docked && (
+            <DropdownMenuItem
+              className="font-normal text-sm cursor-pointer hover:rounded-none w-full"
+              onPointerDown={(e) => {
+                e.stopPropagation();
+                setMenuOpen(false);
+                sidebarToggle(SIDEBAR_ELEMENTS.colorTokens);
+              }}
+            >
+              <span className="flex-1 ml-2">Color tokens</span>
+              <DropdownMenuShortcut>
+                {formatForDisplay("Shift+C")}
+              </DropdownMenuShortcut>
+            </DropdownMenuItem>
+          )}
+          {!docked && threadsEnabled && (
             <DropdownMenuItem
               className="font-normal text-sm cursor-pointer hover:rounded-none w-full"
               onPointerDown={(e) => {
@@ -255,7 +269,7 @@ export const SidebarSelector = ({ title }: Readonly<SidebarSelectorProps>) => {
               </DropdownMenuShortcut>
             </DropdownMenuItem>
           )}
-          {aiChatEnabled && AI_AVAILABLE && (
+          {!docked && aiChatEnabled && AI_AVAILABLE && (
             <>
               <DropdownMenuSeparator />
               <DropdownMenuItem

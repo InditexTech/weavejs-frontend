@@ -4,7 +4,7 @@
 
 import React from "react";
 import { toast } from "sonner";
-import { LEFT_TABS, type LeftTab } from "@/lib/left-tabs";
+import { LEFT_TABS, LEFT_TAB_ORDER, type LeftTab } from "@/lib/left-tabs";
 import { useChooseLayout } from "./use-choose-layout";
 import { useHotkey } from "@tanstack/react-hotkeys";
 import { useWeave } from "@inditextech/weave-react";
@@ -26,6 +26,17 @@ import Konva from "konva";
 import { STICKY_NOTE_ENABLED } from "@/lib/sticky-note";
 import { isZoomingAllowed as isZoomingAllowedFor } from "@/lib/pens-eraser/tool";
 import { useStrokeEraserHotkey } from "@/lib/pens-eraser/use-stroke-eraser-hotkey";
+
+/** Opens a tab of the strip with Alt and a number, when the sidebars are docked. */
+function useTabHotkey(key: string, tab: LeftTab) {
+  useHotkey({ key, alt: true } as Parameters<typeof useHotkey>[0], (e) => {
+    e.preventDefault();
+    const { layoutMode, sidebar, setSidebarActive } =
+      useCollaborationRoom.getState();
+    if (layoutMode !== "docked") return;
+    setSidebarActive(LEFT_TABS[tab].open(sidebar.active));
+  });
+}
 
 export function useKeyboardHandler() {
   const instance = useWeave((state) => state.instance);
@@ -102,28 +113,10 @@ export function useKeyboardHandler() {
 
   // GUIDES HOTKEYS
 
-  // The tabs of the strip, as in Figma: Alt 1 is the file, 2 the assets, and so on.
-  const openTab = React.useCallback((tab: LeftTab) => {
-    const { layoutMode, sidebar, setSidebarActive } =
-      useCollaborationRoom.getState();
-    if (layoutMode !== "docked") return;
-    setSidebarActive(LEFT_TABS[tab].open(sidebar.active));
-  }, []);
-  useHotkey({ key: "1", alt: true }, (e) => {
-    e.preventDefault();
-    openTab("file");
-  });
-  useHotkey({ key: "2", alt: true }, (e) => {
-    e.preventDefault();
-    openTab("assets");
-  });
-  useHotkey({ key: "3", alt: true }, (e) => {
-    e.preventDefault();
-    openTab("comments");
-  });
-  useHotkey({ key: "4", alt: true }, (e) => {
-    e.preventDefault();
-    openTab("agent");
+  // The tabs of the strip, as in Figma: Alt 1 is the room, 2 the assets, and so on in its order.
+  LEFT_TAB_ORDER.forEach((tab, index) => {
+    // eslint-disable-next-line react-hooks/rules-of-hooks
+    useTabHotkey(`${index + 1}`, tab);
   });
 
   // Hides every bar and panel, or brings them back, to leave the canvas alone.
