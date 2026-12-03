@@ -1,0 +1,45 @@
+code/components/room-components/comment/comment-avatar.tsx
+  s_aa9364df2710ab::t_089dfb6a4163a9 1-37
+code/components/room-components/comment/comment.viewing.answer.tsx
+  s_4cbbcb9d552840::t_4ac669337ca4cf 9,29,259,323
+code/components/room-components/comment/comment.viewing.tsx
+  s_4cbbcb9d552840::t_3012fadd9e634e 29,237,240-242,252-261,275-276
+code/components/room-components/comment/comments.comment.tsx
+  s_4cbbcb9d552840::t_62dc277040be9c 10,28,30,122-124,163-168,176,180,183,187,193,206,214-247
+code/components/use-cases/standalone/components/comment/comment.viewing.answer.tsx
+  s_aa9364df2710ab::t_bea18bfc80755e 9,260
+code/components/use-cases/standalone/components/comment/comments.tsx
+  s_aa9364df2710ab::t_737dba59804d36 17,281
+code/components/use-cases/standalone/weave.ts
+  s_aa9364df2710ab::t_06ade33630a06c 62,296
+code/components/utils/users.test.ts
+  s_4cbbcb9d552840::t_8eb6070ab85b5b 1-31
+code/components/utils/users.ts
+  s_4cbbcb9d552840::t_3153e65dc76085 23-37
+code/components/utils/weave/nodes.ts
+  s_aa9364df2710ab::t_f6cafa942025d8 47,223
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "4bc54659d886ba1ee6aee6c0d5261c2c9efe06e7",
+  "prompts": {},
+  "sessions": {
+    "s_4cbbcb9d552840": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_dc4e574cfffe6JWUA3TnbYLvs5",
+        "model": "claude-sonnet-5.5"
+      },
+      "human_author": "Jesús Manuel Piñeiro Cid <jesusmpc@inditex.com>"
+    },
+    "s_aa9364df2710ab": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_dc4c8a521ffeySorTo2ybxA1cW",
+        "model": "claude-sonnet-5.5"
+      },
+      "human_author": "Jesús Manuel Piñeiro Cid <jesusmpc@inditex.com>"
+    }
+  }
+}
