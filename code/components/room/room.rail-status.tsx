@@ -3,11 +3,12 @@
 // SPDX-License-Identifier: Apache-2.0
 
 import React from "react";
-import { BookImage, Hammer, MemoryStick } from "lucide-react";
+import { Hammer, MemoryStick } from "lucide-react";
 import { useWeave } from "@inditextech/weave-react";
 import { useCollaborationRoom } from "@/store/store";
 import { cn } from "@/lib/utils";
 import { useIsRoomReady } from "../room-components/hooks/use-is-room-ready";
+import { readHeapMemory } from "../room-components/toolbars/memory.toolbar";
 
 const RING = 2 * Math.PI * 15;
 
@@ -15,6 +16,7 @@ type StatusItemProps = {
   label: string;
   icon: React.ReactNode;
   caption?: string;
+  detail?: string;
   // 0 to 100 to fill the ring, or null to turn it
   percent: number | null;
 };
@@ -24,12 +26,13 @@ const StatusItem = ({
   label,
   icon,
   caption,
+  detail,
   percent,
 }: Readonly<StatusItemProps>) => (
   <div
     role="status"
     aria-label={caption ? `${label}: ${caption}` : label}
-    title={caption ? `${label}: ${caption}` : label}
+    title={detail ?? (caption ? `${label}: ${caption}` : label)}
     className="w-full flex flex-col items-center gap-[2px] text-[#595959] select-none"
   >
     <div className="relative size-[40px] flex items-center justify-center [&_svg]:size-[18px]">
@@ -72,43 +75,39 @@ const StatusItem = ({
 );
 
 /**
- * What is going on in the room, at the foot of the strip: the loading of the assets of
- * the page, the build of the presentation and, when the diagnostics are on, the memory.
- * The assets and the presentation show as a ring, the diagnostics as just its icon,
- * nothing to click or to hover, and nothing while there is nothing to tell.
+ * What is going on in the room, at the foot of the strip: the build of the
+ * presentation and, when the diagnostics are on, the memory. Each shows as a ring with its icon; the tooltip has the detail, and there is
+ * nothing to click and nothing while there is nothing to tell.
  */
 export const RoomRailStatus = () => {
   const isRoomReady = useIsRoomReady();
   const isRoomSwitching = useWeave((state) => state.room.switching);
-  const asyncState = useWeave((state) => state.asyncElements.state);
-  const asyncLoaded = useWeave((state) => state.asyncElements.loaded);
-  const asyncTotal = useWeave((state) => state.asyncElements.total);
   const building =
     useCollaborationRoom((state) => state.presentation.status) === "loading";
   const diagnostics = useCollaborationRoom(
     (state) => state.ui.diagnostics.visible,
   );
 
-  const busy = isRoomReady && !isRoomSwitching;
-  const loadingAssets = busy && asyncState !== "loaded";
+  const [memory, setMemory] = React.useState(() =>
+    typeof performance === "undefined" ? null : readHeapMemory(),
+  );
 
-  if (!(loadingAssets || building || diagnostics)) {
+  React.useEffect(() => {
+    if (!diagnostics) return;
+    const update = () => setMemory(readHeapMemory());
+    update();
+    const intervalId = setInterval(update, 1000);
+    return () => clearInterval(intervalId);
+  }, [diagnostics]);
+
+  const busy = isRoomReady && !isRoomSwitching;
+
+  if (!(building || diagnostics)) {
     return null;
   }
 
-  const assetsPercent =
-    asyncTotal > 0 ? Math.round((asyncLoaded / asyncTotal) * 100) : null;
-
   return (
     <div className="w-full flex flex-col items-center gap-[8px] mb-[8px]">
-      {loadingAssets && (
-        <StatusItem
-          label="Loading the assets"
-          icon={<BookImage strokeWidth={1.25} />}
-          caption={assetsPercent === null ? undefined : `${assetsPercent}%`}
-          percent={assetsPercent}
-        />
-      )}
       {busy && building && (
         <StatusItem
           label="Building the presentation"
@@ -116,16 +115,28 @@ export const RoomRailStatus = () => {
           percent={null}
         />
       )}
-      {diagnostics && (
-        <div
-          role="status"
-          aria-label="Diagnostics"
-          title="Diagnostics"
-          className="size-[40px] flex items-center justify-center text-[#595959] [&_svg]:size-[18px]"
-        >
-          <MemoryStick strokeWidth={1.25} />
-        </div>
-      )}
+      {diagnostics &&
+        (memory ? (
+          <StatusItem
+            label="Diagnostics"
+            icon={<MemoryStick strokeWidth={1.25} />}
+            detail={`Memory: ${memory.used} MB of ${memory.total} MB`}
+            percent={
+              memory.total > 0
+                ? Math.min(100, Math.round((memory.used / memory.total) * 100))
+                : 0
+            }
+          />
+        ) : (
+          <div
+            role="status"
+            aria-label="Diagnostics"
+            title="Diagnostics: memory is not available in this browser"
+            className="size-[40px] flex items-center justify-center text-[#595959] [&_svg]:size-[18px]"
+          >
+            <MemoryStick strokeWidth={1.25} />
+          </div>
+        ))}
     </div>
   );
 };
