@@ -46,6 +46,7 @@ export const InputText = ({
   React.useEffect(() => {
     if (editingRef.current) {
       editingRef.current.focus();
+      editingRef.current.select();
     }
   }, [editing]);
 
@@ -55,7 +56,7 @@ export const InputText = ({
       title={label}
     >
       {label && (
-        <div className="pl-2 shrink-0 max-w-[60%] truncate text-[11px] leading-none font-inter text-[#8c8c8c] select-none">
+        <div className="pl-2 shrink-0 whitespace-nowrap text-[11px] leading-none font-inter text-[#8c8c8c] select-none">
           {label}
         </div>
       )}

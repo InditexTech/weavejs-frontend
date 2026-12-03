@@ -9,6 +9,7 @@ import { WeaveStateElement } from "@inditextech/weave-types";
 import { useWeave } from "@inditextech/weave-react";
 import { useCollaborationRoom } from "@/store/store";
 import { InputNumber } from "../inputs/input-number";
+import { InputColor } from "../inputs/input-color";
 import { ArrowProperties } from "./arrow-properties";
 import { StickyNoteColorSelect } from "../inputs/sticky-note-color-select";
 import {
@@ -69,10 +70,13 @@ export function AppearanceProperties() {
 
   if (!actualAction && !actualNode) return null;
 
-  if (["colorTokenTool", "frameTool"].includes(actualAction)) return null;
+  if (["frameTool"].includes(actualAction)) return null;
 
   // The pen section carries the brush's opacity.
   if (PENS_AND_ERASER_AVAILABLE && actualAction === "brushTool") return null;
+
+  const isColorToken =
+    actualNode.type === "color-token" || actualAction === "colorTokenTool";
 
   const isStickyNote =
     actualNode.type === "sticky-note" || actualAction === "stickyNoteTool";
@@ -94,24 +98,35 @@ export function AppearanceProperties() {
         </div>
       </div> */}
       <div className="grid grid-cols-2 gap-2 w-full">
-        <div className="col-span-1">
-          <InputNumber
-            label="Opacity %"
-            max={100}
-            min={0}
-            value={(actualNode.props.opacity ?? 1) * 100}
-            onChange={(value) => {
-              const updatedNode: WeaveStateElement = {
-                ...actualNode,
-                props: {
-                  ...actualNode.props,
-                  opacity: value / 100,
-                },
-              };
-              updateElement(updatedNode);
-            }}
-          />
-        </div>
+        {isColorToken && (
+          <div className="col-span-2">
+            <InputColor
+              label="Color token (#RGBA)"
+              value={actualNode.props.colorToken}
+              onChange={(value) => updateProp({ colorToken: value })}
+            />
+          </div>
+        )}
+        {actualAction !== "colorTokenTool" && (
+          <div className="col-span-1">
+            <InputNumber
+              label="Opacity %"
+              max={100}
+              min={0}
+              value={(actualNode.props.opacity ?? 1) * 100}
+              onChange={(value) => {
+                const updatedNode: WeaveStateElement = {
+                  ...actualNode,
+                  props: {
+                    ...actualNode.props,
+                    opacity: value / 100,
+                  },
+                };
+                updateElement(updatedNode);
+              }}
+            />
+          </div>
+        )}
         {isStickyNote && (
           <>
             <InputNumber

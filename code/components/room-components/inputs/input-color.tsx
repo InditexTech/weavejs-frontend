@@ -50,6 +50,7 @@ export const InputColor = ({
   React.useEffect(() => {
     if (editingRef.current) {
       editingRef.current.focus();
+      editingRef.current.select();
     }
   }, [editing]);
 
@@ -83,10 +84,15 @@ export const InputColor = ({
             />
           </PopoverContent>
         </Popover>
+        {label && (
+          <span className="shrink-0 max-w-[50%] truncate pr-2 text-[12px] font-normal text-[#757575] select-none">
+            {label}
+          </span>
+        )}
         {!editing && (
           <Input
             type="text"
-            className="h-full flex-1 min-w-0 px-0 pr-2 py-0 rounded-none !border-0 !ring-0 !text-[12px] font-normal uppercase text-[#1a1a1a] text-left bg-transparent shadow-none focus:outline-none"
+            className="h-full flex-1 min-w-0 px-0 pr-2 py-0 rounded-none !border-0 !ring-0 !text-[12px] font-normal uppercase text-[#1a1a1a] text-right bg-transparent shadow-none focus:outline-none"
             value={value ?? "#000000ff"}
             onChange={(e: React.ChangeEvent<HTMLInputElement>) => {
               if (enterPressed) {
@@ -105,7 +111,7 @@ export const InputColor = ({
           <Input
             ref={editingRef}
             type="text"
-            className="h-full flex-1 min-w-0 px-0 pr-2 py-0 rounded-none !border-0 !ring-0 !text-[12px] font-normal uppercase text-[#1a1a1a] text-left bg-transparent shadow-none focus:outline-none"
+            className="h-full flex-1 min-w-0 px-0 pr-2 py-0 rounded-none !border-0 !ring-0 !text-[12px] font-normal uppercase text-[#1a1a1a] text-right bg-transparent shadow-none focus:outline-none"
             value={editedValue}
             onChange={handleOnChange}
             onBlurCapture={() => {

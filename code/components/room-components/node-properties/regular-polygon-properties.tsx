@@ -84,7 +84,7 @@ export function RegularPolygonProperties() {
         <div className="grid grid-cols-1 gap-3 w-full">
           <div className="grid grid-cols-2 gap-3 w-full">
             <InputNumber
-              label="Radius (px)"
+              label="Radius"
               value={actualNode.props.radius ?? 0.0}
               onChange={(value) => {
                 const updatedNode: WeaveStateElement = {
@@ -98,7 +98,7 @@ export function RegularPolygonProperties() {
               }}
             />
             <InputNumber
-              label="Number of sides"
+              label="Sides"
               value={actualNode.props.sides ?? 0.0}
               onChange={(value) => {
                 const updatedNode: WeaveStateElement = {

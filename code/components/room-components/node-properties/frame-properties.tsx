@@ -96,7 +96,7 @@ export function FrameProperties() {
       </div>
       <div className="grid grid-cols-2 gap-3 w-full">
         <InputNumber
-          label="Frame real width"
+          label="Real width"
           value={actualNode.props.frameWidth ?? 1920}
           disabled={nodePropertiesAction === "update"}
           onChange={(value) => {
@@ -111,7 +111,7 @@ export function FrameProperties() {
           }}
         />
         <InputNumber
-          label="Frame real height"
+          label="Real height"
           value={actualNode.props.frameHeight ?? 1080}
           disabled={nodePropertiesAction === "update"}
           onChange={(value) => {

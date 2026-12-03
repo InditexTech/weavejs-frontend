@@ -10,7 +10,6 @@ import { SizeProperties } from "./../node-properties/size-properties";
 import { AppearanceProperties } from "./../node-properties/appearance-properties";
 import { FillProperties } from "./../node-properties/fill-properties";
 import { StrokeProperties } from "./../node-properties/stroke-properties";
-import { ColorTokenProperties } from "../node-properties/color-token-properties";
 import { FrameProperties } from "../node-properties/frame-properties";
 import { EyeOff } from "lucide-react";
 import { ScrollArea } from "@/components/ui/scroll-area";
@@ -158,7 +157,6 @@ export const NodeProperties = () => {
         <div className="w-full flex flex-col">
           <MetaProperties />
           <ImageWithTitleProperties />
-          <ColorTokenProperties />
           <ImageTemplateProperties />
           <FrameProperties />
           <PositionProperties />
