@@ -47,7 +47,6 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { RoomAccessLinkDialog } from "../room-components/overlay/room-acces-link";
 import { useLoadRoomImageFallback } from "../room-components/hooks/use-load-room-image-fallback";
 import { postRoomImageFallback } from "@/api/post-room-image-fallback";
-import { UploadImageWithTitle } from "../room-components/upload-image-with-title";
 
 export const Room = () => {
   return (
@@ -383,7 +382,6 @@ const RoomInternal = React.memo(() => {
             logModules={[]}
           >
             <UploadImage />
-            <UploadImageWithTitle />
             <UploadImages />
             <UploadVideo />
             <RoomLayout />

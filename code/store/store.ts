@@ -237,7 +237,6 @@ interface CollaborationRoomState {
     adding: boolean;
     showSelectFiles: boolean;
     showSelectFile: boolean;
-    showSelectFileWithTitle: boolean;
     transforming: boolean;
     transformingOperation: TransformingOperation;
     cropping: {
@@ -294,7 +293,6 @@ interface CollaborationRoomState {
   setUploadingImage: (newUploadingImage: boolean) => void;
   setShowSelectFilesImages: (newShowSelectFilesImages: boolean) => void;
   setShowSelectFileImage: (newShowSelectFileImage: boolean) => void;
-  setShowSelectFileWithTitleImage: (newShowSelectFileImage: boolean) => void;
   setLoadingImage: (newLoadingImage: boolean) => void;
   setFinishUploadCallbackImage: (
     newFinishUploadCallbackImage: FinishUploadCallback | null,
@@ -583,7 +581,6 @@ export const useCollaborationRoom = create<CollaborationRoomState>()((set) => {
       adding: false,
       showSelectFiles: false,
       showSelectFile: false,
-      showSelectFileWithTitle: false,
       transforming: false,
       transformingOperation: undefined,
       cropping: {
@@ -731,14 +728,6 @@ export const useCollaborationRoom = create<CollaborationRoomState>()((set) => {
       set((state) => ({
         ...state,
         images: { ...state.images, showSelectFile: newShowSelectFileImage },
-      })),
-    setShowSelectFileWithTitleImage: (newShowSelectFileWithTitleImage) =>
-      set((state) => ({
-        ...state,
-        images: {
-          ...state.images,
-          showSelectFileWithTitle: newShowSelectFileWithTitleImage,
-        },
       })),
     setShowSelectFilesImages: (newShowSelectFilesImages) =>
       set((state) => ({

@@ -65,11 +65,7 @@ export function ImageWithTitleProperties() {
     return null;
   }
 
-  if (
-    actualAction &&
-    !["selectionTool", "imageWithTitleTool"].includes(actualAction)
-  )
-    return null;
+  if (actualAction && !["selectionTool"].includes(actualAction)) return null;
 
   return (
     <div className="p-[24px] pt-[16px] pb-0 flex flex-col gap-[16px]">
