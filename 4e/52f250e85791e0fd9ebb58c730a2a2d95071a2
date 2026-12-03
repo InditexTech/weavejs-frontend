@@ -1,0 +1,19 @@
+code/components/room/room.rail-status.tsx
+  s_4cbbcb9d552840::t_46fac47c167c40 6,11,19,29,35,78-80,91-102,105,118-139
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "4e52f250e85791e0fd9ebb58c730a2a2d95071a2",
+  "prompts": {},
+  "sessions": {
+    "s_4cbbcb9d552840": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_dc4e574cfffe6JWUA3TnbYLvs5",
+        "model": "claude-sonnet-5.5"
+      },
+      "human_author": "Jesús Manuel Piñeiro Cid <jesusmpc@inditex.com>"
+    }
+  }
+}
