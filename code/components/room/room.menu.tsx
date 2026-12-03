@@ -26,13 +26,17 @@ import {
   ChevronDown,
   ChevronUp,
   CircleHelp,
+  Cookie,
   DoorOpen,
   ExternalLink,
   Link2,
   Pencil,
+  Scale,
   Settings2,
+  ShieldCheck,
 } from "lucide-react";
 import { DOCUMENTATION_URL, GITHUB_URL } from "@/lib/constants";
+import { LEGAL_PAGES } from "@/lib/legal-pages";
 import {
   getSessionConfig,
   setSessionConfig,
@@ -48,6 +52,12 @@ import { isBrushLabEnabled } from "@/lib/brush-lab/flag";
 const ITEM = MENU_ITEM;
 const SURFACE = MENU_SURFACE;
 const SUB = MENU_ITEM;
+
+const LEGAL_ICONS: Record<string, React.ReactNode> = {
+  "/cookies-policy": <Cookie strokeWidth={1.25} />,
+  "/legal-notice": <Scale strokeWidth={1.25} />,
+  "/privacy-policy": <ShieldCheck strokeWidth={1.25} />,
+};
 
 export function RoomMenu() {
   const navigate = useNavigate();
@@ -356,6 +366,14 @@ export function RoomMenu() {
             </DropdownMenuSubContent>
           </DropdownMenuPortal>
         </DropdownMenuSub>
+        <DropdownMenuSeparator />
+        {LEGAL_PAGES.map((page) => (
+          <DropdownMenuItem key={page.to} asChild className={ITEM}>
+            <a href={page.to} target="_blank" rel="noopener noreferrer">
+              {LEGAL_ICONS[page.to]} {page.title}
+            </a>
+          </DropdownMenuItem>
+        ))}
         <DropdownMenuSeparator />
         <DropdownMenuItem className={ITEM} onPointerDown={handleExitRoom}>
           <DoorOpen strokeWidth={1.25} /> Exit
