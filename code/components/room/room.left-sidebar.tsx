@@ -10,7 +10,7 @@ import { useWeave } from "@inditextech/weave-react";
 import { WEAVE_STORE_CONNECTION_STATUS } from "@inditextech/weave-types";
 import { cn } from "@/lib/utils";
 import { useSidebarsLayout } from "../room-components/hooks/use-sidebars-layout";
-import { RoomEditAction, RoomName } from "./room.name";
+import { RoomName } from "./room.name";
 import { RoomLayersPages } from "./room.layers-pages";
 import { SidebarHeader } from "../room-components/sidebar-header";
 import { RoomRail } from "./room.rail";
@@ -73,14 +73,7 @@ export const RoomLeftSidebar = () => {
       >
         {tab === "room" && (
           <>
-            <SidebarHeader
-              actions={
-                <>
-                  <RoomEditAction />
-                  <RoomLayoutButton />
-                </>
-              }
-            >
+            <SidebarHeader actions={<RoomLayoutButton />}>
               <RoomName />
             </SidebarHeader>
             <div className="flex-1 min-h-0">

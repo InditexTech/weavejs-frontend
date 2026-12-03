@@ -39,6 +39,10 @@ interface TreeDataItem {
   draggable?: boolean;
   droppable?: boolean;
   lockInfo?: { user: WeaveUser; operation: string };
+  editing?: boolean;
+  onStartEdit?: () => void;
+  onRename?: (name: string) => void;
+  onCancelEdit?: () => void;
 }
 
 type TreeProps = React.HTMLAttributes<HTMLDivElement> & {
@@ -358,11 +362,9 @@ const TreeNode = ({
               isOpen={value.includes(item.id)}
               default={defaultNodeIcon}
             />
-            <span className="w-full text-[11px] font-normal truncate">
-              {item.name}
-            </span>
+            <TreeName item={item} />
 
-            {!item.disabled && (
+            {!item.disabled && !item.editing && (
               <TreeActions
                 status={item.status}
                 selected={selectedItems?.includes(item.id) ?? false}
@@ -370,7 +372,7 @@ const TreeNode = ({
                 {item.actions}
               </TreeActions>
             )}
-            {item.disabled && (
+            {item.disabled && !item.editing && (
               <div className="flex justify-end items-center gap-1 pointer-events-auto h-[16px]">
                 <>{item.disabledActions}</>
               </div>
@@ -487,10 +489,8 @@ const TreeLeaf = React.forwardRef<
           isSelected={selectedItems?.includes(item.id)}
           default={defaultLeafIcon}
         />
-        <span className="flex-grow w-full text-[11px] font-normal truncate">
-          {item.name}
-        </span>
-        {!item.disabled && (
+        <TreeName item={item} />
+        {!item.disabled && !item.editing && (
           <TreeActions
             status={item.status}
             selected={selectedItems?.includes(item.id) ?? false}
@@ -498,7 +498,7 @@ const TreeLeaf = React.forwardRef<
             {item.actions}
           </TreeActions>
         )}
-        {item.disabled && (
+        {item.disabled && !item.editing && (
           <div className="flex justify-end items-center gap-1 pointer-events-auto h-[16px]">
             <>{item.disabledActions}</>
           </div>
@@ -570,6 +570,83 @@ const TreeIcon = ({
     <Icon className="h-4 w-4 shrink-0 stroke-[1.25] text-[#595959]" />
   ) : (
     <></>
+  );
+};
+
+/** The name of a row: double-click it to rename, Enter saves, Escape or blur-with-no-change leaves it as it was. */
+const TreeName = ({ item }: { item: TreeDataItem }) => {
+  const inputRef = React.useRef<HTMLInputElement>(null);
+  const [draft, setDraft] = React.useState(item.name);
+  const done = React.useRef(false);
+
+  React.useEffect(() => {
+    if (item.editing) {
+      done.current = false;
+      setDraft(item.name);
+      requestAnimationFrame(() => {
+        inputRef.current?.focus();
+        inputRef.current?.select();
+      });
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [item.editing]);
+
+  const commit = () => {
+    if (done.current) return;
+    done.current = true;
+    const name = draft.trim();
+    if (name && name !== item.name) {
+      item.onRename?.(name);
+    }
+    item.onCancelEdit?.();
+  };
+
+  const cancel = () => {
+    done.current = true;
+    item.onCancelEdit?.();
+  };
+
+  if (item.editing) {
+    return (
+      <input
+        ref={inputRef}
+        value={draft}
+        aria-label="Layer name"
+        className="w-auto flex-1 min-w-0 h-[20px] -mx-1 px-1 text-[11px] font-normal bg-white outline-none ring-1 ring-inset ring-[#0d99ff] rounded-none"
+        onChange={(e) => setDraft(e.target.value)}
+        onClick={(e) => e.stopPropagation()}
+        onDoubleClick={(e) => e.stopPropagation()}
+        onKeyUp={(e) => e.stopPropagation()}
+        onKeyDown={(e) => {
+          e.stopPropagation();
+          if (e.key === "Enter") {
+            e.preventDefault();
+            commit();
+          }
+          if (e.key === "Escape") {
+            e.preventDefault();
+            cancel();
+          }
+        }}
+        onBlur={commit}
+      />
+    );
+  }
+
+  return (
+    <span
+      className="w-auto flex-1 min-w-0 -mx-1 px-1 h-[20px] leading-[20px] text-[11px] font-normal truncate"
+      onDoubleClick={
+        item.onStartEdit && !item.disabled
+          ? (e) => {
+              e.stopPropagation();
+              item.onStartEdit?.();
+            }
+          : undefined
+      }
+    >
+      {item.name}
+    </span>
   );
 };
 

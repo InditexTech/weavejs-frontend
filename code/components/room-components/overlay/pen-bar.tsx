@@ -4,6 +4,7 @@
 
 import React from "react";
 import { ChevronLeft, Minimize2 } from "lucide-react";
+import { motion } from "framer-motion";
 import { MorphBar } from "../pens/morph-bar";
 import { BarSlider } from "../pens/bar-slider";
 import { ColourChips } from "../pens/colour-chips";
@@ -252,7 +253,13 @@ export function PenBar({
         bottom: footerHeight + PEN_BAR_MARGIN + insetBottom,
       }}
     >
-      <div role="toolbar" aria-label="Pen bar">
+      <motion.div
+        role="toolbar"
+        aria-label="Pen bar"
+        initial={{ opacity: 0, y: 16, scale: 0.96, filter: "blur(4px)" }}
+        animate={{ opacity: 1, y: 0, scale: 1, filter: "blur(0px)" }}
+        transition={{ duration: 0.28, ease: [0.23, 1, 0.32, 1], delay: 0.08 }}
+      >
         <MorphBar
           active={panel}
           collapsed={collapsed}
@@ -270,7 +277,7 @@ export function PenBar({
             />
           }
         />
-      </div>
+      </motion.div>
     </div>
   );
 }

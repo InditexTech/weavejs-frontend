@@ -21,11 +21,12 @@ import {
   Square,
   Tag,
   Type,
-  Trash,
   LockOpen,
   Lock,
   Circle,
   Hexagon,
+  Pentagon,
+  StickyNote,
   Star,
   MoveUpRight,
   Eye,
@@ -43,11 +44,7 @@ import {
   HoverCardContent,
   HoverCardTrigger,
 } from "@/components/ui/hover-card";
-import {
-  Weave,
-  WeaveNodesSelectionPlugin,
-  WeaveStageZoomPlugin,
-} from "@inditextech/weave-sdk";
+import { Weave, WeaveStageZoomPlugin } from "@inditextech/weave-sdk";
 import { SIDEBAR_ELEMENTS } from "@/lib/constants";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { stringToColor } from "@/lib/utils";
@@ -68,6 +65,8 @@ const iconsMap: Record<string, any> = {
   "stroke-single": Spline,
   stroke: LineSquiggle,
   "regular-polygon": Hexagon,
+  polygon: Pentagon,
+  "sticky-note": StickyNote,
   "image-template": LayoutPanelTop,
   ellipse: Circle,
   star: Star,
@@ -80,6 +79,8 @@ function mapElementsToTree(
   elements: WeaveStateElement[],
   lockedNodes: Record<string, { user: WeaveUser; operation: string }>,
   selectedNodes: string[],
+  editingId: string | null,
+  setEditingId: (id: string | null) => void,
 ) {
   const elementsMapped = elements.map((element) => {
     return {
@@ -87,6 +88,15 @@ function mapElementsToTree(
       icon: iconsMap[element.props.nodeType ?? "rectangle"],
       name: element.props.nodeName ? element.props.nodeName : element.key,
       lockInfo: lockedNodes[element.key],
+      editing: editingId === element.key,
+      onStartEdit: () => setEditingId(element.key),
+      onCancelEdit: () => setEditingId(null),
+      onRename: (nodeName: string) => {
+        instance.updateNode({
+          ...element,
+          props: { ...element.props, nodeName },
+        });
+      },
       disabled: Boolean(lockedNodes[element.key]),
       status: [
         element.props.visible === false ? (
@@ -223,21 +233,6 @@ function mapElementsToTree(
         >
           {element.props.locked ? <LockOpen /> : <Lock />}
         </TreeAction>,
-        <TreeAction
-          key="remove"
-          label="Delete"
-          danger
-          onClick={(e) => {
-            e.stopPropagation();
-            const nodesSelectionPlugin =
-              instance?.getPlugin<WeaveNodesSelectionPlugin>("nodesSelection");
-            if (instance && nodesSelectionPlugin) {
-              nodesSelectionPlugin.removeElement(element);
-            }
-          }}
-        >
-          <Trash />
-        </TreeAction>,
       ],
       ...((element.props.children ?? []).length > 0 && {
         children: mapElementsToTree(
@@ -245,6 +240,8 @@ function mapElementsToTree(
           element.props.children ?? [],
           lockedNodes,
           selectedNodes,
+          editingId,
+          setEditingId,
         ),
       }),
     } as TreeDataItem;
@@ -268,6 +265,7 @@ export const ElementsTree = () => {
   const [elementsTree, setElementsTree] = React.useState<WeaveStateElement[]>(
     [],
   );
+  const [editingId, setEditingId] = React.useState<string | null>(null);
   const [selectedNodes, setSelectedNodes] = React.useState<string[]>(
     initialSelectedNodes
       .map((node) => node.node?.key)
@@ -362,8 +360,10 @@ export const ElementsTree = () => {
       elementsTree,
       lockedNodes,
       selectedNodes,
+      editingId,
+      setEditingId,
     );
-  }, [instance, elementsTree, lockedNodes, selectedNodes]);
+  }, [instance, elementsTree, lockedNodes, selectedNodes, editingId]);
 
   if (!instance) {
     return null;

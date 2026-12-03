@@ -7,12 +7,14 @@ import { Input } from "@/components/ui/input";
 
 type InputTextProps = {
   label: string;
+  align?: "left" | "right";
   value: string;
   onChange: (value: string) => void;
 };
 
 export const InputText = ({
   label,
+  align = "left",
   value,
   onChange,
 }: Readonly<InputTextProps>) => {
@@ -63,7 +65,7 @@ export const InputText = ({
       {!editing && (
         <Input
           type="text"
-          className="h-full flex-1 min-w-0 px-2 py-0 rounded-none !border-0 !ring-0 !text-[12px] font-normal text-[#1a1a1a] text-left focus:outline-none bg-transparent shadow-none"
+          className={`h-full flex-1 min-w-0 px-2 py-0 rounded-none !border-0 !ring-0 !text-[12px] font-normal text-[#1a1a1a] ${align === "right" ? "text-right" : "text-left"} focus:outline-none bg-transparent shadow-none`}
           value={value}
           onChange={(e) => {
             if (enterPressed) {
@@ -82,7 +84,7 @@ export const InputText = ({
         <Input
           ref={editingRef}
           type="text"
-          className="h-full flex-1 min-w-0 px-2 py-0 rounded-none !border-0 !ring-0 !text-[12px] font-normal text-[#1a1a1a] text-left focus:outline-none bg-transparent shadow-none"
+          className={`h-full flex-1 min-w-0 px-2 py-0 rounded-none !border-0 !ring-0 !text-[12px] font-normal text-[#1a1a1a] ${align === "right" ? "text-right" : "text-left"} focus:outline-none bg-transparent shadow-none`}
           value={editedValue}
           onChange={handleOnChange}
           onKeyDown={handleKeyDown}

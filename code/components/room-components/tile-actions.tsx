@@ -46,7 +46,7 @@ export const TileAction = ({
 export const TileActions = ({
   children,
 }: Readonly<{ children: React.ReactNode }>) => (
-  <div className="absolute top-[8px] right-[8px] z-10 hidden group-hover:flex group-focus-within:flex gap-[4px]">
+  <div className="absolute top-[8px] right-[8px] z-10 hidden group-hover:flex group-has-[:focus-visible]:flex gap-[4px]">
     {children}
   </div>
 );

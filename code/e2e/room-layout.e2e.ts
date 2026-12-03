@@ -217,19 +217,23 @@ test("docked, a page is added, and the grid shown, from the head of the pages", 
   await expect(pages.getByRole("button", { name: "New page" })).toBeVisible();
 
   // the thumbnails are in the same section, with the toggle swapping the list for them
-  const grid = pages.getByRole("button", { name: "Pages previews" });
+  const grid = pages.getByRole("button", { name: "Show with previews" });
   await grid.click();
   await expect(
     pages.getByRole("button", { name: "Cover", exact: true }),
   ).toHaveAttribute("aria-current", "page");
-  await expect(pages.getByRole("button", { name: "Pages list" })).toBeVisible();
+  await expect(
+    pages.getByRole("button", { name: "Show as a list" }),
+  ).toBeVisible();
   // the view stays when another page is opened
   await pages.getByRole("button", { name: "Layouts", exact: true }).click();
   await expect(
     pages.getByRole("button", { name: "Layouts", exact: true }),
   ).toHaveAttribute("aria-current", "page", { timeout: 30_000 });
-  await expect(pages.getByRole("button", { name: "Pages list" })).toBeVisible();
-  await pages.getByRole("button", { name: "Pages list" }).click();
+  await expect(
+    pages.getByRole("button", { name: "Show as a list" }),
+  ).toBeVisible();
+  await pages.getByRole("button", { name: "Show as a list" }).click();
   await expect(grid).toBeVisible();
 });
 
@@ -389,7 +393,7 @@ test("the strip has a tab for the layers and pages, the images, the videos, the 
     "Frames",
     "Guides",
     "Templates",
-    "Colors",
+    "Color Tokens",
   ]) {
     await expect(tab(name)).toBeVisible();
   }
@@ -400,7 +404,7 @@ test("the strip has a tab for the layers and pages, the images, the videos, the 
     ["Frames", "Frames"],
     ["Guides", "Guides"],
     ["Templates", "Templates"],
-    ["Colors", "Color Tokens"],
+    ["Color Tokens", "Color Tokens"],
   ]) {
     await tab(name).click();
     await expect(tab(name)).toHaveAttribute("aria-pressed", "true");
@@ -453,7 +457,13 @@ test("every panel has a header of the same height, with its actions as the same 
   };
 
   await measure();
-  for (const name of ["Images", "Frames", "Guides", "Templates", "Colors"]) {
+  for (const name of [
+    "Images",
+    "Frames",
+    "Guides",
+    "Templates",
+    "Color Tokens",
+  ]) {
     await rail(room).getByRole("button", { name, exact: true }).click();
     await measure();
   }
@@ -710,9 +720,12 @@ test("the menu of the room is small and square, with no account in it", async ({
   const menu = room.getByRole("menu");
   await expect(menu).toBeVisible();
 
-  for (const name of ["Edit", "Access link", "Archive", "Help", "Exit"]) {
+  for (const name of ["Archive", "Help", "Exit"]) {
     await expect(menu.getByRole("menuitem", { name })).toBeVisible();
   }
+  await expect(menu.getByRole("menuitem", { name: "Access link" })).toHaveCount(
+    0,
+  );
   // who is in the room is not here, and neither is the way out of the session
   await expect(room.getByText("Ana Torres")).toHaveCount(0);
   await expect(room.getByText("ana.torres@example.com")).toHaveCount(0);
@@ -812,23 +825,19 @@ test.describe("the context bar", () => {
     expect(placed.y + placed.height).toBeLessThanOrEqual(516 - 40);
   });
 
-  test("shows the formatting of a text under the actions, not over them", async ({
+  test("shows the formatting of a text in the sidebar, not in a bar", async ({
     room,
   }) => {
     await clickOnScreen(room, 930, 390);
-    const bold = room.getByRole("button", { name: "Bold" });
-    await expect(bold).toBeVisible();
-
-    const actions = await box(room.getByRole("button", { name: "Copy" }));
-    const formatting = await box(bold);
-    expect(actions.y + actions.height).toBeLessThanOrEqual(formatting.y);
-
-    // both are in the one bar
-    const bar = await box(contextBar(room));
-    expect(actions.y).toBeGreaterThanOrEqual(bar.y);
-    expect(formatting.y + formatting.height).toBeLessThanOrEqual(
-      bar.y + bar.height,
-    );
+    const sidebar = room.locator("aside").last();
+    await expect(
+      sidebar.getByRole("heading", { name: "Typography" }),
+    ).toBeVisible();
+    await expect(sidebar.getByRole("button", { name: "Bold" })).toBeVisible();
+    // nothing of the format floats over the canvas
+    await expect(
+      contextBar(room).getByRole("button", { name: "Bold" }),
+    ).toHaveCount(0);
   });
 
   test("follows the selection when the canvas is zoomed", async ({ room }) => {

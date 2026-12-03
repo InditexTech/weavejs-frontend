@@ -8,7 +8,7 @@ import { useCollaborationRoom } from "@/store/store";
 import { useWeave } from "@inditextech/weave-react";
 import { WeaveStoreAzureWebPubsub } from "@inditextech/weave-store-azure-web-pubsub/client";
 import { useQueryClient } from "@tanstack/react-query";
-import { Archive, Pencil } from "lucide-react";
+import { Archive } from "lucide-react";
 import { useHandlePageThumbnailChange } from "../hooks/use-handle-page-thumbnail-change";
 import { Badge } from "@/components/ui/badge";
 import { getRoomData } from "@/components/utils/data";
@@ -40,9 +40,6 @@ export const PageGrid = ({ page, index }: Readonly<PageGridProps>) => {
   );
   const setRoomsRoomId = useCollaborationRoom((state) => state.setRoomsRoomId);
   const setRoomsPageId = useCollaborationRoom((state) => state.setRoomsPageId);
-  const setRoomsPageEditVisible = useCollaborationRoom(
-    (state) => state.setRoomsPageEditVisible,
-  );
   const setRoomsPageDeleteVisible = useCollaborationRoom(
     (state) => state.setRoomsPageDeleteVisible,
   );
@@ -149,18 +146,6 @@ export const PageGrid = ({ page, index }: Readonly<PageGridProps>) => {
           </Badge>
         </div>
         <div className="absolute top-3 right-3 max-w-[calc(100%-24px)] bg-white p-2 hidden group-hover:flex transition gap-2 border-[0.5px] border-[#c9c9c9]">
-          <button
-            className="cursor-pointer hover:text-[#c9c9c9]"
-            onClick={(e) => {
-              e.stopPropagation();
-              e.preventDefault();
-              setRoomsRoomId(roomId ?? "");
-              setRoomsPageId(page.pageId);
-              setRoomsPageEditVisible(true);
-            }}
-          >
-            <Pencil strokeWidth={1} size={20} />
-          </button>
           <button
             className="cursor-pointer hover:text-[#c9c9c9]"
             onClick={(e) => {

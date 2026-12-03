@@ -10,10 +10,11 @@ import {
   FileText,
   GalleryVertical,
   List,
-  Pencil,
   Plus,
 } from "lucide-react";
-import { useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { putPage } from "@/api/pages/put-page";
+import { InlineName } from "@/components/ui/inline-name";
 import { useOnInView } from "react-intersection-observer";
 import { useWeave } from "@inditextech/weave-react";
 import { cn } from "@/lib/utils";
@@ -84,15 +85,25 @@ const PageThumb = ({
   current,
   disabled,
   onOpen,
-  onEdit,
+  onRename,
   onArchive,
+  editing,
+  onEditingChange,
+  onPointerDownCapture,
+  onDoubleClick,
+  onKeyOpen,
 }: Readonly<{
   page: PageItem;
   current: boolean;
   disabled: boolean;
   onOpen: () => void;
-  onEdit: () => void;
+  onRename: (name: string) => void;
   onArchive: () => void;
+  editing: boolean;
+  onEditingChange: (editing: boolean) => void;
+  onPointerDownCapture: () => void;
+  onDoubleClick: () => void;
+  onKeyOpen: () => void;
 }>) => {
   const thumbnail = useHandlePageThumbnailChange({ page });
   const [broken, setBroken] = React.useState(false);
@@ -105,12 +116,14 @@ const PageThumb = ({
         aria-label={page.name}
         aria-current={current ? "page" : undefined}
         aria-disabled={disabled}
+        onPointerDownCapture={onPointerDownCapture}
         onClick={() => !disabled && onOpen()}
+        onDoubleClick={onDoubleClick}
         onKeyDown={(e) => {
           if (e.target !== e.currentTarget || disabled) return;
           if (e.key === "Enter" || e.key === " ") {
             e.preventDefault();
-            onOpen();
+            onKeyOpen();
           }
         }}
         className="flex cursor-pointer flex-col gap-[4px] outline-none focus-visible:ring-2 focus-visible:ring-[#0d99ff] aria-disabled:cursor-default aria-disabled:opacity-50"
@@ -132,22 +145,30 @@ const PageThumb = ({
             />
           )}
           <TileActions>
-            <TileAction label={`Edit ${page.name}`} onClick={onEdit}>
-              <Pencil />
-            </TileAction>
-            <TileAction label={`Archive ${page.name}`} onClick={onArchive}>
-              <Archive />
-            </TileAction>
+            {!editing && (
+              <TileAction label={`Archive ${page.name}`} onClick={onArchive}>
+                <Archive />
+              </TileAction>
+            )}
           </TileActions>
         </div>
         <div
-          title={page.name}
           className={cn(
-            "truncate font-inter text-[11px] text-[#1a1a1a]",
+            "flex min-w-0 gap-[4px] font-inter text-[11px] text-[#1a1a1a]",
             current ? "font-medium" : "font-normal",
           )}
         >
-          {page.index} {page.name}
+          <span className="shrink-0">{page.index}</span>
+          <span className="min-w-0 flex-1 -mx-[2px] px-[2px] transition-colors duration-100 motion-reduce:transition-none hover:bg-[#f2f2f2] flex">
+            <InlineName
+              name={page.name}
+              ariaLabel="Page name"
+              editable={!disabled}
+              onRename={onRename}
+              onEditingChange={onEditingChange}
+              inputClassName="text-[11px]"
+            />
+          </span>
         </div>
       </div>
     </li>
@@ -181,12 +202,22 @@ const PagesSection = ({
   );
   const setRoomsRoomId = useCollaborationRoom((state) => state.setRoomsRoomId);
   const setRoomsPageId = useCollaborationRoom((state) => state.setRoomsPageId);
-  const setRoomsPageEditVisible = useCollaborationRoom(
-    (state) => state.setRoomsPageEditVisible,
-  );
   const setRoomsPageDeleteVisible = useCollaborationRoom(
     (state) => state.setRoomsPageDeleteVisible,
   );
+
+  const renamePage = useMutation({
+    mutationFn: async ({ pageId, name }: { pageId: string; name: string }) =>
+      await putPage(roomId ?? "", pageId, { name }),
+    onSuccess: () => {
+      queryClient.invalidateQueries({
+        queryKey: ["getPagesInfiniteList", roomId ?? ""],
+      });
+    },
+    onError: () => {
+      toast.error("Failed to rename the page. Please check and try again");
+    },
+  });
 
   const { query, allPages } = usePagesData();
   const switchPage = useSwitchPage();
@@ -216,6 +247,47 @@ const PagesSection = ({
 
   const pages = allPages as PageItem[];
 
+  const [editingId, setEditingId] = React.useState<string | null>(null);
+  const editingRef = React.useRef<string | null>(null);
+  const suppressClick = React.useRef(false);
+  const openTimer = React.useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  const cancelOpen = () => {
+    if (openTimer.current) clearTimeout(openTimer.current);
+    openTimer.current = null;
+  };
+  React.useEffect(() => cancelOpen, []);
+
+  const setEditing = (pageId: string, editing: boolean) => {
+    if (editing) {
+      editingRef.current = pageId;
+      cancelOpen();
+    } else if (editingRef.current === pageId) editingRef.current = null;
+    setEditingId((id) => (editing ? pageId : id === pageId ? null : id));
+  };
+
+  const openPage = (page: PageItem) => {
+    setPagesGridVisible(false);
+    if (page.pageId !== actualPageId) switchPage(page.index, page.pageId);
+  };
+
+  // a click that ends an edition only leaves it; a click on a page other than
+  // the open one waits for a possible second click, so a double-click renames
+  const handlePointerDown = () => {
+    suppressClick.current = editingRef.current !== null;
+  };
+  const handleClick = (page: PageItem) => {
+    if (suppressClick.current) {
+      suppressClick.current = false;
+      return;
+    }
+    cancelOpen();
+    openTimer.current = setTimeout(() => {
+      openTimer.current = null;
+      openPage(page);
+    }, 250);
+  };
+
   // the page that is open is in view when the section shows, in either view
   React.useEffect(() => {
     if (!root || !open) return;
@@ -237,6 +309,16 @@ const PagesSection = ({
       actions={
         <>
           <HeaderAction
+            icon={view === "previews" ? <List /> : <GalleryVertical />}
+            ariaLabel={
+              view === "previews" ? "Show as a list" : "Show with previews"
+            }
+            label={
+              view === "previews" ? "Show as a list" : "Show with previews"
+            }
+            onClick={() => setView(view === "previews" ? "list" : "previews")}
+          />
+          <HeaderAction
             icon={<Plus />}
             ariaLabel="New page"
             label="New page"
@@ -247,14 +329,6 @@ const PagesSection = ({
               });
               createPage.mutate({ name: "New page", thumbnail: "" });
             }}
-          />
-          <HeaderAction
-            icon={view === "previews" ? <List /> : <GalleryVertical />}
-            ariaLabel={view === "previews" ? "Pages list" : "Pages previews"}
-            label={
-              view === "previews" ? "Show as a list" : "Show with previews"
-            }
-            onClick={() => setView(view === "previews" ? "list" : "previews")}
           />
         </>
       }
@@ -280,16 +354,15 @@ const PagesSection = ({
               page={page}
               current={page.pageId === actualPageId}
               disabled={disabled}
-              onOpen={() => {
-                setPagesGridVisible(false);
-                if (page.pageId !== actualPageId)
-                  switchPage(page.index, page.pageId);
-              }}
-              onEdit={() => {
-                setRoomsRoomId(roomId ?? "");
-                setRoomsPageId(page.pageId);
-                setRoomsPageEditVisible(true);
-              }}
+              onOpen={() => handleClick(page)}
+              onKeyOpen={() => openPage(page)}
+              editing={editingId === page.pageId}
+              onEditingChange={(e) => setEditing(page.pageId, e)}
+              onPointerDownCapture={handlePointerDown}
+              onDoubleClick={cancelOpen}
+              onRename={(name) =>
+                renamePage.mutate({ pageId: page.pageId, name })
+              }
               onArchive={() => {
                 setRoomsRoomId(roomId ?? "");
                 setRoomsPageId(page.pageId);
@@ -302,16 +375,27 @@ const PagesSection = ({
             const current = page.pageId === actualPageId;
             return (
               <li key={page.pageId} className="group relative">
-                <button
-                  type="button"
-                  disabled={disabled}
+                <div
+                  role="button"
+                  tabIndex={disabled ? -1 : 0}
+                  aria-disabled={disabled}
                   aria-current={current ? "page" : undefined}
+                  onPointerDownCapture={handlePointerDown}
+                  onDoubleClick={cancelOpen}
                   onClick={() => {
-                    setPagesGridVisible(false);
-                    if (!current) switchPage(page.index, page.pageId);
+                    if (disabled) return;
+                    handleClick(page);
+                  }}
+                  onKeyDown={(e) => {
+                    if (e.target !== e.currentTarget || disabled) return;
+                    if (e.key === "Enter" || e.key === " ") {
+                      e.preventDefault();
+                      openPage(page);
+                    }
                   }}
                   className={cn(
-                    "w-full h-[28px] pl-[28px] pr-[56px] flex items-center gap-2 text-left font-inter text-[11px] font-normal cursor-pointer outline-none transition-colors duration-100 motion-reduce:transition-none disabled:cursor-default disabled:opacity-50 focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#0d99ff]",
+                    "w-full h-[28px] pl-[28px] flex items-center gap-2 text-left font-inter text-[11px] font-normal cursor-pointer outline-none transition-colors duration-100 motion-reduce:transition-none aria-disabled:cursor-default aria-disabled:opacity-50 focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#0d99ff]",
+                    editingId === page.pageId ? "pr-[12px]" : "pr-[32px]",
                     {
                       ["bg-[#f2f2f2]"]: current,
                       ["hover:bg-[#f7f7f7]"]: !current,
@@ -324,32 +408,33 @@ const PagesSection = ({
                     strokeWidth={1.25}
                     className="shrink-0 text-[#595959]"
                   />
-                  <span className="truncate">{page.name}</span>
-                </button>
-                <div className="absolute right-[14px] top-0 h-[28px] hidden group-hover:flex group-focus-within:flex items-center gap-[4px]">
-                  <HeaderAction
-                    className="!size-[24px] hover:!bg-black/10"
-                    icon={<Pencil />}
-                    ariaLabel={`Edit ${page.name}`}
-                    label="Edit page"
-                    onClick={() => {
-                      setRoomsRoomId(roomId ?? "");
-                      setRoomsPageId(page.pageId);
-                      setRoomsPageEditVisible(true);
-                    }}
-                  />
-                  <HeaderAction
-                    className="!size-[24px] hover:!bg-black/10"
-                    icon={<Archive />}
-                    ariaLabel={`Archive ${page.name}`}
-                    label="Archive page"
-                    onClick={() => {
-                      setRoomsRoomId(roomId ?? "");
-                      setRoomsPageId(page.pageId);
-                      setRoomsPageDeleteVisible(true);
-                    }}
+                  <InlineName
+                    name={page.name}
+                    ariaLabel="Page name"
+                    editable={!disabled}
+                    onRename={(name) =>
+                      renamePage.mutate({ pageId: page.pageId, name })
+                    }
+                    className="flex-1"
+                    onEditingChange={(e) => setEditing(page.pageId, e)}
+                    inputClassName="text-[11px]"
                   />
                 </div>
+                {editingId !== page.pageId && (
+                  <div className="absolute right-[14px] top-0 h-[28px] hidden group-hover:flex group-has-[:focus-visible]:flex items-center gap-[4px]">
+                    <HeaderAction
+                      className="!size-[24px] hover:!bg-black/10"
+                      icon={<Archive />}
+                      ariaLabel={`Archive ${page.name}`}
+                      label="Archive page"
+                      onClick={() => {
+                        setRoomsRoomId(roomId ?? "");
+                        setRoomsPageId(page.pageId);
+                        setRoomsPageDeleteVisible(true);
+                      }}
+                    />
+                  </div>
+                )}
               </li>
             );
           })}

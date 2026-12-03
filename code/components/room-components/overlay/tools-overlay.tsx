@@ -4,7 +4,7 @@
 
 import { PenBar } from "./pen-bar";
 import { useSidebarsLayout } from "@/components/room-components/hooks/use-sidebars-layout";
-import { penBarInsets, ROOM_TOOLS_RESERVE } from "@/lib/pens-eraser/placement";
+import { penBarInsets } from "@/lib/pens-eraser/placement";
 import React from "react";
 import Konva from "konva";
 import { useWeave } from "@inditextech/weave-react";
@@ -71,7 +71,7 @@ export function ToolsOverlay() {
   return (
     <>
       <ToolsOverlayMain />
-      <PenBar footerHeight={ROOM_TOOLS_RESERVE} {...insets} />
+      <PenBar insetLeft={insets.insetLeft} insetRight={insets.insetRight} />
       <ToolsNodeOverlay />
       <ToolsNodeOverlayV2 />
     </>

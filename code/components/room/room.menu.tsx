@@ -18,19 +18,18 @@ import {
   DropdownMenuShortcut,
   DropdownMenuPortal,
   DropdownMenuSubContent,
+  DropdownMenuRadioGroup,
+  DropdownMenuRadioItem,
 } from "@/components/ui/dropdown-menu";
+import { useTextToolPref, type TextToolKind } from "@/store/text-tool-pref";
 import { Logo } from "@/components/utils/logo";
 import {
   Archive,
   Check,
-  ChevronDown,
-  ChevronUp,
   CircleHelp,
   Cookie,
   DoorOpen,
   ExternalLink,
-  Link2,
-  Pencil,
   Scale,
   Settings2,
   ShieldCheck,
@@ -80,12 +79,6 @@ export function RoomMenu() {
     (state) => state.setConnectionTestsShow,
   );
   const setRoomsRoomId = useCollaborationRoom((state) => state.setRoomsRoomId);
-  const setRoomsAccessVisible = useCollaborationRoom(
-    (state) => state.setRoomsAccessVisible,
-  );
-  const setRoomsEditVisible = useCollaborationRoom(
-    (state) => state.setRoomsEditVisible,
-  );
   const setRoomsDeleteVisible = useCollaborationRoom(
     (state) => state.setRoomsDeleteVisible,
   );
@@ -99,6 +92,9 @@ export function RoomMenu() {
 
   const aiChatEnabled = useIAChat((state) => state.enabled);
   const setAiChatSetupVisible = useIAChat((state) => state.setSetupVisible);
+
+  const textToolPref = useTextToolPref((state) => state.tool);
+  const setTextToolPref = useTextToolPref((state) => state.setTool);
 
   const [menuOpen, setMenuOpen] = React.useState(false);
 
@@ -121,18 +117,6 @@ export function RoomMenu() {
     setUIDiagnosticsVisible(!diagnosticsVisible);
     setMenuOpen(false);
   }, [roomInfo, diagnosticsVisible, setUIDiagnosticsVisible]);
-
-  const handleEditRoom = React.useCallback(async () => {
-    setMenuOpen(false);
-    setRoomsRoomId(room ?? "");
-    setRoomsEditVisible(true);
-  }, [room, setRoomsRoomId, setRoomsEditVisible]);
-
-  const handleAccessLinkRoom = React.useCallback(async () => {
-    setMenuOpen(false);
-    setRoomsRoomId(room ?? "");
-    setRoomsAccessVisible(true);
-  }, [room, setRoomsRoomId, setRoomsAccessVisible]);
 
   const handleArchiveRoom = React.useCallback(async () => {
     setMenuOpen(false);
@@ -181,19 +165,6 @@ export function RoomMenu() {
           >
             <Logo kind="only-logo" variant="no-text" />
           </span>
-          <span
-            className={cn(
-              "flex transition-transform duration-150 ease-out motion-reduce:transition-none",
-              "group-hover:translate-y-[1px]",
-              { ["translate-y-[1px]"]: menuOpen },
-            )}
-          >
-            {menuOpen ? (
-              <ChevronUp size={10} strokeWidth={1.5} />
-            ) : (
-              <ChevronDown size={10} strokeWidth={1.5} />
-            )}
-          </span>
         </div>
       </DropdownMenuTrigger>
       <DropdownMenuContent
@@ -206,50 +177,6 @@ export function RoomMenu() {
         sideOffset={4}
         className={SURFACE}
       >
-        {roomInfo?.roomUser?.role === "owner" && (
-          <DropdownMenuItem
-            disabled={!isRoomReady}
-            className={ITEM}
-            onPointerDown={handleEditRoom}
-          >
-            <Pencil strokeWidth={1.25} /> Edit
-          </DropdownMenuItem>
-        )}
-        {/* <DropdownMenuItem
-                  className={ITEM}
-                  disabled={
-                    weaveConnectionStatus !==
-                    WEAVE_STORE_CONNECTION_STATUS.CONNECTED
-                  }
-                  onPointerDown={() => {
-                    setConfigurationOpen(true);
-                    setMenuOpen(false);
-                  }}
-                >
-                  Configuration
-                </DropdownMenuItem> */}
-        <DropdownMenuSeparator />
-        <DropdownMenuItem
-          disabled={!isRoomReady}
-          className={ITEM}
-          onPointerDown={handleAccessLinkRoom}
-        >
-          <Link2 strokeWidth={1.25} /> Access link
-        </DropdownMenuItem>
-        {roomInfo?.roomUser?.role === "owner" &&
-          roomInfo?.room.status !== "archived" && (
-            <>
-              <DropdownMenuItem
-                disabled={!isRoomReady}
-                variant="destructive"
-                className={ITEM}
-                onPointerDown={handleArchiveRoom}
-              >
-                <Archive strokeWidth={1.25} /> Archive
-              </DropdownMenuItem>
-              <DropdownMenuSeparator />
-            </>
-          )}
         <DropdownMenuSub>
           <DropdownMenuSubTrigger className={SUB}>
             <CircleHelp strokeWidth={1.25} /> Help
@@ -290,6 +217,31 @@ export function RoomMenu() {
           </DropdownMenuSubTrigger>
           <DropdownMenuPortal>
             <DropdownMenuSubContent className={SURFACE}>
+              <DropdownMenuSub>
+                <DropdownMenuSubTrigger className={SUB}>
+                  Toolbar text node
+                </DropdownMenuSubTrigger>
+                <DropdownMenuPortal>
+                  <DropdownMenuSubContent className={SURFACE}>
+                    <DropdownMenuRadioGroup
+                      value={textToolPref}
+                      onValueChange={(value) =>
+                        setTextToolPref(value as TextToolKind)
+                      }
+                    >
+                      <DropdownMenuRadioItem
+                        className={ITEM}
+                        value="richTextTool"
+                      >
+                        Rich text
+                      </DropdownMenuRadioItem>
+                      <DropdownMenuRadioItem className={ITEM} value="textTool">
+                        Text
+                      </DropdownMenuRadioItem>
+                    </DropdownMenuRadioGroup>
+                  </DropdownMenuSubContent>
+                </DropdownMenuPortal>
+              </DropdownMenuSub>
               <DropdownMenuItem
                 className={ITEM}
                 onPointerDown={handleToggleDiagnostics}
@@ -375,6 +327,17 @@ export function RoomMenu() {
           </DropdownMenuItem>
         ))}
         <DropdownMenuSeparator />
+        {roomInfo?.roomUser?.role === "owner" &&
+          roomInfo?.room.status !== "archived" && (
+            <DropdownMenuItem
+              disabled={!isRoomReady}
+              variant="destructive"
+              className={ITEM}
+              onPointerDown={handleArchiveRoom}
+            >
+              <Archive strokeWidth={1.25} /> Archive
+            </DropdownMenuItem>
+          )}
         <DropdownMenuItem className={ITEM} onPointerDown={handleExitRoom}>
           <DoorOpen strokeWidth={1.25} /> Exit
         </DropdownMenuItem>

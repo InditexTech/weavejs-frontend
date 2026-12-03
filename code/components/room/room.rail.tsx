@@ -40,7 +40,7 @@ const TABS: Record<LeftTab, { label: string; icon: React.ReactNode }> = {
   frames: { label: "Frames", icon: <Frame /> },
   guides: { label: "Guides", icon: <Ruler /> },
   templates: { label: "Templates", icon: <LayoutTemplate /> },
-  colors: { label: "Colors", icon: <Palette /> },
+  colors: { label: "Color Tokens", icon: <Palette /> },
   comments: { label: "Comments", icon: <MessageSquare /> },
   agent: { label: "Agent", icon: <Sparkles /> },
 };

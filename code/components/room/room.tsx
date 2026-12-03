@@ -38,9 +38,7 @@ import { useChangePage } from "../room-components/hooks/use-change-page";
 import { useUpdatePageThumbnail } from "../room-components/hooks/use-update-page-thumbnail";
 import { useLoadPage } from "../room-components/hooks/use-load-page";
 import { useGetSession } from "../room-components/hooks/use-get-session";
-import { EditRoomDialog } from "../room-components/overlay/edit-room";
 import { DeleteRoomDialog } from "../room-components/overlay/delete-room";
-import { EditRoomPageDialog } from "../room-components/overlay/edit-room-page";
 import { DeleteRoomPageDialog } from "../room-components/overlay/delete-room-page";
 import { useLoadRoom } from "../room-components/hooks/use-load-room";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
@@ -398,10 +396,8 @@ const RoomInternal = React.memo(() => {
           <RoomLoader leaving={initialized} />
         </main>
       )}
-      <EditRoomDialog />
       <DeleteRoomDialog />
       <RoomAccessLinkDialog />
-      <EditRoomPageDialog />
       <DeleteRoomPageDialog />
     </>
   );

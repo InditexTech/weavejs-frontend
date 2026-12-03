@@ -8,9 +8,9 @@ import { useCollaborationRoom } from "@/store/store";
 import { PositionProperties } from "./../node-properties/position-properties";
 import { SizeProperties } from "./../node-properties/size-properties";
 import { AppearanceProperties } from "./../node-properties/appearance-properties";
+import { TypographyProperties } from "./../node-properties/typography-properties";
 import { FillProperties } from "./../node-properties/fill-properties";
 import { StrokeProperties } from "./../node-properties/stroke-properties";
-import { FrameProperties } from "../node-properties/frame-properties";
 import { EyeOff } from "lucide-react";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { WeaveSelection } from "@inditextech/weave-types";
@@ -158,7 +158,6 @@ export const NodeProperties = () => {
           <MetaProperties />
           <ImageWithTitleProperties />
           <ImageTemplateProperties />
-          <FrameProperties />
           <PositionProperties />
           <SizeProperties />
           <AlignProperties />
@@ -166,6 +165,7 @@ export const NodeProperties = () => {
           <StarProperties />
           <RegularPolygonProperties />
           <AppearanceProperties />
+          <TypographyProperties />
           <FillProperties />
           <StrokeProperties />
           <RoomExportSection />

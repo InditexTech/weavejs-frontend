@@ -10,12 +10,10 @@ import { useWeave } from "@inditextech/weave-react";
 import { useCollaborationRoom } from "@/store/store";
 import { InputNumber } from "../inputs/input-number";
 import { InputColor } from "../inputs/input-color";
+import { FrameProperties } from "./frame-properties";
 import { ArrowProperties } from "./arrow-properties";
 import { StickyNoteColorSelect } from "../inputs/sticky-note-color-select";
-import {
-  DEFAULT_STICKY_NOTE_COLOR,
-  STICKY_NOTE_LABEL_DEFAULTS,
-} from "@inditextech/weave-sdk";
+import { DEFAULT_STICKY_NOTE_COLOR } from "@inditextech/weave-sdk";
 
 export function AppearanceProperties() {
   const instance = useWeave((state) => state.instance);
@@ -70,8 +68,6 @@ export function AppearanceProperties() {
 
   if (!actualAction && !actualNode) return null;
 
-  if (["frameTool"].includes(actualAction)) return null;
-
   // The pen section carries the brush's opacity.
   if (PENS_AND_ERASER_AVAILABLE && actualAction === "brushTool") return null;
 
@@ -107,6 +103,7 @@ export function AppearanceProperties() {
             />
           </div>
         )}
+        <FrameProperties />
         {actualAction !== "colorTokenTool" && (
           <div className="col-span-1">
             <InputNumber
@@ -129,26 +126,6 @@ export function AppearanceProperties() {
         )}
         {isStickyNote && (
           <>
-            <InputNumber
-              label="Padding X"
-              min={0}
-              max={100}
-              value={
-                actualNode.props.labelPaddingX ??
-                STICKY_NOTE_LABEL_DEFAULTS.labelPaddingX
-              }
-              onChange={(value) => updateProp({ labelPaddingX: value })}
-            />
-            <InputNumber
-              label="Padding Y"
-              min={0}
-              max={100}
-              value={
-                actualNode.props.labelPaddingY ??
-                STICKY_NOTE_LABEL_DEFAULTS.labelPaddingY
-              }
-              onChange={(value) => updateProp({ labelPaddingY: value })}
-            />
             <div className="col-span-2">
               <StickyNoteColorSelect
                 variant="grid" // "grid" | "menu" | "notes"

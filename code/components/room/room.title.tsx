@@ -15,10 +15,13 @@ export function RoomTitle() {
 
   return (
     <div
-      className={cn("w-full min-w-0 flex flex-nowrap items-center gap-x-2", {
-        ["pointer-events-none"]: selectionActive,
-        ["pointer-events-auto"]: !selectionActive,
-      })}
+      className={cn(
+        "w-full min-w-0 flex flex-nowrap items-center gap-x-2 cursor-default",
+        {
+          ["pointer-events-none"]: selectionActive,
+          ["pointer-events-auto"]: !selectionActive,
+        },
+      )}
     >
       <>
         <div className="flex flex-1 min-w-0 justify-start items-center gap-2 whitespace-nowrap font-inter text-sm overflow-hidden">

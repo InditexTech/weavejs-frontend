@@ -211,9 +211,6 @@ interface CollaborationRoomState {
     delete: {
       visible: boolean;
     };
-    editPage: {
-      visible: boolean;
-    };
     deletePage: {
       visible: boolean;
     };
@@ -361,7 +358,6 @@ interface CollaborationRoomState {
   setRoomsEditVisible: (newRoom: boolean) => void;
   setRoomsDeleteVisible: (newRoom: boolean) => void;
   setRoomsAccessVisible: (newRoom: boolean) => void;
-  setRoomsPageEditVisible: (newPageEdit: boolean) => void;
   setRoomsPageDeleteVisible: (newPageDelete: boolean) => void;
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   setRoomInfoData: (newRoomInfo: any | undefined) => void;
@@ -556,9 +552,6 @@ export const useCollaborationRoom = create<CollaborationRoomState>()((set) => {
         visible: false,
       },
       delete: {
-        visible: false,
-      },
-      editPage: {
         visible: false,
       },
       deletePage: {
@@ -1130,17 +1123,6 @@ export const useCollaborationRoom = create<CollaborationRoomState>()((set) => {
           delete: {
             ...state.rooms.delete,
             visible: newRoom,
-          },
-        },
-      })),
-    setRoomsPageEditVisible: (newPageEdit) =>
-      set((state) => ({
-        ...state,
-        rooms: {
-          ...state.rooms,
-          editPage: {
-            ...state.rooms.editPage,
-            visible: newPageEdit,
           },
         },
       })),

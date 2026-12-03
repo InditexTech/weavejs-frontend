@@ -15,8 +15,8 @@ export const SidebarHeader = ({
   actions,
 }: Readonly<SidebarHeaderProps>) => {
   return (
-    <div className="w-full h-[44px] shrink-0 px-[12px] bg-white flex justify-between items-center gap-2 border-b border-[#e5e5e5]">
-      <div className="min-w-0 flex items-center font-inter text-[13px] font-normal text-[#1a1a1a]">
+    <div className="w-full h-[44px] shrink-0 px-[12px] bg-white flex justify-between items-center gap-3 border-b border-[#e5e5e5]">
+      <div className="min-w-0 flex-1 flex items-center font-inter text-[13px] font-normal text-[#1a1a1a]">
         {children}
       </div>
       {actions && (

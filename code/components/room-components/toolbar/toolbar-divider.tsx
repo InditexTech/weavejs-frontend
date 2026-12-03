@@ -9,12 +9,14 @@ type ToolbarDividerProps = {
   className?: string;
   orientation?: "vertical" | "horizontal";
   compact?: boolean;
+  full?: boolean;
 };
 
 export function ToolbarDivider({
   className,
   orientation = "vertical",
   compact = false,
+  full = false,
 }: Readonly<ToolbarDividerProps>) {
   return (
     <div
@@ -27,9 +29,12 @@ export function ToolbarDivider({
       <div
         className={cn("bg-zinc-200", {
           "!w-[1px] !h-[calc(100%-16px)] mx-2":
-            orientation === "vertical" && !compact,
+            orientation === "vertical" && !compact && !full,
           "!w-[1px] !h-[14px] mx-1": orientation === "vertical" && compact,
-          "!w-[calc(100%-16px)] !h-[1px] my-2": orientation === "horizontal",
+          "!w-[calc(100%-16px)] !h-[1px] my-2":
+            orientation === "horizontal" && !full,
+          "!w-[1px] !h-full": orientation === "vertical" && full,
+          "!w-full !h-[1px]": orientation === "horizontal" && full,
         })}
       ></div>
     </div>

@@ -70,17 +70,11 @@ export function FrameProperties() {
     return null;
 
   return (
-    <div className="p-[24px] pt-[16px] pb-0 flex flex-col gap-[16px]">
-      {/* <div className="w-full flex justify-between items-center gap-3">
-        <div className="cursor-pointer hover:no-underline items-center py-0">
-          <span className="text-[13px] font-inter font-light">
-            Frame
-          </span>
-        </div>
-      </div> */}
-      <div className="grid grid-cols-1 gap-3 w-full">
+    <>
+      <div className="col-span-2">
         <InputText
           label="Frame title"
+          align="right"
           value={`${actualNode.props.title ?? "Frame XXX"}`}
           onChange={(value) => {
             const updatedNode: WeaveStateElement = {
@@ -94,38 +88,36 @@ export function FrameProperties() {
           }}
         />
       </div>
-      <div className="grid grid-cols-2 gap-3 w-full">
-        <InputNumber
-          label="Real width"
-          value={actualNode.props.frameWidth ?? 1920}
-          disabled={nodePropertiesAction === "update"}
-          onChange={(value) => {
-            const updatedNode: WeaveStateElement = {
-              ...actualNode,
-              props: {
-                ...actualNode.props,
-                frameWidth: value,
-              },
-            };
-            updateElement(updatedNode);
-          }}
-        />
-        <InputNumber
-          label="Real height"
-          value={actualNode.props.frameHeight ?? 1080}
-          disabled={nodePropertiesAction === "update"}
-          onChange={(value) => {
-            const updatedNode: WeaveStateElement = {
-              ...actualNode,
-              props: {
-                ...actualNode.props,
-                frameHeight: value,
-              },
-            };
-            updateElement(updatedNode);
-          }}
-        />
-      </div>
-    </div>
+      <InputNumber
+        label="Real width"
+        value={actualNode.props.frameWidth ?? 1920}
+        disabled={nodePropertiesAction === "update"}
+        onChange={(value) => {
+          const updatedNode: WeaveStateElement = {
+            ...actualNode,
+            props: {
+              ...actualNode.props,
+              frameWidth: value,
+            },
+          };
+          updateElement(updatedNode);
+        }}
+      />
+      <InputNumber
+        label="Real height"
+        value={actualNode.props.frameHeight ?? 1080}
+        disabled={nodePropertiesAction === "update"}
+        onChange={(value) => {
+          const updatedNode: WeaveStateElement = {
+            ...actualNode,
+            props: {
+              ...actualNode.props,
+              frameHeight: value,
+            },
+          };
+          updateElement(updatedNode);
+        }}
+      />
+    </>
   );
 }
