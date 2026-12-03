@@ -55,7 +55,7 @@ export function labelName(label: React.ReactNode): string | undefined {
 type ToolbarButtonProps = {
   className?: string;
   variant?: "rounded" | "squared";
-  size?: "small" | "medium";
+  size?: "small" | "medium" | "compact";
   icon: React.ReactNode;
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   onClick: (e: any) => void;
@@ -127,6 +127,7 @@ export const ToolbarButton = React.forwardRef<
               // 28px to hit, drawn at 20px
               ["h-[28px] min-w-[28px]"]: size === "small",
               ["h-[40px]"]: size === "medium",
+              ["h-[44px] min-w-[44px] [&>svg]:p-3"]: size === "compact",
             },
             className,
           )}
@@ -137,7 +138,7 @@ export const ToolbarButton = React.forwardRef<
         >
           {icon &&
             React.cloneElement(icon as React.ReactElement, {
-              size: size === "small" ? 20 : 40,
+              size: { small: 20, medium: 40, compact: 44 }[size],
             })}
         </button>
       );

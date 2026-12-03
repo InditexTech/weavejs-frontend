@@ -234,17 +234,17 @@ export function ToolsOverlayMain() {
         <Toolbar
           label="Tools"
           orientation={barOrientation}
-          className={cn({
-            ["!h-[50px]"]: barOrientation === "horizontal",
-            ["!w-[50px]"]: barOrientation === "vertical",
+          className={cn("!p-0 !gap-0", {
+            ["!h-[44px]"]: barOrientation === "horizontal",
+            ["!w-[44px]"]: barOrientation === "vertical",
           })}
         >
           <MoveToolTrigger
             tooltipSide={barOrientation === "horizontal" ? "top" : "right"}
           />
           <ToolbarButton
-            className="rounded-none !w-[40px]"
-            icon={<MousePointer className="px-2" size={40} strokeWidth={1} />}
+            className="rounded-none !w-[44px]"
+            icon={<MousePointer className="px-2" size={44} strokeWidth={1} />}
             disabled={!isRoomReady}
             active={actualAction === "selectionTool"}
             pressed={actualAction === "selectionTool"}
@@ -256,11 +256,11 @@ export function ToolsOverlayMain() {
             }
             tooltipSide={barOrientation === "horizontal" ? "top" : "right"}
             tooltipAlign="center"
-            size="medium"
+            size="compact"
           />
           <ToolbarButton
-            className="rounded-none !w-[40px]"
-            icon={<Eraser className="px-2" size={40} strokeWidth={1} />}
+            className="rounded-none !w-[44px]"
+            icon={<Eraser className="px-2" size={44} strokeWidth={1} />}
             disabled={!isRoomReady}
             active={actualAction === "eraserTool"}
             pressed={actualAction === "eraserTool"}
@@ -272,7 +272,7 @@ export function ToolsOverlayMain() {
             }
             tooltipSide={barOrientation === "horizontal" ? "top" : "right"}
             tooltipAlign="center"
-            size="medium"
+            size="compact"
           />
           <ToolbarDivider
             orientation={
@@ -308,7 +308,7 @@ export function ToolsOverlayMain() {
           />
           {STICKY_NOTE_ENABLED && (
             <ToolbarButton
-              className="rounded-none !w-[40px]"
+              className="rounded-none !w-[44px]"
               icon={SHAPES_TOOLS["stickyNoteTool"].icon}
               disabled={!isRoomReady}
               active={SHAPES_TOOLS["stickyNoteTool"].active()}
@@ -317,7 +317,7 @@ export function ToolsOverlayMain() {
               label={SHAPES_TOOLS["stickyNoteTool"].label}
               tooltipSide={barOrientation === "horizontal" ? "top" : "right"}
               tooltipAlign="center"
-              size="medium"
+              size="compact"
             />
           )}
           <ToolGroup
@@ -329,13 +329,13 @@ export function ToolsOverlayMain() {
             openGroup={openGroup}
             onOpenGroupChange={setOpenGroup}
             fallbackIcon={
-              <EllipsisVertical className="px-2" size={40} strokeWidth={1} />
+              <EllipsisVertical className="px-2" size={44} strokeWidth={1} />
             }
             fallbackLabel="Other tools"
           />
           {/* <ToolbarButton
-          className="rounded-none !w-[40px]"
-          icon={<MapPinned className="px-2" size={40} strokeWidth={1} />}
+          className="rounded-none !w-[44px]"
+          icon={<MapPinned className="px-2" size={44} strokeWidth={1} />}
           disabled={
             weaveConnectionStatus !== WEAVE_STORE_CONNECTION_STATUS.CONNECTED
           }
@@ -358,8 +358,8 @@ export function ToolsOverlayMain() {
             }
           />
           <ToolbarButton
-            className="rounded-none !w-[40px]"
-            icon={<Undo className="px-2" size={40} strokeWidth={1} />}
+            className="rounded-none !w-[44px]"
+            icon={<Undo className="px-2" size={44} strokeWidth={1} />}
             disabled={!canUndo || !isRoomReady}
             onClick={() => {
               if (instance) {
@@ -375,11 +375,11 @@ export function ToolsOverlayMain() {
             }
             tooltipSide={barOrientation === "horizontal" ? "top" : "right"}
             tooltipAlign="center"
-            size="medium"
+            size="compact"
           />
           <ToolbarButton
-            className="rounded-none !w-[40px]"
-            icon={<Redo className="px-2" size={40} strokeWidth={1} />}
+            className="rounded-none !w-[44px]"
+            icon={<Redo className="px-2" size={44} strokeWidth={1} />}
             disabled={!canRedo || !isRoomReady}
             onClick={() => {
               if (instance) {
@@ -395,7 +395,7 @@ export function ToolsOverlayMain() {
             }
             tooltipSide={barOrientation === "horizontal" ? "top" : "right"}
             tooltipAlign="center"
-            size="medium"
+            size="compact"
           />
         </Toolbar>
       </div>

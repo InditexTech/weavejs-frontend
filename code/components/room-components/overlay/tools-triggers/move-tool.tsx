@@ -38,8 +38,8 @@ export const MoveToolTrigger = ({
 
   return (
     <ToolbarButton
-      className="rounded-none !w-[40px]"
-      icon={<Hand className="px-2" size={40} strokeWidth={1} />}
+      className="rounded-none !w-[44px]"
+      icon={<Hand className="px-2" size={44} strokeWidth={1} />}
       disabled={
         weaveConnectionStatus !== WEAVE_STORE_CONNECTION_STATUS.CONNECTED ||
         isSwitchingRoom
@@ -57,7 +57,7 @@ export const MoveToolTrigger = ({
       }
       tooltipSide={tooltipSide}
       tooltipAlign={tooltipAlign}
-      size="medium"
+      size="compact"
     />
   );
 };

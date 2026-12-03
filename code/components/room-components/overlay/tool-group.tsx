@@ -147,7 +147,7 @@ export function ToolGroup({
       onOpenChange={(next) => onOpenGroupChange(next ? id : null)}
     >
       <div
-        className="relative h-[40px] w-[40px] shrink-0"
+        className="relative h-[44px] w-[44px] shrink-0"
         onPointerDown={(e) => {
           if (disabled || e.button !== 0) return;
           longPressed.current = false;
@@ -173,7 +173,7 @@ export function ToolGroup({
         }}
       >
         <ToolbarButton
-          className="rounded-none !w-[40px]"
+          className="rounded-none !w-[44px]"
           icon={mainItem?.icon ?? (fallbackIcon as React.JSX.Element)}
           disabled={disabled}
           active={mainItem ? mainItem.active() : false}
@@ -188,14 +188,14 @@ export function ToolGroup({
           label={mainItem?.label ?? fallbackLabel}
           tooltipSide={tooltipSide}
           tooltipAlign="center"
-          size="medium"
+          size="compact"
         />
         <DropdownMenuTrigger
           disabled={disabled}
           aria-label="More tools in this group"
           title="More tools"
           className={cn(
-            "absolute bottom-0 right-0 z-10 flex h-[16px] w-[16px] items-end justify-end p-[3px] focus:outline-none",
+            "absolute bottom-0 right-0 z-10 flex h-[14px] w-[14px] items-end justify-end p-[2px] focus:outline-none",
             {
               ["cursor-pointer"]: !disabled,
               ["opacity-50"]: disabled,
@@ -216,7 +216,7 @@ export function ToolGroup({
         align="start"
         side={tooltipSide}
         alignOffset={orientation === "vertical" ? -26 : 0}
-        sideOffset={12}
+        sideOffset={4}
         className="font-inter min-w-[220px] rounded-none border-[#c9c9c9] p-1 shadow-sm"
       >
         {sections.map((section, sectionIndex) => (
