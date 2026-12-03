@@ -3,6 +3,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 import React from "react";
+import { PropertySection } from "./property-section";
 import { WeaveStateElement } from "@inditextech/weave-types";
 import { Hexagon, Slash, Spline, Tally1, Tally2, Tally3 } from "lucide-react";
 import { InputColor } from "../inputs/input-color";
@@ -95,7 +96,7 @@ export function StrokeProperties() {
   const penSection = PENS_AND_ERASER_AVAILABLE && actualAction === "brushTool";
 
   return (
-    <div className="p-[24px] pt-[16px] pb-0 flex flex-col gap-[16px]">
+    <PropertySection title="Stroke">
       {/* <div className="w-full flex justify-between items-center gap-3">
         <div className="cursor-pointer hover:no-underline items-center py-0">
           <span className="text-[13px] font-inter font-light">
@@ -120,10 +121,10 @@ export function StrokeProperties() {
           }}
         />
       </div> */}
-      <div className="grid grid-cols-2 gap-3 w-full">
+      <div className="grid grid-cols-2 gap-2 w-full">
         {!penSection && (
           <InputColor
-            label="Stroke color (#RGBA)"
+            label="Color"
             value={actualNode.props.stroke}
             onChange={(value) => {
               const updatedNode: WeaveStateElement = {
@@ -393,6 +394,6 @@ export function StrokeProperties() {
           </>
         )}
       </div>
-    </div>
+    </PropertySection>
   );
 }

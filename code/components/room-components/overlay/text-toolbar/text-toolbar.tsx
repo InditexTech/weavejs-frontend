@@ -19,11 +19,9 @@ import {
   List,
   ListOrdered,
   Minus,
-  MoveVertical,
   Outdent,
   Plus,
   Strikethrough,
-  Type,
   Underline,
 } from "lucide-react";
 import { useWeave } from "@inditextech/weave-react";
@@ -46,7 +44,6 @@ import {
 import { Input } from "@/components/ui/input";
 import { ColorPickerInput } from "../../inputs/color-picker";
 import { Toolbar } from "../../toolbar/toolbar";
-import { useBreakpoint } from "../hooks/use-breakpoint";
 import { ContextBarSlot } from "../../context-bar/context-bar-slot";
 import { useTextToolbarState } from "./use-text-toolbar-state";
 import { useTextToolbarActions } from "./use-text-toolbar-actions";
@@ -60,7 +57,7 @@ const KEEP = { "data-weave-text-edit-keep": "" } as const;
 const keepFocus = (e: React.MouseEvent) => e.preventDefault();
 
 function Divider() {
-  return <div className="w-px self-stretch bg-zinc-200 mx-1 my-1 shrink-0" />;
+  return <span className="mx-1 h-[20px] w-px shrink-0 bg-zinc-200" />;
 }
 
 function IconToggle({
@@ -88,7 +85,7 @@ function IconToggle({
       onMouseDown={keepFocus}
       onClick={onClick}
       className={cn(
-        "flex items-center justify-center cursor-pointer w-[32px] h-[32px] transition-colors",
+        "flex items-center justify-center cursor-pointer w-[28px] h-[28px] transition-colors",
         "disabled:cursor-not-allowed disabled:opacity-50",
         {
           "bg-black text-white": pressed,
@@ -113,7 +110,7 @@ const TriggerButton = React.forwardRef<
       aria-label={label}
       title={label}
       className={cn(
-        "flex items-center justify-center gap-1 cursor-pointer h-[32px] px-2 bg-white text-black hover:bg-[#f0f0f0] text-[13px] font-inter",
+        "flex items-center justify-center gap-1 cursor-pointer h-[28px] px-2 bg-white text-black hover:bg-[#f0f0f0] text-[12px] font-inter",
         className,
       )}
       {...rest}
@@ -130,12 +127,10 @@ const TriggerButton = React.forwardRef<
 function FontFamilyControl({
   value,
   mixed,
-  compact,
   onChange,
 }: Readonly<{
   value: string;
   mixed: boolean;
-  compact: boolean;
   onChange: (v: string) => void;
 }>) {
   const [open, setOpen] = React.useState(false);
@@ -147,18 +142,18 @@ function FontFamilyControl({
       <PopoverTrigger asChild>
         <TriggerButton
           label="Font family"
-          className={cn("justify-between", compact ? "w-[104px]" : "w-[140px]")}
+          className="w-[148px] mx-1 h-7 justify-between gap-0 rounded-none border border-black bg-transparent px-3 font-normal !text-[12px] leading-4 shadow-none hover:bg-accent focus-visible:ring-[3px] focus-visible:ring-ring/50 outline-none"
           style={{ fontFamily: mixed ? undefined : value }}
         >
           <span className="truncate">
             {mixed ? "Mixed" : (current?.id ?? "Unknown")}
           </span>
-          <ChevronDown size={14} className="shrink-0 opacity-50" />
+          <ChevronDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
         </TriggerButton>
       </PopoverTrigger>
       <PopoverContent
         {...KEEP}
-        className="rounded-none p-0 w-[220px] border-[#c9c9c9]"
+        className="rounded-none p-0 w-[var(--radix-popover-trigger-width)] min-w-[200px] border-black"
         side="bottom"
         align="start"
         sideOffset={4}
@@ -215,7 +210,6 @@ function NumberStepper({
   min,
   decimals = 0,
   label,
-  icon,
   unit,
   caption,
   hint,
@@ -227,7 +221,6 @@ function NumberStepper({
   min: number;
   decimals?: number;
   label: string;
-  icon?: React.ReactNode;
   unit?: string;
   caption?: string;
   hint?: string;
@@ -249,11 +242,6 @@ function NumberStepper({
 
   return (
     <div className="flex items-center" title={hint ?? label}>
-      {icon && (
-        <span className="w-[24px] h-[32px] flex items-center justify-center text-[#757575]">
-          {icon}
-        </span>
-      )}
       {caption && (
         <span className="mx-1 text-[11px] font-inter text-[#757575] whitespace-nowrap select-none">
           {caption}
@@ -264,7 +252,7 @@ function NumberStepper({
         aria-label={`Decrease ${label}`}
         onMouseDown={keepFocus}
         onClick={() => commit((Number.isNaN(value) ? 0 : value) - step)}
-        className="w-[24px] h-[32px] flex items-center justify-center cursor-pointer hover:bg-[#f0f0f0]"
+        className="w-[20px] h-[28px] flex items-center justify-center cursor-pointer hover:bg-[#f0f0f0]"
       >
         <Minus size={14} />
       </button>
@@ -272,8 +260,8 @@ function NumberStepper({
         aria-label={label}
         {...KEEP}
         className={cn(
-          "h-[32px] text-center placeholder:text-black placeholder:opacity-100 text-[13px] font-inter text-black bg-transparent border-0 focus:outline-none",
-          "w-[52px]",
+          "h-[28px] text-center placeholder:text-black placeholder:opacity-100 text-[13px] font-inter text-black bg-transparent border-0 focus:outline-none",
+          "w-[44px]",
         )}
         inputMode="decimal"
         placeholder={mixed ? "Mixed" : undefined}
@@ -305,7 +293,7 @@ function NumberStepper({
         aria-label={`Increase ${label}`}
         onMouseDown={keepFocus}
         onClick={() => commit((Number.isNaN(value) ? 0 : value) + step)}
-        className="w-[24px] h-[32px] flex items-center justify-center cursor-pointer hover:bg-[#f0f0f0]"
+        className="w-[20px] h-[28px] flex items-center justify-center cursor-pointer hover:bg-[#f0f0f0]"
       >
         <Plus size={14} />
       </button>
@@ -366,7 +354,7 @@ function ColorControl({
       }}
     >
       <PopoverTrigger asChild>
-        <TriggerButton label="Font color" className="w-[40px]">
+        <TriggerButton label="Font color" className="w-[32px]">
           <span
             className="w-[18px] h-[18px] border border-[#c9c9c9]"
             style={{
@@ -432,11 +420,11 @@ function LinkControl({
       <PopoverTrigger asChild>
         <TriggerButton
           label="Hyperlink"
-          className={cn("w-[32px] !px-0", {
+          className={cn("w-[28px] !px-0", {
             "bg-black text-white hover:bg-black": current !== "" && !mixed,
           })}
         >
-          <Link2 size={16} strokeWidth={1.5} />
+          <Link2 size={14} strokeWidth={1.5} />
         </TriggerButton>
       </PopoverTrigger>
       <PopoverContent
@@ -451,7 +439,7 @@ function LinkControl({
           type="text"
           autoFocus
           placeholder="https://example.com"
-          className="w-full h-[32px] rounded-none !text-[13px] !border-[#c9c9c9] font-normal text-black focus:outline-none bg-transparent shadow-none"
+          className="w-full h-[28px] rounded-none !text-[13px] !border-[#c9c9c9] font-normal text-black focus:outline-none bg-transparent shadow-none"
           value={draft}
           onChange={(e) => {
             setDraft(e.target.value);
@@ -479,7 +467,7 @@ function LinkControl({
         <div className="flex justify-end gap-2">
           <button
             type="button"
-            className="h-[32px] px-4 text-[13px] font-inter bg-white text-black border border-[#c9c9c9] cursor-pointer transition-colors hover:bg-[#f0f0f0] disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-white"
+            className="h-[28px] px-4 text-[13px] font-inter bg-white text-black border border-[#c9c9c9] cursor-pointer transition-colors hover:bg-[#f0f0f0] disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-white"
             disabled={current === ""}
             onMouseDown={keepFocus}
             onClick={() => {
@@ -493,7 +481,7 @@ function LinkControl({
           </button>
           <button
             type="button"
-            className="h-[32px] px-4 text-[13px] font-inter bg-black text-white border border-black cursor-pointer transition-colors hover:bg-[#333]"
+            className="h-[28px] px-4 text-[13px] font-inter bg-black text-white border border-black cursor-pointer transition-colors hover:bg-[#333]"
             onMouseDown={keepFocus}
             onClick={submit}
           >
@@ -512,13 +500,7 @@ export const TextToolbar = () => {
     useWeave((s) => s.connection.status) !==
     WEAVE_STORE_CONNECTION_STATUS.CONNECTED;
 
-  const breakpoint = useBreakpoint();
-
   if (!state) return null;
-
-  // The controls are always split in two rows. Below xl the steppers also
-  // drop their icons and the font field narrows.
-  const compact = breakpoint !== "xl" && breakpoint !== "2xl";
 
   const { props, format, rich, mode, shapeLabel } = state;
   const q = (key: "bold" | "italic" | "underline" | "strike") => {
@@ -582,23 +564,13 @@ export const TextToolbar = () => {
       <Toolbar
         orientation="horizontal"
         className={cn(
-          compact ? "w-[660px]" : "w-[740px]",
-          "pointer-events-auto max-w-full overflow-x-auto border-[0.5px] !border-[#c9c9c9] shadow-sm",
-          "!flex-col items-stretch gap-0",
+          "pointer-events-auto w-max max-w-full overflow-x-auto drop-shadow !p-0",
+          "!flex-col items-stretch !p-0 !gap-0",
           { "opacity-50 !pointer-events-none": readOnly },
         )}
       >
-        <div className="flex items-center shrink-0">
-          {mode === "update" && !shapeLabel && (
-            <>
-              <span className="mx-1 inline-flex items-center justify-center w-[72px] h-[20px] px-0 text-[11px] font-inter font-medium whitespace-nowrap select-none border bg-black text-white border-black">
-                {isRichTextNode(props) ? "Rich text" : "Text"}
-              </span>
-              <Divider />
-            </>
-          )}
+        <div className="flex items-center shrink-0 max-w-full">
           <FontFamilyControl
-            compact={compact}
             value={familyValue}
             mixed={familyMixed}
             onChange={actions.setFamily}
@@ -607,7 +579,6 @@ export const TextToolbar = () => {
             label="Font size"
             unit="px"
             hint="Font size (px)"
-            icon={compact ? undefined : <Type size={16} strokeWidth={1.5} />}
             value={sizeValue}
             mixed={sizeMixed}
             step={1}
@@ -623,28 +594,28 @@ export const TextToolbar = () => {
           <Divider />
           <IconToggle
             label="Bold"
-            icon={<Bold size={16} strokeWidth={1.5} />}
+            icon={<Bold size={14} strokeWidth={1.5} />}
             pressed={q("bold").on}
             mixed={q("bold").mixed}
             onClick={() => actions.toggleFontStyle("bold")}
           />
           <IconToggle
             label="Italic"
-            icon={<Italic size={16} strokeWidth={1.5} />}
+            icon={<Italic size={14} strokeWidth={1.5} />}
             pressed={q("italic").on}
             mixed={q("italic").mixed}
             onClick={() => actions.toggleFontStyle("italic")}
           />
           <IconToggle
             label="Underline"
-            icon={<Underline size={16} strokeWidth={1.5} />}
+            icon={<Underline size={14} strokeWidth={1.5} />}
             pressed={q("underline").on}
             mixed={q("underline").mixed}
             onClick={() => actions.toggleDecoration("underline")}
           />
           <IconToggle
             label="Strikethrough"
-            icon={<Strikethrough size={16} strokeWidth={1.5} />}
+            icon={<Strikethrough size={14} strokeWidth={1.5} />}
             pressed={q("strike").on}
             mixed={q("strike").mixed}
             onClick={() => actions.toggleDecoration("strike")}
@@ -654,9 +625,6 @@ export const TextToolbar = () => {
             label="Line height"
             unit="%"
             hint="Line height (percentage of font size)"
-            icon={
-              compact ? undefined : <MoveVertical size={16} strokeWidth={1.5} />
-            }
             value={Math.round(lineHeightValue * 100)}
             mixed={lineHeightMixed}
             step={5}
@@ -665,8 +633,7 @@ export const TextToolbar = () => {
             onChange={(v) => actions.setLineHeight(v / 100)}
           />
         </div>
-        <div className="h-px w-full bg-zinc-200 my-[3px]" />
-        <div className="flex items-center shrink-0">
+        <div className="flex items-center shrink-0 max-w-full border-t border-zinc-200">
           {rich &&
             isRichTextNode(props) &&
             format &&
@@ -675,7 +642,7 @@ export const TextToolbar = () => {
               <>
                 <IconToggle
                   label="Bulleted list"
-                  icon={<List size={16} strokeWidth={1.5} />}
+                  icon={<List size={14} strokeWidth={1.5} />}
                   pressed={format.list.kind === "ul"}
                   onClick={() =>
                     actions.handler?.toggleList(state.nodeInstance!, "ul")
@@ -683,7 +650,7 @@ export const TextToolbar = () => {
                 />
                 <IconToggle
                   label="Numbered list"
-                  icon={<ListOrdered size={16} strokeWidth={1.5} />}
+                  icon={<ListOrdered size={14} strokeWidth={1.5} />}
                   pressed={format.list.kind === "ol"}
                   onClick={() =>
                     actions.handler?.toggleList(state.nodeInstance!, "ol")
@@ -692,7 +659,7 @@ export const TextToolbar = () => {
                 <Divider />
                 <IconToggle
                   label="Outdent"
-                  icon={<Outdent size={16} strokeWidth={1.5} />}
+                  icon={<Outdent size={14} strokeWidth={1.5} />}
                   pressed={false}
                   disabled={
                     format.list.kind === "none" &&
@@ -702,7 +669,7 @@ export const TextToolbar = () => {
                 />
                 <IconToggle
                   label="Indent"
-                  icon={<Indent size={16} strokeWidth={1.5} />}
+                  icon={<Indent size={14} strokeWidth={1.5} />}
                   pressed={false}
                   onClick={() => actions.handler?.indent(state.nodeInstance!)}
                 />
@@ -719,7 +686,7 @@ export const TextToolbar = () => {
             <IconToggle
               key={value}
               label={label}
-              icon={<Icon size={16} strokeWidth={1.5} />}
+              icon={<Icon size={14} strokeWidth={1.5} />}
               pressed={!alignMixed && align === value}
               mixed={alignMixed}
               onClick={() => actions.setAlign(value)}
@@ -736,7 +703,7 @@ export const TextToolbar = () => {
             <IconToggle
               key={value}
               label={label}
-              icon={<Icon size={16} strokeWidth={1.5} />}
+              icon={<Icon size={14} strokeWidth={1.5} />}
               pressed={vAlign === value}
               onClick={() => actions.patchProps({ verticalAlign: value })}
             />

@@ -184,7 +184,7 @@ export function ToolsOverlayMain() {
   return (
     <div
       data-room-ui=""
-      className="absolute flex justify-center items-end bottom-[8px] left-0 right-0 pointer-events-none z-[10]"
+      className="absolute flex justify-center items-end bottom-[8px] left-[var(--room-left-i,0px)] right-[var(--room-right-i,0px)] pointer-events-none z-[10]"
     >
       <div className="drop-shadow">
         <Toolbar

@@ -11,7 +11,11 @@ import {
   placeContextBar,
   type Size,
 } from "@/lib/context-bar-placement";
-import { ROOM_TOOLS_RESERVE, stackedAbove } from "@/lib/room-layout";
+import {
+  ROOM_FLOAT_GAP,
+  ROOM_TOOLS_RESERVE,
+  stackedAbove,
+} from "@/lib/room-layout";
 import { useSelectionAnchor } from "./use-selection-anchor";
 
 /**
@@ -124,9 +128,12 @@ export function ContextBar() {
       </div>
       <div
         data-context-bar-format=""
-        className="pointer-events-none absolute inset-x-0 z-[10] flex justify-center px-[8px]"
+        className="pointer-events-none absolute z-[10] flex justify-center px-[8px]"
         style={{
-          bottom: ROOM_TOOLS_RESERVE + stackedAbove(promptHeight),
+          left: insets.left,
+          right: insets.right,
+          bottom:
+            ROOM_TOOLS_RESERVE + ROOM_FLOAT_GAP + stackedAbove(promptHeight),
           visibility: formatOccupied ? "visible" : "hidden",
         }}
       >

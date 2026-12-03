@@ -69,7 +69,7 @@ export const RoomRightSidebar = () => {
         ["hidden pointer-events-none"]: !rightOpen,
       })}
     >
-      <div className="shrink-0 flex flex-col gap-2 px-[12px] py-[8px] border-b-[0.5px] border-[#c9c9c9]">
+      <div className="shrink-0 flex flex-col gap-2 px-[12px] py-[8px] border-b border-[#e5e5e5]">
         <RoomAccountBar />
         <RoomViewControls />
       </div>

@@ -12,6 +12,7 @@ interface ToggleIconButtonCommonProps {
   kind: ToggleIconButtonKind;
   onClick: (e: React.MouseEvent<HTMLButtonElement, MouseEvent>) => void;
   pressed: boolean;
+  ariaLabel?: string;
   disabled?: boolean;
 }
 
@@ -31,8 +32,16 @@ type ToggleIconButtonProps =
   ToggleIconButtonToggleProps | ToggleIconButtonSwitchProps;
 
 export const ToggleIconButton = (props: Readonly<ToggleIconButtonProps>) => {
-  const { kind, className, onClick, pressed, disabled, icon, pressedIcon } =
-    props;
+  const {
+    kind,
+    className,
+    onClick,
+    pressed,
+    disabled,
+    icon,
+    pressedIcon,
+    ariaLabel,
+  } = props;
 
   const [isPressed, setIsPressed] = React.useState<boolean>(pressed);
 
@@ -43,18 +52,22 @@ export const ToggleIconButton = (props: Readonly<ToggleIconButtonProps>) => {
   return (
     <button
       className={cn(
-        "flex items-center justify-center cursor-pointer p-1",
+        "flex items-center justify-center cursor-pointer p-1 min-h-7",
         "transition-all duration-200 ease-in-out",
         "disabled:cursor-not-allowed disabled:opacity-50",
         {
           ["p-1"]: kind === "switch",
-          ["text-black bg-white hover:bg-[#f0f0f0]"]:
+          ["text-[#595959] bg-[#f5f5f5] hover:bg-[#ebebeb] hover:text-black"]:
             (kind === "switch" && !isPressed) || kind === "toggle",
-          ["bg-black text-white"]: kind === "switch" && isPressed,
+          ["bg-[#1a1a1a] text-white hover:bg-[#1a1a1a]"]:
+            kind === "switch" && isPressed,
+          ["focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#0d99ff]"]: true,
         },
         className,
       )}
       disabled={disabled}
+      aria-label={ariaLabel}
+      aria-pressed={kind === "switch" ? isPressed : undefined}
       onClick={(e) => onClick?.(e)}
     >
       {kind === "toggle" && (isPressed ? pressedIcon : icon)}

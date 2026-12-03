@@ -51,10 +51,7 @@ export const InputNumber = ({
       min={min}
       max={max}
       decimalScale={2}
-      className={cn(
-        "w-full text-[3px] font-normal text-gray-700 text-right focus:outline-none bg-transparent",
-        className,
-      )}
+      className={cn(className)}
       value={Number(value)}
       onClick={(e) => e.stopPropagation()}
       onValueChange={handleOnValueChange}

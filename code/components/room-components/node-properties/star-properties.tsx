@@ -7,8 +7,8 @@ import { WeaveStateElement } from "@inditextech/weave-types";
 import { useWeave } from "@inditextech/weave-react";
 import { useCollaborationRoom } from "@/store/store";
 import { InputNumber } from "../inputs/input-number";
-import { ToggleIconButton } from "../toggle-icon-button";
-import { Scaling } from "lucide-react";
+import { KeepRatioToggle } from "./keep-ratio-toggle";
+import { PropertySection } from "./property-section";
 
 export function StarProperties() {
   const instance = useWeave((state) => state.instance);
@@ -79,111 +79,91 @@ export function StarProperties() {
   }
 
   return (
-    <>
-      <div className="p-[24px] pt-[16px] pb-0 flex flex-col gap-[16px]">
-        {/* <div className="w-full flex justify-between items-center gap-3">
-          <div className="cursor-pointer hover:no-underline items-center py-0">
-            <span className="text-[13px] font-inter font-light">
-              Size
-            </span>
-          </div>
-        </div> */}
-        <div className="grid grid-cols-1 gap-3 w-full">
-          <div className="grid grid-cols-2 gap-3 w-full">
-            <InputNumber
-              label="Inner Radius"
-              value={actualNode.props.innerRadius ?? 0.0}
-              onChange={(value) => {
-                let newInnerRadius = value;
-                let newOuterRadius = actualNode.props.outerRadius;
-                if (maintainAspectRatio) {
-                  const ratio =
-                    actualNode.props.innerRadius / actualNode.props.outerRadius;
+    <PropertySection title="Layout">
+      <div className="grid grid-cols-2 gap-2 w-full">
+        <InputNumber
+          label="Inner"
+          value={actualNode.props.innerRadius ?? 0.0}
+          onChange={(value) => {
+            let newInnerRadius = value;
+            let newOuterRadius = actualNode.props.outerRadius;
+            if (maintainAspectRatio) {
+              const ratio =
+                actualNode.props.innerRadius / actualNode.props.outerRadius;
 
-                  newInnerRadius = value;
-                  newOuterRadius = value / ratio;
-                }
+              newInnerRadius = value;
+              newOuterRadius = value / ratio;
+            }
 
-                const updatedNode: WeaveStateElement = {
-                  ...actualNode,
-                  props: {
-                    ...actualNode.props,
-                    innerRadius: newInnerRadius,
-                    outerRadius: newOuterRadius,
-                    keepAspectRatio: maintainAspectRatio,
-                  },
-                };
-                updateElement(updatedNode);
-              }}
-            />
-            <InputNumber
-              label="Outer Radius"
-              value={actualNode.props.outerRadius ?? 0.0}
-              disabled={actualNode.type === "frame"}
-              onChange={(value) => {
-                let newInnerRadius = actualNode.props.innerRadius;
-                let newOuterRadius = value;
-                if (maintainAspectRatio) {
-                  const ratio =
-                    actualNode.props.outerRadius / actualNode.props.innerRadius;
+            const updatedNode: WeaveStateElement = {
+              ...actualNode,
+              props: {
+                ...actualNode.props,
+                innerRadius: newInnerRadius,
+                outerRadius: newOuterRadius,
+                keepAspectRatio: maintainAspectRatio,
+              },
+            };
+            updateElement(updatedNode);
+          }}
+        />
+        <InputNumber
+          label="Outer"
+          value={actualNode.props.outerRadius ?? 0.0}
+          onChange={(value) => {
+            let newInnerRadius = actualNode.props.innerRadius;
+            let newOuterRadius = value;
+            if (maintainAspectRatio) {
+              const ratio =
+                actualNode.props.outerRadius / actualNode.props.innerRadius;
 
-                  newInnerRadius = value / ratio;
-                  newOuterRadius = value;
-                }
+              newInnerRadius = value / ratio;
+              newOuterRadius = value;
+            }
 
-                const updatedNode: WeaveStateElement = {
-                  ...actualNode,
-                  props: {
-                    ...actualNode.props,
-                    innerRadius: newInnerRadius,
-                    outerRadius: newOuterRadius,
-                    keepAspectRatio: maintainAspectRatio,
-                  },
-                };
-                updateElement(updatedNode);
-              }}
-            />
-            <div className="w-full flex justify-between items-center gap-4 col-span-2">
-              <div className="text-[12px] text-[#757575] font-inter font-light text-nowrap">
-                Maintain aspect ratio
-              </div>
-              <div className="w-full flex justify-end items-center gap-1">
-                <ToggleIconButton
-                  kind="switch"
-                  icon={<Scaling size={20} strokeWidth={1} />}
-                  pressed={maintainAspectRatio}
-                  onClick={() => {
-                    setMaintainAspectRatio((prev) => !prev);
+            const updatedNode: WeaveStateElement = {
+              ...actualNode,
+              props: {
+                ...actualNode.props,
+                innerRadius: newInnerRadius,
+                outerRadius: newOuterRadius,
+                keepAspectRatio: maintainAspectRatio,
+              },
+            };
+            updateElement(updatedNode);
+          }}
+        />
+        <InputNumber
+          label="Points"
+          value={actualNode.props.numPoints ?? 0.0}
+          onChange={(value) => {
+            const updatedNode: WeaveStateElement = {
+              ...actualNode,
+              props: {
+                ...actualNode.props,
+                numPoints: value,
+              },
+            };
+            updateElement(updatedNode);
+          }}
+        />
+        <KeepRatioToggle
+          className="self-center"
+          pressed={maintainAspectRatio}
+          onClick={() => {
+            setMaintainAspectRatio((prev) => !prev);
 
-                    const updatedNode: WeaveStateElement = {
-                      ...actualNode,
-                      props: {
-                        ...actualNode.props,
-                        keepAspectRatio: !maintainAspectRatio,
-                      },
-                    };
-                    updateElement(updatedNode);
-                  }}
-                />
-              </div>
-            </div>
-            <InputNumber
-              label="Number of Points"
-              value={actualNode.props.numPoints ?? 0.0}
-              onChange={(value) => {
-                const updatedNode: WeaveStateElement = {
-                  ...actualNode,
-                  props: {
-                    ...actualNode.props,
-                    numPoints: value,
-                  },
-                };
-                updateElement(updatedNode);
-              }}
-            />
-          </div>
-        </div>
+            const updatedNode: WeaveStateElement = {
+              ...actualNode,
+              props: {
+                ...actualNode.props,
+                keepAspectRatio: !maintainAspectRatio,
+              },
+            };
+            updateElement(updatedNode);
+          }}
+        />
       </div>
-    </>
+    </PropertySection>
   );
 }

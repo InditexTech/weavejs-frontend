@@ -15,7 +15,6 @@ import {
   TooltipProvider,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
-import { HOVER } from "./toolbar-button";
 import { useWeave } from "@inditextech/weave-react";
 import { useIsTouchDevice } from "../hooks/use-is-touch-device";
 
@@ -62,8 +61,7 @@ export function ToolbarMenu({
         aria-label={label}
         className={cn(
           "relative flex h-[28px] min-w-[28px] cursor-pointer items-center justify-center",
-          HOVER,
-          "aria-expanded:after:scale-x-100 focus-visible:outline focus-visible:outline-1 focus-visible:outline-black",
+          "hover:text-[#666666] aria-expanded:bg-[#f0f0f0] focus-visible:outline focus-visible:outline-1 focus-visible:outline-black",
           {
             ["pointer-events-none"]: selectionActive,
             ["pointer-events-none cursor-default text-black opacity-50"]:
@@ -104,10 +102,7 @@ export function ToolbarMenu({
         align={align}
         sideOffset={4}
         onCloseAutoFocus={(e) => e.preventDefault()}
-        className={cn(
-          "font-inter rounded-none !shadow-none !drop-shadow",
-          contentClassName,
-        )}
+        className={contentClassName}
       >
         {children}
       </DropdownMenuContent>

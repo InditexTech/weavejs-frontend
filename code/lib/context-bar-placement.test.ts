@@ -19,7 +19,7 @@ describe("contextBarArea", () => {
       x: 8,
       y: 8,
       width: 1584,
-      height: 900 - 8 - 58,
+      height: 900 - 8 - 52,
     });
   });
 
@@ -43,7 +43,7 @@ describe("contextBarArea", () => {
 
   it("leaves the AI prompt, with a gap", () => {
     const area = contextBarArea({ canvas, promptHeight: 124 });
-    expect(area.height).toBe(900 - 8 - 58 - 132);
+    expect(area.height).toBe(900 - 8 - 52 - 132);
   });
 
   it("is never negative in a narrow window", () => {

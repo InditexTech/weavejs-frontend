@@ -26,6 +26,9 @@ export interface NumberInputProps extends Omit<
   decimalScale?: number;
 }
 
+const INPUT_CLASS =
+  "h-full flex-1 min-w-0 px-2 py-0 rounded-none !border-0 !ring-0 !text-[12px] font-normal tabular-nums text-[#1a1a1a] text-left bg-transparent shadow-none focus:outline-none";
+
 export const NumberInput = React.forwardRef<HTMLInputElement, NumberInputProps>(
   (
     {
@@ -86,13 +89,20 @@ export const NumberInput = React.forwardRef<HTMLInputElement, NumberInputProps>(
     }, [editing]);
 
     return (
-      <div className="flex flex-col items-start justify-start relative">
+      <div
+        className={cn(
+          "w-full h-7 flex items-center rounded-none bg-[#f5f5f5] border border-transparent transition-colors",
+          "hover:border-[#e0e0e0] focus-within:!border-[#0d99ff] focus-within:bg-white",
+          props.disabled && "opacity-50 pointer-events-none",
+        )}
+        title={label}
+      >
         {label && (
-          <div className="text-[#757575] mb-1 text-[12px] font-inter font-light">
+          <div className="pl-2 shrink-0 max-w-[60%] truncate text-[11px] leading-none font-inter text-[#8c8c8c] select-none">
             {label}
           </div>
         )}
-        <div className="w-full flex items-center relative">
+        <div className="h-full flex-1 min-w-0 flex items-center">
           {!editing && (
             <NumericFormat
               value={value}
@@ -113,10 +123,7 @@ export const NumberInput = React.forwardRef<HTMLInputElement, NumberInputProps>(
               placeholder={placeholder}
               getInputRef={ref}
               {...props}
-              className={cn(
-                "w-full py-0 h-[40px] rounded-none !text-[14px] !border-black font-normal text-black text-right focus:outline-none bg-transparent shadow-none",
-                props.className,
-              )}
+              className={cn(INPUT_CLASS, props.className)}
             />
           )}
           {editing && (
@@ -139,10 +146,7 @@ export const NumberInput = React.forwardRef<HTMLInputElement, NumberInputProps>(
               placeholder={placeholder}
               getInputRef={editingRef}
               {...props}
-              className={cn(
-                "w-full py-0 h-[40px] rounded-none !text-[14px] !border-black font-normal text-black text-right focus:outline-none bg-transparent shadow-none",
-                props.className,
-              )}
+              className={cn(INPUT_CLASS, props.className)}
             />
           )}
         </div>

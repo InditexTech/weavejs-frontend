@@ -16,6 +16,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { cn } from "@/lib/utils";
+import { MENU_ITEM, MENU_SURFACE } from "@/components/room/room.menu-style";
 import { useSidebar } from "@/store/sidebar";
 import { useSignOut } from "@/store/sign-out";
 
@@ -50,10 +51,6 @@ export const copyUserId = async (userId: string) => {
     toast.error("Could not copy the user ID");
   }
 };
-
-const item =
-  "h-8 cursor-pointer gap-2.5 rounded-none px-3 font-inter text-[13px] font-light text-neutral-900 focus:bg-neutral-100 focus:text-neutral-900";
-const icon = "!size-[15px] !text-neutral-600";
 
 const UserSummary = ({
   user,
@@ -162,32 +159,40 @@ export const ShowcaseUserMenu = ({
         side={menuSide}
         align="end"
         sideOffset={4}
-        className="w-[224px]"
+        className={cn(MENU_SURFACE, "min-w-[224px]")}
       >
-        <DropdownMenuLabel className="p-0 font-normal">
-          <div className="flex items-center gap-2.5 px-3 py-2.5 text-left">
-            <UserSummary user={user} small withAvatar={false} />
+        <DropdownMenuLabel className="font-normal">
+          <div className="grid min-w-0 text-left leading-tight">
+            <span className="truncate text-[12px] font-normal text-white">
+              {user.name}
+            </span>
+            <span
+              className="truncate text-[11px] font-normal text-white/50"
+              title={user.email}
+            >
+              {user.email}
+            </span>
           </div>
         </DropdownMenuLabel>
         <DropdownMenuSeparator />
         {showCopyUserId && (
           <DropdownMenuItem
-            className={item}
+            className={MENU_ITEM}
             onSelect={() => {
               void copyUserId(user.id);
             }}
           >
-            <Copy strokeWidth={1} className={icon} />
+            <Copy strokeWidth={1.25} />
             Copy user ID
           </DropdownMenuItem>
         )}
         <DropdownMenuItem
-          className={item}
+          className={MENU_ITEM}
           onSelect={() => {
             ask();
           }}
         >
-          <LogOut strokeWidth={1} className={icon} />
+          <LogOut strokeWidth={1.25} />
           Sign out
         </DropdownMenuItem>
       </DropdownMenuContent>

@@ -23,7 +23,7 @@ export const ROOM_SIDEBAR_MIN_WIDTH = 240;
 export const ROOM_SIDEBAR_MAX_WIDTH = 480;
 
 /** The bar of tools at the bottom centre of the canvas. */
-export const ROOM_TOOLS_HEIGHT = 50;
+export const ROOM_TOOLS_HEIGHT = 44;
 
 /** What floats over the canvas sits this far from the edges and from each other. */
 export const ROOM_FLOAT_GAP = 8;

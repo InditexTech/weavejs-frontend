@@ -48,7 +48,7 @@ export const PageProperties = () => {
       <ScrollArea className="w-full flex-1 min-h-0">
         <section
           aria-label="Page"
-          className="px-[16px] py-[12px] border-b-[0.5px] border-[#c9c9c9]"
+          className="px-[16px] py-[12px] border-b border-[#e5e5e5]"
         >
           <div className="mb-[8px] -mt-[4px] -mr-[8px] flex items-center justify-between">
             <h3 className="font-inter text-xs font-medium">Page</h3>

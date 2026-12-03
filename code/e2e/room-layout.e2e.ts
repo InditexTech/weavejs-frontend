@@ -777,7 +777,7 @@ test.describe("with the AI prompt at the bottom", () => {
       .poll(async () => {
         const lowered = (await penBar(room).boundingBox())!;
         // 8px above the bar of tools, as it is without a prompt
-        return Math.round(height - 58 - 8 - (lowered.y + lowered.height));
+        return Math.round(height - 52 - 8 - (lowered.y + lowered.height));
       })
       .toBe(0);
   });

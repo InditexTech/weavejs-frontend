@@ -49,7 +49,7 @@ const Section = ({
 }>) => (
   <section
     aria-label={label}
-    className={cn("min-h-0 flex flex-col border-b-[0.5px] border-[#e5e5e5]", {
+    className={cn("min-h-0 flex flex-col border-b border-[#e5e5e5]", {
       ["flex-1"]: open && className?.includes("fill"),
       ["max-h-[45%]"]: open && className?.includes("capped"),
     })}

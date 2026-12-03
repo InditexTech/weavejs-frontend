@@ -57,7 +57,7 @@ function InputFontFamily({
             variant="outline"
             role="combobox"
             aria-expanded={open}
-            className="w-full h-[40px] rounded-none !text-[14] text-black border-black justify-between font-normal bg-transparent shadow-none"
+            className="w-full h-7 rounded-none !text-[12px] text-black border-black justify-between font-normal bg-transparent shadow-none"
             style={{ fontFamily: selectedFont }}
           >
             {fontsValues.find((font) => font.name === selectedFont)?.id ||

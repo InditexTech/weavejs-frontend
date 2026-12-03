@@ -45,18 +45,18 @@ describe("FillProperties with the pens", () => {
 
   it("is not shown for the brush: the pen section has its colour", () => {
     render(<FillProperties />);
-    expect(screen.queryByText("Fill color (#RGBA)")).toBeNull();
+    expect(screen.queryByText("Color")).toBeNull();
   });
 
   it("is shown for the brush when the pens are off", () => {
     flag = false;
     render(<FillProperties />);
-    expect(screen.getByText("Fill color (#RGBA)")).toBeTruthy();
+    expect(screen.getByText("Color")).toBeTruthy();
   });
 
   it("is shown for a rectangle", () => {
     actualAction = "rectangleTool";
     render(<FillProperties />);
-    expect(screen.getByText("Fill color (#RGBA)")).toBeTruthy();
+    expect(screen.getByText("Color")).toBeTruthy();
   });
 });

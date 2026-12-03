@@ -110,7 +110,7 @@ export function PenBar({
   );
 
   const tools = (
-    <div className="flex h-full items-center pl-3 pr-2">
+    <div className="flex h-full items-center px-3">
       <div className="flex h-full items-end gap-[2px]">
         {controls.pens.map((pen) => (
           <PenButton

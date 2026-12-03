@@ -7,8 +7,8 @@ import { WeaveStateElement } from "@inditextech/weave-types";
 import { useWeave } from "@inditextech/weave-react";
 import { useCollaborationRoom } from "@/store/store";
 import { InputNumber } from "../inputs/input-number";
-import { ToggleIconButton } from "../toggle-icon-button";
-import { Scaling } from "lucide-react";
+import { KeepRatioToggle } from "./keep-ratio-toggle";
+import { PropertySection } from "./property-section";
 
 export function EllipseProperties() {
   const instance = useWeave((state) => state.instance);
@@ -82,95 +82,75 @@ export function EllipseProperties() {
   }
 
   return (
-    <div className="p-[24px] pt-[16px] pb-0 flex flex-col gap-[16px]">
-      {/* <div className="w-full flex justify-between items-center gap-3">
-        <div className="cursor-pointer hover:no-underline items-center py-0">
-          <span className="text-[13px] font-inter font-light">
-            Size
-          </span>
-        </div>
-      </div> */}
-      <div className="grid grid-cols-1 gap-3 w-full">
-        <div className="grid grid-cols-2 gap-3 w-full">
-          <InputNumber
-            label="Radius X"
-            value={actualNode.props.radiusX ?? 0.0}
-            onChange={(value) => {
-              let newRadiusX = value;
-              let newRadiusY = actualNode.props.radiusY;
-              if (maintainAspectRatio) {
-                const ratio =
-                  actualNode.props.radiusX / actualNode.props.radiusY;
+    <PropertySection title="Layout">
+      <div className="grid grid-cols-2 gap-2 w-full">
+        <InputNumber
+          label="Radius X"
+          value={actualNode.props.radiusX ?? 0.0}
+          onChange={(value) => {
+            let newRadiusX = value;
+            let newRadiusY = actualNode.props.radiusY;
+            if (maintainAspectRatio) {
+              const ratio = actualNode.props.radiusX / actualNode.props.radiusY;
 
-                newRadiusX = value;
-                newRadiusY = value / ratio;
-              }
+              newRadiusX = value;
+              newRadiusY = value / ratio;
+            }
 
-              const updatedNode: WeaveStateElement = {
-                ...actualNode,
-                props: {
-                  ...actualNode.props,
-                  radiusX: newRadiusX,
-                  radiusY: newRadiusY,
-                  keepAspectRatio: maintainAspectRatio,
-                },
-              };
-              updateElement(updatedNode);
-            }}
-          />
-          <InputNumber
-            label="Radius Y"
-            value={actualNode.props.radiusY ?? 0.0}
-            onChange={(value) => {
-              let newRadiusX = actualNode.props.radiusX;
-              let newRadiusY = value;
-              if (maintainAspectRatio) {
-                const ratio =
-                  actualNode.props.radiusX / actualNode.props.radiusY;
+            const updatedNode: WeaveStateElement = {
+              ...actualNode,
+              props: {
+                ...actualNode.props,
+                radiusX: newRadiusX,
+                radiusY: newRadiusY,
+                keepAspectRatio: maintainAspectRatio,
+              },
+            };
+            updateElement(updatedNode);
+          }}
+        />
+        <InputNumber
+          label="Radius Y"
+          value={actualNode.props.radiusY ?? 0.0}
+          onChange={(value) => {
+            let newRadiusX = actualNode.props.radiusX;
+            let newRadiusY = value;
+            if (maintainAspectRatio) {
+              const ratio = actualNode.props.radiusX / actualNode.props.radiusY;
 
-                newRadiusX = value;
-                newRadiusY = value / ratio;
-              }
+              newRadiusX = value * ratio;
+              newRadiusY = value;
+            }
 
-              const updatedNode: WeaveStateElement = {
-                ...actualNode,
-                props: {
-                  ...actualNode.props,
-                  radiusX: newRadiusX,
-                  radiusY: newRadiusY,
-                  keepAspectRatio: maintainAspectRatio,
-                },
-              };
-              updateElement(updatedNode);
-            }}
-          />
+            const updatedNode: WeaveStateElement = {
+              ...actualNode,
+              props: {
+                ...actualNode.props,
+                radiusX: newRadiusX,
+                radiusY: newRadiusY,
+                keepAspectRatio: maintainAspectRatio,
+              },
+            };
+            updateElement(updatedNode);
+          }}
+        />
+        <KeepRatioToggle
+          className="col-span-2"
+          pressed={maintainAspectRatio}
+          onClick={() => {
+            setMaintainAspectRatio((prev) => !prev);
 
-          <div className="w-full flex justify-between items-center gap-4 col-span-2">
-            <div className="text-[12px] text-[#757575] font-inter font-light text-nowrap">
-              Maintain aspect ratio
-            </div>
-            <div className="w-full flex justify-end items-center gap-1">
-              <ToggleIconButton
-                kind="switch"
-                icon={<Scaling size={20} strokeWidth={1} />}
-                pressed={maintainAspectRatio}
-                onClick={() => {
-                  setMaintainAspectRatio((prev) => !prev);
-
-                  const updatedNode: WeaveStateElement = {
-                    ...actualNode,
-                    props: {
-                      ...actualNode.props,
-                      keepAspectRatio: !maintainAspectRatio,
-                    },
-                  };
-                  updateElement(updatedNode);
-                }}
-              />
-            </div>
-          </div>
-        </div>
+            const updatedNode: WeaveStateElement = {
+              ...actualNode,
+              props: {
+                ...actualNode.props,
+                keepAspectRatio: !maintainAspectRatio,
+              },
+            };
+            updateElement(updatedNode);
+          }}
+        />
       </div>
-    </div>
+    </PropertySection>
   );
 }

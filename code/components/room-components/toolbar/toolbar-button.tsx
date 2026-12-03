@@ -64,8 +64,12 @@ export const SOFT =
   "rounded-[6px] transition-[background-color,transform] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] hover:bg-zinc-100 active:scale-[0.94] active:bg-zinc-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#0d99ff] motion-reduce:transition-none motion-reduce:active:scale-100";
 
 type ToolbarButtonProps = {
-  /** `underline`: a rule draws in. `soft`: a tile fills in, for floating bars. */
-  tone?: "underline" | "soft";
+  /**
+   * `underline`: a rule draws in, the hover of the main toolbar (the default of
+   * the compact size). `soft`: a tile fills in, for floating bars. `default`: the
+   * plain hover of every other button.
+   */
+  tone?: "default" | "underline" | "soft";
   className?: string;
   variant?: "rounded" | "squared";
   size?: "mini" | "small" | "medium" | "compact";
@@ -94,7 +98,7 @@ export const ToolbarButton = React.forwardRef<
     {
       className,
       icon,
-      tone = "underline",
+      tone: toneProp,
       variant = "rounded",
       size = "small",
       label = undefined,
@@ -109,6 +113,7 @@ export const ToolbarButton = React.forwardRef<
     },
     forwardedRef,
   ) => {
+    const tone = toneProp ?? (size === "compact" ? "underline" : "default");
     const selectionActive = useWeave((state) => state.selection.active);
 
     const isTouchDevice = useIsTouchDevice();
@@ -131,6 +136,10 @@ export const ToolbarButton = React.forwardRef<
           className={cn(
             "!pointer-events-none relative cursor-pointer flex justify-center items-center",
             {
+              ["hover:bg-[#f0f0f0]"]:
+                !disabled && tone === "default" && variant === "rounded",
+              ["hover:text-[#666666]"]:
+                !disabled && tone === "default" && variant === "squared",
               [HOVER]: !disabled && tone === "underline",
               [SOFT]: !disabled && tone === "soft",
               ["bg-zinc-200 text-black hover:bg-zinc-200"]:

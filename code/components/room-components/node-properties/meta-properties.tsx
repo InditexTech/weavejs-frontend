@@ -7,6 +7,7 @@ import { WeaveStateElement } from "@inditextech/weave-types";
 import { useWeave } from "@inditextech/weave-react";
 import { useCollaborationRoom } from "@/store/store";
 import { InputText } from "../inputs/input-text";
+import { InputNumber } from "../inputs/input-number";
 
 export function MetaProperties() {
   const instance = useWeave((state) => state.instance);
@@ -51,6 +52,12 @@ export function MetaProperties() {
     [instance, actualAction, nodePropertiesAction],
   );
 
+  const imageInfo =
+    nodePropertiesAction === "update" &&
+    ["image", "image-with-title"].includes(actualNode?.type ?? "")
+      ? actualNode?.props.imageInfo
+      : undefined;
+
   if (nodes && nodes.length > 1) return null;
 
   if (!instance || !actualNode) return null;
@@ -60,7 +67,7 @@ export function MetaProperties() {
   if (actualAction && !["selectionTool"].includes(actualAction)) return null;
 
   return (
-    <div className="p-[24px] pt-[16px] pb-0 flex flex-col gap-[16px]">
+    <div className="px-3 py-3 border-b border-[#e5e5e5] flex flex-col gap-2">
       {/* <div className="w-full flex justify-between items-center gap-3">
         <div className="cursor-pointer hover:no-underline items-center py-0">
           <span className="text-[13px] font-inter font-light">
@@ -83,6 +90,20 @@ export function MetaProperties() {
             updateElement(updatedNode);
           }}
         />
+        {imageInfo && (
+          <div className="grid grid-cols-2 gap-2 w-full">
+            <InputNumber
+              label="Real W"
+              value={imageInfo.width ?? 0}
+              disabled={true}
+            />
+            <InputNumber
+              label="Real H"
+              value={imageInfo.height ?? 0}
+              disabled={true}
+            />
+          </div>
+        )}
       </div>
     </div>
   );

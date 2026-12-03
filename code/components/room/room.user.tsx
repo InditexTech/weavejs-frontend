@@ -22,6 +22,7 @@ import { useSignOut } from "@/store/sign-out";
 import { useWeave } from "@inditextech/weave-react";
 import { WEAVE_STORE_CONNECTION_STATUS } from "@inditextech/weave-types";
 import { LogOut } from "lucide-react";
+import { MENU_ITEM, MENU_SURFACE } from "./room.menu-style";
 
 const getInitials = (name: string) => {
   const parts = name.trim().split(/\s+/).filter(Boolean);
@@ -106,7 +107,7 @@ export function RoomUser() {
       side="bottom"
       align="end"
       className="h-[32px] w-[32px] min-w-0 rounded-full focus-visible:outline-offset-2 data-[state=open]:bg-transparent"
-      contentClassName="min-w-[260px] max-w-[320px]"
+      contentClassName={cn(MENU_SURFACE, "min-w-[240px] max-w-[320px]")}
       text={
         <span className="relative block">
           <UserAvatar name={name} image={image} className="size-[32px]" />
@@ -120,17 +121,26 @@ export function RoomUser() {
         </span>
       }
     >
-      <DropdownMenuLabel className="flex items-center gap-3 px-2 py-2 font-normal">
+      <DropdownMenuLabel className="flex items-center gap-3 px-2 py-1 font-normal">
         <UserAvatar name={name} image={image} className="size-[40px]" />
         <span className="flex min-w-0 flex-col leading-tight">
-          <span className="truncate text-sm font-light">{name}</span>
-          <span className="truncate text-xs font-light text-white/50">
+          <span className="truncate text-[12px] font-normal text-white">
+            {name}
+          </span>
+          <span className="truncate text-[11px] font-normal text-white/50">
             {email}
           </span>
         </span>
       </DropdownMenuLabel>
-      <div className="flex items-center gap-2 px-2 pb-2 text-xs font-light text-white/50">
-        {role && <Badge variant="outline">{role}</Badge>}
+      <div className="flex items-center gap-2 px-2 pb-1 pt-1 text-[11px] font-normal text-white/50">
+        {role && (
+          <Badge
+            variant="outline"
+            className="rounded-none border-white/25 px-1.5 py-0 text-[11px] font-normal text-white/70"
+          >
+            {role}
+          </Badge>
+        )}
         <span className="flex min-w-0 items-center gap-1.5">
           <span
             aria-hidden="true"
@@ -144,7 +154,7 @@ export function RoomUser() {
       </div>
       <DropdownMenuSeparator />
       <DropdownMenuItem
-        className="cursor-pointer"
+        className={MENU_ITEM}
         onSelect={() =>
           ask(async () => {
             sessionStorage.removeItem(`weave.js_${room}`);
@@ -152,7 +162,7 @@ export function RoomUser() {
           })
         }
       >
-        <LogOut strokeWidth={1} /> Sign out
+        <LogOut strokeWidth={1.25} /> Sign out
       </DropdownMenuItem>
     </ToolbarMenu>
   );

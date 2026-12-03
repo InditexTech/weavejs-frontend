@@ -3,6 +3,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 import React from "react";
+import { PropertySection } from "./property-section";
 import { WeaveStateElement } from "@inditextech/weave-types";
 import { InputColor } from "./../inputs/input-color";
 import { useWeave } from "@inditextech/weave-react";
@@ -104,7 +105,7 @@ export function FillProperties() {
   }
 
   return (
-    <div className="p-[24px] pt-[16px] pb-0 flex flex-col gap-[16px]">
+    <PropertySection title="Fill">
       {/* <div className="w-full flex justify-between items-center gap-3">
         <div className="cursor-pointer hover:no-underline items-center py-0">
           <span className="text-[13px] font-inter font-light">
@@ -129,9 +130,9 @@ export function FillProperties() {
           }}
         />
       </div> */}
-      <div className="grid grid-cols-1 gap-3 w-full">
+      <div className="grid grid-cols-2 gap-2 w-full">
         <InputColor
-          label="Fill color (#RGBA)"
+          label="Color"
           value={actualNode.props.fill}
           onChange={(value) => {
             const updatedNode: WeaveStateElement = {
@@ -145,6 +146,6 @@ export function FillProperties() {
           }}
         />
       </div>
-    </div>
+    </PropertySection>
   );
 }

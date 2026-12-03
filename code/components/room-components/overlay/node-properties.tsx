@@ -10,17 +10,14 @@ import { SizeProperties } from "./../node-properties/size-properties";
 import { AppearanceProperties } from "./../node-properties/appearance-properties";
 import { FillProperties } from "./../node-properties/fill-properties";
 import { StrokeProperties } from "./../node-properties/stroke-properties";
-import { ImageProperties } from "../node-properties/image-properties";
 import { ColorTokenProperties } from "../node-properties/color-token-properties";
 import { FrameProperties } from "../node-properties/frame-properties";
-import { EyeOff, Lock } from "lucide-react";
+import { EyeOff } from "lucide-react";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { WeaveSelection } from "@inditextech/weave-types";
 import { MetaProperties } from "../node-properties/meta-properties";
 import { EllipseProperties } from "../node-properties/ellipse-properties";
-import { StickyNoteProperties } from "../node-properties/sticky-note-properties";
 import { StarProperties } from "../node-properties/star-properties";
-import { ArrowProperties } from "../node-properties/arrow-properties";
 import { RegularPolygonProperties } from "../node-properties/regular-polygon-properties";
 import { AlignProperties } from "../node-properties/align-properties";
 import { useNodeActionName } from "./hooks/use-node-action-name";
@@ -147,26 +144,6 @@ export const NodeProperties = () => {
                   }
                 }}
               />
-              <HeaderAction
-                icon={<Lock />}
-                ariaLabel="Lock or unlock"
-                label="Lock or unlock"
-                onClick={() => {
-                  if (!instance) return;
-
-                  for (const node of nodes) {
-                    const isLocked = instance.allNodesLocked([node.instance]);
-
-                    if (!isLocked) {
-                      instance.lockNode(node.instance);
-                      continue;
-                    }
-                    if (isLocked) {
-                      instance.unlockNode(node.instance);
-                    }
-                  }
-                }}
-              />
             </>
           )
         }
@@ -180,7 +157,6 @@ export const NodeProperties = () => {
       <ScrollArea className="w-full h-[calc(100%-60px)]">
         <div className="w-full flex flex-col">
           <MetaProperties />
-          <ImageProperties />
           <ImageWithTitleProperties />
           <ColorTokenProperties />
           <ImageTemplateProperties />
@@ -189,9 +165,7 @@ export const NodeProperties = () => {
           <SizeProperties />
           <AlignProperties />
           <EllipseProperties />
-          <ArrowProperties />
           <StarProperties />
-          <StickyNoteProperties />
           <RegularPolygonProperties />
           <AppearanceProperties />
           <FillProperties />

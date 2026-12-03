@@ -4,11 +4,17 @@
 
 import { PENS_AND_ERASER_AVAILABLE } from "@/lib/pens-eraser/availability";
 import React from "react";
-import { cn } from "@/lib/utils";
+import { PropertySection } from "./property-section";
 import { WeaveStateElement } from "@inditextech/weave-types";
 import { useWeave } from "@inditextech/weave-react";
 import { useCollaborationRoom } from "@/store/store";
 import { InputNumber } from "../inputs/input-number";
+import { ArrowProperties } from "./arrow-properties";
+import { InputColor } from "../inputs/input-color";
+import {
+  DEFAULT_STICKY_NOTE_COLOR,
+  STICKY_NOTE_LABEL_DEFAULTS,
+} from "@inditextech/weave-sdk";
 
 export function AppearanceProperties() {
   const instance = useWeave((state) => state.instance);
@@ -68,8 +74,18 @@ export function AppearanceProperties() {
   // The pen section carries the brush's opacity.
   if (PENS_AND_ERASER_AVAILABLE && actualAction === "brushTool") return null;
 
+  const isStickyNote =
+    actualNode.type === "sticky-note" || actualAction === "stickyNoteTool";
+
+  const updateProp = (props: Record<string, unknown>) => {
+    updateElement({
+      ...actualNode,
+      props: { ...actualNode.props, ...props },
+    } as WeaveStateElement);
+  };
+
   return (
-    <div className="p-[24px] pt-[16px] pb-0 flex flex-col gap-[16px]">
+    <PropertySection title="Appearance">
       {/* <div className="w-full flex justify-between items-center gap-3">
         <div className="cursor-pointer hover:no-underline items-center py-0">
           <span className="text-[13px] font-inter font-light">
@@ -77,15 +93,10 @@ export function AppearanceProperties() {
           </span>
         </div>
       </div> */}
-      <div className="grid grid-cols-2 gap-3 w-full">
-        <div
-          className={cn({
-            ["col-span-1"]: ["rectangle"].includes(actualNode.type),
-            ["col-span-2"]: !["rectangle"].includes(actualNode.type),
-          })}
-        >
+      <div className="grid grid-cols-2 gap-2 w-full">
+        <div className="col-span-1">
           <InputNumber
-            label="Opacity (%)"
+            label="Opacity %"
             max={100}
             min={0}
             value={(actualNode.props.opacity ?? 1) * 100}
@@ -101,9 +112,38 @@ export function AppearanceProperties() {
             }}
           />
         </div>
+        {isStickyNote && (
+          <>
+            <InputColor
+              label="Note color"
+              value={actualNode.props.color ?? DEFAULT_STICKY_NOTE_COLOR}
+              onChange={(value) => updateProp({ color: value })}
+            />
+            <InputNumber
+              label="Padding X"
+              min={0}
+              max={100}
+              value={
+                actualNode.props.labelPaddingX ??
+                STICKY_NOTE_LABEL_DEFAULTS.labelPaddingX
+              }
+              onChange={(value) => updateProp({ labelPaddingX: value })}
+            />
+            <InputNumber
+              label="Padding Y"
+              min={0}
+              max={100}
+              value={
+                actualNode.props.labelPaddingY ??
+                STICKY_NOTE_LABEL_DEFAULTS.labelPaddingY
+              }
+              onChange={(value) => updateProp({ labelPaddingY: value })}
+            />
+          </>
+        )}
         {["rectangle"].includes(actualNode.type) && (
           <InputNumber
-            label="Corner Radius"
+            label="Radius"
             value={actualNode.props.cornerRadius ?? 0}
             onChange={(value) => {
               const updatedNode: WeaveStateElement = {
@@ -117,7 +157,8 @@ export function AppearanceProperties() {
             }}
           />
         )}
+        <ArrowProperties />
       </div>
-    </div>
+    </PropertySection>
   );
 }

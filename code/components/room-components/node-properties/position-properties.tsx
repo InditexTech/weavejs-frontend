@@ -3,11 +3,13 @@
 // SPDX-License-Identifier: Apache-2.0
 
 import React from "react";
-// import { Pin, PinOff } from "lucide-react";
+import { PropertySection } from "./property-section";
+import { Lock, LockOpen } from "lucide-react";
 import { WeaveStateElement } from "@inditextech/weave-types";
 // import { ToggleIconButton } from "../toggle-icon-button";
 import { useWeave } from "@inditextech/weave-react";
 import { useCollaborationRoom } from "@/store/store";
+import { HeaderAction } from "../header-action";
 import { InputNumber } from "../inputs/input-number";
 
 export function PositionProperties() {
@@ -100,6 +102,9 @@ export function PositionProperties() {
 
   if (nodes && nodes.length > 1) return null;
 
+  const locked =
+    !!node?.props.locked || !!nodes?.[0]?.instance?.getAttrs().locked;
+
   if (nodePropertiesAction === "create") {
     return null;
   }
@@ -113,7 +118,24 @@ export function PositionProperties() {
   }
 
   return (
-    <div className="p-[24px] pt-[16px] pb-0 flex flex-col gap-[16px]">
+    <PropertySection
+      title="Position"
+      action={
+        <HeaderAction
+          icon={locked ? <Lock /> : <LockOpen />}
+          pressed={locked}
+          ariaLabel={locked ? "Unlock" : "Lock"}
+          label={locked ? "Unlock" : "Lock"}
+          onClick={() => {
+            if (locked) {
+              instance.unlockNode(nodes[0].instance);
+              return;
+            }
+            instance.lockNode(nodes[0].instance);
+          }}
+        />
+      }
+    >
       {/* <div className="w-full flex justify-between items-center gap-3">
         <div className="cursor-pointer hover:no-underline items-center py-0">
           <span className="text-[13px] font-inter font-light">
@@ -121,8 +143,8 @@ export function PositionProperties() {
           </span>
         </div>
       </div> */}
-      <div className="grid grid-cols-1 gap-3 w-full">
-        <div className="grid grid-cols-3 gap-3 w-full">
+      <div className="grid grid-cols-1 gap-2 w-full">
+        <div className="grid grid-cols-2 gap-2 w-full">
           <InputNumber
             label="X"
             value={node.props.x ?? 0}
@@ -152,12 +174,12 @@ export function PositionProperties() {
             }}
           />
           <InputNumber
-            label="Rotation (deg)"
+            label="Rotation °"
             value={node.props.rotation ?? 0}
             onChange={onRotationChange}
           />
         </div>
       </div>
-    </div>
+    </PropertySection>
   );
 }

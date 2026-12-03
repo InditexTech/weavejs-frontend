@@ -48,18 +48,14 @@ const toInt = (value: string, fallback: number) => {
   return Number.isNaN(n) ? fallback : n;
 };
 
-const TRIGGER =
-  "font-inter text-xs rounded-none !h-[28px] w-full !border-[#c9c9c9] !shadow-none";
+const FIELD =
+  "w-full h-7 flex items-center rounded-none bg-[#f5f5f5] border border-transparent transition-colors hover:border-[#e0e0e0] focus-within:!border-[#0d99ff] focus-within:bg-white has-[:disabled]:opacity-50 has-[:disabled]:pointer-events-none";
 
-const Field = ({
-  label,
-  children,
-}: Readonly<{ label: string; children: React.ReactNode }>) => (
-  <label className="min-w-0 flex flex-col gap-[2px] font-inter text-[10px] font-light text-zinc-500">
-    {label}
-    {children}
-  </label>
-);
+const LABEL =
+  "pl-2 shrink-0 max-w-[60%] truncate text-[11px] leading-none font-inter text-[#8c8c8c] select-none";
+
+const TRIGGER =
+  "h-full flex-1 min-w-0 px-2 py-0 rounded-none !h-full !border-0 !ring-0 !shadow-none bg-transparent font-inter !text-[12px] font-normal text-[#1a1a1a] focus-visible:!ring-0";
 
 const Choose = ({
   label,
@@ -67,14 +63,17 @@ const Choose = ({
   onChange,
   disabled,
   options,
+  className,
 }: Readonly<{
   label: string;
   value: string;
   onChange: (value: string) => void;
   disabled?: boolean;
   options: { value: string; name: string }[];
+  className?: string;
 }>) => (
-  <Field label={label}>
+  <div className={cn(FIELD, className)} title={label}>
+    <span className={LABEL}>{label}</span>
     <Select value={value} onValueChange={onChange} disabled={disabled}>
       <SelectTrigger aria-label={label} className={TRIGGER}>
         <SelectValue />
@@ -93,11 +92,11 @@ const Choose = ({
         </SelectGroup>
       </SelectContent>
     </Select>
-  </Field>
+  </div>
 );
 
 const Padding = ({
-  label = "Padding (px)",
+  label = "Padding",
   value,
   onChange,
   disabled,
@@ -107,10 +106,11 @@ const Padding = ({
   onChange: (value: string) => void;
   disabled?: boolean;
 }>) => (
-  <Field label={label}>
+  <div className={FIELD} title={`${label} (px)`}>
+    <span className={LABEL}>{label}</span>
     <Input
-      aria-label={label}
-      className="font-inter !py-1 !pt-[2px] text-right text-xs rounded-none !h-[28px] !border-[#c9c9c9] !shadow-none"
+      aria-label={`${label} (px)`}
+      className="h-full flex-1 min-w-0 px-2 py-0 rounded-none !border-0 !ring-0 !text-[12px] font-normal tabular-nums text-[#1a1a1a] text-left bg-transparent shadow-none focus:outline-none"
       value={value}
       disabled={disabled}
       inputMode="numeric"
@@ -122,12 +122,13 @@ const Padding = ({
       }}
       onChange={(event) => onChange(event.target.value)}
     />
-  </Field>
+  </div>
 );
 
 const Action = ({
   children,
   primary = false,
+  className,
   ...props
 }: Readonly<
   React.ButtonHTMLAttributes<HTMLButtonElement> & { primary?: boolean }
@@ -136,12 +137,14 @@ const Action = ({
     type="button"
     {...props}
     className={cn(
-      "h-[30px] w-full flex items-center justify-center gap-2 px-2 font-inter text-xs cursor-pointer focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-black disabled:cursor-default disabled:opacity-50 [&_svg]:size-[14px]",
+      "h-7 w-full flex items-center justify-center gap-2 px-2 rounded-none border border-transparent font-inter text-xs cursor-pointer transition-colors focus-visible:outline-none focus-visible:border-[#0d99ff] disabled:cursor-default disabled:opacity-50 [&_svg]:size-[14px]",
       {
-        ["bg-[#2d2d2d] text-white hover:bg-black"]: primary,
-        ["border-[0.5px] border-[#c9c9c9] font-light hover:bg-[#f4f4f4]"]:
+        ["bg-[#2d2d2d] text-white hover:bg-black focus-visible:ring-1 focus-visible:ring-[#0d99ff] focus-visible:ring-offset-1"]:
+          primary,
+        ["bg-white text-[#1a1a1a] font-medium border-[#1a1a1a] hover:bg-[#f5f5f5]"]:
           !primary,
       },
+      className,
     )}
   >
     {children}
@@ -251,7 +254,7 @@ export const RoomExportSection = () => {
     <section
       ref={sectionRef}
       aria-label="Export"
-      className="shrink-0 px-[16px] py-[12px] border-t-[0.5px] border-[#c9c9c9]"
+      className="shrink-0 px-[16px] py-[12px]"
     >
       <h3 className="mb-[8px] font-inter text-xs font-medium">Export</h3>
 
@@ -274,7 +277,7 @@ export const RoomExportSection = () => {
           <Padding value={padding} onChange={setPadding} disabled={busy} />
           {!isPdf && (
             <Choose
-              label="Background color"
+              label="Background"
               value={background}
               onChange={setBackground}
               disabled={busy}
@@ -291,18 +294,20 @@ export const RoomExportSection = () => {
         )}
 
         {!isPdf && (
-          <Action
+          <button
+            type="button"
             aria-pressed={previewing}
             onClick={() => setPreviewing(!previewing)}
+            className="self-start inline-flex items-center gap-1 font-inter text-xs text-black underline underline-offset-2 cursor-pointer hover:no-underline focus-visible:outline-none focus-visible:no-underline [&_svg]:size-[12px]"
           >
             <Eye strokeWidth={1} />
             {previewing ? "Hide preview" : "Preview"}
-          </Action>
+          </button>
         )}
         {!isPdf && previewing && (
           <div
             aria-label="Preview of the export"
-            className="aspect-video w-full border-[0.5px] border-[#c9c9c9] flex justify-center items-center overflow-hidden"
+            className="aspect-video w-full border border-[#e0e0e0] flex justify-center items-center overflow-hidden"
             style={{
               background:
                 isPdf || background === "transparent" ? "#FFFFFF" : background,
@@ -325,7 +330,12 @@ export const RoomExportSection = () => {
           </div>
         )}
 
-        <Action primary disabled={busy || !exportRect()} onClick={doExport}>
+        <Action
+          primary
+          className="mt-[8px]"
+          disabled={busy || !exportRect()}
+          onClick={doExport}
+        >
           <Download strokeWidth={1} />
           {isPdf ? "Export room as PDF" : `Export page as ${formatName}`}
         </Action>
