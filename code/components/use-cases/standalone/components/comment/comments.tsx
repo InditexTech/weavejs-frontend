@@ -14,11 +14,9 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Button } from "@/components/ui/button";
-import { Avatar as AvatarUI, AvatarFallback } from "@/components/ui/avatar";
-import { ScrollArea } from "@/components/ui/scroll-area";
+import { CommentAvatar } from "@/components/room-components/comment/comment-avatar";import { ScrollArea } from "@/components/ui/scroll-area";
 import { Trash, CircleCheckBig, Ellipsis, Check, Clock } from "lucide-react";
 import { useWeave } from "@inditextech/weave-react";
-import { getUserShort } from "@/components/utils/users";
 import { WEAVE_INSTANCE_STATUS } from "@inditextech/weave-types";
 import { Checkbox } from "@/components/ui/checkbox";
 import {
@@ -280,11 +278,7 @@ export const Comments = () => {
                 >
                   <div className="w-full flex justify-between items-center gap-5 group">
                     <div className="flex gap-3 justify-start items-center">
-                      <AvatarUI className="w-[32px] h-[32px] bg-muted font-light text-[13] leading-[18px] border-[0.5px] border-[#c9c9c9]">
-                        <AvatarFallback className="bg-transparent uppercase">
-                          {getUserShort(thread.userMetadata.name ?? "")}
-                        </AvatarFallback>
-                      </AvatarUI>
+                      <CommentAvatar user={thread.userMetadata} />
                     </div>
                     <div className="flex gap-1 justify-end items-center hidden group-hover:block">
                       {thread.userMetadata.name === session?.user.name && (

@@ -59,7 +59,7 @@ import { ColorTokenNode } from "@/components/nodes/color-token/color-token";
 import { ImageTemplateNode } from "@/components/nodes/image-template/image-template";
 import { WEAVE_TRANSFORMER_ANCHORS } from "@inditextech/weave-types";
 import { getContrastTextColor, stringToColor } from "@/lib/utils";
-import { getUserShort } from "@/components/utils/users";
+import { getInitials } from "@/components/utils/users";
 import { ThreadEntity } from "@/components/room-components/hooks/types";
 import {
   createCommentDOM,
@@ -293,7 +293,7 @@ const NODES = () => [
           return comment.status;
         },
         getUserShortName: (comment: ThreadEntity) => {
-          return getUserShort(comment.userMetadata.name).toUpperCase();
+          return getInitials(comment.userMetadata.name);
         },
         getUserFullName: (comment: ThreadEntity) => {
           return comment.userMetadata.name;

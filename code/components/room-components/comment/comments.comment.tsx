@@ -7,7 +7,7 @@ import { formatDistanceToNow } from "date-fns";
 import { toast } from "sonner";
 import { useQueryClient, useMutation } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
-import { Avatar as AvatarUI, AvatarFallback } from "@/components/ui/avatar";
+import { CommentAvatar } from "./comment-avatar";
 import { useCollaborationRoom } from "@/store/store";
 import { Trash, CircleCheckBig, Check, X } from "lucide-react";
 import { DialogDescription } from "@radix-ui/react-dialog";
@@ -21,12 +21,13 @@ import {
 } from "@/components/ui/dialog";
 import { useWeave } from "@inditextech/weave-react";
 import { ThreadEntity, ThreadStatus } from "../hooks/types";
-import { getUserShort } from "@/components/utils/users";
 import { putThread } from "@/api/put-thread";
 import { delThread } from "@/api/del-thread";
 import { eventBus } from "@/components/utils/events-bus";
 import { WeaveCommentNode } from "@inditextech/weave-sdk";
+import { cn } from "@/lib/utils";
 import { useGetSession } from "../hooks/use-get-session";
+import { isCommentOwner } from "@/components/utils/users";
 
 type CommentsCommentProps = {
   thread: ThreadEntity;
@@ -118,6 +119,9 @@ export const CommentsComment = ({
     },
   });
 
+  const canDelete =
+    isCommentOwner(thread, session?.user?.id) && thread.status !== "resolved";
+
   const handleMarkResolvedComment = React.useCallback(
     (threadId: string) => {
       mutateMarkResolvedThread.mutate({
@@ -156,7 +160,12 @@ export const CommentsComment = ({
   );
 
   return (
-    <div className="w-full group relative hover:bg-[#ededed99] focus-within:bg-[#ededed99]">
+    <div
+      className={cn(
+        "w-full group relative hover:bg-[#ededed99] focus-within:bg-[#ededed99]",
+        thread.status === "resolved" && "bg-[#fafafa]",
+      )}
+    >
       <button
         type="button"
         className="w-full p-3 cursor-pointer flex flex-col gap-3 text-left focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[#1a1aff]"
@@ -164,28 +173,24 @@ export const CommentsComment = ({
           handleFocusOnNode(thread.threadId);
         }}
       >
-        <AvatarUI className="w-[32px] h-[32px] bg-muted font-light text-[13px] leading-[18px] border-[0.5px] border-[#c9c9c9]">
-          <AvatarFallback className="bg-transparent uppercase">
-            {getUserShort(thread.userMetadata.name ?? "")}
-          </AvatarFallback>
-        </AvatarUI>
+        <CommentAvatar user={thread.userMetadata} />
         <div className="w-full flex flex-col justify-center items-start gap-1">
           <div className="w-full flex justify-between items-center gap-2">
             <div className="flex min-w-0 justify-start items-center gap-1">
-              <div className="font-light text-xs shrink-0">
+              <div className="font-normal text-xs shrink-0">
                 #{amountOfComments - index} ·
               </div>
-              <div className="font-light text-xs truncate">
+              <div className="font-normal text-xs truncate text-[#1a1a1a]">
                 {thread.userMetadata.name ?? ""}
               </div>
             </div>
-            <div className="font-inter text-xs text-[#757575] shrink-0 whitespace-nowrap">
+            <div className="font-inter text-xs text-[#595959] shrink-0 whitespace-nowrap">
               {formatDistanceToNow(new Date(thread.updatedAt), {
                 addSuffix: true,
               })}
             </div>
           </div>
-          <div className="font-inter text-xs text-left whitespace-pre-line break-words line-clamp-[9] w-full">
+          <div className="font-inter text-[13px] leading-[18px] text-[#1a1a1a] text-left whitespace-pre-line break-words line-clamp-[9] w-full">
             {thread.content}
           </div>
           {(thread.replies > 0 || thread.status === "resolved") && (
@@ -198,7 +203,7 @@ export const CommentsComment = ({
                 <span />
               )}
               {thread.status === "resolved" && (
-                <span className="flex items-center gap-1 font-inter text-xs text-[#238830]">
+                <span className="flex items-center gap-1 font-inter text-xs text-[#1a6b26]">
                   <Check strokeWidth={1} size={16} /> resolved
                 </span>
               )}
@@ -206,36 +211,40 @@ export const CommentsComment = ({
           )}
         </div>
       </button>
-      <div className="absolute top-[16px] right-3 flex gap-1 items-center opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 [@media(hover:none)]:opacity-100 transition-opacity duration-150">
-        {thread.status === "pending" && (
-          <Button
-            type="button"
-            aria-label="Mark comment as resolved"
-            title="Mark as resolved"
-            className="rounded-none w-[24px] h-[24px] cursor-pointer disabled:cursor-default"
-            variant="link"
-            disabled={mutateMarkResolvedThread.isPending}
-            onClick={() => {
-              handleMarkResolvedComment(thread.threadId);
-            }}
-          >
-            <CircleCheckBig strokeWidth={1} size={16} />
-          </Button>
-        )}
-        <Button
-          type="button"
-          aria-label="Delete comment"
-          title="Delete comment"
-          className="rounded-none w-[24px] h-[24px] cursor-pointer disabled:cursor-default"
-          variant="link"
-          disabled={mutateDeleteThread.isPending}
-          onClick={() => {
-            setConfirmDeleteOpen(true);
-          }}
-        >
-          <Trash strokeWidth={1} size={16} className="text-red-600" />
-        </Button>
-      </div>
+      {(thread.status === "pending" || canDelete) && (
+        <div className="absolute top-[16px] right-3 flex gap-1 items-center opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 [@media(hover:none)]:opacity-100 transition-opacity duration-150">
+          {thread.status === "pending" && (
+            <Button
+              type="button"
+              aria-label="Mark comment as resolved"
+              title="Mark as resolved"
+              className="rounded-none w-[24px] h-[24px] cursor-pointer disabled:cursor-default"
+              variant="link"
+              disabled={mutateMarkResolvedThread.isPending}
+              onClick={() => {
+                handleMarkResolvedComment(thread.threadId);
+              }}
+            >
+              <CircleCheckBig strokeWidth={1} size={16} />
+            </Button>
+          )}
+          {canDelete && (
+            <Button
+              type="button"
+              aria-label="Delete comment"
+              title="Delete comment"
+              className="rounded-none w-[24px] h-[24px] cursor-pointer disabled:cursor-default"
+              variant="link"
+              disabled={mutateDeleteThread.isPending}
+              onClick={() => {
+                setConfirmDeleteOpen(true);
+              }}
+            >
+              <Trash strokeWidth={1} size={16} className="text-red-600" />
+            </Button>
+          )}
+        </div>
+      )}
       <Dialog open={confirmDeleteOpen} onOpenChange={setConfirmDeleteOpen}>
         <DialogContent className="w-full rounded-none top-5 min-w-3/12 max-w-3/12 translate-y-0">
           <DialogHeader>

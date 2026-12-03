@@ -6,8 +6,7 @@ import React from "react";
 import { format, formatDistanceToNow } from "date-fns";
 import { useMutation } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { Avatar as AvatarUI, AvatarFallback } from "@/components/ui/avatar";
-import { Ellipsis, Pencil, X } from "lucide-react";
+import { CommentAvatar } from "./comment-avatar";import { Ellipsis, Pencil, X } from "lucide-react";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -17,7 +16,6 @@ import {
 import { WeaveElementInstance } from "@inditextech/weave-types";
 import { CommentTextarea } from "./comment-textarea";
 import { Button } from "@/components/ui/button";
-import { getUserShort } from "@/components/utils/users";
 import { cn } from "@/lib/utils";
 import { useCollaborationRoom } from "@/store/store";
 import { delThreadAnswer } from "@/api/del-thread-answer";
@@ -28,6 +26,7 @@ import { eventBus } from "@/components/utils/events-bus";
 import { useComment } from "./use-comment";
 import { WeaveCommentNodeViewAction } from "@inditextech/weave-sdk";
 import { useGetSession } from "../hooks/use-get-session";
+import { isCommentOwner } from "@/components/utils/users";
 
 type CommentAnswerProps = {
   node: WeaveElementInstance;
@@ -257,11 +256,7 @@ export const CommentAnswer = ({
   return (
     <div className="w-full flex gap-2">
       <div className="flex justify-between items-start">
-        <AvatarUI className="w-[32px] h-[32px] bg-muted font-light text-[13] leading-[18px] border-[0.5px] border-[#c9c9c9]">
-          <AvatarFallback className="bg-transparent uppercase">
-            {getUserShort(answer.userMetadata.name ?? "")}
-          </AvatarFallback>
-        </AvatarUI>
+        <CommentAvatar user={answer.userMetadata} />
         <div></div>
       </div>
       {editing && (
@@ -325,7 +320,7 @@ export const CommentAnswer = ({
                 })}
               </div>
             </div>
-            {answer.userMetadata.name === session?.user.id &&
+            {isCommentOwner(answer, session?.user.id) &&
               commentData?.thread?.status !== "resolved" && (
                 <DropdownMenu modal={false} open={menuOpen}>
                   <DropdownMenuTrigger

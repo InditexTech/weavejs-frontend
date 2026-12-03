@@ -20,3 +20,18 @@ export const getUserShort = (userName: string) => {
   const lastLetter = userName.slice(-1);
   return `${firstLetter}${lastLetter}`;
 };
+
+export const getInitials = (name?: string) => {
+  const parts = (name ?? "").trim().split(/\s+/).filter(Boolean);
+  if (parts.length === 0) return "?";
+  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+  return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
+};
+
+export const isCommentOwner = (
+  comment: { userId?: string; userMetadata?: { id?: string } } | undefined,
+  userId: string | undefined,
+) => {
+  if (!comment || !userId) return false;
+  return (comment.userId ?? comment.userMetadata?.id) === userId;
+};
