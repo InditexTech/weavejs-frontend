@@ -1,0 +1,85 @@
+code/components/room-components/elements-tree/elements-tree.tsx
+  s_c0e10fb6ab4261::t_8a7762420acc91 28-29,47,68-69,82-83,91-99,243-244,268,363-364,366
+code/components/room-components/inputs/input-number.tsx
+  s_4cbbcb9d552840::t_31ad669d5ae310 13-14,23,57-58
+code/components/room-components/inputs/input-text.tsx
+  s_4bc74ec8c45090::t_0d3c0988bf75f1 10,17,68,87
+code/components/room-components/node-properties/appearance-properties.tsx
+  s_4bc74ec8c45090::t_e3c3bfed3e0677 13,16,106
+code/components/room-components/node-properties/frame-properties.tsx
+  s_4bc74ec8c45090::t_f39862f4d14c3e 73-74,77,91-121
+code/components/room-components/node-properties/meta-properties.tsx
+  s_4cbbcb9d552840::t_897c8f3edb1fae 46-48,56-66
+code/components/room-components/overlay/node-properties.tsx
+  s_4bc74ec8c45090::t_afafc7930f1155 11,168
+code/components/room-components/overlay/pen-bar.tsx
+  s_c0e10fb6ab4261::t_dd31c314b59c5d 7,256-262,280
+code/components/room-components/overlay/tools-overlay.main.tsx
+  s_4cbbcb9d552840::t_dd9e5b7f85b32a 23,27-29,40,160-162,179-194,198-204,226,261-263,265-271,275,341,403
+code/components/room-components/sidebar-header.tsx
+  s_4cbbcb9d552840::t_5c82dac2ddee15 18-19
+code/components/room/room.layers-pages.tsx
+  s_ebb143c9cab6c9::t_116ea0e99193ba 15-17,88,90-94,100,102-106,119,121,126,148-152,157,161-171,209-221,250-290,311-320,357-365,378-381,383-384,386-394,397-398,411-420,423-437
+code/components/room/room.left-sidebar.tsx
+  s_4cbbcb9d552840::t_2a901562fb3e99 13,76
+code/components/room/room.menu.tsx
+  s_ec0172bacc3d44::t_b2ad0b666028f9 21-22,24,96-98,220-244,330-340
+code/components/room/room.rail.tsx
+  s_4cbbcb9d552840::t_0a5a8f94750f4f 43
+code/components/room/room.title.tsx
+  s_4cbbcb9d552840::t_1bdc97879e6562 18-24
+code/components/ui/tree-view.tsx
+  s_c0e10fb6ab4261::t_4583f712a051fd 42-45,365,367,375,492-493,501,576-652
+code/e2e/room-layout.e2e.ts
+  s_4cbbcb9d552840::t_0b41fd7f591c49 220,225-227,233-236,396,407,460-466,723,726-728,828,832-840
+code/store/text-tool-pref.ts
+  s_4cbbcb9d552840::t_33e411050ea2a3 1-27
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "d11b1874bbbb81df9c3e93ee4cd00ed89a8aa696",
+  "prompts": {},
+  "sessions": {
+    "s_4bc74ec8c45090": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_dc352c338ffeRFceU9KvsygpUj",
+        "model": "claude-sonnet-5.5"
+      },
+      "human_author": "Jesús Manuel Piñeiro Cid <jesusmpc@inditex.com>"
+    },
+    "s_4cbbcb9d552840": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_dc4e574cfffe6JWUA3TnbYLvs5",
+        "model": "claude-sonnet-5.5"
+      },
+      "human_author": "Jesús Manuel Piñeiro Cid <jesusmpc@inditex.com>"
+    },
+    "s_c0e10fb6ab4261": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_dc44668aeffebt0YZJv71MHQTN",
+        "model": "claude-sonnet-5.5"
+      },
+      "human_author": "Jesús Manuel Piñeiro Cid <jesusmpc@inditex.com>"
+    },
+    "s_ebb143c9cab6c9": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_dc3299398ffe0ruzCn96R4DemG",
+        "model": "claude-sonnet-5.5"
+      },
+      "human_author": "Jesús Manuel Piñeiro Cid <jesusmpc@inditex.com>"
+    },
+    "s_ec0172bacc3d44": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_dc321fa7dffeZFiTpnyvOjTzmj",
+        "model": "claude-sonnet-5.5"
+      },
+      "human_author": "Jesús Manuel Piñeiro Cid <jesusmpc@inditex.com>"
+    }
+  }
+}
