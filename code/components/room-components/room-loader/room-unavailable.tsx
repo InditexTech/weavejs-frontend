@@ -2,6 +2,7 @@
 //
 // SPDX-License-Identifier: Apache-2.0
 
+import type React from "react";
 import { useNavigate } from "@tanstack/react-router";
 import { ArrowLeft } from "lucide-react";
 import { Logo } from "@/components/utils/logo";
@@ -54,22 +55,35 @@ const Actions = ({ reason }: { reason: Reason }) => {
 };
 
 const RoomId = ({ roomId }: { roomId?: string }) =>
-  roomId ? (
-    <p className="font-mono text-[13px] text-neutral-500">
-      <span className="font-inter font-light uppercase tracking-wider">
-        Room{" "}
-      </span>
-      <span className="text-neutral-800">{roomId}</span>
-    </p>
-  ) : null;
+  roomId ? <Eyebrow label="Room" value={roomId} /> : null;
 
-/** The loader's own screen, grey, with the dashed box around the news. */
-const Layout = ({ reason, roomId }: Props) => (
+/** What the screen is about, small and above the news: a label and its code. */
+export const Eyebrow = ({ label, value }: { label: string; value: string }) => (
+  <p className="font-mono text-[13px] text-neutral-500">
+    <span className="font-inter font-light uppercase tracking-wider">
+      {label}{" "}
+    </span>
+    <span className="text-neutral-800">{value}</span>
+  </p>
+);
+
+/** The screen of what could not be opened, grey, with the dashed box around the news. */
+export const UnavailableScreen = ({
+  eyebrow,
+  title,
+  body,
+  children,
+}: {
+  eyebrow?: React.ReactNode;
+  title: string;
+  body: string;
+  children: React.ReactNode;
+}) => (
   <div className="room-fade-in relative h-full w-full bg-neutral-100">
     <div className="flex h-full w-full flex-col justify-between p-[clamp(1.5rem,5vw,4rem)]">
       <Logo kind="landscape" variant="no-text" scale={1.2} />
       <div className="flex max-w-[960px] flex-col gap-8">
-        <RoomId roomId={roomId} />
+        {eyebrow}
         <div className="relative w-fit max-w-full border border-dashed border-neutral-900 px-5 py-4">
           {[
             "-left-[4px] -top-[4px]",
@@ -84,16 +98,26 @@ const Layout = ({ reason, roomId }: Props) => (
             />
           ))}
           <h1 className="font-inter text-[clamp(2rem,6vw,4.5rem)] font-light leading-[1.05] tracking-tight text-neutral-900 text-balance">
-            {COPY[reason].title}
+            {title}
           </h1>
         </div>
         <p className="max-w-[44ch] font-inter text-base font-light text-neutral-600 text-pretty">
-          {COPY[reason].body}
+          {body}
         </p>
-        <Actions reason={reason} />
+        {children}
       </div>
     </div>
   </div>
+);
+
+const Layout = ({ reason, roomId }: Props) => (
+  <UnavailableScreen
+    eyebrow={<RoomId roomId={roomId} />}
+    title={COPY[reason].title}
+    body={COPY[reason].body}
+  >
+    <Actions reason={reason} />
+  </UnavailableScreen>
 );
 
 export function RoomUnavailable(props: Readonly<Props>) {
