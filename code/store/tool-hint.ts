@@ -4,6 +4,7 @@
 
 import type React from "react";
 import { create } from "zustand";
+import { createJSONStorage, persist } from "zustand/middleware";
 
 type Hint = {
   id: number;
@@ -38,3 +39,22 @@ export const toolHint = {
     useToolHint.getState().show(title, description),
   dismiss: (id: number) => useToolHint.getState().dismiss(id),
 };
+
+type ToolHintPrefsState = {
+  /** The user asked not to see the hints of the tools any more. */
+  muted: boolean;
+  setMuted: (muted: boolean) => void;
+};
+
+export const useToolHintPrefs = create<ToolHintPrefsState>()(
+  persist(
+    (set) => ({
+      muted: false,
+      setMuted: (muted) => set({ muted }),
+    }),
+    {
+      name: "weave.tool-hint-prefs.v1",
+      storage: createJSONStorage(() => localStorage),
+    },
+  ),
+);

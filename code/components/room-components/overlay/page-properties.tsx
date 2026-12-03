@@ -3,6 +3,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 import React from "react";
+import { Lightbulb } from "lucide-react";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import {
   Select,
@@ -12,6 +13,8 @@ import {
   SelectTrigger,
 } from "@/components/ui/select";
 import { BACKGROUND_COLOR, type BackgroundColor } from "@/store/store";
+import { useToolHintPrefs } from "@/store/tool-hint";
+import { HeaderAction } from "../header-action";
 import { RoomExportSection } from "@/components/room/room.export-section";
 import { useRoomView } from "../hooks/use-room-view";
 
@@ -34,6 +37,8 @@ const Swatch = ({ color }: Readonly<{ color: string }>) => (
  */
 export const PageProperties = () => {
   const view = useRoomView();
+  const hintsMuted = useToolHintPrefs((state) => state.muted);
+  const setHintsMuted = useToolHintPrefs((state) => state.setMuted);
   const current = BACKGROUNDS.find(
     ({ color }) => color === view.backgroundColor,
   );
@@ -45,7 +50,16 @@ export const PageProperties = () => {
           aria-label="Page"
           className="px-[16px] py-[12px] border-b-[0.5px] border-[#c9c9c9]"
         >
-          <h3 className="mb-[8px] font-inter text-xs font-medium">Page</h3>
+          <div className="mb-[8px] -mt-[4px] -mr-[8px] flex items-center justify-between">
+            <h3 className="font-inter text-xs font-medium">Page</h3>
+            <HeaderAction
+              icon={<Lightbulb />}
+              ariaLabel={hintsMuted ? "Show tool hints" : "Hide tool hints"}
+              label={hintsMuted ? "Show tool hints" : "Hide tool hints"}
+              pressed={!hintsMuted}
+              onClick={() => setHintsMuted(!hintsMuted)}
+            />
+          </div>
           <div className="flex flex-col gap-[2px] font-inter text-[10px] font-light text-zinc-500">
             Background
             <Select
