@@ -2,46 +2,42 @@
 //
 // SPDX-License-Identifier: Apache-2.0
 
-const errors = {
+export type ErrorInfo = {
+  title: string;
+  description: string;
+  action: string;
+  href: string;
+};
+
+const BACK_HOME = { action: "Back to home", href: "/" };
+
+const COMMON_ERRORS: Record<string, ErrorInfo> = {
   "room-required-parameters": {
+    title: "There is no room to open",
     description:
-      "No room defined, please provide the required parameters to access a room",
-    action: "BACK TO HOME",
-    href: "/",
+      "No room was given. Open one from your rooms, or follow the link you were sent again.",
+    ...BACK_HOME,
   },
   "room-failed-connection": {
-    description: "A connection error has raised when connecting to the room",
-    action: "BACK TO HOME",
-    href: "/",
+    title: "The room could not be reached",
+    description:
+      "A connection error happened while joining the room. Check your connection and try again.",
+    ...BACK_HOME,
   },
   "room-connection-url": {
+    title: "The room could not be reached",
     description:
-      "Failed to obtain the room connection endpoint, please contact the support team if the problem persists",
-    action: "BACK TO HOME",
-    href: "/",
+      "The address to connect to the room could not be obtained. If it keeps happening, contact the support team.",
+    ...BACK_HOME,
   },
 };
 
-type CommonErrors = {
-  [key: string]: {
-    description: string;
-    action: string;
-    href: string;
-  };
+const UNKNOWN: ErrorInfo = {
+  title: "Something went wrong",
+  description:
+    "An unknown error happened. If it keeps happening, contact the support team.",
+  ...BACK_HOME,
 };
 
-const COMMON_ERRORS: CommonErrors = {
-  "room-required-parameters": errors["room-required-parameters"],
-  "room-failed-connection": errors["room-failed-connection"],
-};
-
-export const getError = (errorCode: string) => {
-  return (
-    COMMON_ERRORS[errorCode] || {
-      description:
-        "An unknown error has occurred, please contact the support team if the problem persists",
-      action: "BACK TO HOME",
-      href: "/",
-    }
-  );
-};
+export const getError = (errorCode: string): ErrorInfo =>
+  COMMON_ERRORS[errorCode] ?? UNKNOWN;

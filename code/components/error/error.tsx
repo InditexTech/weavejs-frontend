@@ -3,54 +3,94 @@
 // SPDX-License-Identifier: Apache-2.0
 
 import React from "react";
+import { ExternalLink } from "lucide-react";
+import { Link, useNavigate, useSearch } from "@tanstack/react-router";
 import { Button } from "@/components/ui/button";
-import { Bug } from "lucide-react";
-import { Logo } from "@/components/utils/logo";
-import { useNavigate, useSearch } from "@tanstack/react-router";
+import { prose } from "@/components/legal/prose";
+import { DOCUMENTATION_URL, GITHUB_URL } from "@/lib/constants";
+import { PAGE_TITLE } from "@/lib/page-title";
+import logoLandscapeSrc from "@/assets/images/logo-landscape.png";
 import { getError } from "./errors";
-import { Divider } from "../room-components/overlay/divider";
 
+/** The page of an error, in the type and the white of the other pages: what happened, and the way out. */
 export const Error = () => {
   const navigate = useNavigate();
 
-  const searchParams: { error: string | undefined } = useSearch({
+  // the rooms send `errorCode`; `error` is the name it had before
+  const search: { error?: string; errorCode?: string } = useSearch({
     strict: false,
   });
+  const code = search.errorCode ?? search.error ?? "";
 
-  const errorCode = searchParams.error as string | undefined;
-
-  const { description, action, href } = getError(errorCode || "");
+  const { title, description, action, href } = getError(code);
 
   return (
-    <div className="flex min-h-screen flex-col items-center justify-center bg-transparent relative gap-5">
-      <div className="max-w-lg flex flex-col items-center justify-center w-full shadow-none">
-        <div className="w-full flex flex-col gap-2 justify-center items-center">
-          <Logo kind="landscape" variant="no-text" />
-          <h1 className="text-4xl font-inter font-light text-muted-foreground uppercase">
-            SHOWCASE
-          </h1>
-        </div>
-        <div className="w-full flex flex-col justify-center items-center text-black gap-8 mt-8">
-          <Bug size={48} strokeWidth={1} />
-          <div className="w-full flex flex-col gap-2 justify-center items-center">
-            <div className="text-center text-base text-[#757575]">
-              <p className="uppercase">Oops an error has occurred</p>
-            </div>
-            <div className="text-center text-base text-[#757575]">
-              <p>{description}</p>
-            </div>
+    <div className="flex min-h-dvh flex-col bg-white font-inter text-foreground">
+      <header className="px-6 py-5">
+        <Link
+          to="/"
+          aria-label="Weave.js showcase, home"
+          className="inline-block focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-foreground"
+        >
+          <img src={logoLandscapeSrc} alt="Weave.js" width={138} height={16} />
+        </Link>
+      </header>
+      <main
+        id="main-content"
+        className="flex flex-1 flex-col items-center justify-center px-6 pb-24"
+      >
+        <div role="alert" className="flex w-full max-w-[480px] flex-col">
+          <p className="mb-3 text-xs font-medium uppercase tracking-[0.08em] text-[#757575]">
+            Error
+          </p>
+          <h1 className={PAGE_TITLE}>{title}</h1>
+          <p className={`${prose.p} mt-4`}>{description}</p>
+          {code && (
+            <p className="mt-1 font-mono text-[13px] text-[#757575]">{code}</p>
+          )}
+          <div className="mt-8 flex flex-wrap items-center gap-3">
+            <Button
+              className="cursor-pointer rounded-none font-inter text-sm font-light tracking-wide"
+              onClick={() => navigate({ to: href })}
+            >
+              {action}
+            </Button>
+            <Button
+              variant="outline"
+              className="cursor-pointer rounded-none font-inter text-sm font-light tracking-wide"
+              onClick={() => window.location.reload()}
+            >
+              Try again
+            </Button>
           </div>
-          <Divider className="h-[0.5px] w-full" />
-          <Button
-            className="cursor-pointer font-inter font-light rounded-none uppercase"
-            onClick={async () => {
-              navigate({ to: href });
-            }}
-          >
-            {action}
-          </Button>
         </div>
-      </div>
+      </main>
+      <footer className="border-t-[0.5px] border-[#c9c9c9] py-4 text-sm">
+        <nav
+          aria-label="Project links"
+          className="flex items-center justify-center gap-4 font-light"
+        >
+          <a
+            href={GITHUB_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-1.5 hover:text-muted-foreground focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring"
+          >
+            <ExternalLink size={16} strokeWidth={1} aria-hidden="true" />
+            GitHub
+          </a>
+          <span aria-hidden="true">|</span>
+          <a
+            href={DOCUMENTATION_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-1.5 hover:text-muted-foreground focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring"
+          >
+            <ExternalLink size={16} strokeWidth={1} aria-hidden="true" />
+            Documentation
+          </a>
+        </nav>
+      </footer>
     </div>
   );
 };
