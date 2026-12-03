@@ -58,7 +58,7 @@ export const ColorTokensLibrary = () => {
       <ScrollArea className="w-full flex-1 min-h-0">
         <div className="flex flex-col gap-2 w-full p-[12px]">
           <div
-            className="grid grid-cols-2 gap-2 w-full weaveDraggable select-none"
+            className="grid grid-cols-3 gap-2 w-full weaveDraggable select-none"
             draggable="true"
             onDragStart={(e) => {
               // Safari won't start drag without this!
