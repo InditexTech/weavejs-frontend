@@ -15,6 +15,7 @@ import {
   TooltipProvider,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
+import { HOVER } from "./toolbar-button";
 import { useWeave } from "@inditextech/weave-react";
 import { useIsTouchDevice } from "../hooks/use-is-touch-device";
 
@@ -61,7 +62,8 @@ export function ToolbarMenu({
         aria-label={label}
         className={cn(
           "relative flex h-[28px] min-w-[28px] cursor-pointer items-center justify-center",
-          "hover:text-[#666666] data-[state=open]:bg-[#f0f0f0] focus-visible:outline focus-visible:outline-1 focus-visible:outline-black",
+          HOVER,
+          "aria-expanded:after:scale-x-100 focus-visible:outline focus-visible:outline-1 focus-visible:outline-black",
           {
             ["pointer-events-none"]: selectionActive,
             ["pointer-events-none cursor-default text-black opacity-50"]:

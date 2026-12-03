@@ -68,7 +68,7 @@ export function Tools() {
           onClick={() => triggerTool("selectionTool")}
           label={
             <div className="flex gap-3 justify-start items-center">
-              <p>Selection tool</p>
+              <p>Select</p>
             </div>
           }
           tooltipSide="right"
@@ -85,7 +85,7 @@ export function Tools() {
           onClick={() => triggerTool("eraserTool")}
           label={
             <div className="flex gap-3 justify-start items-center">
-              <p>Eraser tool</p>
+              <p>Eraser</p>
             </div>
           }
           tooltipSide="right"
@@ -103,7 +103,7 @@ export function Tools() {
           onClick={() => triggerTool("rectangleTool")}
           label={
             <div className="flex gap-3 justify-start items-center">
-              <p>Rectangle tool</p>
+              <p>Rectangle</p>
             </div>
           }
           tooltipSide="right"
@@ -120,7 +120,7 @@ export function Tools() {
           onClick={() => triggerTool("strokeTool")}
           label={
             <div className="flex gap-3 justify-start items-center">
-              <p>Line tool</p>
+              <p>Line</p>
             </div>
           }
           tooltipSide="right"
@@ -137,7 +137,7 @@ export function Tools() {
           onClick={() => triggerTool("arrowTool")}
           label={
             <div className="flex gap-3 justify-start items-center">
-              <p>Arrow tool</p>
+              <p>Arrow</p>
             </div>
           }
           tooltipSide="right"
@@ -154,7 +154,7 @@ export function Tools() {
           onClick={() => triggerTool(WEAVE_IMAGE_TOOL_ACTION_NAME)}
           label={
             <div className="flex gap-3 justify-start items-center">
-              <p>Image tool</p>
+              <p>Image</p>
             </div>
           }
           tooltipSide="right"
@@ -171,7 +171,7 @@ export function Tools() {
           onClick={() => triggerTool("brushTool")}
           label={
             <div className="flex gap-3 justify-start items-center">
-              <p>Brush tool</p>
+              <p>Brush</p>
             </div>
           }
           tooltipSide="right"
@@ -188,7 +188,7 @@ export function Tools() {
           onClick={() => triggerTool("textTool")}
           label={
             <div className="flex gap-3 justify-start items-center">
-              <p>Text tool</p>
+              <p>Text</p>
             </div>
           }
           tooltipSide="right"
@@ -207,7 +207,7 @@ export function Tools() {
           }}
           label={
             <div className="flex gap-3 justify-start items-center">
-              <p>Comment tool</p>
+              <p>Comment</p>
             </div>
           }
           tooltipSide="right"
@@ -234,7 +234,7 @@ export function Tools() {
           }}
           label={
             <div className="flex gap-3 justify-start items-center">
-              <p>Measure tool</p>
+              <p>Measure</p>
             </div>
           }
           tooltipSide="right"

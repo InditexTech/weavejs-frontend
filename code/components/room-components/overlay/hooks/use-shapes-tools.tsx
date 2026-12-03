@@ -51,7 +51,7 @@ export const useShapesTools = () => {
         icon: <Square className="px-2" size={40} strokeWidth={1} />,
         label: (
           <div className="text-xs flex gap-3 justify-start items-center">
-            <p>Rectangle tool</p>
+            <p>Rectangle</p>
             {formatForDisplay("R")}
           </div>
         ),
@@ -62,7 +62,7 @@ export const useShapesTools = () => {
         icon: <Circle className="px-2" size={40} strokeWidth={1} />,
         label: (
           <div className="text-xs flex gap-3 justify-start items-center">
-            <p>Ellipsis tool</p>
+            <p>Ellipse</p>
             {formatForDisplay("E")}
           </div>
         ),
@@ -73,7 +73,7 @@ export const useShapesTools = () => {
       //   icon: <Hexagon className="px-2" size={40} strokeWidth={1} />,
       //   label: (
       //     <div className="text-xs flex gap-3 justify-start items-center">
-      //       <p>Regular Polygon tool</p>
+      //       <p>Regular polygon</p>
       //       {formatForDisplay("P")}
       //     </div>
       //   ),
@@ -84,7 +84,7 @@ export const useShapesTools = () => {
         icon: <StickyNote className="px-2" size={40} strokeWidth={1} />,
         label: (
           <div className="text-xs flex gap-3 justify-start items-center">
-            <p>Sticky note tool</p>
+            <p>Sticky note</p>
             {formatForDisplay("N")}
           </div>
         ),
@@ -103,7 +103,7 @@ export const useShapesTools = () => {
         icon: <Pentagon className="px-2" size={40} strokeWidth={1} />,
         label: (
           <div className="text-xs flex gap-3 justify-start items-center">
-            <p>Polygon tool</p>
+            <p>Polygon</p>
             {formatForDisplay("P")}
           </div>
         ),
@@ -127,7 +127,7 @@ export const useShapesTools = () => {
         icon: <Star className="px-2" size={40} strokeWidth={1} />,
         label: (
           <div className="text-xs flex gap-3 justify-start items-center">
-            <p>Star tool</p>
+            <p>Star</p>
             {formatForDisplay("J")}
           </div>
         ),
@@ -138,7 +138,7 @@ export const useShapesTools = () => {
         icon: <PenLine className="px-2" size={40} strokeWidth={1} />,
         label: (
           <div className="text-xs flex gap-3 justify-start items-center">
-            <p>Line tool</p>
+            <p>Line</p>
             {formatForDisplay("L")}
           </div>
         ),
@@ -151,7 +151,7 @@ export const useShapesTools = () => {
         icon: <MoveUpRight className="px-2" size={40} strokeWidth={1} />,
         label: (
           <div className="text-xs flex gap-3 justify-start items-center">
-            <p>Arrow tool</p>
+            <p>Arrow</p>
             {formatForDisplay("L")}
           </div>
         ),
@@ -176,7 +176,7 @@ export const useShapesTools = () => {
         icon: <Brush className="px-2" size={40} strokeWidth={1} />,
         label: (
           <div className="text-xs flex gap-3 justify-start items-center">
-            <p>Brush tool</p>
+            <p>Brush</p>
             {formatForDisplay("B")}
           </div>
         ),

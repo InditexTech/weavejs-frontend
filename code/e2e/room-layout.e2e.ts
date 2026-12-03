@@ -867,7 +867,7 @@ test.describe("the context bar", () => {
   test("shows what a tool asks for in the bar, until the tool is done", async ({
     room,
   }) => {
-    await room.getByRole("button", { name: "Rectangle tool" }).click();
+    await room.getByRole("button", { name: "Rectangle" }).click();
 
     const bar = contextBar(room);
     const hint = bar.getByText("Add a rectangle", { exact: true });
@@ -886,7 +886,7 @@ test.describe("the context bar", () => {
   test("the hint of the next tool replaces the one of the last", async ({
     room,
   }) => {
-    await room.getByRole("button", { name: "Rectangle tool" }).click();
+    await room.getByRole("button", { name: "Rectangle" }).click();
     await expect(
       room.getByText("Add a rectangle", { exact: true }),
     ).toBeVisible();
@@ -907,7 +907,7 @@ test.describe("the context bar", () => {
     const errors: string[] = [];
     room.on("pageerror", (error) => errors.push(error.message));
 
-    await room.getByRole("button", { name: "Rectangle tool" }).click();
+    await room.getByRole("button", { name: "Rectangle" }).click();
     await expect(
       room.getByText("Add a rectangle", { exact: true }),
     ).toBeVisible();

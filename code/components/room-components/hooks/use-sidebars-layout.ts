@@ -10,7 +10,8 @@ import { sidebarInsets } from "@/lib/room-layout";
  * Where the sidebars stand. Docked, the strip and its panel at the left and the
  * properties at the right are always there. Floating, the left side is gone for
  * good and the properties stay, over the canvas. With the interface
- * hidden, or an image being cropped, none of them is.
+ * hidden, none of them is. An image being cropped hides them only floating:
+ * docked they stay, so the canvas does not move when the crop starts.
  * `insets` is how much of each edge they take from what stands in the middle.
  */
 export function useSidebarsLayout() {
@@ -23,7 +24,7 @@ export function useSidebarsLayout() {
   const rightWidth = useRoomSidebars((state) => state.rightWidth);
 
   const docked = layoutMode === "docked";
-  const shown = !uiHidden && !imageCroppingEnabled;
+  const shown = !uiHidden && (!imageCroppingEnabled || docked);
   const leftOpen = docked && shown;
   const rightOpen = shown;
 

@@ -4,13 +4,7 @@
 
 import React from "react";
 import { ToolbarButton } from "../toolbar/toolbar-button";
-import {
-  MousePointer,
-  Undo,
-  Redo,
-  Eraser,
-  EllipsisVertical,
-} from "lucide-react";
+import { MousePointer, Undo, Redo, Eraser } from "lucide-react";
 import { useWeave } from "@inditextech/weave-react";
 import { Toolbar } from "../toolbar/toolbar";
 import { useCollaborationRoom } from "@/store/store";
@@ -29,7 +23,6 @@ import { ToolGroup, type ToolGroupItem } from "./tool-group";
 import { useIsRoomReady } from "../hooks/use-is-room-ready";
 import { formatForDisplay } from "@tanstack/react-hotkeys";
 import { STICKY_NOTE_ENABLED } from "@/lib/sticky-note";
-import { IMAGE_WITH_TITLE_ACTION_NAME } from "@/components/actions/image-with-title-tool/constants";
 
 export function ToolsOverlayMain() {
   const [barOrientation] = React.useState<"horizontal" | "vertical">(
@@ -156,12 +149,6 @@ export function ToolsOverlayMain() {
         ...MEDIA_TOOLS[WEAVE_IMAGES_TOOL_ACTION_NAME],
       },
       {
-        id: IMAGE_WITH_TITLE_ACTION_NAME,
-        name: "Image with title",
-        section: "Images",
-        ...MEDIA_TOOLS[IMAGE_WITH_TITLE_ACTION_NAME],
-      },
-      {
         id: "videoTool",
         name: "Video",
         section: "Video",
@@ -184,37 +171,6 @@ export function ToolsOverlayMain() {
     [TEXT_TOOLS],
   );
 
-  const otherItems = React.useMemo<ToolGroupItem[]>(
-    () => [
-      {
-        id: "colorTokenTool",
-        name: "Color reference",
-        section: "Elements",
-        ...OTHER_TOOLS.colorTokenTool,
-      },
-      {
-        id: "frameTool",
-        name: "Frame",
-        section: "Layout",
-        ...OTHER_TOOLS.frameTool,
-      },
-      {
-        id: "commentTool",
-        name: "Comment",
-        section: "Collaboration",
-        hidden: !threadsEnabled,
-        ...OTHER_TOOLS.commentTool,
-      },
-      {
-        id: "measureTool",
-        name: "Measure",
-        section: "Other",
-        ...OTHER_TOOLS.measureTool,
-      },
-    ],
-    [OTHER_TOOLS, threadsEnabled],
-  );
-
   const isRoomReady = useIsRoomReady();
 
   if (!isRoomReady || !showContent) {
@@ -228,7 +184,7 @@ export function ToolsOverlayMain() {
   return (
     <div
       data-room-ui=""
-      className="absolute flex justify-center items-end bottom-[8px] left-[var(--room-left-i)] right-[var(--room-right-i)] pointer-events-none z-1"
+      className="absolute flex justify-center items-end bottom-[8px] left-0 right-0 pointer-events-none z-[10]"
     >
       <div className="drop-shadow">
         <Toolbar
@@ -258,18 +214,19 @@ export function ToolsOverlayMain() {
             tooltipAlign="center"
             size="compact"
           />
+          <ToolbarDivider
+            orientation={
+              barOrientation === "horizontal" ? "vertical" : "horizontal"
+            }
+          />
           <ToolbarButton
             className="rounded-none !w-[44px]"
-            icon={<Eraser className="px-2" size={44} strokeWidth={1} />}
+            icon={OTHER_TOOLS["frameTool"].icon}
             disabled={!isRoomReady}
-            active={actualAction === "eraserTool"}
-            pressed={actualAction === "eraserTool"}
-            onClick={() => triggerTool("eraserTool")}
-            label={
-              <div className="flex gap-3 justify-start items-center">
-                <p>Erase</p>
-              </div>
-            }
+            active={OTHER_TOOLS["frameTool"].active()}
+            pressed={OTHER_TOOLS["frameTool"].active()}
+            onClick={OTHER_TOOLS["frameTool"].onClick}
+            label={OTHER_TOOLS["frameTool"].label}
             tooltipSide={barOrientation === "horizontal" ? "top" : "right"}
             tooltipAlign="center"
             size="compact"
@@ -306,6 +263,27 @@ export function ToolsOverlayMain() {
             openGroup={openGroup}
             onOpenGroupChange={setOpenGroup}
           />
+          {(threadsEnabled || STICKY_NOTE_ENABLED) && (
+            <ToolbarDivider
+              orientation={
+                barOrientation === "horizontal" ? "vertical" : "horizontal"
+              }
+            />
+          )}
+          {threadsEnabled && (
+            <ToolbarButton
+              className="rounded-none !w-[44px]"
+              icon={OTHER_TOOLS["commentTool"].icon}
+              disabled={!isRoomReady}
+              active={OTHER_TOOLS["commentTool"].active()}
+              pressed={OTHER_TOOLS["commentTool"].active()}
+              onClick={OTHER_TOOLS["commentTool"].onClick}
+              label={OTHER_TOOLS["commentTool"].label}
+              tooltipSide={barOrientation === "horizontal" ? "top" : "right"}
+              tooltipAlign="center"
+              size="compact"
+            />
+          )}
           {STICKY_NOTE_ENABLED && (
             <ToolbarButton
               className="rounded-none !w-[44px]"
@@ -320,18 +298,34 @@ export function ToolsOverlayMain() {
               size="compact"
             />
           )}
-          <ToolGroup
-            id="other"
-            items={otherItems}
-            rememberLast={false}
-            orientation={barOrientation}
-            disabled={!isRoomReady}
-            openGroup={openGroup}
-            onOpenGroupChange={setOpenGroup}
-            fallbackIcon={
-              <EllipsisVertical className="px-2" size={44} strokeWidth={1} />
+          <ToolbarDivider
+            orientation={
+              barOrientation === "horizontal" ? "vertical" : "horizontal"
             }
-            fallbackLabel="Other tools"
+          />
+          <ToolbarButton
+            className="rounded-none !w-[44px]"
+            icon={OTHER_TOOLS["colorTokenTool"].icon}
+            disabled={!isRoomReady}
+            active={OTHER_TOOLS["colorTokenTool"].active()}
+            pressed={OTHER_TOOLS["colorTokenTool"].active()}
+            onClick={OTHER_TOOLS["colorTokenTool"].onClick}
+            label={OTHER_TOOLS["colorTokenTool"].label}
+            tooltipSide={barOrientation === "horizontal" ? "top" : "right"}
+            tooltipAlign="center"
+            size="compact"
+          />
+          <ToolbarButton
+            className="rounded-none !w-[44px]"
+            icon={OTHER_TOOLS["measureTool"].icon}
+            disabled={!isRoomReady}
+            active={OTHER_TOOLS["measureTool"].active()}
+            pressed={OTHER_TOOLS["measureTool"].active()}
+            onClick={OTHER_TOOLS["measureTool"].onClick}
+            label={OTHER_TOOLS["measureTool"].label}
+            tooltipSide={barOrientation === "horizontal" ? "top" : "right"}
+            tooltipAlign="center"
+            size="compact"
           />
           {/* <ToolbarButton
           className="rounded-none !w-[44px]"
@@ -356,6 +350,22 @@ export function ToolsOverlayMain() {
             orientation={
               barOrientation === "horizontal" ? "vertical" : "horizontal"
             }
+          />
+          <ToolbarButton
+            className="rounded-none !w-[44px]"
+            icon={<Eraser className="px-2" size={44} strokeWidth={1} />}
+            disabled={!isRoomReady}
+            active={actualAction === "eraserTool"}
+            pressed={actualAction === "eraserTool"}
+            onClick={() => triggerTool("eraserTool")}
+            label={
+              <div className="flex gap-3 justify-start items-center">
+                <p>Erase</p>
+              </div>
+            }
+            tooltipSide={barOrientation === "horizontal" ? "top" : "right"}
+            tooltipAlign="center"
+            size="compact"
           />
           <ToolbarButton
             className="rounded-none !w-[44px]"

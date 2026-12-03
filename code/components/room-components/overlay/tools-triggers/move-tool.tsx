@@ -51,7 +51,7 @@ export const MoveToolTrigger = ({
       }}
       label={
         <div className="flex gap-3 justify-start items-center">
-          <p>Move tool</p>
+          <p>Move</p>
           {formatForDisplay("M")}
         </div>
       }

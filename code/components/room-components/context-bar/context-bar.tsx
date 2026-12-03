@@ -11,6 +11,7 @@ import {
   placeContextBar,
   type Size,
 } from "@/lib/context-bar-placement";
+import { ROOM_TOOLS_RESERVE, stackedAbove } from "@/lib/room-layout";
 import { useSelectionAnchor } from "./use-selection-anchor";
 
 /**
@@ -30,9 +31,10 @@ export function ContextBar() {
   const promptHeight = useIAChat((state) => state.promptHeight);
 
   const setRow = useContextBar((state) => state.setRow);
-  const occupied = useContextBar((state) =>
-    Object.values(state.occupied).some((count) => count > 0),
+  const occupied = useContextBar(
+    (state) => state.occupied.hint > 0 || state.occupied.main > 0,
   );
+  const formatOccupied = useContextBar((state) => state.occupied.format > 0);
   const setHint = React.useCallback(
     (element: HTMLElement | null) => setRow("hint", element),
     [setRow],
@@ -91,35 +93,48 @@ export function ContextBar() {
       : null;
 
   return (
-    <div
-      ref={host}
-      data-context-bar=""
-      data-placement={placed?.placement}
-      className="pointer-events-none absolute left-0 top-0"
-      style={{
-        transform: placed ? `translate(${placed.left}px, ${placed.top}px)` : "",
-        maxWidth: area?.width,
-        visibility: occupied && placed ? "visible" : "hidden",
-      }}
-    >
+    <>
       <div
-        ref={content}
-        className="flex w-max max-w-full flex-col items-center gap-2"
+        ref={host}
+        data-context-bar=""
+        data-placement={placed?.placement}
+        className="pointer-events-none absolute left-0 top-0"
+        style={{
+          transform: placed
+            ? `translate(${placed.left}px, ${placed.top}px)`
+            : "",
+          maxWidth: area?.width,
+          visibility: occupied && placed ? "visible" : "hidden",
+        }}
       >
         <div
-          ref={setHint}
-          role="status"
-          className="pointer-events-none flex items-center justify-center empty:hidden"
-        />
-        <div
-          ref={setMain}
-          className="pointer-events-none flex flex-wrap items-center justify-center gap-[16px] empty:hidden"
-        />
+          ref={content}
+          className="flex w-max max-w-full flex-col items-center gap-2"
+        >
+          <div
+            ref={setHint}
+            role="status"
+            className="pointer-events-none flex items-center justify-center empty:hidden"
+          />
+          <div
+            ref={setMain}
+            className="pointer-events-none flex flex-wrap items-center justify-center gap-[16px] empty:hidden"
+          />
+        </div>
+      </div>
+      <div
+        data-context-bar-format=""
+        className="pointer-events-none absolute inset-x-0 z-[10] flex justify-center px-[8px]"
+        style={{
+          bottom: ROOM_TOOLS_RESERVE + stackedAbove(promptHeight),
+          visibility: formatOccupied ? "visible" : "hidden",
+        }}
+      >
         <div
           ref={setFormat}
-          className="pointer-events-none flex items-center justify-center empty:hidden"
+          className="pointer-events-none flex max-w-full items-center justify-center empty:hidden"
         />
       </div>
-    </div>
+    </>
   );
 }

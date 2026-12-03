@@ -38,7 +38,7 @@ export const useTextTools = () => {
         icon: <ALargeSmall className="px-2" size={40} strokeWidth={1} />,
         label: (
           <div className="flex gap-3 justify-start items-center">
-            <p>Rich text tool</p>
+            <p>Rich text</p>
             {formatForDisplay("Shift+T")}
           </div>
         ),
@@ -49,7 +49,7 @@ export const useTextTools = () => {
         icon: <Type className="px-2" size={40} strokeWidth={1} />,
         label: (
           <div className="flex gap-3 justify-start items-center">
-            <p>Text tool</p>
+            <p>Text</p>
             {formatForDisplay("T")}
           </div>
         ),
