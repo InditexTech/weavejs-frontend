@@ -3,32 +3,24 @@
 // SPDX-License-Identifier: Apache-2.0
 
 import React from "react";
-import { Badge } from "@/components/ui/badge";
 import { useQueryClient, useQuery } from "@tanstack/react-query";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
 import { ScrollArea } from "@/components/ui/scroll-area";
-import { MENU_ITEM, MENU_SURFACE } from "@/components/room/room.menu-style";
 import { SidebarSelector } from "../sidebar-selector";
 import { useCollaborationRoom } from "@/store/store";
-import { Ellipsis, Check, Clock } from "lucide-react";
+import { CheckCheck } from "lucide-react";
 import { SIDEBAR_ELEMENTS } from "@/lib/constants";
 import { getThreads } from "@/api/get-threads";
 import { useWeave } from "@inditextech/weave-react";
 import { ThreadEntity } from "../hooks/types";
 import { eventBus } from "@/components/utils/events-bus";
 import { WEAVE_INSTANCE_STATUS } from "@inditextech/weave-types";
-import { Checkbox } from "@/components/ui/checkbox";
 import {
   WeaveCommentNode,
   WeaveCommentsRendererPlugin,
 } from "@inditextech/weave-sdk";
 import { SidebarHeader } from "../sidebar-header";
 import { HeaderAction } from "../header-action";
+import { PanelFooter } from "../panel-footer";
 import { cn } from "@/lib/utils";
 import { CommentsComment } from "./comments.comment";
 
@@ -44,14 +36,30 @@ export const Comments = () => {
     (state) => state.setCommentsStatus,
   );
 
-  const [menuOpen, setMenuOpen] = React.useState(false);
-
   const queryClient = useQueryClient();
 
   const handleRefreshComments = React.useCallback(() => {
     const queryKey = ["comments", pageId ?? ""];
     queryClient.invalidateQueries({ queryKey });
   }, [queryClient, pageId]);
+
+  const handleToggleResolved = React.useCallback(() => {
+    if (!instance) {
+      return;
+    }
+
+    const newCommentsStatus = commentsStatus === "pending" ? "all" : "pending";
+    setCommentsStatus(newCommentsStatus);
+
+    const commentsHandler =
+      instance.getNodeHandler<WeaveCommentNode<ThreadEntity>>("comment");
+
+    if (commentsHandler) {
+      commentsHandler.setShowResolved(newCommentsStatus === "all");
+    }
+
+    handleRefreshComments();
+  }, [instance, commentsStatus, setCommentsStatus, handleRefreshComments]);
 
   const { data, refetch, error, isLoading } = useQuery({
     queryKey: ["comments", pageId ?? ""],
@@ -100,6 +108,13 @@ export const Comments = () => {
     }
   }, [instance, status, roomLoaded, data?.items, error, isLoading]);
 
+  const pendingCount =
+    data?.items?.filter((c: ThreadEntity) => c.status === "pending").length ??
+    0;
+  const resolvedCount =
+    data?.items?.filter((c: ThreadEntity) => c.status === "resolved").length ??
+    0;
+
   return (
     <div
       className={cn("w-full h-full", {
@@ -111,62 +126,16 @@ export const Comments = () => {
     >
       <SidebarHeader
         actions={
-          <DropdownMenu open={menuOpen} onOpenChange={setMenuOpen}>
-            <DropdownMenuTrigger asChild>
-              <HeaderAction
-                icon={
-                  <Ellipsis
-                    size={20}
-                    className="group-disabled:text-[#cccccc]"
-                    strokeWidth={1}
-                  />
-                }
-                ariaLabel="More options"
-                onClick={() => {
-                  setMenuOpen(!menuOpen);
-                }}
-                tooltipSideOffset={4}
-                tooltipSide="bottom"
-                tooltipAlign="end"
-              />
-            </DropdownMenuTrigger>
-            <DropdownMenuContent
-              side="bottom"
-              align="end"
-              sideOffset={12}
-              className={MENU_SURFACE}
-            >
-              <DropdownMenuItem
-                className={MENU_ITEM}
-                onClick={() => {
-                  if (!instance) {
-                    return;
-                  }
-
-                  const newCommentsStatus =
-                    commentsStatus === "pending" ? "all" : "pending";
-                  setCommentsStatus(newCommentsStatus);
-                  setMenuOpen(false);
-
-                  const commentsHandler =
-                    instance.getNodeHandler<WeaveCommentNode<ThreadEntity>>(
-                      "comment",
-                    );
-
-                  if (commentsHandler) {
-                    commentsHandler.setShowResolved(
-                      newCommentsStatus === "all",
-                    );
-                  }
-
-                  handleRefreshComments();
-                }}
-              >
-                <Checkbox checked={commentsStatus === "all"} />
-                Show resolved comments
-              </DropdownMenuItem>
-            </DropdownMenuContent>
-          </DropdownMenu>
+          <HeaderAction
+            icon={<CheckCheck />}
+            label={
+              commentsStatus === "all"
+                ? "Hide resolved comments"
+                : "Show resolved comments"
+            }
+            pressed={commentsStatus === "all"}
+            onClick={handleToggleResolved}
+          />
         }
       >
         <SidebarSelector title="Comments" />
@@ -203,7 +172,7 @@ export const Comments = () => {
       )}
       {!isLoading && !error && (data?.items?.length ?? 0) > 0 && (
         <ScrollArea className="w-full flex-1 min-h-0 overflow-auto">
-          <div className="flex flex-col gap-3 w-full p-[12px]">
+          <div className="flex flex-col w-full divide-y-[0.5px] divide-[#c9c9c9]">
             {data?.items.map((thread: ThreadEntity, index: number) => {
               return (
                 <CommentsComment
@@ -217,32 +186,17 @@ export const Comments = () => {
           </div>
         </ScrollArea>
       )}
-      <div className="mt-auto shrink-0 w-full h-[40px] px-[24px] flex gap-3 justify-center items-center border-t border-[#c9c9c9]">
-        <div className="flex justify-start items-center gap-2">
-          <div className="flex gap-1 font-inter text-xs text-[#b34200] items-center">
-            <Clock strokeWidth={1} size={16} /> pending
-          </div>
-          <Badge variant="secondary" className="font-inter !text-xs">
-            {data?.items?.filter((c: ThreadEntity) => c.status === "pending")
-              .length ?? 0}
-          </Badge>
-        </div>
+      <PanelFooter>
+        <span>{pendingCount.toLocaleString("en-US")} pending</span>
         {commentsStatus === "all" && (
           <>
-            <div>·</div>
-            <div className="flex justify-start items-center gap-2">
-              <div className="flex gap-1 font-inter text-xs text-[#238830] items-center">
-                <Check strokeWidth={1} size={16} /> resolved
-              </div>
-              <Badge variant="secondary" className="font-inter !text-xs">
-                {data?.items?.filter(
-                  (c: ThreadEntity) => c.status === "resolved",
-                ).length ?? 0}
-              </Badge>
-            </div>
+            <span aria-hidden="true" className="px-[6px]">
+              ·
+            </span>
+            <span>{resolvedCount.toLocaleString("en-US")} resolved</span>
           </>
         )}
-      </div>
+      </PanelFooter>
     </div>
   );
 };
