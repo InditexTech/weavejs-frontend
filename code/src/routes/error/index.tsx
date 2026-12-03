@@ -13,6 +13,7 @@ export const Route = createFileRoute("/error/")({
       {
         title: "Error | Weave.js",
       },
+      { name: "robots", content: "noindex, nofollow" },
     ],
   }),
 });

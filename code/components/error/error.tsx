@@ -22,7 +22,11 @@ export const Error = () => {
   });
   const code = search.errorCode ?? search.error ?? "";
 
-  const { title, description, action, href } = getError(code);
+  const { title, description, action, href, canRetry } = getError(code);
+
+  React.useEffect(() => {
+    document.title = `${title} | Weave.js`;
+  }, [title]);
 
   return (
     <div className="flex min-h-dvh flex-col bg-white font-inter text-foreground">
@@ -35,33 +39,32 @@ export const Error = () => {
           <img src={logoLandscapeSrc} alt="Weave.js" width={138} height={16} />
         </Link>
       </header>
-      <main
-        id="main-content"
-        className="flex flex-1 flex-col items-center justify-center px-6 pb-24"
-      >
+      <main className="flex flex-1 flex-col items-center justify-center px-6 pb-24">
         <div role="alert" className="flex w-full max-w-[480px] flex-col">
           <p className="mb-3 text-xs font-medium uppercase tracking-[0.08em] text-[#757575]">
             Error
           </p>
           <h1 className={PAGE_TITLE}>{title}</h1>
-          <p className={`${prose.p} mt-4`}>{description}</p>
+          <p className={`${prose.p} mt-4 max-w-[440px]`}>{description}</p>
           {code && (
             <p className="mt-1 font-mono text-[13px] text-[#757575]">{code}</p>
           )}
           <div className="mt-8 flex flex-wrap items-center gap-3">
             <Button
-              className="cursor-pointer rounded-none font-inter text-sm font-light tracking-wide"
+              className="h-10 cursor-pointer rounded-none px-5 font-inter text-sm font-light tracking-wide"
               onClick={() => navigate({ to: href })}
             >
               {action}
             </Button>
-            <Button
-              variant="outline"
-              className="cursor-pointer rounded-none font-inter text-sm font-light tracking-wide"
-              onClick={() => window.location.reload()}
-            >
-              Try again
-            </Button>
+            {canRetry && (
+              <Button
+                variant="outline"
+                className="h-10 cursor-pointer rounded-none px-5 font-inter text-sm font-light tracking-wide"
+                onClick={() => window.location.reload()}
+              >
+                Try again
+              </Button>
+            )}
           </div>
         </div>
       </main>

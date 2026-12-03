@@ -7,9 +7,11 @@ export type ErrorInfo = {
   description: string;
   action: string;
   href: string;
+  // a new try only helps when the failure can pass: not when there was nothing to open
+  canRetry: boolean;
 };
 
-const BACK_HOME = { action: "Back to home", href: "/" };
+const BACK_HOME = { action: "Back to home", href: "/", canRetry: true };
 
 const COMMON_ERRORS: Record<string, ErrorInfo> = {
   "room-required-parameters": {
@@ -17,6 +19,7 @@ const COMMON_ERRORS: Record<string, ErrorInfo> = {
     description:
       "No room was given. Open one from your rooms, or follow the link you were sent again.",
     ...BACK_HOME,
+    canRetry: false,
   },
   "room-failed-connection": {
     title: "The room could not be reached",
