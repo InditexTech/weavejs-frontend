@@ -2,8 +2,8 @@
 //
 // SPDX-License-Identifier: Apache-2.0
 
-import { describe, expect, it } from "vitest";
-import { getOneTrustConfig } from "./onetrust";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { getOneTrustConfig, openCookieSettings } from "./onetrust";
 
 describe("getOneTrustConfig", () => {
   it("resolves dev", () => {
@@ -29,4 +29,21 @@ describe("getOneTrustConfig", () => {
     "returns undefined for %s",
     (v) => expect(getOneTrustConfig(v)).toBeUndefined(),
   );
+});
+
+describe("openCookieSettings", () => {
+  afterEach(() => {
+    delete (window as { OneTrust?: unknown }).OneTrust;
+  });
+
+  it("toggles the OneTrust preference centre", () => {
+    const ToggleInfoDisplay = vi.fn();
+    (window as { OneTrust?: unknown }).OneTrust = { ToggleInfoDisplay };
+    openCookieSettings();
+    expect(ToggleInfoDisplay).toHaveBeenCalledTimes(1);
+  });
+
+  it("does nothing when OneTrust is not loaded", () => {
+    expect(() => openCookieSettings()).not.toThrow();
+  });
 });

@@ -29,3 +29,9 @@ export function getOneTrustConfig(env: unknown): OneTrustConfig | undefined {
 export function getAppEnv(): string | undefined {
   return import.meta.env.VITE_APP_ENV;
 }
+
+export function openCookieSettings(): void {
+  (
+    window as Window & { OneTrust?: { ToggleInfoDisplay?: () => void } }
+  ).OneTrust?.ToggleInfoDisplay?.();
+}

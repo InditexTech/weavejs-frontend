@@ -13,6 +13,7 @@ import {
   LayoutGrid,
   CircleUserRound,
   Cookie,
+  SlidersHorizontal,
   House,
   Scale,
   ShieldCheck,
@@ -25,6 +26,7 @@ import { SIDEBAR_ID, useSidebar } from "@/store/sidebar";
 import { SidebarTrigger } from "./sidebar-trigger";
 import { Link, useRouterState } from "@tanstack/react-router";
 import { LEGAL_PAGES } from "@/lib/legal-pages";
+import { openCookieSettings } from "@/lib/onetrust";
 import { SectionTitle } from "../utils/section-title";
 import { BuildInfo } from "../utils/build-info";
 import { cn } from "@/lib/utils";
@@ -261,14 +263,30 @@ export const ShowcaseLeftSidebar = () => {
             {collapsed ? (
               <div className="flex flex-col items-center gap-1">
                 {LEGAL_PAGES.map((page) => (
-                  <NavLink
-                    key={page.to}
-                    to={page.to}
-                    label={page.title}
-                    active={location.pathname === page.to}
-                    collapsed
-                    icon={LEGAL_ICONS[page.to]}
-                  />
+                  <React.Fragment key={page.to}>
+                    <NavLink
+                      to={page.to}
+                      label={page.title}
+                      active={location.pathname === page.to}
+                      collapsed
+                      icon={LEGAL_ICONS[page.to]}
+                    />
+                    {page.to === "/cookies-policy" && (
+                      <SidebarTip label="Cookie settings">
+                        <button
+                          type="button"
+                          aria-label="Cookie settings"
+                          onClick={openCookieSettings}
+                          className={rowClass(false, true)}
+                        >
+                          <SlidersHorizontal
+                            strokeWidth={1}
+                            className="size-5"
+                          />
+                        </button>
+                      </SidebarTip>
+                    )}
+                  </React.Fragment>
                 ))}
                 <SidebarTip label="Help">
                   <Link
@@ -287,17 +305,27 @@ export const ShowcaseLeftSidebar = () => {
                   {LEGAL_PAGES.map((page) => {
                     const current = location.pathname === page.to;
                     return (
-                      <Link
-                        key={page.to}
-                        to={page.to}
-                        aria-current={current ? "page" : undefined}
-                        className={cn(
-                          footerLink,
-                          current && "text-black underline",
+                      <React.Fragment key={page.to}>
+                        <Link
+                          to={page.to}
+                          aria-current={current ? "page" : undefined}
+                          className={cn(
+                            footerLink,
+                            current && "text-black underline",
+                          )}
+                        >
+                          {page.title}
+                        </Link>
+                        {page.to === "/cookies-policy" && (
+                          <button
+                            type="button"
+                            onClick={openCookieSettings}
+                            className={cn(footerLink, "cursor-pointer")}
+                          >
+                            Cookie settings
+                          </button>
                         )}
-                      >
-                        {page.title}
-                      </Link>
+                      </React.Fragment>
                     );
                   })}
                   <Link

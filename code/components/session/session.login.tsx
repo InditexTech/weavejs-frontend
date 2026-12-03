@@ -13,6 +13,7 @@ import { Link } from "@tanstack/react-router";
 import { Lock } from "lucide-react";
 import { destinationTitle } from "@/lib/use-cases";
 import { LEGAL_PAGES } from "@/lib/legal-pages";
+import { openCookieSettings } from "@/lib/onetrust";
 import { useCollaborationRoom } from "@/store/store";
 import { LegalConsentCheckbox } from "../legal/legal-consent-checkbox";
 import { SessionHeroDemo } from "./session.hero-demo";
@@ -198,6 +199,20 @@ export const SessionLogin = ({
               >
                 {page.title}
               </Link>
+              {page.to === "/cookies-policy" && (
+                <>
+                  <span aria-hidden="true" className="text-neutral-300">
+                    ·
+                  </span>
+                  <button
+                    type="button"
+                    onClick={openCookieSettings}
+                    className="cursor-pointer underline-offset-4 transition-colors duration-150 hover:text-black hover:underline focus-visible:outline focus-visible:outline-1 focus-visible:outline-offset-2 focus-visible:outline-black"
+                  >
+                    Cookie settings
+                  </button>
+                </>
+              )}
             </React.Fragment>
           ))}
         </nav>
