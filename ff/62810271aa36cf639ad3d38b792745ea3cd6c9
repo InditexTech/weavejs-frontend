@@ -1,0 +1,43 @@
+code/components/room-components/toolbars/zoom.toolbar.tsx
+  s_9bc5ef6e073349::t_1012bd8b625997 23,25-27,29,33-37,96,103,133,159-254
+code/components/room/room.actions.tsx
+  s_9bc5ef6e073349::t_cfaf3687f73075 11,24-26,35
+code/components/room/room.controls.tsx
+  s_9bc5ef6e073349::t_5897a8d00591e7 5,25-26,32
+code/components/room/room.right-layout.tsx
+  s_191cf7ece062b4::t_4fc906c73e0dbd 66
+code/components/room/room.title.tsx
+  s_4cbbcb9d552840::t_57293c959b7d13 9-10,18-21
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "ff62810271aa36cf639ad3d38b792745ea3cd6c9",
+  "prompts": {},
+  "sessions": {
+    "s_191cf7ece062b4": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_dc4ad6957ffeN0fcE7t1dBbH8G",
+        "model": "claude-sonnet-5.5"
+      },
+      "human_author": "Jesús Manuel Piñeiro Cid <jesusmpc@inditex.com>"
+    },
+    "s_4cbbcb9d552840": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_dc4e574cfffe6JWUA3TnbYLvs5",
+        "model": "claude-sonnet-5.5"
+      },
+      "human_author": "Jesús Manuel Piñeiro Cid <jesusmpc@inditex.com>"
+    },
+    "s_9bc5ef6e073349": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_dc4937c07ffeKd1o8gcEvhAB5G",
+        "model": "claude-sonnet-5.5"
+      },
+      "human_author": "Jesús Manuel Piñeiro Cid <jesusmpc@inditex.com>"
+    }
+  }
+}
