@@ -1,0 +1,21 @@
+code/components/error/error.tsx
+  s_483d62c6242f9c::t_9765e93c271c95 6-7,9-12,15,19-20,23,25,28-64,67-93
+code/components/error/errors.ts
+  s_483d62c6242f9c::t_687db9c257654e 5-14,16,18-19,22-25,28,30-31,35-39,42-43
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "17addc8092edbf9c86a6413fd45aad0078ac7b76",
+  "prompts": {},
+  "sessions": {
+    "s_483d62c6242f9c": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_de7bdd257ffeKtKn6CqBjz79MN",
+        "model": "claude-sonnet-5.5"
+      },
+      "human_author": "Jesús Manuel Piñeiro Cid <jesusmpc@inditex.com>"
+    }
+  }
+}
