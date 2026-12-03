@@ -20,7 +20,7 @@ export const Route = createFileRoute("/error/")({
 
 function ErrorPage() {
   return (
-    <React.Suspense fallback={<div>Loading...</div>}>
+    <React.Suspense fallback={<div role="status">Loading error details…</div>}>
       <Error />
     </React.Suspense>
   );

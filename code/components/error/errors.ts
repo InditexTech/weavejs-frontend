@@ -15,22 +15,22 @@ const BACK_HOME = { action: "Back to home", href: "/", canRetry: true };
 
 const COMMON_ERRORS: Record<string, ErrorInfo> = {
   "room-required-parameters": {
-    title: "There is no room to open",
+    title: "No room to open",
     description:
-      "No room was given. Open one from your rooms, or follow the link you were sent again.",
+      "This link doesn't point to a room. Go home to open or create one, or use the full link you were sent.",
     ...BACK_HOME,
     canRetry: false,
   },
   "room-failed-connection": {
-    title: "The room could not be reached",
+    title: "Couldn't connect to the room",
     description:
-      "A connection error happened while joining the room. Check your connection and try again.",
+      "The connection to the room failed. Check your internet connection and try again.",
     ...BACK_HOME,
   },
   "room-connection-url": {
-    title: "The room could not be reached",
+    title: "Couldn't connect to the room",
     description:
-      "The address to connect to the room could not be obtained. If it keeps happening, contact the support team.",
+      "We couldn't get the address needed to join this room. Try again in a moment. If it keeps failing, contact the support team.",
     ...BACK_HOME,
   },
 };
@@ -38,7 +38,7 @@ const COMMON_ERRORS: Record<string, ErrorInfo> = {
 const UNKNOWN: ErrorInfo = {
   title: "Something went wrong",
   description:
-    "An unknown error happened. If it keeps happening, contact the support team.",
+    "An unexpected error stopped this page. Try again, or go home. If it keeps happening, contact the support team.",
   ...BACK_HOME,
 };
 

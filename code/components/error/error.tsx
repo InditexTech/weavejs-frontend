@@ -51,7 +51,11 @@ export const Error = () => {
             <Button
               variant="outline"
               className="h-[40px] cursor-pointer rounded-none px-5 font-inter text-sm font-light uppercase tracking-wider"
-              onClick={() => window.location.reload()}
+              onClick={() =>
+                window.history.length > 1
+                  ? window.history.back()
+                  : window.location.reload()
+              }
             >
               Try again
             </Button>
