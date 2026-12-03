@@ -9,7 +9,7 @@ import {
   AvatarImage,
 } from "@/components/ui/avatar";
 import { useWeave } from "@inditextech/weave-react";
-import { getUserShort, stringToColor } from "../utils/users";
+import { getUserShort } from "../utils/users";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -35,7 +35,7 @@ type PresenceUser = {
   image?: string;
 };
 
-/** The avatar of a person in the room, ringed with the colour of their pointer. */
+/** The avatar of a person in the room. */
 function Presence({
   user,
   size,
@@ -46,11 +46,7 @@ function Presence({
       aria-label={user.name}
       title={user.name}
       className={className}
-      style={{
-        width: size,
-        height: size,
-        boxShadow: `0 0 0 2px ${stringToColor(user.name ?? "")}`,
-      }}
+      style={{ width: size, height: size }}
     >
       <AvatarImage
         src={user.image}
@@ -66,7 +62,7 @@ function Presence({
 
 /**
  * Who is in the room, as Figma shows it: their avatars side by side, each with
- * the colour of their pointer, you among them, and the ones that do not fit
+ * you among them, and the ones that do not fit
  * counted. A click lists them all.
  */
 export const ConnectedUsers = () => {
@@ -148,30 +144,30 @@ export const ConnectedUsers = () => {
       </DropdownMenuTrigger>
       <DropdownMenuContent
         side="bottom"
-        align="end"
+        align="start"
         sideOffset={4}
-        className="min-w-[240px] rounded-none p-0 shadow-none drop-shadow"
+        className="min-w-[200px] max-w-[260px] max-h-[40vh] overflow-y-auto"
       >
-        <DropdownMenuLabel className="px-3 py-2 font-inter text-xs font-light text-zinc-600">
+        <DropdownMenuLabel className="font-inter text-xs py-1">
           In this room · {everyone.length}
         </DropdownMenuLabel>
-        <DropdownMenuSeparator className="my-0" />
+        <DropdownMenuSeparator />
         <DropdownMenuGroup>
           {everyone.map((user) => (
             <DropdownMenuItem
               key={user.id}
-              className="cursor-default gap-3 px-3 py-2 hover:rounded-none"
+              className="cursor-default gap-2 py-1"
               onSelect={(event) => event.preventDefault()}
             >
-              <Presence user={user} size={28} />
+              <Presence user={user} size={22} />
               <span className="flex min-w-0 flex-col leading-tight">
-                <span className="truncate text-sm">
+                <span className="truncate text-xs">
                   {user.name}
                   {user.id === userId && (
-                    <span className="text-[#757575]"> (you)</span>
+                    <span className="text-white/60"> (you)</span>
                   )}
                 </span>
-                <span className="truncate font-mono text-xs text-[#757575]">
+                <span className="truncate font-mono text-[10px] text-white/60">
                   {user.email}
                 </span>
               </span>

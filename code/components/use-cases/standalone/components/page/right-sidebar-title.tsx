@@ -60,7 +60,7 @@ export const RightSidebarTitle = () => {
             return (
               <DropdownMenuItem
                 key={key}
-                className="text-foreground cursor-pointer hover:rounded-none w-full"
+                className="cursor-pointer w-full"
                 disabled={activeSidebar === key}
                 onPointerDown={() => {
                   setActiveSidebar(key as "comments" | "measures");

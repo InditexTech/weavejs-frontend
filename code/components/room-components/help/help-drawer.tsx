@@ -54,9 +54,9 @@ export const HelpDrawerTrigger = ({
         );
         onClick?.();
       }}
-      className="w-full text-xs cursor-pointer hover:rounded-none"
+      className="w-full text-xs cursor-pointer"
     >
-      <div className="w-[16px] h-[16px]" /> Keyboard shortcuts
+      Keyboard shortcuts
       <DropdownMenuShortcut>
         {formatForDisplay("Alt+Mod+C")}
       </DropdownMenuShortcut>

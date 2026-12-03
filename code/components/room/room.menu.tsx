@@ -47,7 +47,7 @@ import { isBrushLabEnabled } from "@/lib/brush-lab/flag";
 
 const ITEM = MENU_ITEM;
 const SURFACE = MENU_SURFACE;
-const SUB = `${ITEM} data-[state=open]:bg-accent`;
+const SUB = MENU_ITEM;
 
 export function RoomMenu() {
   const navigate = useNavigate();
@@ -218,7 +218,7 @@ export function RoomMenu() {
                 >
                   Configuration
                 </DropdownMenuItem> */}
-        <DropdownMenuSeparator className="my-0 bg-[#e5e5e5]" />
+        <DropdownMenuSeparator />
         <DropdownMenuItem
           disabled={!isRoomReady}
           className={ITEM}
@@ -231,12 +231,13 @@ export function RoomMenu() {
             <>
               <DropdownMenuItem
                 disabled={!isRoomReady}
-                className={cn(ITEM, "text-[#ff2c2c] focus:text-[#ff2c2c]")}
+                variant="destructive"
+                className={ITEM}
                 onPointerDown={handleArchiveRoom}
               >
                 <Archive strokeWidth={1.25} /> Archive
               </DropdownMenuItem>
-              <DropdownMenuSeparator className="my-0 bg-[#e5e5e5]" />
+              <DropdownMenuSeparator />
             </>
           )}
         <DropdownMenuSub>
@@ -256,7 +257,7 @@ export function RoomMenu() {
                   window.open(GITHUB_URL, "_blank", "noopener,noreferrer");
                 }}
               >
-                <ExternalLink size={16} strokeWidth={1} /> GitHub
+                <ExternalLink strokeWidth={1.25} /> GitHub
               </DropdownMenuItem>
               <DropdownMenuItem
                 className={ITEM}
@@ -268,7 +269,7 @@ export function RoomMenu() {
                   );
                 }}
               >
-                <ExternalLink size={16} strokeWidth={1} /> Documentation
+                <ExternalLink strokeWidth={1.25} /> Documentation
               </DropdownMenuItem>
             </DropdownMenuSubContent>
           </DropdownMenuPortal>
@@ -283,12 +284,10 @@ export function RoomMenu() {
                 className={ITEM}
                 onPointerDown={handleToggleDiagnostics}
               >
-                {diagnosticsVisible ? (
-                  <Check size={16} strokeWidth={1} />
-                ) : (
-                  <div className="w-[16px] h-[16px]" />
-                )}
                 Diagnostics
+                {diagnosticsVisible && (
+                  <Check strokeWidth={1.5} className="ml-auto" />
+                )}
               </DropdownMenuItem>
               <DropdownMenuItem
                 className={ITEM}
@@ -297,12 +296,10 @@ export function RoomMenu() {
                   setMenuOpen(false);
                 }}
               >
-                {connectionTestsShow ? (
-                  <Check size={16} strokeWidth={1} />
-                ) : (
-                  <div className="w-[16px] h-[16px]" />
-                )}
                 Connection testing
+                {connectionTestsShow && (
+                  <Check strokeWidth={1.5} className="ml-auto" />
+                )}
               </DropdownMenuItem>
               {isBrushLabEnabled() && (
                 <DropdownMenuItem
@@ -312,12 +309,10 @@ export function RoomMenu() {
                     setMenuOpen(false);
                   }}
                 >
-                  {brushLabShow ? (
-                    <Check size={16} strokeWidth={1} />
-                  ) : (
-                    <div className="w-[16px] h-[16px]" />
-                  )}
                   Brush Lab
+                  {brushLabShow && (
+                    <Check strokeWidth={1.5} className="ml-auto" />
+                  )}
                 </DropdownMenuItem>
               )}
               {AI_AVAILABLE && (
@@ -329,12 +324,10 @@ export function RoomMenu() {
                     setMenuOpen(false);
                   }}
                 >
-                  {aiChatEnabled ? (
-                    <Check size={16} strokeWidth={1} />
-                  ) : (
-                    <div className="w-[16px] h-[16px]" />
-                  )}
                   IA Capabilities
+                  {aiChatEnabled && (
+                    <Check strokeWidth={1.5} className="ml-auto" />
+                  )}
                 </DropdownMenuItem>
               )}
               <DropdownMenuItem
@@ -342,7 +335,7 @@ export function RoomMenu() {
                 disabled={!isRoomReady}
                 onPointerDown={handlePrintToConsoleState}
               >
-                <div className="w-[16px] h-[16px]" /> Print state to console
+                Print state to console
                 <DropdownMenuShortcut>
                   {formatForDisplay("Alt+Mod+C")}
                 </DropdownMenuShortcut>
@@ -355,8 +348,7 @@ export function RoomMenu() {
                   setMenuOpen(false);
                 }}
               >
-                <div className="w-[16px] h-[16px]" /> Set state snapshot to
-                clipboard
+                Set state snapshot to clipboard
                 <DropdownMenuShortcut>
                   {formatForDisplay("Mod+S")}
                 </DropdownMenuShortcut>
@@ -364,7 +356,7 @@ export function RoomMenu() {
             </DropdownMenuSubContent>
           </DropdownMenuPortal>
         </DropdownMenuSub>
-        <DropdownMenuSeparator className="my-0 bg-[#e5e5e5]" />
+        <DropdownMenuSeparator />
         <DropdownMenuItem className={ITEM} onPointerDown={handleExitRoom}>
           <DoorOpen strokeWidth={1.25} /> Exit
         </DropdownMenuItem>

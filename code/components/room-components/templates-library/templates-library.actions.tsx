@@ -95,10 +95,7 @@ export const TemplatesLibraryActions = ({
         >
           <SelectValue placeholder="Kind" />
         </SelectTrigger>
-        <SelectContent
-          className="rounded-none p-0 border-[#c9c9c9]"
-          align="end"
-        >
+        <SelectContent className="rounded-none" align="end">
           <SelectGroup>
             <SelectItem value="all" className="font-inter text-xs rounded-none">
               All

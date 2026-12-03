@@ -140,7 +140,7 @@ export function AddToRoomConfirmation() {
                 <SelectValue placeholder="Target container" />
               </SelectTrigger>
               <SelectContent
-                className="rounded-none p-0 w-[var(--radix-popover-trigger-width)] border-black"
+                className="rounded-none w-[var(--radix-popover-trigger-width)]"
                 align="end"
               >
                 <SelectGroup>
@@ -233,7 +233,7 @@ export function AddToRoomConfirmation() {
                 <SelectValue placeholder="Position" />
               </SelectTrigger>
               <SelectContent
-                className="rounded-none p-0 w-[var(--radix-popover-trigger-width)] border-black"
+                className="rounded-none w-[var(--radix-popover-trigger-width)]"
                 align="end"
               >
                 <SelectGroup>

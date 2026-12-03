@@ -32,9 +32,8 @@ import { useRoomView } from "../hooks/use-room-view";
 
 const ITEM = MENU_ITEM;
 const SURFACE = MENU_SURFACE;
-const SUB = `${ITEM} data-[state=open]:bg-accent`;
-const CHECK_ITEM = `${ITEM} pl-8`;
-const LABEL = "px-[10px] py-1 text-[11px] font-normal text-[#757575]";
+const SUB = ITEM;
+const CHECK_ITEM = ITEM;
 
 // A choice does not close the menu, so that several can be made.
 const keepOpen = (event: Event) => event.preventDefault();
@@ -130,7 +129,7 @@ export function ZoomToolbar() {
           {formatForDisplay("Shift+ArrowUp")}
         </DropdownMenuShortcut>
       </DropdownMenuItem>
-      <DropdownMenuSeparator className="my-0 bg-[#e5e5e5]" />
+      <DropdownMenuSeparator />
       <DropdownMenuItem
         className={ITEM}
         onSelect={() => fit("fitToScreenTool")}
@@ -156,7 +155,7 @@ export function ZoomToolbar() {
         </DropdownMenuShortcut>
       </DropdownMenuItem>
 
-      <DropdownMenuSeparator className="my-0 bg-[#e5e5e5]" />
+      <DropdownMenuSeparator />
       <DropdownMenuSub>
         <DropdownMenuSubTrigger className={SUB}>Show</DropdownMenuSubTrigger>
         <DropdownMenuPortal>
@@ -225,7 +224,7 @@ export function ZoomToolbar() {
                 Dots
               </DropdownMenuRadioItem>
             </DropdownMenuRadioGroup>
-            <DropdownMenuLabel className={LABEL}>Dots</DropdownMenuLabel>
+            <DropdownMenuLabel>Dots</DropdownMenuLabel>
             <DropdownMenuRadioGroup
               value={view.gridDotsKind}
               onValueChange={(kind) =>

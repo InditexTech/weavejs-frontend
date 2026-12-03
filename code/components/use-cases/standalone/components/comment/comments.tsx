@@ -218,10 +218,10 @@ export const Comments = () => {
               side="bottom"
               align="end"
               sideOffset={4}
-              className="rounded-none p-0"
+              className="rounded-none"
             >
               <DropdownMenuItem
-                className="text-foreground cursor-default hover:rounded-none w-full text-xs"
+                className="cursor-default w-full text-xs"
                 onClick={() => {
                   if (!instance) {
                     return;

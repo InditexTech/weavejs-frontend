@@ -132,7 +132,7 @@ export const SidebarSelector = ({ title }: Readonly<SidebarSelectorProps>) => {
                 </span>
               </DropdownMenuItem>
 
-              <DropdownMenuSeparator className="my-0 bg-[#e5e5e5]" />
+              <DropdownMenuSeparator />
             </>
           )}
           <DropdownMenuItem
@@ -238,7 +238,7 @@ export const SidebarSelector = ({ title }: Readonly<SidebarSelectorProps>) => {
           )}
           {!docked && aiChatEnabled && AI_AVAILABLE && (
             <>
-              <DropdownMenuSeparator className="my-0 bg-[#e5e5e5]" />
+              <DropdownMenuSeparator />
               <DropdownMenuItem
                 className={MENU_ITEM}
                 onPointerDown={(e) => {

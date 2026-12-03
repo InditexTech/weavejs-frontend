@@ -260,7 +260,7 @@ export function RoomAccessLinkDialog() {
                     <SelectValue placeholder="Amount" />
                   </SelectTrigger>
                   <SelectContent
-                    className="rounded-none p-0 w-[var(--radix-popover-trigger-width)] !shadow-none"
+                    className="rounded-none w-[var(--radix-popover-trigger-width)]"
                     align="end"
                   >
                     <SelectGroup>

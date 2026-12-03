@@ -82,7 +82,7 @@ export const PageProperties = () => {
                   </span>
                 </span>
               </SelectTrigger>
-              <SelectContent className="rounded-none p-0 border-[#c9c9c9]">
+              <SelectContent className="rounded-none">
                 <SelectGroup>
                   {BACKGROUNDS.map(({ color, name }) => (
                     <SelectItem

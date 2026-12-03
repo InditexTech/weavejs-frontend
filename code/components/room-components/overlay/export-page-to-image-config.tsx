@@ -213,7 +213,7 @@ export function ExportPageToImageConfigDialog({
                       <SelectValue placeholder="Amount" />
                     </SelectTrigger>
                     <SelectContent
-                      className="rounded-none p-0 w-[var(--radix-popover-trigger-width)] border-black"
+                      className="rounded-none w-[var(--radix-popover-trigger-width)]"
                       align="end"
                     >
                       <SelectGroup>
@@ -268,7 +268,7 @@ export function ExportPageToImageConfigDialog({
                       <SelectValue placeholder="Amount" />
                     </SelectTrigger>
                     <SelectContent
-                      className="rounded-none p-0 w-[var(--radix-popover-trigger-width)] border-black"
+                      className="rounded-none w-[var(--radix-popover-trigger-width)]"
                       align="end"
                     >
                       <SelectGroup>
@@ -315,7 +315,7 @@ export function ExportPageToImageConfigDialog({
                       <SelectValue placeholder="Amount" />
                     </SelectTrigger>
                     <SelectContent
-                      className="rounded-none p-0 w-[var(--radix-popover-trigger-width)] border-black"
+                      className="rounded-none w-[var(--radix-popover-trigger-width)]"
                       align="end"
                     >
                       <SelectGroup>

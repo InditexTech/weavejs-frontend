@@ -159,7 +159,7 @@ const AddFrameHint = () => {
               <SelectValue placeholder="Amount" />
             </SelectTrigger>
             <SelectContent
-              className="!z-[1000000000] rounded-none p-0 w-[var(--radix-popover-trigger-width)] border-black"
+              className="!z-[1000000000] rounded-none w-[var(--radix-popover-trigger-width)]"
               align="end"
             >
               <SelectGroup>
@@ -247,7 +247,7 @@ const AddFrameHint = () => {
                   side="left"
                   alignOffset={0}
                   sideOffset={4}
-                  className="min-w-auto font-inter rounded-none shadow-none flex flex-row !z-[1000000000]"
+                  className="min-w-auto font-inter rounded-none flex flex-row !z-[1000000000]"
                 >
                   <div
                     className="flex !flex-col gap-0 w-[300px] p-4"

@@ -342,11 +342,11 @@ export const TemplatesLibrary = () => {
                         {templateComponent}
                       </div>
                     </ContextMenuTrigger>
-                    <ContextMenuContent className="w-[240px] rounded-none border-[0.5px] border-[#c9c9c9] drop-shadow">
+                    <ContextMenuContent className="w-[240px]">
                       {template.kind === "template" && (
                         <>
                           <ContextMenuItem
-                            className="rounded-none font-light text-xs cursor-pointer"
+                            className="cursor-pointer"
                             onClick={() => {
                               try {
                                 setActiveTemplate(template);
@@ -358,16 +358,12 @@ export const TemplatesLibrary = () => {
                               }
                             }}
                           >
-                            <ClipboardCopy
-                              strokeWidth={1}
-                              size={16}
-                              className="mr-2"
-                            />
+                            <ClipboardCopy strokeWidth={1} size={16} />
                             Set as active
                           </ContextMenuItem>
                           <ContextMenuSeparator />
                           <ContextMenuItem
-                            className="rounded-none font-light text-xs cursor-pointer"
+                            className="cursor-pointer"
                             onClick={() => {
                               try {
                                 const templateData = JSON.parse(
@@ -382,23 +378,19 @@ export const TemplatesLibrary = () => {
                               }
                             }}
                           >
-                            <StickyNotePlus
-                              strokeWidth={1}
-                              size={16}
-                              className="mr-2"
-                            />
+                            <StickyNotePlus strokeWidth={1} size={16} />
                             Create page from template
                           </ContextMenuItem>
                           <ContextMenuSeparator />
                         </>
                       )}
                       <ContextMenuItem
-                        className="rounded-none font-light text-xs cursor-pointer"
+                        className="cursor-pointer"
                         onClick={() => {
                           handleDeleteTemplate(template);
                         }}
                       >
-                        <Trash2 strokeWidth={1} size={16} className="mr-2" />
+                        <Trash2 strokeWidth={1.25} size={16} />
                         Delete
                       </ContextMenuItem>
                     </ContextMenuContent>

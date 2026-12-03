@@ -85,7 +85,7 @@ export const ReferenceAreaSizeSelector = () => {
           {sizes.map((size) => {
             return (
               <DropdownMenuItem
-                className="text-foreground cursor-pointer hover:rounded-none w-full"
+                className="cursor-pointer w-full"
                 onPointerDown={(e) => {
                   e.stopPropagation();
                   setMenuOpen(false);

@@ -12,6 +12,7 @@ import {
   DropdownMenuGroup,
   DropdownMenuSeparator,
 } from "@/components/ui/dropdown-menu";
+import { MENU_ITEM, MENU_SURFACE } from "@/components/room/room.menu-style";
 import { cn } from "@/lib/utils";
 import {
   SwatchBook,
@@ -96,13 +97,13 @@ export const SidebarSelectorFooter = () => {
         side="bottom"
         alignOffset={0}
         sideOffset={4}
-        className="font-inter rounded-none min-w-[200px]"
+        className={MENU_SURFACE}
       >
         <DropdownMenuGroup>
           {selectedNodes.length > 0 && (
             <>
               <DropdownMenuItem
-                className="text-foreground text-sm cursor-pointer hover:rounded-none w-full"
+                className={MENU_ITEM}
                 onPointerDown={(e) => {
                   e.stopPropagation();
                   setMenuOpen(false);
@@ -116,7 +117,7 @@ export const SidebarSelectorFooter = () => {
             </>
           )}
           <DropdownMenuItem
-            className="text-foreground text-sm cursor-pointer hover:rounded-none w-full"
+            className={MENU_ITEM}
             onPointerDown={(e) => {
               e.stopPropagation();
               setMenuOpen(false);
@@ -129,7 +130,7 @@ export const SidebarSelectorFooter = () => {
             </DropdownMenuShortcut>
           </DropdownMenuItem>
           <DropdownMenuItem
-            className="text-foreground text-sm cursor-pointer hover:rounded-none w-full"
+            className={MENU_ITEM}
             onPointerDown={(e) => {
               e.stopPropagation();
               setMenuOpen(false);
@@ -142,7 +143,7 @@ export const SidebarSelectorFooter = () => {
             </DropdownMenuShortcut>
           </DropdownMenuItem>
           <DropdownMenuItem
-            className="text-foreground text-sm cursor-pointer hover:rounded-none w-full"
+            className={MENU_ITEM}
             onPointerDown={(e) => {
               e.stopPropagation();
               setMenuOpen(false);
@@ -155,7 +156,7 @@ export const SidebarSelectorFooter = () => {
             </DropdownMenuShortcut>
           </DropdownMenuItem>
           {/* <DropdownMenuItem
-            className="text-foreground text-sm cursor-pointer hover:rounded-none w-full"
+            className={MENU_ITEM}
             onPointerDown={(e) => {
               e.stopPropagation();
               setMenuOpen(false);
@@ -168,7 +169,7 @@ export const SidebarSelectorFooter = () => {
             </DropdownMenuShortcut>
           </DropdownMenuItem> */}
           <DropdownMenuItem
-            className="text-foreground text-sm cursor-pointer hover:rounded-none w-full"
+            className={MENU_ITEM}
             onPointerDown={(e) => {
               e.stopPropagation();
               setMenuOpen(false);
@@ -182,7 +183,7 @@ export const SidebarSelectorFooter = () => {
           </DropdownMenuItem>
           {threadsEnabled && (
             <DropdownMenuItem
-              className="text-foreground text-sm cursor-pointer hover:rounded-none w-full"
+              className={MENU_ITEM}
               onPointerDown={(e) => {
                 e.stopPropagation();
                 setMenuOpen(false);
@@ -199,7 +200,7 @@ export const SidebarSelectorFooter = () => {
             <>
               <DropdownMenuSeparator />
               <DropdownMenuItem
-                className="text-foreground text-sm cursor-pointer hover:rounded-none w-full"
+                className={MENU_ITEM}
                 onPointerDown={(e) => {
                   e.stopPropagation();
                   setMenuOpen(false);

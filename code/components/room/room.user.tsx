@@ -124,12 +124,12 @@ export function RoomUser() {
         <UserAvatar name={name} image={image} className="size-[40px]" />
         <span className="flex min-w-0 flex-col leading-tight">
           <span className="truncate text-sm font-light">{name}</span>
-          <span className="truncate text-xs font-light text-[#757575]">
+          <span className="truncate text-xs font-light text-white/50">
             {email}
           </span>
         </span>
       </DropdownMenuLabel>
-      <div className="flex items-center gap-2 px-2 pb-2 text-xs font-light text-[#757575]">
+      <div className="flex items-center gap-2 px-2 pb-2 text-xs font-light text-white/50">
         {role && <Badge variant="outline">{role}</Badge>}
         <span className="flex min-w-0 items-center gap-1.5">
           <span
@@ -144,7 +144,7 @@ export function RoomUser() {
       </div>
       <DropdownMenuSeparator />
       <DropdownMenuItem
-        className="text-foreground cursor-pointer hover:rounded-none w-full"
+        className="cursor-pointer"
         onSelect={() =>
           ask(async () => {
             sessionStorage.removeItem(`weave.js_${room}`);

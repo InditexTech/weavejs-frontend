@@ -14,6 +14,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { MENU_SURFACE } from "@/components/room/room.menu-style";
 import { WeaveElementInstance } from "@inditextech/weave-types";
 import { CommentTextarea } from "./comment-textarea";
 import { Button } from "@/components/ui/button";
@@ -353,10 +354,10 @@ export const CommentAnswer = ({
                     side="bottom"
                     alignOffset={0}
                     sideOffset={4}
-                    className="font-inter rounded-none shadow-none"
+                    className={MENU_SURFACE}
                   >
                     <DropdownMenuItem
-                      className="text-foreground cursor-pointer font-inter text-xs hover:rounded-none"
+                      className="cursor-pointer"
                       onPointerDown={(e) => {
                         e.preventDefault();
                         setMenuOpen(false);
@@ -368,7 +369,7 @@ export const CommentAnswer = ({
                     </DropdownMenuItem>
                     {!isMain && (
                       <DropdownMenuItem
-                        className="text-foreground cursor-pointer font-inter text-xs hover:rounded-none"
+                        className="cursor-pointer"
                         onPointerDown={(e) => {
                           e.preventDefault();
 

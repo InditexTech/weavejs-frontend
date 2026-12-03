@@ -354,10 +354,10 @@ export const CommentAnswer = ({
                     side="bottom"
                     alignOffset={0}
                     sideOffset={4}
-                    className="font-inter rounded-none shadow-none"
+                    className="font-inter rounded-none"
                   >
                     <DropdownMenuItem
-                      className="text-foreground cursor-pointer font-inter text-xs hover:rounded-none"
+                      className="cursor-pointer font-inter text-xs"
                       onPointerDown={(e) => {
                         e.preventDefault();
                         setMenuOpen(false);
@@ -369,7 +369,7 @@ export const CommentAnswer = ({
                     </DropdownMenuItem>
                     {!isMain && (
                       <DropdownMenuItem
-                        className="text-foreground cursor-pointer font-inter text-xs hover:rounded-none"
+                        className="cursor-pointer font-inter text-xs"
                         onPointerDown={(e) => {
                           e.preventDefault();
 

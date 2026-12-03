@@ -79,7 +79,7 @@ const Choose = ({
       <SelectTrigger aria-label={label} className={TRIGGER}>
         <SelectValue />
       </SelectTrigger>
-      <SelectContent className="rounded-none p-0 border-[#c9c9c9]">
+      <SelectContent className="rounded-none">
         <SelectGroup>
           {options.map((option) => (
             <SelectItem
