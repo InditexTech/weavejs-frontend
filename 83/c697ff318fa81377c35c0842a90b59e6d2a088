@@ -1,0 +1,21 @@
+code/components/room-components/node-properties/image-with-title-properties.tsx
+  s_76d6863724f0cb::t_359a0d5b1df9b4 68
+code/components/room-components/overlay/hooks/use-media-tools.tsx
+  s_76d6863724f0cb::t_03d8f9de9754da 56,69,82
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "83c697ff318fa81377c35c0842a90b59e6d2a088",
+  "prompts": {},
+  "sessions": {
+    "s_76d6863724f0cb": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_dc456a3b0ffe10kbdTvmjC0joE",
+        "model": "claude-sonnet-5.5"
+      },
+      "human_author": "Jesús Manuel Piñeiro Cid <jesusmpc@inditex.com>"
+    }
+  }
+}
