@@ -329,14 +329,17 @@ export function RoomMenu() {
         <DropdownMenuSeparator />
         {roomInfo?.roomUser?.role === "owner" &&
           roomInfo?.room.status !== "archived" && (
-            <DropdownMenuItem
-              disabled={!isRoomReady}
-              variant="destructive"
-              className={ITEM}
-              onPointerDown={handleArchiveRoom}
-            >
-              <Archive strokeWidth={1.25} /> Archive
-            </DropdownMenuItem>
+            <>
+              <DropdownMenuItem
+                disabled={!isRoomReady}
+                variant="destructive"
+                className={ITEM}
+                onPointerDown={handleArchiveRoom}
+              >
+                <Archive strokeWidth={1.25} /> Archive
+              </DropdownMenuItem>
+              <DropdownMenuSeparator />
+            </>
           )}
         <DropdownMenuItem className={ITEM} onPointerDown={handleExitRoom}>
           <DoorOpen strokeWidth={1.25} /> Exit
