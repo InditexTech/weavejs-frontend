@@ -106,7 +106,7 @@ export function ConnectionTestsOverlay() {
       variants={topElementVariants}
       className="min-w-[280px] absolute right-[16px] bottom-[16px] flex flex-col gap-0 justify-center items-center bg-white border-[0.5px] border-[#c9c9c9] drop-shadow"
     >
-      <div className="w-full flex  uppercase gap-1 justify-between items-center text-base p-3 w-full text-center text-black border-b-[0.5px] border-[#c9c9c9]">
+      <div className="w-full flex  gap-1 justify-between items-center text-base p-3 w-full text-center text-black border-b-[0.5px] border-[#c9c9c9]">
         <div>Connection Testing</div>
         <button
           className="cursor-pointer bg-transparent hover:bg-accent p-[2px]"
@@ -117,7 +117,7 @@ export function ConnectionTestsOverlay() {
           <X size={16} strokeWidth={1} />
         </button>
       </div>
-      <div className="w-full flex flex-col uppercase gap-1 justify-center items-center text-xs p-3 w-full text-center text-black border-b-[0.5px] border-[#c9c9c9]">
+      <div className="w-full flex flex-col gap-1 justify-center items-center text-xs p-3 w-full text-center text-black border-b-[0.5px] border-[#c9c9c9]">
         <div>Connection Status</div>
         <div className="text-[#666666]">{weaveConnectionStatus}</div>
       </div>
@@ -125,7 +125,7 @@ export function ConnectionTestsOverlay() {
         <Button
           variant="default"
           size="sm"
-          className="rounded-none !cursor-pointer uppercase !text-xs"
+          className="rounded-none !cursor-pointer !text-xs"
           onClick={handleConnect}
           disabled={
             weaveConnectionStatus !== WEAVE_STORE_CONNECTION_STATUS.DISCONNECTED
@@ -136,7 +136,7 @@ export function ConnectionTestsOverlay() {
         <Button
           variant="destructive"
           size="sm"
-          className="rounded-none !cursor-pointer uppercase !text-xs"
+          className="rounded-none !cursor-pointer !text-xs"
           onClick={handleDisconnect}
           disabled={
             weaveConnectionStatus !== WEAVE_STORE_CONNECTION_STATUS.CONNECTED
@@ -147,7 +147,7 @@ export function ConnectionTestsOverlay() {
         <Button
           variant="default"
           size="sm"
-          className="rounded-none !cursor-pointer uppercase !text-xs col-span-2"
+          className="rounded-none !cursor-pointer !text-xs col-span-2"
           onClick={handleRemoteDisconnect}
           disabled={
             weaveConnectionStatus !== WEAVE_STORE_CONNECTION_STATUS.CONNECTED
@@ -157,7 +157,7 @@ export function ConnectionTestsOverlay() {
         </Button>
       </div>
       {weaveConnectionStatus === WEAVE_STORE_CONNECTION_STATUS.CONNECTED && (
-        <div className="w-full flex flex-col gap-1 justify-center uppercase items-center text-xs p-3 w-full text-center text-black border-t-[0.5px] border-[#c9c9c9]">
+        <div className="w-full flex flex-col gap-1 justify-center items-center text-xs p-3 w-full text-center text-black border-t-[0.5px] border-[#c9c9c9]">
           <div>last sync (UTC)</div>
           <div className="text-[#666666]">
             {lastSyncTimestamp === null ? "-" : lastSyncTimestamp}

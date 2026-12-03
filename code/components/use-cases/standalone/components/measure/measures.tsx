@@ -45,7 +45,7 @@ export const Measures = () => {
           <div className="w-full text-right font-inter text-sm">
             {!scale || Number.isNaN(scale) ? "-" : scale.toFixed(4)}
           </div>{" "}
-          <div className="w-full text-right font-inter text-xs text-[#666666] uppercase">
+          <div className="w-full text-right font-inter text-xs text-[#666666]">
             scale (px/{measureUnit})
           </div>
         </div>
@@ -243,7 +243,7 @@ export const Measures = () => {
                           <div className="w-full text-right font-inter text-sm">
                             {distance.toFixed(4)}
                           </div>
-                          <div className="w-full text-right font-inter text-xs text-[#666666] uppercase">
+                          <div className="w-full text-right font-inter text-xs text-[#666666]">
                             distance (px)
                           </div>
                         </div>

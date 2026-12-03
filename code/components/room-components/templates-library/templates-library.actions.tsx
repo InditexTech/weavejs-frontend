@@ -6,10 +6,10 @@ import React from "react";
 import { toast } from "sonner";
 import { useMutation } from "@tanstack/react-query";
 import { Trash } from "lucide-react";
+import { HeaderAction } from "../header-action";
 import { useWeave } from "@inditextech/weave-react";
 import { useCollaborationRoom } from "@/store/store";
 import { TemplateEntity } from "./types";
-import { cn } from "@/lib/utils";
 import { delTemplate } from "@/api/del-template";
 import { useGetSession } from "../hooks/use-get-session";
 import {
@@ -21,10 +21,12 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 
+export type TemplatesKind = "template" | "imageTemplate" | "all";
+
 type TemplatesLibraryActions = {
   selectedTemplates: TemplateEntity[];
-  kind: "template" | "imageTemplate" | "all";
-  setKind: (kind: "template" | "imageTemplate" | "all") => void;
+  kind: TemplatesKind;
+  setKind: (kind: TemplatesKind) => void;
 };
 
 export const TemplatesLibraryActions = ({
@@ -75,78 +77,59 @@ export const TemplatesLibraryActions = ({
     [instance, mutationDelete],
   );
 
-  const actions = React.useMemo(() => {
-    const selectionActions = [];
-
-    if (selectedTemplates.length > 0) {
-      selectionActions.push(
-        <button
-          key="delete-selected"
-          className="cursor-pointer flex gap-2 justify-center items-center h-[40px] font-inter text-xs text-center bg-transparent hover:text-[#c9c9c9]"
-          onClick={() => {
-            for (const template of selectedTemplates) {
-              handleDeleteTemplate(template);
-            }
-          }}
-        >
-          <Trash strokeWidth={1} size={16} stroke="red" />
-        </button>,
-      );
-    }
-
-    return selectionActions;
-  }, [handleDeleteTemplate, selectedTemplates]);
-
   if (!instance) {
     return null;
   }
 
   return (
-    <div className="w-full h-[52px] p-3 px-6 bg-white flex justify-between items-center border-t-[0.5px] border-[#c9c9c9]">
-      <div
-        className={cn("flex gap-2 items-center font-inter font-light text-xs", {
-          ["justify-start"]: actions.length > 0,
-          ["w-full justify-start"]: actions.length === 0,
-        })}
+    <>
+      <Select
+        value={kind}
+        onValueChange={(value) => {
+          setKind(value as TemplatesKind);
+        }}
       >
-        <Select
-          value={kind}
-          onValueChange={(value) => {
-            // eslint-disable-next-line @typescript-eslint/no-explicit-any
-            setKind(value as any);
-          }}
+        <SelectTrigger
+          aria-label="Filter by kind"
+          className="font-inter text-xs rounded-none !h-[28px] w-auto gap-2 px-2 !border-[0.5px] !border-[#c9c9c9] !shadow-none cursor-pointer"
         >
-          <SelectTrigger className="font-inter text-xs rounded-none !h-[30px] !border-black !shadow-none">
-            <SelectValue placeholder="Kind" />
-          </SelectTrigger>
-          <SelectContent
-            className="rounded-none p-0 w-[var(--radix-popover-trigger-width)] border-black"
-            align="start"
-          >
-            <SelectGroup>
-              <SelectItem
-                value="all"
-                className="font-inter text-xs rounded-none"
-              >
-                ALL
-              </SelectItem>
-              <SelectItem
-                value="template"
-                className="font-inter text-xs rounded-none"
-              >
-                TEMPLATE
-              </SelectItem>
-              <SelectItem
-                value="imageTemplate"
-                className="font-inter text-xs rounded-none"
-              >
-                IMAGE TEMPLATE
-              </SelectItem>
-            </SelectGroup>
-          </SelectContent>
-        </Select>
-      </div>
-      <div className="flex gap-2 justify-end items-center">{actions}</div>
-    </div>
+          <SelectValue placeholder="Kind" />
+        </SelectTrigger>
+        <SelectContent className="rounded-none" align="end">
+          <SelectGroup>
+            <SelectItem value="all" className="font-inter text-xs rounded-none">
+              All
+            </SelectItem>
+            <SelectItem
+              value="template"
+              className="font-inter text-xs rounded-none"
+            >
+              Template
+            </SelectItem>
+            <SelectItem
+              value="imageTemplate"
+              className="font-inter text-xs rounded-none"
+            >
+              Image template
+            </SelectItem>
+          </SelectGroup>
+        </SelectContent>
+      </Select>
+      <HeaderAction
+        ariaLabel="Delete selected"
+        label="Delete selected"
+        disabled={selectedTemplates.length === 0}
+        icon={<Trash className="text-[#c62828]" />}
+        onClick={() => {
+          for (const template of selectedTemplates) {
+            handleDeleteTemplate(template);
+          }
+        }}
+      />
+      <div
+        role="separator"
+        className="mx-[4px] h-[16px] w-[1px] shrink-0 bg-[#c9c9c9]"
+      />
+    </>
   );
 };

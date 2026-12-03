@@ -5,15 +5,10 @@
 import React from "react";
 import { toast } from "sonner";
 import { useInView } from "react-intersection-observer";
-import { Badge } from "@/components/ui/badge";
-import { Label } from "@/components/ui/label";
-import { Switch } from "@/components/ui/switch";
 import { useMutation, useInfiniteQuery } from "@tanstack/react-query";
 import {
   ClipboardCopy,
   LoaderCircle,
-  SquareCheck,
-  SquareX,
   StickyNotePlus,
   Trash2,
 } from "lucide-react";
@@ -30,7 +25,10 @@ import {
   ContextMenuTrigger,
 } from "@/components/ui/context-menu";
 import { cn } from "@/lib/utils";
-import { TemplatesLibraryActions } from "./templates-library.actions";
+import {
+  TemplatesLibraryActions,
+  TemplatesKind,
+} from "./templates-library.actions";
 import { getTemplates } from "@/api/get-templates";
 import { Template } from "./template";
 import { delTemplate } from "@/api/del-template";
@@ -38,6 +36,8 @@ import { TemplateEntity } from "./types";
 import Konva from "konva";
 import { setTemplateOnPosition } from "@/components/utils/templates";
 import { SidebarHeader } from "../sidebar-header";
+import { SelectAllToggle } from "../select-all-toggle";
+import { PanelCountFooter } from "../panel-footer";
 import { useGetSession } from "../hooks/use-get-session";
 import { useCreatePageFromTemplate } from "../hooks/use-create-page-from-template";
 
@@ -46,15 +46,12 @@ const TEMPLATES_LIMIT = 20;
 export const TemplatesLibrary = () => {
   const instance = useWeave((state) => state.instance);
 
-  const [kind, setKind] = React.useState<"template" | "imageTemplate" | "all">(
-    "template",
-  );
+  const [kind, setKind] = React.useState<TemplatesKind>("template");
 
   const [selectedTemplates, setSelectedTemplates] = React.useState<
     TemplateEntity[]
   >([]);
   const [templates, setTemplates] = React.useState<TemplateEntity[]>([]);
-  const [showSelection, setShowSelection] = React.useState<boolean>(false);
 
   const clientId = useCollaborationRoom((state) => state.clientId);
   const room = useCollaborationRoom((state) => state.room);
@@ -205,9 +202,13 @@ export const TemplatesLibrary = () => {
     }
   }, [inView, query]);
 
-  const realSelectedImages = React.useMemo(() => {
+  const realSelectedTemplates = React.useMemo(() => {
     return selectedTemplates.filter((template) => templates.includes(template));
   }, [selectedTemplates, templates]);
+
+  const templatesTotal =
+    (query.data as { pages?: { total?: number }[] } | undefined)?.pages?.[0]
+      ?.total ?? 0;
 
   const handleCheckNone = React.useCallback(() => {
     setSelectedTemplates([]);
@@ -248,77 +249,35 @@ export const TemplatesLibrary = () => {
       className={cn("w-full h-full", {
         ["hidden pointer-events-none"]:
           sidebarActive !== SIDEBAR_ELEMENTS.templates,
-        ["block pointer-events-auto"]:
+        ["flex flex-col pointer-events-auto"]:
           sidebarActive === SIDEBAR_ELEMENTS.templates,
       })}
     >
       <SidebarHeader
         actions={
-          <div className="flex justify-end items-center gap-4">
-            <div className="flex items-center space-x-2">
-              <Switch
-                id="selection-mode"
-                checked={showSelection}
-                onCheckedChange={(checked) => {
-                  setShowSelection(checked);
-                }}
-                className="!w-[32px] cursor-pointer"
-              />
-              <Label
-                htmlFor="selection-mode"
-                className="!font-inter !text-xs cursor-pointer"
-              >
-                SELECTION
-              </Label>
-            </div>
-          </div>
+          <>
+            <TemplatesLibraryActions
+              selectedTemplates={realSelectedTemplates}
+              kind={kind}
+              setKind={setKind}
+            />
+            <SelectAllToggle
+              selected={realSelectedTemplates.length}
+              total={templates.length}
+              onSelectAll={handleCheckAll}
+              onClear={handleCheckNone}
+            />
+          </>
         }
       >
         <SidebarSelector title="Templates" />
       </SidebarHeader>
-      {showSelection && (
-        <div className="w-full h-[40px] p-0 px-6 bg-white flex justify-between items-center border-b-[0.5px] border-[#c9c9c9]">
-          <div className="flex gap-1 justify-start items-center font-inter font-light text-xs">
-            SELECTED{" "}
-            <Badge className="font-inter text-xs">
-              {realSelectedImages.length}
-            </Badge>
-          </div>
-          <div className="flex gap-2 justify-end items-center">
-            <button
-              className="cursor-pointer flex gap-1 justify-center items-center h-[40px] font-inter text-xs text-center bg-transparent hover:text-[#c9c9c9]"
-              onClick={() => {
-                handleCheckNone();
-              }}
-            >
-              <span>NONE</span> <SquareX size={20} strokeWidth={1} />
-            </button>
-            <button
-              className="cursor-pointer flex gap-1 justify-center items-center h-[40px] font-inter text-xs text-center bg-transparent hover:text-[#c9c9c9]"
-              onClick={() => {
-                handleCheckAll();
-              }}
-            >
-              <span>ALL</span>
-              <SquareCheck size={20} strokeWidth={1} />
-            </button>
-          </div>
-        </div>
-      )}
       {!query.isLoading &&
         !query.isFetchingNextPage &&
         templates.length === 0 && (
-          <div
-            className={cn(
-              "col-span-1 w-full px-5 flex flex-col justify-center items-center text-sm text-center font-inter font-light",
-              {
-                ["h-[calc(100%-57px-52px)]"]: !showSelection,
-                ["h-[calc(100%-57px-40px-52px)]"]: showSelection,
-              },
-            )}
-          >
-            <b className="font-normal text-[18px]">No templates defined</b>
-            <span className="text-[14px] max-w-[240px]">
+          <div className="w-full py-[32px] px-[24px] flex flex-col justify-center items-center text-sm text-center font-inter font-light">
+            <b className="font-normal text-[14px]">No templates defined</b>
+            <span className="text-[12px] max-w-[240px]">
               Save a node or a selection of nodes as a template.
               <br />
               <br />
@@ -327,33 +286,20 @@ export const TemplatesLibrary = () => {
           </div>
         )}
       {query.isLoading && !query.isFetchingNextPage && (
-        <div
-          className={cn(
-            "col-span-1 w-full px-5 flex flex-col justify-center items-center text-sm text-center font-inter font-light",
-            {
-              ["h-[calc(100%-57px-52px)]"]: !showSelection,
-              ["h-[calc(100%-57px-40px-52px)]"]: showSelection,
-            },
-          )}
-        >
+        <div className="w-full flex-1 min-h-0 px-5 flex flex-col justify-center items-center text-sm text-center font-inter font-light">
           <LoaderCircle strokeWidth={1} size={48} className="animate-spin" />
           <div className="flex flex-col justify-center items-center gap-1">
             <p className="font-light text-xl text-[#757575]">
-              LOADING TEMPLATES
+              Loading templates
             </p>
             <p className="font-light text-base">Please wait...</p>
           </div>
         </div>
       )}
       {query.isFetched && templates.length > 0 && (
-        <ScrollArea
-          className={cn("w-full overflow-auto", {
-            ["h-[calc(100%-57px-52px)]"]: !showSelection,
-            ["h-[calc(100%-57px-40px-52px)]"]: showSelection,
-          })}
-        >
+        <ScrollArea className="w-full flex-1 min-h-0 overflow-auto">
           <div
-            className="w-full weaveDraggable p-0 py-[24px] pb-0 flex flex-col gap-[24px]"
+            className="w-full weaveDraggable p-0 py-[12px] flex flex-col gap-[12px]"
             onDragStart={(e) => {
               if (!instance) {
                 return;
@@ -374,11 +320,11 @@ export const TemplatesLibrary = () => {
                 <Template
                   key={template.templateId}
                   selected={isChecked}
-                  showSelection={showSelection}
                   onChange={() => {
                     handleCheckboxChange(!isChecked, template);
                   }}
                   template={template}
+                  onDelete={() => handleDeleteTemplate(template)}
                 />
               );
 
@@ -392,15 +338,15 @@ export const TemplatesLibrary = () => {
                 >
                   <ContextMenu>
                     <ContextMenuTrigger>
-                      <div className="group relative w-full px-[24px]">
+                      <div className="group relative w-full px-[12px]">
                         {templateComponent}
                       </div>
                     </ContextMenuTrigger>
-                    <ContextMenuContent className="w-[240px] rounded-none border-[0.5px] border-[#c9c9c9] drop-shadow">
+                    <ContextMenuContent className="w-[240px]">
                       {template.kind === "template" && (
                         <>
                           <ContextMenuItem
-                            className="rounded-none font-light text-xs cursor-pointer"
+                            className="cursor-pointer"
                             onClick={() => {
                               try {
                                 setActiveTemplate(template);
@@ -412,16 +358,12 @@ export const TemplatesLibrary = () => {
                               }
                             }}
                           >
-                            <ClipboardCopy
-                              strokeWidth={1}
-                              size={16}
-                              className="mr-2"
-                            />
+                            <ClipboardCopy strokeWidth={1} size={16} />
                             Set as active
                           </ContextMenuItem>
                           <ContextMenuSeparator />
                           <ContextMenuItem
-                            className="rounded-none font-light text-xs cursor-pointer"
+                            className="cursor-pointer"
                             onClick={() => {
                               try {
                                 const templateData = JSON.parse(
@@ -436,23 +378,19 @@ export const TemplatesLibrary = () => {
                               }
                             }}
                           >
-                            <StickyNotePlus
-                              strokeWidth={1}
-                              size={16}
-                              className="mr-2"
-                            />
+                            <StickyNotePlus strokeWidth={1} size={16} />
                             Create page from template
                           </ContextMenuItem>
                           <ContextMenuSeparator />
                         </>
                       )}
                       <ContextMenuItem
-                        className="rounded-none font-light text-xs cursor-pointer"
+                        className="cursor-pointer"
                         onClick={() => {
                           handleDeleteTemplate(template);
                         }}
                       >
-                        <Trash2 strokeWidth={1} size={16} className="mr-2" />
+                        <Trash2 strokeWidth={1.25} size={16} />
                         Delete
                       </ContextMenuItem>
                     </ContextMenuContent>
@@ -462,18 +400,28 @@ export const TemplatesLibrary = () => {
             })}
             <div ref={ref} className="h-[0px]" />
             {query.isFetchingNextPage && (
-              <p className="font-inter text-xs uppercase text-center py-4">
+              <p className="font-inter text-xs text-center py-4">
                 loading more...
               </p>
             )}
           </div>
         </ScrollArea>
       )}
-      <TemplatesLibraryActions
-        selectedTemplates={selectedTemplates}
-        kind={kind}
-        setKind={setKind}
-      />
+      {realSelectedTemplates.length === 0 && templates.length > 0 && (
+        <PanelCountFooter
+          count={Math.max(templatesTotal, templates.length)}
+          singular="template"
+          plural="templates"
+        />
+      )}
+      {realSelectedTemplates.length > 0 && (
+        <PanelCountFooter
+          count={realSelectedTemplates.length}
+          of={templates.length}
+          singular="selected"
+          plural="selected"
+        />
+      )}
     </div>
   );
 };

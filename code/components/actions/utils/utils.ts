@@ -11,7 +11,7 @@ export const setupTransformer = (instance: Weave) => {
   const utilityLayer = instance.getUtilityLayer();
 
   let transformer: Konva.Transformer | undefined = stage.findOne(
-    "#maskSelectionTransformer"
+    "#maskSelectionTransformer",
   );
 
   if (!transformer) {

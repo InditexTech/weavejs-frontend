@@ -65,7 +65,7 @@ export const Images = () => {
         {isFetching && (
           <div className="w-full h-full flex justify-center items-center">
             <div className="w-full h-full flex flex-col gap-1 justify-center items-center">
-              <div className="font-inter text-xl uppercase">loading</div>
+              <div className="font-inter text-xl">Loading</div>
             </div>
           </div>
         )}
@@ -138,7 +138,7 @@ export const Images = () => {
                     setShowSelectFileImage(true);
                   }}
                 >
-                  UPLOAD IMAGE
+                  Upload image
                 </button>
               </div>
             </div>

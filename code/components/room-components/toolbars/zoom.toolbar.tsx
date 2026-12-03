@@ -5,11 +5,38 @@
 import React from "react";
 import { formatForDisplay } from "@tanstack/react-hotkeys";
 import { useWeave } from "@inditextech/weave-react";
-import { Fullscreen, Maximize, ScanEye, ZoomIn, ZoomOut } from "lucide-react";
-import { ToolbarButton } from "../toolbar/toolbar-button";
-import { Badge } from "@/components/ui/badge";
-import { Divider } from "../overlay/divider";
+import { ChevronDown } from "lucide-react";
+import {
+  WEAVE_GRID_DOT_TYPES,
+  WEAVE_GRID_TYPES,
+  type WeaveStageGridDotType,
+  type WeaveStageGridType,
+} from "@inditextech/weave-sdk";
+import { ToolbarMenu } from "../toolbar/toolbar-menu";
+import {
+  DropdownMenuCheckboxItem,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuRadioGroup,
+  DropdownMenuRadioItem,
+  DropdownMenuSeparator,
+  DropdownMenuPortal,
+  DropdownMenuShortcut,
+  DropdownMenuSub,
+  DropdownMenuSubContent,
+  DropdownMenuSubTrigger,
+} from "@/components/ui/dropdown-menu";
+import { MENU_ITEM, MENU_SURFACE } from "@/components/room/room.menu-style";
 import { useIsRoomReady } from "../hooks/use-is-room-ready";
+import { useRoomView } from "../hooks/use-room-view";
+
+const ITEM = MENU_ITEM;
+const SURFACE = MENU_SURFACE;
+const SUB = ITEM;
+const CHECK_ITEM = ITEM;
+
+// A choice does not close the menu, so that several can be made.
+const keepOpen = (event: Event) => event.preventDefault();
 
 export function ZoomToolbar() {
   const instance = useWeave((state) => state.instance);
@@ -45,123 +72,185 @@ export function ZoomToolbar() {
   }, [actualAction]);
 
   const isRoomReady = useIsRoomReady();
+  const view = useRoomView();
 
   if (!isRoomReady || isRoomSwitching) {
     return null;
   }
 
+  const fit = (actionName: string) =>
+    handleTriggerActionWithParams(actionName, {
+      previousAction: actualAction,
+      overrideZoom: false,
+    });
+
+  const dotsDisabled =
+    !view.gridEnabled || view.gridType === WEAVE_GRID_TYPES.LINES;
+
   return (
-    <>
-      <Badge
-        variant="outline"
-        className="cursor-default w-[60px] font-mono text-xs"
-      >
-        {parseFloat(`${zoomValue * 100}`).toFixed(0)}%
-      </Badge>
-      <ToolbarButton
-        icon={<ZoomIn size={20} strokeWidth={1} />}
-        disabled={!canZoomIn || !isZoomingAllowed || isRoomSwitching}
-        onClick={() => {
+    <ToolbarMenu
+      label="Zoom"
+      disabled={!isZoomingAllowed || isRoomSwitching}
+      text={
+        <span className="flex min-w-[56px] items-center justify-end gap-1 pl-2 pr-1 font-mono text-xs tabular-nums">
+          {parseFloat(`${zoomValue * 100}`).toFixed(0)}%
+          <ChevronDown aria-hidden="true" size={12} strokeWidth={1} />
+        </span>
+      }
+      side="bottom"
+      align="end"
+      contentClassName={`${SURFACE} min-w-[220px]`}
+    >
+      <DropdownMenuItem
+        className={ITEM}
+        disabled={!canZoomIn}
+        onSelect={() =>
           handleTriggerActionWithParams("zoomInTool", {
             previousAction: actualAction,
-          });
-        }}
-        label={
-          <div className="flex gap-3 justify-start items-center">
-            <p>Zoom in</p>
-            {formatForDisplay("Shift+ArrowDown")}
-          </div>
+          })
         }
-        size="small"
-        variant="squared"
-        tooltipSideOffset={14}
-        tooltipSide="bottom"
-        tooltipAlign="center"
-      />
-      <ToolbarButton
-        icon={<ZoomOut size={20} strokeWidth={1} />}
-        disabled={!canZoomOut || !isZoomingAllowed || isRoomSwitching}
-        onClick={() => {
+      >
+        Zoom in
+        <DropdownMenuShortcut>
+          {formatForDisplay("Shift+ArrowDown")}
+        </DropdownMenuShortcut>
+      </DropdownMenuItem>
+      <DropdownMenuItem
+        className={ITEM}
+        disabled={!canZoomOut}
+        onSelect={() =>
           handleTriggerActionWithParams("zoomOutTool", {
             previousAction: actualAction,
-          });
-        }}
-        label={
-          <div className="flex gap-3 justify-start items-center">
-            <p>Zoom out</p>
-            {formatForDisplay("Shift+ArrowUp")}
-          </div>
+          })
         }
-        size="small"
-        variant="squared"
-        tooltipSideOffset={14}
-        tooltipSide="bottom"
-        tooltipAlign="center"
-      />
-      <ToolbarButton
-        icon={<Maximize size={20} strokeWidth={1} />}
-        disabled={!isZoomingAllowed || isRoomSwitching}
-        onClick={() => {
-          handleTriggerActionWithParams("fitToScreenTool", {
-            previousAction: actualAction,
-            overrideZoom: false,
-          });
-        }}
-        label={
-          <div className="flex gap-3 justify-start items-center">
-            <p>Fit to screen</p>
-            {formatForDisplay("Shift+1")}
-          </div>
-        }
-        size="small"
-        variant="squared"
-        tooltipSideOffset={14}
-        tooltipSide="bottom"
-        tooltipAlign="center"
-      />
-      <ToolbarButton
-        icon={<Fullscreen size={20} strokeWidth={1} />}
-        disabled={!isZoomingAllowed || isRoomSwitching}
-        onClick={() => {
-          handleTriggerActionWithParams("fitToSelectionTool", {
-            previousAction: actualAction,
-            overrideZoom: false,
-          });
-        }}
-        label={
-          <div className="flex gap-3 justify-start items-center">
-            <p>Fit to selection</p>
-            {formatForDisplay("Shift+2")}
-          </div>
-        }
-        size="small"
-        variant="squared"
-        tooltipSideOffset={14}
-        tooltipSide="bottom"
-        tooltipAlign="center"
-      />
-      <ToolbarButton
-        icon={<ScanEye size={20} strokeWidth={1} />}
-        disabled={!isZoomingAllowed || isRoomSwitching}
-        onClick={() => {
-          handleTriggerActionWithParams("fitToPageTool", {
-            previousAction: actualAction,
-            overrideZoom: false,
-          });
-        }}
-        label={
-          <div className="flex gap-3 justify-start items-center">
-            <p>Fit to page</p>
-            {formatForDisplay("Shift+3")}
-          </div>
-        }
-        size="small"
-        variant="squared"
-        tooltipSideOffset={14}
-        tooltipSide="bottom"
-        tooltipAlign="center"
-      />
-      <Divider className="h-[20px]" />
-    </>
+      >
+        Zoom out
+        <DropdownMenuShortcut>
+          {formatForDisplay("Shift+ArrowUp")}
+        </DropdownMenuShortcut>
+      </DropdownMenuItem>
+      <DropdownMenuSeparator />
+      <DropdownMenuItem
+        className={ITEM}
+        onSelect={() => fit("fitToScreenTool")}
+      >
+        Fit to screen
+        <DropdownMenuShortcut>
+          {formatForDisplay("Shift+1")}
+        </DropdownMenuShortcut>
+      </DropdownMenuItem>
+      <DropdownMenuItem
+        className={ITEM}
+        onSelect={() => fit("fitToSelectionTool")}
+      >
+        Fit to selection
+        <DropdownMenuShortcut>
+          {formatForDisplay("Shift+2")}
+        </DropdownMenuShortcut>
+      </DropdownMenuItem>
+      <DropdownMenuItem className={ITEM} onSelect={() => fit("fitToPageTool")}>
+        Fit to page
+        <DropdownMenuShortcut>
+          {formatForDisplay("Shift+3")}
+        </DropdownMenuShortcut>
+      </DropdownMenuItem>
+
+      <DropdownMenuSeparator />
+      <DropdownMenuSub>
+        <DropdownMenuSubTrigger className={SUB}>Show</DropdownMenuSubTrigger>
+        <DropdownMenuPortal>
+          <DropdownMenuSubContent className={SURFACE}>
+            <DropdownMenuCheckboxItem
+              className={CHECK_ITEM}
+              checked={view.usersPointersVisible}
+              onCheckedChange={view.toggleUsersPointers}
+              onSelect={keepOpen}
+            >
+              Users pointers
+            </DropdownMenuCheckboxItem>
+            <DropdownMenuCheckboxItem
+              className={CHECK_ITEM}
+              checked={view.commentsVisible}
+              onCheckedChange={view.toggleComments}
+              onSelect={keepOpen}
+            >
+              Comments
+            </DropdownMenuCheckboxItem>
+            <DropdownMenuCheckboxItem
+              className={CHECK_ITEM}
+              checked={view.referenceAreaVisible}
+              onCheckedChange={view.toggleReferenceArea}
+              onSelect={keepOpen}
+            >
+              Page area reference
+            </DropdownMenuCheckboxItem>
+          </DropdownMenuSubContent>
+        </DropdownMenuPortal>
+      </DropdownMenuSub>
+      <DropdownMenuSub>
+        <DropdownMenuSubTrigger className={SUB}>
+          Reference grid
+        </DropdownMenuSubTrigger>
+        <DropdownMenuPortal>
+          <DropdownMenuSubContent className={SURFACE}>
+            <DropdownMenuCheckboxItem
+              className={CHECK_ITEM}
+              checked={view.gridEnabled}
+              onCheckedChange={view.toggleGrid}
+              onSelect={keepOpen}
+            >
+              Show grid
+            </DropdownMenuCheckboxItem>
+            <DropdownMenuRadioGroup
+              value={view.gridType}
+              onValueChange={(type) =>
+                view.changeGridType(type as WeaveStageGridType)
+              }
+            >
+              <DropdownMenuRadioItem
+                className={CHECK_ITEM}
+                value={WEAVE_GRID_TYPES.LINES}
+                disabled={!view.gridEnabled}
+                onSelect={keepOpen}
+              >
+                Lines
+              </DropdownMenuRadioItem>
+              <DropdownMenuRadioItem
+                className={CHECK_ITEM}
+                value={WEAVE_GRID_TYPES.DOTS}
+                disabled={!view.gridEnabled}
+                onSelect={keepOpen}
+              >
+                Dots
+              </DropdownMenuRadioItem>
+            </DropdownMenuRadioGroup>
+            <DropdownMenuLabel>Dots</DropdownMenuLabel>
+            <DropdownMenuRadioGroup
+              value={view.gridDotsKind}
+              onValueChange={(kind) =>
+                view.changeGridDotsKind(kind as WeaveStageGridDotType)
+              }
+            >
+              <DropdownMenuRadioItem
+                className={CHECK_ITEM}
+                value={WEAVE_GRID_DOT_TYPES.CIRCLE}
+                disabled={dotsDisabled}
+                onSelect={keepOpen}
+              >
+                Circle
+              </DropdownMenuRadioItem>
+              <DropdownMenuRadioItem
+                className={CHECK_ITEM}
+                value={WEAVE_GRID_DOT_TYPES.SQUARE}
+                disabled={dotsDisabled}
+                onSelect={keepOpen}
+              >
+                Square
+              </DropdownMenuRadioItem>
+            </DropdownMenuRadioGroup>
+          </DropdownMenuSubContent>
+        </DropdownMenuPortal>
+      </DropdownMenuSub>
+    </ToolbarMenu>
   );
 }

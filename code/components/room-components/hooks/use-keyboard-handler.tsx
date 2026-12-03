@@ -4,6 +4,8 @@
 
 import React from "react";
 import { toast } from "sonner";
+import { LEFT_TABS, LEFT_TAB_ORDER, type LeftTab } from "@/lib/left-tabs";
+import { useChooseLayout } from "./use-choose-layout";
 import { useHotkey } from "@tanstack/react-hotkeys";
 import { useWeave } from "@inditextech/weave-react";
 import { SidebarActive, useCollaborationRoom } from "@/store/store";
@@ -16,6 +18,7 @@ import {
   GUIDE_ORIENTATION,
   WEAVE_IMAGE_NODE_TYPE,
   WeaveImageNode,
+  WeavePolygonToolAction,
 } from "@inditextech/weave-sdk";
 import { SIDEBAR_ELEMENTS } from "@/lib/constants";
 import { useHandleGuides } from "./use-handle-guides";
@@ -24,6 +27,17 @@ import { STICKY_NOTE_ENABLED } from "@/lib/sticky-note";
 import { isZoomingAllowed as isZoomingAllowedFor } from "@/lib/pens-eraser/tool";
 import { useStrokeEraserHotkey } from "@/lib/pens-eraser/use-stroke-eraser-hotkey";
 
+/** Opens a tab of the strip with Alt and a number, when the sidebars are docked. */
+function useTabHotkey(key: string, tab: LeftTab) {
+  useHotkey({ key, alt: true } as Parameters<typeof useHotkey>[0], (e) => {
+    e.preventDefault();
+    const { layoutMode, sidebar, setSidebarActive } =
+      useCollaborationRoom.getState();
+    if (layoutMode !== "docked") return;
+    setSidebarActive(LEFT_TABS[tab].open(sidebar.active));
+  });
+}
+
 export function useKeyboardHandler() {
   const instance = useWeave((state) => state.instance);
   const selectedNodes = useWeave((state) => state.selection.nodes);
@@ -31,10 +45,10 @@ export function useKeyboardHandler() {
 
   const [guidesSequence, setGuidesSequence] = React.useState<boolean>(false);
 
-  const viewType = useCollaborationRoom((state) => state.viewType);
-  const setShowRightSidebarFloating = useCollaborationRoom(
-    (state) => state.setShowRightSidebarFloating,
+  const setShowRightSidebar = useCollaborationRoom(
+    (state) => state.setShowRightSidebar,
   );
+  const chooseLayout = useChooseLayout();
   const setSidebarActive = useCollaborationRoom(
     (state) => state.setSidebarActive,
   );
@@ -63,12 +77,10 @@ export function useKeyboardHandler() {
 
   const sidebarToggle = React.useCallback(
     (element: SidebarActive) => {
-      if (viewType === "floating") {
-        setShowRightSidebarFloating(true);
-      }
+      setShowRightSidebar(true);
       setSidebarActive(element);
     },
-    [setSidebarActive, viewType, setShowRightSidebarFloating],
+    [setSidebarActive, setShowRightSidebar],
   );
 
   const handleTriggerAction = React.useCallback(
@@ -100,6 +112,25 @@ export function useKeyboardHandler() {
   const { copyGuides, pasteGuides, toggleContainerGuides } = useHandleGuides();
 
   // GUIDES HOTKEYS
+
+  // The tabs of the strip, as in Figma: Alt 1 is the room, 2 the assets, and so on in its order.
+  LEFT_TAB_ORDER.forEach((tab, index) => {
+    // eslint-disable-next-line react-hooks/rules-of-hooks
+    useTabHotkey(`${index + 1}`, tab);
+  });
+
+  // Hides every bar and panel, or brings them back, to leave the canvas alone.
+  useHotkey({ key: "\\", mod: true }, (e) => {
+    e.preventDefault();
+    const { uiHidden, setUiHidden } = useCollaborationRoom.getState();
+    setUiHidden(!uiHidden);
+  });
+
+  // Minimizes the interface to the canvas and what floats over it, or expands it.
+  useHotkey({ key: "\\", mod: true, shift: true }, (e) => {
+    e.preventDefault();
+    chooseLayout();
+  });
 
   useHotkey({ key: "G" }, () => {
     setGuidesSequence(true);
@@ -273,7 +304,12 @@ export function useKeyboardHandler() {
   useHotkey(
     { key: "P", mod: false, shift: false },
     () => {
-      triggerTool("regularPolygonTool");
+      triggerTool("polygonTool");
+
+      // the scale the tool of the bar starts with
+      instance
+        ?.getActionHandler<WeavePolygonToolAction>("polygonTool")
+        ?.updateProps({ scaleFactor: 2 });
     },
     {
       enabled: keysEnabled,

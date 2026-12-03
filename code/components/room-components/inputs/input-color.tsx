@@ -50,30 +50,31 @@ export const InputColor = ({
   React.useEffect(() => {
     if (editingRef.current) {
       editingRef.current.focus();
+      editingRef.current.select();
     }
   }, [editing]);
 
   return (
-    <div className="flex flex-col items-start justify-start relative">
-      {label && (
-        <div className="text-[#757575] mb-1 text-[12px] font-inter font-light">
-          {label}
-        </div>
-      )}
-      <div className="w-full flex items-center relative">
+    <div
+      className="w-full h-7 flex items-center rounded-none bg-[#f5f5f5] border border-transparent transition-colors hover:border-[#e0e0e0] focus-within:!border-[#0d99ff] focus-within:bg-white"
+      title={label}
+    >
+      <div className="w-full h-full flex items-center relative">
         <Popover>
           <PopoverTrigger asChild>
             <div
-              className="cursor-pointer shrink-0 w-[40px] h-[40px] mr-1 border border-[#c9c9c9] rounded-none"
+              aria-label="Pick color"
+              role="button"
+              className="cursor-pointer shrink-0 w-4 h-4 mx-2 border border-black/15"
               style={{ background: value }}
             />
           </PopoverTrigger>
           <PopoverContent
-            align="end"
-            side="left"
+            align="start"
+            side="bottom"
             alignOffset={0}
-            sideOffset={9}
-            className="rounded-none border-[#c9c9c9] w-[300px]"
+            sideOffset={4}
+            className="w-[256px] rounded-none border-0 bg-[#1e1e1e] p-2 font-inter text-white shadow-[0_5px_17px_rgba(0,0,0,0.3),0_2px_7px_rgba(0,0,0,0.15)]"
           >
             <ColorPickerInput
               value={value}
@@ -83,10 +84,15 @@ export const InputColor = ({
             />
           </PopoverContent>
         </Popover>
+        {label && (
+          <span className="shrink-0 max-w-[50%] truncate pr-2 text-[12px] font-normal text-[#757575] select-none">
+            {label}
+          </span>
+        )}
         {!editing && (
           <Input
             type="text"
-            className="w-full py-0 h-[40px] rounded-none !text-[14px] !border-black font-normal text-black text-right focus:outline-none bg-transparent shadow-none"
+            className="h-full flex-1 min-w-0 px-0 pr-2 py-0 rounded-none !border-0 !ring-0 !text-[12px] font-normal uppercase text-[#1a1a1a] text-right bg-transparent shadow-none focus:outline-none"
             value={value ?? "#000000ff"}
             onChange={(e: React.ChangeEvent<HTMLInputElement>) => {
               if (enterPressed) {
@@ -105,7 +111,7 @@ export const InputColor = ({
           <Input
             ref={editingRef}
             type="text"
-            className="w-full py-0 h-[40px] rounded-none !text-[14px] !border-black font-normal text-black text-right focus:outline-none bg-transparent shadow-none"
+            className="h-full flex-1 min-w-0 px-0 pr-2 py-0 rounded-none !border-0 !ring-0 !text-[12px] font-normal uppercase text-[#1a1a1a] text-right bg-transparent shadow-none focus:outline-none"
             value={editedValue}
             onChange={handleOnChange}
             onBlurCapture={() => {

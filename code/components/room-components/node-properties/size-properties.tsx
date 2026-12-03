@@ -3,17 +3,52 @@
 // SPDX-License-Identifier: Apache-2.0
 
 import React from "react";
+import { PropertySection } from "./property-section";
 import { WeaveStateElement } from "@inditextech/weave-types";
 import { useWeave } from "@inditextech/weave-react";
 import { useCollaborationRoom } from "@/store/store";
 import { InputNumber } from "../inputs/input-number";
-import { ToggleIconButton } from "../toggle-icon-button";
-import { Scaling } from "lucide-react";
-import { cn } from "@/lib/utils";
+import {
+  Select,
+  SelectContent,
+  SelectGroup,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { Maximize2, MoveVertical, Sparkles, Square } from "lucide-react";
+import { KeepRatioToggle } from "./keep-ratio-toggle";
 import {
   TEXT_LAYOUT,
   WEAVE_IMAGE_TOOL_ACTION_NAME,
 } from "@inditextech/weave-sdk";
+
+const TEXT_LAYOUT_OPTIONS = [
+  {
+    value: TEXT_LAYOUT.SMART,
+    label: "Smart size",
+    description: "Grows with the text, then follows the handles you drag",
+    icon: Sparkles,
+  },
+  {
+    value: TEXT_LAYOUT.AUTO_ALL,
+    label: "Auto size",
+    description: "Width and height follow the text",
+    icon: Maximize2,
+  },
+  {
+    value: TEXT_LAYOUT.AUTO_HEIGHT,
+    label: "Auto height",
+    description: "Fixed width, the height follows the text",
+    icon: MoveVertical,
+  },
+  {
+    value: TEXT_LAYOUT.FIXED,
+    label: "Fixed size",
+    description: "You set both, and the text wraps inside",
+    icon: Square,
+  },
+];
 
 export function SizeProperties() {
   const instance = useWeave((state) => state.instance);
@@ -97,131 +132,99 @@ export function SizeProperties() {
   }
 
   return (
-    <div className="p-[24px] pt-[16px] pb-0 flex flex-col gap-[16px]">
+    <PropertySection title="Layout">
       {/* <div className="w-full flex justify-between items-center gap-3">
         <div className="cursor-pointer hover:no-underline items-center py-0">
-          <span className="text-[13px] font-inter font-light uppercase">
+          <span className="text-[13px] font-inter font-light">
             Size
           </span>
         </div>
       </div> */}
-      <div className="grid grid-cols-1 gap-3 w-full">
+      <div className="grid grid-cols-1 gap-2 w-full">
         {actualNode.type === "text" && (
-          <div className="w-full flex justify-between items-center gap-4 col-span-2">
-            <div className="w-full flex justify-evenly items-center gap-1">
-              <ToggleIconButton
-                kind="switch"
-                className="w-full"
-                icon={
-                  <div className="text-[12px] uppercase">
-                    Smart
-                    <br />
-                    size
-                  </div>
-                }
-                pressed={
-                  (actualNode.props.layout ?? TEXT_LAYOUT.SMART) ===
-                  TEXT_LAYOUT.SMART
-                }
-                onClick={() => {
-                  const updatedNode: WeaveStateElement = {
-                    ...actualNode,
-                    props: {
-                      ...actualNode.props,
-                      layout: TEXT_LAYOUT.SMART,
-                      smartFixedWidth: false,
-                      smartFixedHeight: false,
-                    },
-                  };
-                  updateElement(updatedNode);
-                }}
-              />
-              <ToggleIconButton
-                kind="switch"
-                className="w-full"
-                icon={
-                  <div className="text-[12px] uppercase">
-                    Auto
-                    <br />
-                    size
-                  </div>
-                }
-                pressed={
-                  (actualNode.props.layout ?? TEXT_LAYOUT.AUTO_ALL) ===
-                  TEXT_LAYOUT.AUTO_ALL
-                }
-                onClick={() => {
-                  const updatedNode: WeaveStateElement = {
-                    ...actualNode,
-                    props: {
-                      ...actualNode.props,
-                      layout: TEXT_LAYOUT.AUTO_ALL,
-                      smartFixedWidth: false,
-                      smartFixedHeight: false,
-                    },
-                  };
-                  updateElement(updatedNode);
-                }}
-              />
-              <ToggleIconButton
-                kind="switch"
-                className="w-full"
-                icon={<div className="text-[12px] uppercase">Auto height</div>}
-                pressed={
-                  (actualNode.props.layout ?? TEXT_LAYOUT.AUTO_ALL) ===
-                  TEXT_LAYOUT.AUTO_HEIGHT
-                }
-                onClick={() => {
-                  const updatedNode: WeaveStateElement = {
-                    ...actualNode,
-                    props: {
-                      ...actualNode.props,
-                      layout: TEXT_LAYOUT.AUTO_HEIGHT,
-                      smartFixedWidth: false,
-                      smartFixedHeight: false,
-                    },
-                  };
-                  updateElement(updatedNode);
-                }}
-              />
-              <ToggleIconButton
-                kind="switch"
-                className="w-full"
-                icon={
-                  <div className="text-[12px] uppercase">
-                    Fixed
-                    <br />
-                    size
-                  </div>
-                }
-                pressed={
-                  (actualNode.props.layout ?? TEXT_LAYOUT.AUTO_ALL) ===
-                  TEXT_LAYOUT.FIXED
-                }
-                onClick={() => {
-                  const updatedNode: WeaveStateElement = {
-                    ...actualNode,
-                    props: {
-                      ...actualNode.props,
-                      layout: TEXT_LAYOUT.FIXED,
-                      smartFixedWidth: false,
-                      smartFixedHeight: false,
-                    },
-                  };
-                  updateElement(updatedNode);
-                }}
-              />
+          <Select
+            value={actualNode.props.layout ?? TEXT_LAYOUT.SMART}
+            onValueChange={(value) => {
+              updateElement({
+                ...actualNode,
+                props: {
+                  ...actualNode.props,
+                  layout: value,
+                  smartFixedWidth: false,
+                  smartFixedHeight: false,
+                },
+              });
+            }}
+          >
+            <div
+              className="w-full h-7 flex items-center rounded-none bg-[#f5f5f5] border border-transparent transition-colors hover:border-[#e0e0e0] focus-within:!border-[#0d99ff] focus-within:bg-white"
+              title="Text layout"
+            >
+              <span className="pl-2 shrink-0 text-[11px] leading-none font-inter text-[#8c8c8c] select-none">
+                Text layout
+              </span>
+              <SelectTrigger
+                aria-label="Text layout"
+                className="h-full flex-1 min-w-0 px-2 py-0 rounded-none !h-full !border-0 !ring-0 !shadow-none bg-transparent font-inter !text-[12px] font-normal text-[#1a1a1a] gap-2 cursor-pointer justify-end text-right"
+              >
+                <SelectValue>
+                  {(() => {
+                    const current =
+                      TEXT_LAYOUT_OPTIONS.find(
+                        (option) =>
+                          option.value ===
+                          (actualNode.props.layout ?? TEXT_LAYOUT.SMART),
+                      ) ?? TEXT_LAYOUT_OPTIONS[0];
+                    const Icon = current.icon;
+                    return (
+                      <span className="flex min-w-0 flex-1 items-center justify-end gap-2">
+                        <Icon
+                          size={14}
+                          strokeWidth={1.5}
+                          className="shrink-0 text-[#1a1a1a]"
+                        />
+                        <span className="truncate font-medium">
+                          {current.label}
+                        </span>
+                      </span>
+                    );
+                  })()}
+                </SelectValue>
+              </SelectTrigger>
             </div>
-          </div>
+            <SelectContent className="rounded-none min-w-[260px]">
+              <SelectGroup>
+                {TEXT_LAYOUT_OPTIONS.map((option) => {
+                  const Icon = option.icon;
+                  return (
+                    <SelectItem
+                      key={option.value}
+                      value={option.value}
+                      className="group items-start py-1.5 rounded-none"
+                    >
+                      <span className="flex items-start gap-2.5">
+                        <span className="mt-px flex size-6 shrink-0 items-center justify-center bg-white/10 group-data-[highlighted]:bg-white/20">
+                          <Icon size={14} strokeWidth={1.5} />
+                        </span>
+                        <span className="flex flex-col">
+                          <span className="font-inter text-[12px] font-medium leading-4">
+                            {option.label}
+                          </span>
+                          <span className="font-inter text-[10px] font-normal leading-[14px] text-white/50 group-data-[highlighted]:text-white/80">
+                            {option.description}
+                          </span>
+                        </span>
+                      </span>
+                    </SelectItem>
+                  );
+                })}
+              </SelectGroup>
+            </SelectContent>
+          </Select>
         )}
-        <div
-          className={cn("grid gap-3 w-full", {
-            ["grid-cols-3"]: ["update"].includes(nodePropertiesAction),
-            ["grid-cols-2"]: !["update"].includes(nodePropertiesAction),
-          })}
-        >
+        <div className="grid grid-cols-2 gap-2 w-full">
           <InputNumber
-            label="Width"
+            label="W"
             value={actualNode.props.width ?? 0.0}
             disabled={actualNode.type === "frame"}
             onChange={(value) => {
@@ -270,7 +273,7 @@ export function SizeProperties() {
             }}
           />
           <InputNumber
-            label="Height"
+            label="H"
             value={actualNode.props.height ?? 0.0}
             disabled={actualNode.type === "frame"}
             onChange={(value) => {
@@ -320,7 +323,7 @@ export function SizeProperties() {
           />
           {["update"].includes(nodePropertiesAction) && (
             <InputNumber
-              label="Scale (%)"
+              label="Scale %"
               value={(actualNode.props.scaleX ?? 1) * 100}
               disabled={actualNode.type === "frame"}
               onChange={(value) => {
@@ -337,31 +340,15 @@ export function SizeProperties() {
             />
           )}
 
-          <div
-            className={cn("w-full flex justify-between items-center gap-4", {
-              ["col-span-3"]: ["update"].includes(nodePropertiesAction),
-              ["col-span-2"]: !["update"].includes(nodePropertiesAction),
-            })}
-          >
-            <div className="text-[12px] text-[#757575] font-inter font-light text-nowrap">
-              Maintain aspect ratio
-            </div>
-            <div className="w-full flex justify-end items-center gap-1">
-              <ToggleIconButton
-                kind="switch"
-                disabled={["image", "image-with-title"].includes(
-                  actualNode.type,
-                )}
-                icon={<Scaling size={20} strokeWidth={1} />}
-                pressed={maintainAspectRatio}
-                onClick={() => {
-                  setMaintainAspectRatio((prev) => !prev);
-                }}
-              />
-            </div>
-          </div>
+          <KeepRatioToggle
+            disabled={["image", "image-with-title"].includes(actualNode.type)}
+            pressed={maintainAspectRatio}
+            onClick={() => {
+              setMaintainAspectRatio((prev) => !prev);
+            }}
+          />
         </div>
       </div>
-    </div>
+    </PropertySection>
   );
 }

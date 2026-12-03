@@ -10,7 +10,6 @@ import {
   WeaveUsersPointersPlugin,
 } from "@inditextech/weave-sdk";
 import React from "react";
-import { useBreakpoint } from "../overlay/hooks/use-breakpoint";
 import { useIAChat } from "@/store/ia-chat";
 import { EXPORT_AREA_REFERENCE_PLUGIN_KEY } from "@/components/plugins/export-area-reference/constants";
 
@@ -19,7 +18,6 @@ export const useLoadRoomUserConfig = () => {
   const status = useWeave((state) => state.status);
 
   const roomInfo = useCollaborationRoom((state) => state.roomInfo.data);
-  const setViewType = useCollaborationRoom((state) => state.setViewType);
   const setGridEnabled = useCollaborationRoom((state) => state.setGridEnabled);
   const setGridType = useCollaborationRoom((state) => state.setGridType);
   const setBackgroundColor = useCollaborationRoom(
@@ -34,10 +32,12 @@ export const useLoadRoomUserConfig = () => {
   const setUIReferenceAreaVisible = useCollaborationRoom(
     (state) => state.setUIReferenceAreaVisible,
   );
+  const setUIDiagnosticsVisible = useCollaborationRoom(
+    (state) => state.setUIDiagnosticsVisible,
+  );
 
+  const setLayoutMode = useCollaborationRoom((state) => state.setLayoutMode);
   const setAiChatHidden = useIAChat((state) => state.setHidden);
-
-  const breakpoint = useBreakpoint();
 
   React.useEffect(() => {
     if (!instance) {
@@ -54,16 +54,10 @@ export const useLoadRoomUserConfig = () => {
 
     const sessionConfig = getSessionConfig(roomInfo.room.roomId);
 
-    // Set view type
-
-    if (["2xl"].includes(breakpoint)) {
-      setViewType(sessionConfig.viewType);
-    } else {
-      setViewType("floating");
-    }
+    setLayoutMode(sessionConfig.layoutMode);
 
     // Set AI prompt visibility
-    setAiChatHidden(sessionConfig.ai.prompt.visible);
+    setAiChatHidden(sessionConfig.ai.prompt.hidden);
 
     // Set UI users pointers visibility
     const userPointersPlugin =
@@ -98,6 +92,9 @@ export const useLoadRoomUserConfig = () => {
       instance.disablePlugin(EXPORT_AREA_REFERENCE_PLUGIN_KEY);
     }
 
+    // Set the diagnostics visibility
+    setUIDiagnosticsVisible(sessionConfig.ui.diagnostics.visible);
+
     // Set stage grid plugin config
     const stageGridPlugin = instance.getPlugin(
       "stageGrid",
@@ -115,15 +112,15 @@ export const useLoadRoomUserConfig = () => {
 
     setBackgroundColor(sessionConfig.backgroundColor);
   }, [
-    breakpoint,
     instance,
     status,
     roomInfo,
-    setViewType,
     setAiChatHidden,
+    setLayoutMode,
     setUIUsersPointersVisible,
     setUICommentsVisible,
     setUIReferenceAreaVisible,
+    setUIDiagnosticsVisible,
     setGridEnabled,
     setGridType,
     setBackgroundColor,

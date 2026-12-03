@@ -55,13 +55,13 @@ describe("StrokeProperties with the pens", () => {
     render(<StrokeProperties />);
     expect(screen.getByTestId("pen-section")).toBeTruthy();
     expect(screen.queryByText("Brush size")).toBeNull();
-    expect(screen.queryByText("Stroke color (#RGBA)")).toBeNull();
+    expect(screen.queryByText("Color")).toBeNull();
   });
 
   it("is unchanged when the flag is off", () => {
     flag = false;
     render(<StrokeProperties />);
     expect(screen.getByText("Brush size")).toBeTruthy();
-    expect(screen.getByText("Stroke color (#RGBA)")).toBeTruthy();
+    expect(screen.getByText("Color")).toBeTruthy();
   });
 });

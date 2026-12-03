@@ -4,11 +4,16 @@
 
 import { PENS_AND_ERASER_AVAILABLE } from "@/lib/pens-eraser/availability";
 import React from "react";
-import { cn } from "@/lib/utils";
+import { PropertySection } from "./property-section";
 import { WeaveStateElement } from "@inditextech/weave-types";
 import { useWeave } from "@inditextech/weave-react";
 import { useCollaborationRoom } from "@/store/store";
 import { InputNumber } from "../inputs/input-number";
+import { InputColor } from "../inputs/input-color";
+import { FrameProperties } from "./frame-properties";
+import { ArrowProperties } from "./arrow-properties";
+import { StickyNoteColorSelect } from "../inputs/sticky-note-color-select";
+import { DEFAULT_STICKY_NOTE_COLOR } from "@inditextech/weave-sdk";
 
 export function AppearanceProperties() {
   const instance = useWeave((state) => state.instance);
@@ -63,47 +68,76 @@ export function AppearanceProperties() {
 
   if (!actualAction && !actualNode) return null;
 
-  if (["colorTokenTool", "frameTool"].includes(actualAction)) return null;
-
   // The pen section carries the brush's opacity.
   if (PENS_AND_ERASER_AVAILABLE && actualAction === "brushTool") return null;
 
+  const isColorToken =
+    actualNode.type === "color-token" || actualAction === "colorTokenTool";
+
+  const isStickyNote =
+    actualNode.type === "sticky-note" || actualAction === "stickyNoteTool";
+
+  const updateProp = (props: Record<string, unknown>) => {
+    updateElement({
+      ...actualNode,
+      props: { ...actualNode.props, ...props },
+    } as WeaveStateElement);
+  };
+
   return (
-    <div className="p-[24px] pt-[16px] pb-0 flex flex-col gap-[16px]">
+    <PropertySection title="Appearance">
       {/* <div className="w-full flex justify-between items-center gap-3">
         <div className="cursor-pointer hover:no-underline items-center py-0">
-          <span className="text-[13px] font-inter font-light uppercase">
+          <span className="text-[13px] font-inter font-light">
             Appearance
           </span>
         </div>
       </div> */}
-      <div className="grid grid-cols-2 gap-3 w-full">
-        <div
-          className={cn({
-            ["col-span-1"]: ["rectangle"].includes(actualNode.type),
-            ["col-span-2"]: !["rectangle"].includes(actualNode.type),
-          })}
-        >
-          <InputNumber
-            label="Opacity (%)"
-            max={100}
-            min={0}
-            value={(actualNode.props.opacity ?? 1) * 100}
-            onChange={(value) => {
-              const updatedNode: WeaveStateElement = {
-                ...actualNode,
-                props: {
-                  ...actualNode.props,
-                  opacity: value / 100,
-                },
-              };
-              updateElement(updatedNode);
-            }}
-          />
-        </div>
+      <div className="grid grid-cols-2 gap-2 w-full">
+        {isColorToken && (
+          <div className="col-span-2">
+            <InputColor
+              label="Color token (#RGBA)"
+              value={actualNode.props.colorToken}
+              onChange={(value) => updateProp({ colorToken: value })}
+            />
+          </div>
+        )}
+        <FrameProperties />
+        {actualAction !== "colorTokenTool" && (
+          <div className="col-span-1">
+            <InputNumber
+              label="Opacity %"
+              max={100}
+              min={0}
+              value={(actualNode.props.opacity ?? 1) * 100}
+              onChange={(value) => {
+                const updatedNode: WeaveStateElement = {
+                  ...actualNode,
+                  props: {
+                    ...actualNode.props,
+                    opacity: value / 100,
+                  },
+                };
+                updateElement(updatedNode);
+              }}
+            />
+          </div>
+        )}
+        {isStickyNote && (
+          <>
+            <div className="col-span-2">
+              <StickyNoteColorSelect
+                variant="grid" // "grid" | "menu" | "notes"
+                value={actualNode.props.color ?? DEFAULT_STICKY_NOTE_COLOR}
+                onChange={(value) => updateProp({ color: value })}
+              />
+            </div>
+          </>
+        )}
         {["rectangle"].includes(actualNode.type) && (
           <InputNumber
-            label="Corner Radius"
+            label="Radius"
             value={actualNode.props.cornerRadius ?? 0}
             onChange={(value) => {
               const updatedNode: WeaveStateElement = {
@@ -117,7 +151,8 @@ export function AppearanceProperties() {
             }}
           />
         )}
+        <ArrowProperties />
       </div>
-    </div>
+    </PropertySection>
   );
 }

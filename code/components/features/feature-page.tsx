@@ -1,0 +1,59 @@
+// SPDX-FileCopyrightText: 2025 2025 INDUSTRIA DE DISEÑO TEXTIL S.A. (INDITEX S.A.)
+//
+// SPDX-License-Identifier: Apache-2.0
+
+import { Link } from "@tanstack/react-router";
+import { ArrowLeft } from "lucide-react";
+import { Toaster } from "@/components/ui/sonner";
+import { ShowcaseShell } from "@/components/showcase/showcase-shell";
+import { NotFound } from "@/components/not-found/not-found";
+import { RequireSession } from "@/components/session/require-session";
+import { FEATURE_CATEGORIES, findFeature } from "@/lib/features";
+import { PAGE_TITLE, PAGE_TITLE_TOP } from "@/lib/page-title";
+
+/** The page of a feature; for now only says that its demo is proposed. */
+export function FeaturePage({ featureId }: Readonly<{ featureId: string }>) {
+  const feature = findFeature(featureId);
+  const category = FEATURE_CATEGORIES.find((c) => c.id === feature?.category);
+
+  return (
+    <RequireSession>
+      {feature ? (
+        <>
+          <ShowcaseShell contentClassName="overflow-y-auto">
+            <div
+              className={`flex w-full max-w-[720px] flex-col gap-6 px-8 pb-12 ${PAGE_TITLE_TOP}`}
+            >
+              <Link
+                to="/features"
+                className="flex w-fit items-center gap-2 font-inter text-xs font-light uppercase tracking-wider text-[#595959] hover:text-black focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-black"
+              >
+                <ArrowLeft
+                  aria-hidden="true"
+                  strokeWidth={1}
+                  className="size-4"
+                />
+                Features
+              </Link>
+              <header className="flex flex-col gap-1">
+                <h1 className={PAGE_TITLE}>{feature.name}</h1>
+                <p className="font-inter text-sm font-light text-[#757575]">
+                  {category?.title}
+                </p>
+              </header>
+              <p className="max-w-[60ch] font-inter text-base font-light leading-[26px] text-foreground text-pretty">
+                {feature.summary}
+              </p>
+              <p className="max-w-[60ch] font-inter text-sm font-light text-[#595959]">
+                A demo of this feature is proposed, and not built yet.
+              </p>
+            </div>
+          </ShowcaseShell>
+          <Toaster offset={16} mobileOffset={16} />
+        </>
+      ) : (
+        <NotFound />
+      )}
+    </RequireSession>
+  );
+}

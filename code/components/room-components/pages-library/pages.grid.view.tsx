@@ -8,7 +8,6 @@ import { cn } from "@/lib/utils";
 import { XIcon } from "lucide-react";
 
 export const PagesGridView = () => {
-  const viewType = useCollaborationRoom((state) => state.viewType);
   const pagesGridVisible = useCollaborationRoom(
     (state) => state.pages.gridVisible,
   );
@@ -19,12 +18,10 @@ export const PagesGridView = () => {
   return (
     <div
       className={cn(
-        "absolute bg-white left-0 right-0 bottom-[40px] top-[54px] border-t-[0.5px] border-[#c9c9c9] z-[11]",
+        "absolute bg-white left-0 right-0 bottom-0 top-0 border-t-[0.5px] border-[#c9c9c9] z-[11]",
         {
           ["hidden"]: !pagesGridVisible,
           ["block"]: pagesGridVisible,
-          ["top-[54px]"]: viewType === "floating",
-          ["top-0"]: viewType === "fixed",
         },
       )}
     >

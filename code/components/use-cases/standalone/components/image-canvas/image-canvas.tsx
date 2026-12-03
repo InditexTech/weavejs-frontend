@@ -54,7 +54,7 @@ export const ImageCanvas = () => {
       <div className="w-full max-w-[400px] h-full flex flex-col gap-1 justify-center items-center">
         <LoaderCircle strokeWidth={1} size={48} className="animate-spin" />
         <div className="w-full flex flex-col font-light text-lg justify-center items-center text-[#757575]">
-          LOADING IMAGE
+          Loading image
         </div>
       </div>
     );

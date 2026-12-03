@@ -6,7 +6,6 @@ import React from "react";
 import { useWeave } from "@inditextech/weave-react";
 import Konva from "konva";
 import { Badge } from "@/components/ui/badge";
-import { Divider } from "../overlay/divider";
 
 export const GroupsContextToolbar = () => {
   const instance = useWeave((state) => state.instance);
@@ -52,7 +51,6 @@ export const GroupsContextToolbar = () => {
           {actualGroupContext.getAttrs().nodeName || actualGroupContext.id()}
         </Badge>
       </div>
-      <Divider className="h-[20px]" />
     </>
   );
 };

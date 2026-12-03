@@ -4,33 +4,32 @@
 
 import React from "react";
 import { useCollaborationRoom } from "@/store/store";
-import { ElementsTree } from "../room-components/elements-tree/elements-tree";
-import { SIDEBAR_ELEMENTS } from "@/lib/constants";
-import { RoomHeaderShadowDom } from "../room-components/overlay/room-header-shadow-dom";
-import { RoomHeader } from "./room.header";
+import { ROOM_RAIL_WIDTH } from "@/lib/room-layout";
+import { leftTabOf } from "@/lib/left-tabs";
 import { useWeave } from "@inditextech/weave-react";
 import { WEAVE_STORE_CONNECTION_STATUS } from "@inditextech/weave-types";
 import { cn } from "@/lib/utils";
-import { RoomPageSelector } from "./room.page-selector";
+import { useSidebarsLayout } from "../room-components/hooks/use-sidebars-layout";
+import { RoomName } from "./room.name";
+import { RoomLayersPages } from "./room.layers-pages";
+import { SidebarHeader } from "../room-components/sidebar-header";
+import { RoomRail } from "./room.rail";
+import { RoomLayoutButton } from "./room.layout-button";
+import { LibraryPanels } from "./room.panels";
+import { SidebarResizeHandle } from "./room.sidebar-resize-handle";
 
-type RoomLeftSidebarProps = {
-  inShadowDom: boolean;
-};
-
-export const RoomLeftSidebar = ({
-  inShadowDom,
-}: Readonly<RoomLeftSidebarProps>) => {
+/**
+ * What is at the left when docked, over the whole height of the room: the strip
+ * of tabs and, next to it, the panel of the tab that is open. The file has the
+ * room, its pages and its layers; the others have the libraries, the comments
+ * or the chat. What is going on in the room is at the bottom.
+ */
+export const RoomLeftSidebar = () => {
   const weaveConnectionStatus = useWeave((state) => state.connection.status);
   const isRoomSwitching = useWeave((state) => state.room.switching);
 
-  const showLeftSidebarFloating = useCollaborationRoom(
-    (state) => state.showLeftSidebarFloating,
-  );
-
-  const viewType = useCollaborationRoom((state) => state.viewType);
-  const imageCroppingEnabled = useCollaborationRoom(
-    (state) => state.images.cropping.enabled,
-  );
+  const { leftOpen, leftWidth } = useSidebarsLayout();
+  const sidebarActive = useCollaborationRoom((state) => state.sidebar.active);
   const afterLoadFit = useCollaborationRoom((state) => state.afterLoadFit);
   const roomPageFetching = useCollaborationRoom(
     (state) => state.pages.fetching,
@@ -46,35 +45,51 @@ export const RoomLeftSidebar = ({
     );
   }, [afterLoadFit, roomPageFetching, roomPageAdding, roomPageRemoving]);
 
-  // if (
-  //   WEAVE_STORE_CONNECTION_STATUS.CONNECTED !== weaveConnectionStatus &&
-  //   !roomSwitching
-  // ) {
-  //   return null;
-  // }
+  const connected =
+    WEAVE_STORE_CONNECTION_STATUS.CONNECTED === weaveConnectionStatus;
+  const tab = leftTabOf(sidebarActive);
+  const hidden = !leftOpen;
 
   return (
-    <section
-      className={cn("", {
-        ["top-0 left-0 bottom-[var(--room-footer-h)] w-[var(--room-left-w)]"]:
-          viewType === "fixed",
-        ["top-[var(--room-float-top)] left-[var(--room-float-top)] bottom-[calc(var(--room-footer-h)+var(--room-float-gap))] w-[var(--room-left-w)] drop-shadow"]:
-          viewType === "floating" && showLeftSidebarFloating,
-        ["fixed pointer-events-auto bg-white border-r-[0.5px] border-r-[#c9c9c9]"]:
-          !imageCroppingEnabled &&
-          ((viewType === "floating" && showLeftSidebarFloating) ||
-            viewType === "fixed"),
-        ["hidden pointer-events-none"]:
-          imageCroppingEnabled ||
-          (viewType === "floating" && !showLeftSidebarFloating),
-      })}
-    >
-      {inShadowDom && viewType === "fixed" && <RoomHeaderShadowDom />}
-      {!inShadowDom && viewType === "fixed" && <RoomHeader />}
-      {viewType === "fixed" && <RoomPageSelector />}
-      {showContent &&
-        WEAVE_STORE_CONNECTION_STATUS.CONNECTED === weaveConnectionStatus &&
-        !isRoomSwitching && <ElementsTree key={SIDEBAR_ELEMENTS.nodesTree} />}
-    </section>
+    <>
+      <aside
+        data-room-ui=""
+        style={{ width: ROOM_RAIL_WIDTH }}
+        className={cn(
+          "absolute z-[2] top-0 bottom-0 left-0 bg-white border-r-[0.5px] border-r-[#c9c9c9] pointer-events-auto",
+          { ["hidden pointer-events-none"]: hidden },
+        )}
+      >
+        <RoomRail />
+      </aside>
+      <aside
+        data-room-ui=""
+        aria-label={tab === "room" ? "Layers" : "Library"}
+        style={{ width: leftWidth, left: ROOM_RAIL_WIDTH }}
+        className={cn(
+          "absolute z-[2] top-0 bottom-0 bg-white border-r-[0.5px] border-r-[#c9c9c9] flex flex-col pointer-events-auto",
+          { ["hidden pointer-events-none"]: hidden },
+        )}
+      >
+        {tab === "room" && (
+          <>
+            <SidebarHeader actions={<RoomLayoutButton />}>
+              <RoomName />
+            </SidebarHeader>
+            <div className="flex-1 min-h-0">
+              {connected && !isRoomSwitching && (
+                <RoomLayersPages showLayers={showContent} />
+              )}
+            </div>
+          </>
+        )}
+        {tab !== "room" && (
+          <div className="flex-1 min-h-0">
+            {showContent && connected && !isRoomSwitching && <LibraryPanels />}
+          </div>
+        )}
+        <SidebarResizeHandle side="left" />
+      </aside>
+    </>
   );
 };

@@ -108,12 +108,12 @@
   scrollbar-gutter: stable;
 }
 
+[data-ui-hidden="true"] [data-room-ui] {
+  display: none !important;
+}
+
 :root {
-  --room-left-w: 360px;
-  --room-right-w: 420px;
-  --room-footer-h: 40px;
-  --room-toolbar-h: 54px;
-  --room-float-top: 62px;
+  --room-tools-h: 44px;
   --room-float-gap: 8px;
   --background: oklch(1 0 0);
   --foreground: oklch(0.141 0.005 285.823);
@@ -457,4 +457,250 @@ input[type="number"]::-webkit-inner-spin-button {
 /* Firefox */
 input[type="number"] {
   -moz-appearance: textfield;
+}
+
+/* Rooms list: cards settle in once when the list shows up. */
+@keyframes roomCardIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes roomFadeIn {
+  from {
+    opacity: 0;
+  }
+}
+
+.room-fade-in {
+  animation: roomFadeIn 250ms ease-out both;
+}
+
+@keyframes roomFadeOut {
+  to {
+    opacity: 0;
+  }
+}
+
+.room-fade-out {
+  animation: roomFadeOut 200ms ease-out both;
+}
+
+@keyframes roomThumbShimmer {
+  from {
+    background-position: 200% 0;
+  }
+  to {
+    background-position: -200% 0;
+  }
+}
+
+.room-card-in {
+  animation: roomCardIn 420ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation-delay: calc(min(var(--room-i, 0), 8) * 45ms);
+}
+
+.room-thumb-shimmer {
+  background-color: #f5f5f5;
+  background-image: linear-gradient(
+    100deg,
+    transparent 30%,
+    rgba(255, 255, 255, 0.85) 50%,
+    transparent 70%
+  );
+  background-size: 200% 100%;
+  animation: roomThumbShimmer 1600ms linear infinite;
+}
+
+/* The loaders. In: the screen, the logo, the words, the box around them, its
+   handles, the note. Out: the words rise away (the last of them by 516ms), the
+   rest fades, and the screen only after that, so that no word is left over
+   what is under the loader. */
+.loader-bg {
+  animation: roomFadeIn 120ms ease-out both;
+}
+
+.loader-root[data-state="closed"] .loader-bg {
+  animation: roomFadeOut 250ms ease-out 520ms both;
+}
+
+@keyframes loaderRiseIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+@keyframes loaderFadeOut {
+  to {
+    opacity: 0;
+  }
+}
+
+.loader-logo {
+  animation: loaderRiseIn 500ms cubic-bezier(0.16, 1, 0.3, 1) 100ms both;
+}
+
+.loader-note {
+  animation: loaderRiseIn 500ms cubic-bezier(0.16, 1, 0.3, 1) 900ms both;
+}
+
+.loader-root[data-state="closed"]
+  :is(.loader-logo, .loader-note, .loader-box, .loader-handle) {
+  animation: loaderFadeOut 220ms ease-in both;
+}
+
+@keyframes loaderLetterIn {
+  from {
+    transform: translateY(105%);
+  }
+}
+
+@keyframes loaderLetterOut {
+  to {
+    transform: translateY(-105%);
+  }
+}
+
+.loader-letter {
+  animation: loaderLetterIn 700ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation-delay: calc(250ms + var(--i) * 45ms);
+}
+
+.loader-root[data-state="closed"] .loader-letter {
+  animation: loaderLetterOut 300ms cubic-bezier(0.7, 0, 0.84, 0) both;
+  animation-delay: calc(min(var(--i), 12) * 18ms);
+}
+
+@keyframes loaderBoxIn {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(-6px);
+  }
+}
+
+.loader-box {
+  animation: loaderBoxIn 700ms cubic-bezier(0.16, 1, 0.3, 1) 450ms both;
+}
+
+@keyframes loaderHandleIn {
+  from {
+    opacity: 0;
+    transform: scale(0);
+  }
+}
+
+.loader-handle {
+  animation: loaderHandleIn 350ms cubic-bezier(0.34, 1.56, 0.64, 1) both;
+  animation-delay: calc(900ms + var(--i) * 60ms);
+}
+
+@keyframes loaderAnts {
+  to {
+    stroke-dashoffset: -12;
+  }
+}
+
+.loader-ants {
+  animation: loaderAnts 600ms linear infinite;
+}
+
+@keyframes roomloadSweep {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(400%);
+  }
+}
+
+.roomload-sweep {
+  animation: roomloadSweep 1500ms cubic-bezier(0.65, 0, 0.35, 1) infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .roomload-sweep {
+    animation: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .loader-bg,
+  .loader-logo,
+  .loader-note,
+  .loader-box,
+  .loader-handle,
+  .loader-letter,
+  .loader-ants,
+  .loader-root[data-state="closed"] :is(.loader-bg, .loader-letter),
+  .room-card-in,
+  .room-fade-in,
+  .room-fade-out,
+  .room-thumb-shimmer {
+    animation: none;
+  }
+}
+
+/* Moving between pages: the page cross-fades, the sidebar does not move. */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 160ms;
+  animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+::view-transition-group(app-sidebar) {
+  animation-duration: 0s;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+}
+
+/*
+ * The sidebar. Its width is set by data-sidebar on <html>, which a script in
+ * the <head> sets before the first paint, so it never jumps when the page is
+ * loaded (signing in and out, a reload). It animates, and shows, only once
+ * data-sidebar-ready is there.
+ */
+:root {
+  --sidebar-w: 72px;
+}
+
+html[data-sidebar="open"] {
+  --sidebar-w: 264px;
+}
+
+.sidebar-cols {
+  grid-template-columns: var(--sidebar-w) minmax(0, 1fr);
+}
+
+html[data-sidebar-ready] .sidebar-cols {
+  transition: grid-template-columns 200ms ease-out;
+}
+
+.sidebar-root {
+  opacity: 0;
+}
+
+html[data-sidebar-ready] .sidebar-root {
+  opacity: 1;
+  transition: opacity 160ms ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html[data-sidebar-ready] .sidebar-cols,
+  html[data-sidebar-ready] .sidebar-root {
+    transition: none;
+  }
 }

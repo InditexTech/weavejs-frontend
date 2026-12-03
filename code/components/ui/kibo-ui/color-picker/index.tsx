@@ -239,7 +239,10 @@ export const ColorPickerSelection = memo(
 
     return (
       <div
-        className={cn("relative size-full cursor-crosshair rounded", className)}
+        className={cn(
+          "relative size-full cursor-crosshair rounded-none",
+          className,
+        )}
         onPointerDown={(e) => {
           e.preventDefault();
           setIsDragging(true);
@@ -290,10 +293,10 @@ export const ColorPickerHue = ({
       value={[hue]}
       {...props}
     >
-      <Slider.Track className="relative my-0.5 h-3 w-full grow rounded-full bg-[linear-gradient(90deg,#FF0000,#FFFF00,#00FF00,#00FFFF,#0000FF,#FF00FF,#FF0000)]">
+      <Slider.Track className="relative my-0.5 h-3 w-full grow rounded-full ring-1 ring-inset ring-white/20 bg-[linear-gradient(90deg,#FF0000,#FFFF00,#00FF00,#00FFFF,#0000FF,#FF00FF,#FF0000)]">
         <Slider.Range className="absolute h-full" />
       </Slider.Track>
-      <Slider.Thumb className="block h-4 w-4 rounded-full border border-primary/50 border-black bg-background shadow transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50" />
+      <Slider.Thumb className="block h-4 w-4 rounded-full border-2 border-white shadow-[0_0_0_1px_rgba(0,0,0,0.5),0_1px_3px_rgba(0,0,0,0.4)] transition-shadow focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0d99ff] disabled:pointer-events-none disabled:opacity-50" />
     </Slider.Root>
   );
 };
@@ -323,19 +326,29 @@ export const ColorPickerAlpha = ({
       {...props}
     >
       <Slider.Track
-        className="relative my-0.5 h-3 w-full grow rounded-full"
+        className="relative my-0.5 h-3 w-full grow overflow-hidden rounded-full ring-1 ring-inset ring-white/20"
         style={{
-          background:
-            'url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAMUlEQVQ4T2NkYGAQYcAP3uCTZhw1gGGYhAGBZIA/nYDCgBDAm9BGDWAAJyRCgLaBCAAgXwixzAS0pgAAAABJRU5ErkJggg==") left center',
+          backgroundColor: "#fff",
+          backgroundImage:
+            "conic-gradient(#9a9a9a 25%, #fff 0 50%, #9a9a9a 0 75%, #fff 0)",
+          backgroundSize: "8px 8px",
         }}
       >
-        <div className="absolute inset-0 rounded-full bg-gradient-to-r from-transparent to-black/50" />
-        <Slider.Range className="absolute h-full rounded-full bg-transparent" />
+        <div
+          className="absolute inset-0"
+          style={{
+            background: `linear-gradient(90deg, hsla(${hue}, ${saturation}%, ${lightness}%, 0), hsl(${hue}, ${saturation}%, ${lightness}%))`,
+          }}
+        />
+        <Slider.Range className="absolute h-full bg-transparent" />
       </Slider.Track>
-      <Slider.Thumb className="block h-4 w-4 rounded-full border border-primary/50 border-black bg-background shadow transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50" />
+      <Slider.Thumb className="block h-4 w-4 rounded-full border-2 border-white shadow-[0_0_0_1px_rgba(0,0,0,0.5),0_1px_3px_rgba(0,0,0,0.4)] transition-shadow focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0d99ff] disabled:pointer-events-none disabled:opacity-50" />
     </Slider.Root>
   );
 };
+
+const FIELD =
+  "h-7 rounded-none border border-transparent bg-white/10 px-2 !text-[12px] font-inter font-normal text-white shadow-none transition-colors hover:border-white/25 focus-visible:!border-[#0d99ff] focus-visible:bg-white/10 focus-visible:!ring-0";
 
 export type ColorPickerEyeDropperProps = ComponentProps<typeof Button>;
 
@@ -368,7 +381,10 @@ export const ColorPickerEyeDropper = ({
 
   return (
     <Button
-      className={cn("shrink-0 text-muted-foreground  border-black", className)}
+      className={cn(
+        "size-7 shrink-0 rounded-none border border-transparent bg-white/10 text-white shadow-none transition-colors hover:border-white/25 hover:bg-white/10 hover:text-white focus-visible:!border-[#0d99ff] focus-visible:!ring-0",
+        className,
+      )}
       onPointerDown={handleEyeDropper}
       onClick={handleEyeDropper}
       size="icon"
@@ -395,17 +411,20 @@ export const ColorPickerOutput = ({
     <Select onValueChange={setMode} value={mode}>
       <SelectTrigger
         className={cn(
-          "h-8 w-20 shrink-0 text-xs  border-black font-inter shadow-none",
+          "w-[4.25rem] shrink-0 gap-1 rounded-none border border-transparent bg-white/10 px-2 py-0 !text-[12px] font-normal text-white font-inter shadow-none transition-colors hover:border-white/25 hover:bg-white/10 dark:bg-white/10 dark:hover:bg-white/10 data-[size=default]:h-7 data-[state=open]:border-[#0d99ff] [&_svg]:!size-3.5 [&_svg]:!text-white/60 focus-visible:!border-[#0d99ff] focus-visible:!ring-0",
           className,
         )}
         {...props}
       >
         <SelectValue placeholder="Mode" />
       </SelectTrigger>
-      <SelectContent className="rounded-none">
+      <SelectContent
+        position="popper"
+        className="min-w-[4.25rem] rounded-none border-0 bg-[#1e1e1e] text-white [&_[data-radix-select-viewport]]:p-1"
+      >
         {formats.map((format) => (
           <SelectItem
-            className="font-inter text-xs rounded-none"
+            className="h-7 rounded-none px-2 font-inter text-[12px] text-white focus:bg-white/10 focus:text-white"
             key={format}
             value={format}
           >
@@ -471,12 +490,9 @@ const PercentageInput = ({
             (e.target as HTMLInputElement).blur();
           }
         }}
-        className={cn(
-          "h-8 w-[3.25rem] rounded-none border-black bg-white px-2 pr-5 text-xs font-inter shadow-none",
-          className,
-        )}
+        className={cn(FIELD, "w-[3.5rem] pr-5 tabular-nums", className)}
       />
-      <span className="-translate-y-1/2 absolute top-1/2 right-2 text-muted-foreground text-xs">
+      <span className="-translate-y-1/2 absolute top-1/2 right-2 text-white/50 text-[12px]">
         %
       </span>
     </div>
@@ -518,10 +534,7 @@ const EditableHexInput = ({ hex }: { hex: string }) => {
 
   return (
     <Input
-      className={cn(
-        "h-8 rounded-none  border-black bg-white px-2 text-xs shadow-none",
-        { "border-red-500": invalid },
-      )}
+      className={cn(FIELD, { "!border-red-500": invalid })}
       type="text"
       value={draft}
       onChange={(e) => {
@@ -561,7 +574,7 @@ export const ColorPickerFormat = ({
     return (
       <div
         className={cn(
-          "-space-x-px relative flex w-full items-center rounded-md shadow-none font-inter",
+          "relative flex w-full items-center gap-1 font-inter",
           className,
         )}
         {...props}
@@ -580,19 +593,12 @@ export const ColorPickerFormat = ({
 
     return (
       <div
-        className={cn(
-          "-space-x-px flex items-center rounded-md shadow-none font-inter",
-          className,
-        )}
+        className={cn("flex items-center gap-1 font-inter", className)}
         {...props}
       >
         {rgb.map((value, index) => (
           <Input
-            className={cn(
-              "h-8 rounded-r-none  border-black bg-white px-2 text-xs shadow-none",
-              index && "rounded-l-none",
-              className,
-            )}
+            className={cn(FIELD, "min-w-0 flex-1 tabular-nums")}
             key={index}
             readOnly
             type="text"
@@ -611,12 +617,9 @@ export const ColorPickerFormat = ({
       .map((value) => Math.round(value));
 
     return (
-      <div
-        className={cn("w-full rounded-none shadow-none font-inter", className)}
-        {...props}
-      >
+      <div className={cn("w-full font-inter", className)} {...props}>
         <Input
-          className="h-8 w-full rounded-none border-black bg-white px-2 text-xs shadow-none"
+          className={cn(FIELD, "w-full")}
           readOnly
           type="text"
           value={`rgba(${rgb.join(", ")}, ${alpha}%)`}
@@ -634,19 +637,12 @@ export const ColorPickerFormat = ({
 
     return (
       <div
-        className={cn(
-          "-space-x-px flex items-center rounded-none shadow-none font-inter",
-          className,
-        )}
+        className={cn("flex items-center gap-1 font-inter", className)}
         {...props}
       >
         {hsl.map((value, index) => (
           <Input
-            className={cn(
-              "h-8 rounded-none border-black bg-white px-2 text-xs shadow-none",
-              index && "rounded-none",
-              className,
-            )}
+            className={cn(FIELD, "min-w-0 flex-1 tabular-nums")}
             key={index}
             readOnly
             type="text"

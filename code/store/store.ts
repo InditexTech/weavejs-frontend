@@ -45,9 +45,10 @@ export type TransformingOperation =
   | "image-edition"
   | undefined;
 
-type FinishUploadCallback = (imageURL: string) => void;
+/** The sidebars take their own space, or float over a canvas that fills the room. */
+export type LayoutMode = "docked" | "floating";
 
-export type ViewType = "fixed" | "floating";
+type FinishUploadCallback = (imageURL: string) => void;
 
 type DrawerKeyKeys = keyof typeof DRAWER_ELEMENTS;
 export type DrawerKey = (typeof DRAWER_ELEMENTS)[DrawerKeyKeys];
@@ -58,9 +59,11 @@ export type SidebarActive = (typeof SIDEBAR_ELEMENTS)[SidebarActiveKeys] | null;
 interface CollaborationRoomState {
   afterLoadFit: boolean;
   signingIn: boolean;
-  viewType: ViewType;
-  showLeftSidebarFloating: boolean;
-  showRightSidebarFloating: boolean;
+  layoutMode: LayoutMode;
+  /** Every bar and panel is out of the way, to leave the canvas alone. */
+  uiHidden: boolean;
+  showLeftSidebar: boolean;
+  showRightSidebar: boolean;
   grid: {
     enabled: boolean;
     type: WeaveStageGridType;
@@ -69,9 +72,6 @@ interface CollaborationRoomState {
     };
   };
   backgroundColor: BackgroundColor;
-  dependencies: {
-    visible: boolean;
-  };
   configuration: {
     open: boolean;
     upscale: {
@@ -105,7 +105,6 @@ interface CollaborationRoomState {
     fetching: boolean;
     adding: boolean;
     removing: boolean;
-    listVisible: boolean;
     gridVisible: boolean;
     amount: number;
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -129,6 +128,10 @@ interface CollaborationRoomState {
       visible: boolean;
     };
     referenceArea: {
+      visible: boolean;
+    };
+    /** The memory and the other numbers for who builds on Weave.js. */
+    diagnostics: {
       visible: boolean;
     };
     minimap: boolean;
@@ -208,9 +211,6 @@ interface CollaborationRoomState {
     delete: {
       visible: boolean;
     };
-    editPage: {
-      visible: boolean;
-    };
     deletePage: {
       visible: boolean;
     };
@@ -219,11 +219,6 @@ interface CollaborationRoomState {
     nodes: string[]; // node ids
     page: {
       image: {
-        visible: boolean;
-      };
-    };
-    room: {
-      pdf: {
         visible: boolean;
       };
     };
@@ -239,7 +234,6 @@ interface CollaborationRoomState {
     adding: boolean;
     showSelectFiles: boolean;
     showSelectFile: boolean;
-    showSelectFileWithTitle: boolean;
     transforming: boolean;
     transformingOperation: TransformingOperation;
     cropping: {
@@ -296,7 +290,6 @@ interface CollaborationRoomState {
   setUploadingImage: (newUploadingImage: boolean) => void;
   setShowSelectFilesImages: (newShowSelectFilesImages: boolean) => void;
   setShowSelectFileImage: (newShowSelectFileImage: boolean) => void;
-  setShowSelectFileWithTitleImage: (newShowSelectFileImage: boolean) => void;
   setLoadingImage: (newLoadingImage: boolean) => void;
   setFinishUploadCallbackImage: (
     newFinishUploadCallbackImage: FinishUploadCallback | null,
@@ -326,7 +319,6 @@ interface CollaborationRoomState {
   setCommentsStatus: (newStatus: CommentsStatus) => void;
   setExportNodes: (newNodes: string[]) => void;
   setExportPageToImageConfigVisible: (newVisible: boolean) => void;
-  setExportRoomToPdfConfigVisible: (newVisible: boolean) => void;
   setFontsLoaded: (newLoaded: boolean) => void;
   setFontsValues: (newValues: { id: string; name: string }[]) => void;
   setConnectionTestsShow: (newShow: boolean) => void;
@@ -346,11 +338,11 @@ interface CollaborationRoomState {
   setFramesExporting: (newExporting: boolean) => void;
   setFramesPages: (newPages: { title: string; nodes: string[] }[]) => void;
   setFramesCount: (newCount: number | null) => void;
-  setViewType: (newView: ViewType) => void;
-  setShowLeftSidebarFloating: (newShowLeftSidebarFloating: boolean) => void;
-  setShowRightSidebarFloating: (newShowRightSidebarFloating: boolean) => void;
+  setLayoutMode: (layoutMode: LayoutMode) => void;
+  setUiHidden: (uiHidden: boolean) => void;
+  setShowLeftSidebar: (newShowLeftSidebar: boolean) => void;
+  setShowRightSidebar: (newShowRightSidebar: boolean) => void;
   setReferenceAreaSize: (newSize: string) => void;
-  setPagesListVisible: (newVisible: boolean) => void;
   setPagesGridVisible: (newVisible: boolean) => void;
   setPagesAmount: (newAmount: number) => void;
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -366,8 +358,6 @@ interface CollaborationRoomState {
   setRoomsEditVisible: (newRoom: boolean) => void;
   setRoomsDeleteVisible: (newRoom: boolean) => void;
   setRoomsAccessVisible: (newRoom: boolean) => void;
-  setDependenciesVisible: (newVisible: boolean) => void;
-  setRoomsPageEditVisible: (newPageEdit: boolean) => void;
   setRoomsPageDeleteVisible: (newPageDelete: boolean) => void;
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   setRoomInfoData: (newRoomInfo: any | undefined) => void;
@@ -391,6 +381,7 @@ interface CollaborationRoomState {
   setUIUsersPointersVisible: (newVisible: boolean) => void;
   setUICommentsVisible: (newVisible: boolean) => void;
   setUIReferenceAreaVisible: (newVisible: boolean) => void;
+  setUIDiagnosticsVisible: (newVisible: boolean) => void;
   setSelectedGuide: (newSelectedGuide: Guide | null) => void;
   setActiveTemplate: (newActiveTemplate: TemplateEntity | null) => void;
   setRoomImageFallback: (imageFallback: Record<string, string>) => void;
@@ -433,9 +424,10 @@ export const useCollaborationRoom = create<CollaborationRoomState>()((set) => {
   return {
     afterLoadFit: false,
     signingIn: false,
-    viewType: "floating",
-    showLeftSidebarFloating: false,
-    showRightSidebarFloating: false,
+    layoutMode: "docked",
+    uiHidden: false,
+    showLeftSidebar: false,
+    showRightSidebar: true,
     grid: {
       enabled: false,
       type: WEAVE_GRID_TYPES.DOTS,
@@ -444,9 +436,6 @@ export const useCollaborationRoom = create<CollaborationRoomState>()((set) => {
       },
     },
     backgroundColor: BACKGROUND_COLOR.GRAY,
-    dependencies: {
-      visible: false,
-    },
     measurement: {
       units: "cms",
       referenceMeasureUnits: 10,
@@ -482,6 +471,9 @@ export const useCollaborationRoom = create<CollaborationRoomState>()((set) => {
       },
       referenceArea: {
         visible: true,
+      },
+      diagnostics: {
+        visible: false,
       },
       minimap: false,
     },
@@ -520,7 +512,6 @@ export const useCollaborationRoom = create<CollaborationRoomState>()((set) => {
       fetching: false,
       adding: false,
       removing: false,
-      listVisible: false,
       gridVisible: false,
       amount: 0,
       actualPages: [],
@@ -563,9 +554,6 @@ export const useCollaborationRoom = create<CollaborationRoomState>()((set) => {
       delete: {
         visible: false,
       },
-      editPage: {
-        visible: false,
-      },
       deletePage: {
         visible: false,
       },
@@ -574,11 +562,6 @@ export const useCollaborationRoom = create<CollaborationRoomState>()((set) => {
       nodes: [],
       page: {
         image: {
-          visible: false,
-        },
-      },
-      room: {
-        pdf: {
           visible: false,
         },
       },
@@ -591,7 +574,6 @@ export const useCollaborationRoom = create<CollaborationRoomState>()((set) => {
       adding: false,
       showSelectFiles: false,
       showSelectFile: false,
-      showSelectFileWithTitle: false,
       transforming: false,
       transformingOperation: undefined,
       cropping: {
@@ -739,14 +721,6 @@ export const useCollaborationRoom = create<CollaborationRoomState>()((set) => {
       set((state) => ({
         ...state,
         images: { ...state.images, showSelectFile: newShowSelectFileImage },
-      })),
-    setShowSelectFileWithTitleImage: (newShowSelectFileWithTitleImage) =>
-      set((state) => ({
-        ...state,
-        images: {
-          ...state.images,
-          showSelectFileWithTitle: newShowSelectFileWithTitleImage,
-        },
       })),
     setShowSelectFilesImages: (newShowSelectFilesImages) =>
       set((state) => ({
@@ -918,20 +892,6 @@ export const useCollaborationRoom = create<CollaborationRoomState>()((set) => {
           },
         },
       })),
-    setExportRoomToPdfConfigVisible: (newVisible: boolean) =>
-      set((state) => ({
-        ...state,
-        export: {
-          ...state.export,
-          room: {
-            ...state.export.room,
-            pdf: {
-              ...state.export.room.pdf,
-              visible: newVisible,
-            },
-          },
-        },
-      })),
     setFontsLoaded: (newLoaded) =>
       set((state) => ({
         ...state,
@@ -1038,20 +998,25 @@ export const useCollaborationRoom = create<CollaborationRoomState>()((set) => {
           pages: newPages,
         },
       })),
-    setViewType: (newView) =>
+    setUiHidden: (newUiHidden) =>
       set((state) => ({
         ...state,
-        viewType: newView,
+        uiHidden: newUiHidden,
       })),
-    setShowLeftSidebarFloating: (newShowSidebarFloating) =>
+    setLayoutMode: (newLayoutMode) =>
       set((state) => ({
         ...state,
-        showLeftSidebarFloating: newShowSidebarFloating,
+        layoutMode: newLayoutMode,
       })),
-    setShowRightSidebarFloating: (newShowSidebarFloating) =>
+    setShowLeftSidebar: (newShowSidebar) =>
       set((state) => ({
         ...state,
-        showRightSidebarFloating: newShowSidebarFloating,
+        showLeftSidebar: newShowSidebar,
+      })),
+    setShowRightSidebar: (newShowSidebar) =>
+      set((state) => ({
+        ...state,
+        showRightSidebar: newShowSidebar,
       })),
     setReferenceAreaSize: (newSize) =>
       set((state) => ({
@@ -1059,14 +1024,6 @@ export const useCollaborationRoom = create<CollaborationRoomState>()((set) => {
         referenceArea: {
           ...state.referenceArea,
           size: newSize,
-        },
-      })),
-    setPagesListVisible: (newVisible) =>
-      set((state) => ({
-        ...state,
-        pages: {
-          ...state.pages,
-          listVisible: newVisible,
         },
       })),
     setPagesGridVisible: (newVisible) =>
@@ -1169,17 +1126,6 @@ export const useCollaborationRoom = create<CollaborationRoomState>()((set) => {
           },
         },
       })),
-    setRoomsPageEditVisible: (newPageEdit) =>
-      set((state) => ({
-        ...state,
-        rooms: {
-          ...state.rooms,
-          editPage: {
-            ...state.rooms.editPage,
-            visible: newPageEdit,
-          },
-        },
-      })),
     setRoomsPageDeleteVisible: (newPageDelete) =>
       set((state) => ({
         ...state,
@@ -1205,13 +1151,6 @@ export const useCollaborationRoom = create<CollaborationRoomState>()((set) => {
         rooms: {
           ...state.rooms,
           pageId: newPageId,
-        },
-      })),
-    setDependenciesVisible: (newVisible) =>
-      set((state) => ({
-        ...state,
-        dependencies: {
-          visible: newVisible,
         },
       })),
     setRoomInfoData: (newRoomInfo) =>
@@ -1386,6 +1325,16 @@ export const useCollaborationRoom = create<CollaborationRoomState>()((set) => {
         ui: {
           ...state.ui,
           referenceArea: {
+            visible: newVisible,
+          },
+        },
+      })),
+    setUIDiagnosticsVisible: (newVisible) =>
+      set((state) => ({
+        ...state,
+        ui: {
+          ...state.ui,
+          diagnostics: {
             visible: newVisible,
           },
         },

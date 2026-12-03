@@ -10,7 +10,8 @@ type InputNumberProps = {
   label?: string;
   className?: string;
   disabled?: boolean;
-  value: number;
+  value?: number;
+  placeholder?: string;
   onChange?: (value: number) => void;
   min?: number;
   max?: number;
@@ -19,6 +20,7 @@ type InputNumberProps = {
 export const InputNumber = ({
   label,
   value,
+  placeholder,
   onChange,
   className,
   disabled = false,
@@ -51,11 +53,9 @@ export const InputNumber = ({
       min={min}
       max={max}
       decimalScale={2}
-      className={cn(
-        "w-full text-[3px] font-normal text-gray-700 text-right focus:outline-none bg-transparent",
-        className,
-      )}
-      value={Number(value)}
+      className={cn(className)}
+      placeholder={placeholder}
+      value={value === undefined ? undefined : Number(value)}
       onClick={(e) => e.stopPropagation()}
       onValueChange={handleOnValueChange}
       onKeyDown={handleKeyDown}

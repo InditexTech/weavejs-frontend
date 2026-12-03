@@ -47,10 +47,11 @@ function ContextMenuButton({
   return (
     <button
       className={cn(
-        "!cursor-pointer w-[calc(100%-8px)] flex justify-between items-center gap-2 font-light text-xs text-left whitespace-nowrap m-1 text-foreground px-2 py-1.5",
+        "!cursor-pointer w-full min-h-[28px] flex justify-between items-center gap-2 font-inter text-[12px] text-left whitespace-nowrap text-white px-2 py-1",
         {
-          ["hover:bg-accent"]: !disabled,
-          ["!cursor-default hover:bg-white text-muted-foreground"]: disabled,
+          ["hover:bg-[#0d99ff] focus-visible:bg-[#0d99ff] focus-visible:outline-none"]:
+            !disabled,
+          ["!cursor-default opacity-40"]: disabled,
         },
       )}
       style={{
@@ -64,8 +65,8 @@ function ContextMenuButton({
       {icon &&
         // eslint-disable-next-line @typescript-eslint/no-explicit-any
         React.cloneElement(icon as any, {
-          className: "mr-2",
-          strokeWidth: 1,
+          className: "size-4 shrink-0",
+          strokeWidth: 1.25,
         })}
       <div className="w-full">{label}</div>
     </button>
@@ -141,7 +142,7 @@ export const ContextMenuRender = ({
   return (
     <div
       ref={ref}
-      className="fixed w-[300px] bg-white flex flex-col border border-[#c9c9c9] drop-shadow shadow-none"
+      className="fixed w-[300px] bg-[#1e1e1e] text-white p-2 flex flex-col shadow-[0_5px_17px_rgba(0,0,0,0.3),0_2px_7px_rgba(0,0,0,0.15)]"
       style={{
         pointerEvents: show && options.length > 0 ? "auto" : "none",
         display: show && options.length > 0 ? "block" : "none",
@@ -164,7 +165,10 @@ export const ContextMenuRender = ({
         }
         if (option.type === "divider") {
           return (
-            <div key={option.id} className="w-full h-[1px] bg-accent"></div>
+            <div
+              key={option.id}
+              className="-mx-2 my-2 w-[calc(100%+16px)] h-px bg-white/25"
+            ></div>
           );
         }
       })}

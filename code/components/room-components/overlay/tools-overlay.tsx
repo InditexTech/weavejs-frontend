@@ -3,11 +3,13 @@
 // SPDX-License-Identifier: Apache-2.0
 
 import { PenBar } from "./pen-bar";
-import { penBarInsets, ROOM_FOOTER_HEIGHT } from "@/lib/pens-eraser/placement";
+import { useSidebarsLayout } from "@/components/room-components/hooks/use-sidebars-layout";
+import { penBarInsets } from "@/lib/pens-eraser/placement";
 import React from "react";
 import Konva from "konva";
 import { useWeave } from "@inditextech/weave-react";
 import { useCollaborationRoom } from "@/store/store";
+import { useIAChat } from "@/store/ia-chat";
 import { ToolsOverlayMain } from "./tools-overlay.main";
 import { ToolsNodeOverlay } from "./tools-node-overlay";
 import { ToolsNodeOverlayV2 } from "./tools-node-overlay-v2";
@@ -17,11 +19,16 @@ import { useOnPasteExternalText } from "../hooks/use-on-paste-external-text";
 export function ToolsOverlay() {
   const instance = useWeave((state) => state.instance);
 
-  const viewType = useCollaborationRoom((state) => state.viewType);
-  const showRightSidebarFloating = useCollaborationRoom(
-    (state) => state.showRightSidebarFloating,
-  );
-  const insets = penBarInsets(viewType, showRightSidebarFloating);
+  const sidebars = useSidebarsLayout();
+  const promptHeight = useIAChat((state) => state.promptHeight);
+  const insets = penBarInsets({
+    layoutMode: sidebars.layoutMode,
+    leftSidebarOpen: sidebars.leftOpen,
+    rightSidebarOpen: sidebars.rightOpen,
+    leftWidth: sidebars.leftWidth,
+    rightWidth: sidebars.rightWidth,
+    promptHeight,
+  });
 
   const setCroppingImage = useCollaborationRoom(
     (state) => state.setCroppingImage,
@@ -64,7 +71,7 @@ export function ToolsOverlay() {
   return (
     <>
       <ToolsOverlayMain />
-      <PenBar footerHeight={ROOM_FOOTER_HEIGHT} {...insets} />
+      <PenBar insetLeft={insets.insetLeft} insetRight={insets.insetRight} />
       <ToolsNodeOverlay />
       <ToolsNodeOverlayV2 />
     </>

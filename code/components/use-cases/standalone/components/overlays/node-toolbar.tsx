@@ -510,8 +510,8 @@ export const NodeToolbar = () => {
                   align="center"
                   side="bottom"
                   alignOffset={0}
-                  sideOffset={8}
-                  className="min-w-auto !p-0 font-inter rounded-none !border-zinc-200 shadow-none flex flex-row"
+                  sideOffset={4}
+                  className="min-w-auto ! font-inter rounded-none ! flex flex-row"
                 >
                   <div className="grid grid-cols-[auto_auto] gap-1justify-start items-center py-1 px-1">
                     {isTextNode && (
@@ -573,8 +573,8 @@ export const NodeToolbar = () => {
                               align="start"
                               side="left"
                               alignOffset={0}
-                              sideOffset={8}
-                              className="min-w-auto font-inter rounded-none shadow-none flex flex-row"
+                              sideOffset={4}
+                              className="min-w-auto font-inter rounded-none flex flex-row"
                             >
                               <div
                                 className="flex !flex-col gap-0 w-[300px] p-4"
@@ -606,13 +606,13 @@ export const NodeToolbar = () => {
                                   }}
                                   className="cursor-pointer font-inter font-light rounded-none w-full"
                                 >
-                                  CLOSE
+                                  Close
                                 </Button>
                               </div>
                             </DropdownMenuContent>
                           </DropdownMenu>
                         </div>
-                        <div className="text-[10px] font-inter uppercase px-3">
+                        <div className="text-[10px] font-inter px-3">
                           Font color
                         </div>
                       </>
@@ -676,8 +676,8 @@ export const NodeToolbar = () => {
                               align="start"
                               side="left"
                               alignOffset={0}
-                              sideOffset={8}
-                              className="min-w-auto font-inter rounded-none shadow-none flex flex-row"
+                              sideOffset={4}
+                              className="min-w-auto font-inter rounded-none flex flex-row"
                             >
                               <div
                                 className="flex !flex-col gap-0 w-[300px] p-4"
@@ -707,13 +707,13 @@ export const NodeToolbar = () => {
                                   }}
                                   className="cursor-pointer font-inter font-light rounded-none w-full"
                                 >
-                                  CLOSE
+                                  Close
                                 </Button>
                               </div>
                             </DropdownMenuContent>
                           </DropdownMenu>
                         </div>
-                        <div className="text-[10px] font-inter uppercase px-3">
+                        <div className="text-[10px] font-inter px-3">
                           Fill color
                         </div>
                         <div className="col-span-2 w-full !h-[1px] bg-zinc-200"></div>
@@ -778,8 +778,8 @@ export const NodeToolbar = () => {
                               align="start"
                               side="left"
                               alignOffset={0}
-                              sideOffset={8}
-                              className="min-w-auto font-inter rounded-none shadow-none flex flex-row"
+                              sideOffset={4}
+                              className="min-w-auto font-inter rounded-none flex flex-row"
                             >
                               <div
                                 className="flex !flex-col gap-0 w-[300px] p-4"
@@ -809,13 +809,13 @@ export const NodeToolbar = () => {
                                   }}
                                   className="cursor-pointer font-inter font-light rounded-none w-full"
                                 >
-                                  CLOSE
+                                  Close
                                 </Button>
                               </div>
                             </DropdownMenuContent>
                           </DropdownMenu>
                         </div>
-                        <div className="text-[10px] font-inter uppercase px-3">
+                        <div className="text-[10px] font-inter px-3">
                           Stroke color
                         </div>
                         <div className="col-span-2 w-full !h-[1px] bg-zinc-200"></div>
@@ -885,8 +885,8 @@ export const NodeToolbar = () => {
                               align="start"
                               side="left"
                               alignOffset={-4}
-                              sideOffset={8}
-                              className="min-w-auto font-inter shadow-none flex flex-row rounded-full rounded-x-none"
+                              sideOffset={4}
+                              className="min-w-auto font-inter flex flex-row rounded-x-none"
                             >
                               <div className="flex flex-row-reverse gap-1">
                                 <ToolbarButton
@@ -1121,7 +1121,7 @@ export const NodeToolbar = () => {
                             </DropdownMenuContent>
                           </DropdownMenu>
                         </div>
-                        <div className="text-[10px] font-inter uppercase px-3">
+                        <div className="text-[10px] font-inter px-3">
                           Stroke width
                         </div>
                         <div className="col-span-2 w-full !h-[1px] bg-zinc-200"></div>
@@ -1189,8 +1189,8 @@ export const NodeToolbar = () => {
                               align="start"
                               side="left"
                               alignOffset={0}
-                              sideOffset={8}
-                              className="min-w-auto font-inter shadow-none flex flex-row rounded-full rounded-x-none"
+                              sideOffset={4}
+                              className="min-w-auto font-inter flex flex-row rounded-x-none"
                             >
                               <div className="flex flex-row-reverse gap-1">
                                 <ToolbarButton
@@ -1327,7 +1327,7 @@ export const NodeToolbar = () => {
                             </DropdownMenuContent>
                           </DropdownMenu>
                         </div>
-                        <div className="text-[10px] font-inter uppercase px-3">
+                        <div className="text-[10px] font-inter px-3">
                           Stroke style
                         </div>
                       </>
@@ -1386,8 +1386,8 @@ export const NodeToolbar = () => {
                   align="center"
                   side="bottom"
                   alignOffset={-4}
-                  sideOffset={8}
-                  className="min-w-auto !p-0 font-inter rounded-none !border-zinc-200 shadow-none flex flex-row"
+                  sideOffset={4}
+                  className="min-w-auto ! font-inter rounded-none ! flex flex-row"
                 >
                   <div className="flex flex-col gap-0 justify-center items-center py-1 px-1">
                     <ToolbarButton

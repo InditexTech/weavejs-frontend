@@ -4,6 +4,8 @@
 
 export const GITHUB_URL = "https://github.com/InditexTech/weavejs";
 export const DOCUMENTATION_URL = "https://inditextech.github.io/weavejs";
+export const ISSUES_URL =
+  "https://github.com/InditexTech/weavejs-frontend/issues";
 
 export const SIDEBAR_ELEMENTS = {
   images: "images",
@@ -21,3 +23,6 @@ export const SIDEBAR_ELEMENTS = {
 export const DRAWER_ELEMENTS = {
   keyboardShortcuts: "keyboardShortcuts",
 } as const;
+
+export const NEW_ISSUE_URL =
+  "https://github.com/InditexTech/weavejs-frontend/issues/new";

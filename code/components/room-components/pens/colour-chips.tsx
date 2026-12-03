@@ -84,10 +84,10 @@ export function ColourChips({
           </button>
         </PopoverTrigger>
         <PopoverContent
-          side="top"
-          align="end"
-          sideOffset={12}
-          className="w-[300px] rounded-none border-[#c9c9c9]"
+          side="bottom"
+          align="start"
+          sideOffset={4}
+          className="w-[256px] rounded-none border-0 bg-[#1e1e1e] p-2 font-inter text-white shadow-[0_5px_17px_rgba(0,0,0,0.3),0_2px_7px_rgba(0,0,0,0.15)]"
         >
           <ColorPickerInput value={color} onChange={onPick} />
         </PopoverContent>

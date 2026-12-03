@@ -242,10 +242,10 @@ export function RoomHeaderShadowDom() {
                 align="start"
                 side="bottom"
                 alignOffset={-12}
-                sideOffset={9}
+                sideOffset={4}
                 className="font-inter rounded-none"
               >
-                <DropdownMenuItem className="text-foreground cursor-pointer hover:rounded-none w-full">
+                <DropdownMenuItem className="cursor-pointer w-full">
                   <IdCard />
                   <span className="text-xs font-inter font-light">
                     {(
@@ -254,23 +254,23 @@ export function RoomHeaderShadowDom() {
                   </span>
                 </DropdownMenuItem>
                 <DropdownMenuSeparator />
-                <DropdownMenuLabel className="block md:hidden px-2 py-1 pt-2 text-zinc-600 text-xs">
+                <DropdownMenuLabel className="block md:hidden">
                   Room
                 </DropdownMenuLabel>
                 <DropdownMenuItem
                   disabled={aiChatEnabled}
-                  className="block md:hidden text-foreground cursor-pointer hover:rounded-none"
+                  className="block md:hidden cursor-pointer"
                 >
                   {room}
                 </DropdownMenuItem>
-                <DropdownMenuSeparator className="block md:hidden " />
-                <DropdownMenuLabel className="px-2 py-1 pt-2 text-zinc-600 text-xs">
+                <DropdownMenuSeparator className="block md:hidden" />
+                <DropdownMenuLabel className="font-inter">
                   IA Capabilities
                 </DropdownMenuLabel>
                 <DropdownMenuGroup>
                   <DropdownMenuItem
                     disabled={aiChatEnabled}
-                    className="text-foreground cursor-pointer hover:rounded-none"
+                    className="cursor-pointer"
                     onPointerDown={() => {
                       setAiChatSetupVisible(true);
                       setMenuOpen(false);
@@ -299,12 +299,12 @@ export function RoomHeaderShadowDom() {
                   </DropdownMenuItem>
                 </DropdownMenuGroup>
                 <DropdownMenuSeparator />
-                <DropdownMenuLabel className="px-2 py-1 pt-2 text-zinc-600 text-xs">
+                <DropdownMenuLabel className="font-inter">
                   Interface
                 </DropdownMenuLabel>
                 <DropdownMenuGroup>
                   <DropdownMenuItem
-                    className="text-foreground cursor-pointer hover:rounded-none"
+                    className="cursor-pointer"
                     disabled={
                       weaveConnectionStatus !==
                       WEAVE_STORE_CONNECTION_STATUS.CONNECTED
@@ -317,14 +317,12 @@ export function RoomHeaderShadowDom() {
                         <MousePointer2 size={16} />
                         Show users pointers
                       </div>
-                      {pointersEnabled && (
-                        <Check size={16} className="text-foreground" />
-                      )}
+                      {pointersEnabled && <Check size={16} />}
                     </div>
                   </DropdownMenuItem>
 
                   <DropdownMenuItem
-                    className="text-foreground cursor-pointer hover:rounded-none"
+                    className="cursor-pointer"
                     disabled={
                       instance?.isEmpty() ??
                       weaveConnectionStatus !==
@@ -337,12 +335,12 @@ export function RoomHeaderShadowDom() {
                   </DropdownMenuItem>
                 </DropdownMenuGroup>
                 <DropdownMenuSeparator />
-                <DropdownMenuLabel className="px-2 py-1 pt-2 text-zinc-600 text-xs">
+                <DropdownMenuLabel className="font-inter">
                   Grid
                 </DropdownMenuLabel>
                 <DropdownMenuGroup>
                   <DropdownMenuItem
-                    className="text-foreground cursor-pointer hover:rounded-none"
+                    className="cursor-pointer"
                     disabled={
                       weaveConnectionStatus !==
                       WEAVE_STORE_CONNECTION_STATUS.CONNECTED
@@ -373,7 +371,7 @@ export function RoomHeaderShadowDom() {
                       weaveConnectionStatus !==
                         WEAVE_STORE_CONNECTION_STATUS.CONNECTED
                     }
-                    className="text-foreground cursor-pointer hover:rounded-none"
+                    className="cursor-pointer"
                     onPointerDown={() => {
                       handleSetGridType(WEAVE_GRID_TYPES.DOTS);
                       setMenuOpen(false);
@@ -399,7 +397,7 @@ export function RoomHeaderShadowDom() {
                       weaveConnectionStatus !==
                         WEAVE_STORE_CONNECTION_STATUS.CONNECTED
                     }
-                    className="text-foreground cursor-pointer hover:rounded-none"
+                    className="cursor-pointer"
                     onPointerDown={() => {
                       handleSetGridType(WEAVE_GRID_TYPES.LINES);
                       setMenuOpen(false);
@@ -420,12 +418,12 @@ export function RoomHeaderShadowDom() {
                   </DropdownMenuItem>
                 </DropdownMenuGroup>
                 <DropdownMenuSeparator />
-                <DropdownMenuLabel className="px-2 py-1 pt-2 text-zinc-600 text-xs">
+                <DropdownMenuLabel className="font-inter">
                   Other
                 </DropdownMenuLabel>
                 <DropdownMenuGroup>
                   <DropdownMenuItem
-                    className="text-foreground cursor-pointer hover:rounded-none"
+                    className="cursor-pointer"
                     onPointerDown={() => {
                       window.open(GITHUB_URL, "_blank", "noopener,noreferrer");
                     }}
@@ -436,7 +434,7 @@ export function RoomHeaderShadowDom() {
                     <ExternalLink /> GitHub
                   </DropdownMenuItem>
                   <DropdownMenuItem
-                    className="text-foreground cursor-pointer hover:rounded-none"
+                    className="cursor-pointer"
                     onPointerDown={() => {
                       window.open(
                         DOCUMENTATION_URL,
@@ -463,7 +461,7 @@ export function RoomHeaderShadowDom() {
                     }}
                   />
                   <DropdownMenuItem
-                    className="text-foreground cursor-pointer hover:rounded-none w-full"
+                    className="cursor-pointer w-full"
                     onPointerDown={handlePrintToConsoleState}
                     onClick={handlePrintToConsoleState}
                   >
@@ -473,7 +471,7 @@ export function RoomHeaderShadowDom() {
                     </DropdownMenuShortcut>
                   </DropdownMenuItem>
                   <DropdownMenuItem
-                    className="text-foreground cursor-pointer hover:rounded-none"
+                    className="cursor-pointer"
                     onPointerDown={handleExitRoom}
                     onClick={handleExitRoom}
                   >

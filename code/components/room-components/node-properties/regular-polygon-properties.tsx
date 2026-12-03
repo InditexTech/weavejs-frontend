@@ -76,7 +76,7 @@ export function RegularPolygonProperties() {
       <div className="p-[24px] pt-[16px] pb-0 flex flex-col gap-[16px]">
         {/* <div className="w-full flex justify-between items-center gap-3">
           <div className="cursor-pointer hover:no-underline items-center py-0">
-            <span className="text-[13px] font-inter font-light uppercase">
+            <span className="text-[13px] font-inter font-light">
               Size
             </span>
           </div>
@@ -84,7 +84,7 @@ export function RegularPolygonProperties() {
         <div className="grid grid-cols-1 gap-3 w-full">
           <div className="grid grid-cols-2 gap-3 w-full">
             <InputNumber
-              label="Radius (px)"
+              label="Radius"
               value={actualNode.props.radius ?? 0.0}
               onChange={(value) => {
                 const updatedNode: WeaveStateElement = {
@@ -98,7 +98,7 @@ export function RegularPolygonProperties() {
               }}
             />
             <InputNumber
-              label="Number of sides"
+              label="Sides"
               value={actualNode.props.sides ?? 0.0}
               onChange={(value) => {
                 const updatedNode: WeaveStateElement = {

@@ -5,7 +5,6 @@
 import { WeaveStateElement } from "@inditextech/weave-types";
 import React from "react";
 import Konva from "konva";
-import { Checkbox } from "@/components/ui/checkbox";
 import { useCollaborationRoom } from "@/store/store";
 import { useWeave } from "@inditextech/weave-react";
 import {
@@ -19,14 +18,14 @@ import {
   FileDown,
 } from "lucide-react";
 import { generatePresentation, PresentationImage, toImageAsync } from "./utils";
-import { FrameImage } from "./frames-library.image";
+import { FrameCard } from "./frames-library.card";
 import { FramePresentationImage } from "./frames-library.presentation-image";
 import { SIDEBAR_ELEMENTS } from "@/lib/constants";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { SidebarSelector } from "../sidebar-selector";
 import { SidebarHeader } from "../sidebar-header";
+import { HeaderAction } from "../header-action";
 import { cn } from "@/lib/utils";
-import { ToolbarButton } from "../toolbar/toolbar-button";
 
 export const FramesLibrary = () => {
   const instance = useWeave((state) => state.instance);
@@ -229,14 +228,14 @@ export const FramesLibrary = () => {
         className={cn("w-full h-full", {
           ["hidden pointer-events-none"]:
             sidebarActive !== SIDEBAR_ELEMENTS.frames,
-          ["block pointer-events-auto"]:
+          ["flex flex-col pointer-events-auto"]:
             sidebarActive === SIDEBAR_ELEMENTS.frames,
         })}
       >
         <SidebarHeader
           actions={
             <>
-              {/* <ToolbarButton
+              {/* <HeaderAction
                 icon={
                   <Presentation
                     size={20}
@@ -249,13 +248,11 @@ export const FramesLibrary = () => {
                   setPresentationMode((prev) => !prev);
                 }}
                 label="Presentation mode"
-                size="small"
-                variant="squared"
-                tooltipSideOffset={4}
+                                                tooltipSideOffset={4}
                 tooltipSide="bottom"
                 tooltipAlign="end"
               /> */}
-              <ToolbarButton
+              <HeaderAction
                 icon={
                   <SquareCheck
                     size={20}
@@ -275,13 +272,11 @@ export const FramesLibrary = () => {
                   }
                 }}
                 label="Select all frames"
-                size="small"
-                variant="squared"
                 tooltipSideOffset={4}
                 tooltipSide="bottom"
                 tooltipAlign="end"
               />
-              <ToolbarButton
+              <HeaderAction
                 icon={
                   <FileDown
                     size={20}
@@ -292,8 +287,6 @@ export const FramesLibrary = () => {
                 disabled={selectedFrames.length === 0}
                 onClick={exportFramesHandler}
                 label="Export frames as PDF"
-                size="small"
-                variant="squared"
                 tooltipSideOffset={4}
                 tooltipSide="bottom"
                 tooltipAlign="end"
@@ -304,65 +297,56 @@ export const FramesLibrary = () => {
           <SidebarSelector title="Frames" />
         </SidebarHeader>
         {!loadingFrames && framesAvailable.length === 0 && (
-          <div className="col-span-1 w-full h-[calc(100%-57px)] flex flex-col justify-center items-center text-sm text-center font-inter font-light">
-            <b className="font-normal text-[18px]">No frames created</b>
-            <span className="text-[14px]">Add a frame to the whiteboard</span>
+          <div className="w-full py-[32px] px-[24px] flex flex-col justify-center items-center text-sm text-center font-inter font-light">
+            <b className="font-normal text-[14px]">No frames created</b>
+            <span className="text-[12px]">Add a frame to the whiteboard</span>
           </div>
         )}
         {loadingFrames && (
-          <div className="col-span-1 w-full h-[calc(100%-57px)] flex flex-col justify-center items-center text-sm text-center font-inter font-light">
-            <b className="font-normal text-[18px]">Loading frames</b>
-            <span className="text-[14px]">Please wait...</span>
+          <div className="w-full py-[32px] px-[24px] flex flex-col justify-center items-center text-sm text-center font-inter font-light">
+            <b className="font-normal text-[14px]">Loading frames</b>
+            <span className="text-[12px]">Please wait...</span>
           </div>
         )}
         {!loadingFrames && framesAvailable.length > 0 && (
-          <ScrollArea className="w-full h-[calc(100%-57px)]">
+          <ScrollArea className="w-full flex-1 min-h-0 [&_[data-radix-scroll-area-viewport]>div]:!block">
             <div
-              className={cn("flex flex-col gap-3 w-full h-full", {
+              className={cn("flex flex-col gap-4 w-full", {
                 ["p-0"]:
                   loadingFrames ||
                   (!loadingFrames && framesAvailable.length === 0),
-                ["p-[24px]"]: !loadingFrames && framesAvailable.length > 0,
+                ["p-[12px]"]: !loadingFrames && framesAvailable.length > 0,
               })}
             >
               {framesAvailable.map((node, index) => {
                 const attrs = node.getAttrs();
 
                 return (
-                  <div
-                    key={attrs.id}
-                    className="w-full bg-light-background-1 flex flex-col gap-1"
-                  >
-                    {framesImages[node.getAttrs().id ?? ""] && (
-                      <FrameImage
-                        image={framesImages[node.getAttrs().id ?? ""]}
-                        actions={
-                          <div className="font-label-l-regular">
-                            <Checkbox
-                              className="cursor-pointer rounded-none bg-white"
-                              checked={
-                                selectedFrames.findIndex(
-                                  (e) => e === attrs.id,
-                                ) !== -1
-                              }
-                              onCheckedChange={() => {
-                                setSelectedFrames((prev) => {
-                                  const newElements = new Set(prev);
-                                  if (newElements.has(attrs.id ?? "")) {
-                                    newElements.delete(attrs.id ?? "");
-                                  } else {
-                                    newElements.add(attrs.id ?? "");
-                                  }
-                                  return Array.from(newElements);
-                                });
-                              }}
-                            />
-                          </div>
-                        }
-                        title={`${index + 1}. ${attrs.title}`}
-                      />
-                    )}
-                  </div>
+                  framesImages[attrs.id ?? ""] && (
+                    <FrameCard
+                      key={attrs.id}
+                      image={framesImages[attrs.id ?? ""]}
+                      title={`${index + 1}. ${attrs.title}`}
+                      size={
+                        (attrs.frameWidth ?? attrs.width) &&
+                        (attrs.frameHeight ?? attrs.height)
+                          ? `${Math.round(attrs.frameWidth ?? attrs.width)} × ${Math.round(attrs.frameHeight ?? attrs.height)}`
+                          : undefined
+                      }
+                      selected={selectedFrames.includes(attrs.id ?? "")}
+                      onToggle={() => {
+                        setSelectedFrames((prev) => {
+                          const next = new Set(prev);
+                          if (next.has(attrs.id ?? "")) {
+                            next.delete(attrs.id ?? "");
+                          } else {
+                            next.add(attrs.id ?? "");
+                          }
+                          return Array.from(next);
+                        });
+                      }}
+                    />
+                  )
                 );
               })}
             </div>
@@ -456,8 +440,8 @@ export const FramesLibrary = () => {
                   className="animate-spin h-[64px] w-[64px]"
                   color="#FFFFFF"
                 />
-                <div className="font-inter text-2xl text-white uppercase">
-                  generating presentation
+                <div className="font-inter text-2xl text-white">
+                  Generating presentation
                 </div>
               </div>
             )}

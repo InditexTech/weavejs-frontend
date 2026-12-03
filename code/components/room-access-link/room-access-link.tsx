@@ -6,12 +6,12 @@ import React from "react";
 import { Lineicons } from "@lineiconshq/react-lineicons";
 import { GoogleOutlined, GithubOutlined } from "@lineiconshq/free-icons";
 import { ShowcaseLeftSidebar } from "../showcase/showcase.left-sidebar";
+import { useSidebarColumns } from "@/store/sidebar";
 import { useGetSession } from "../room-components/hooks/use-get-session";
 import { Divider } from "../room-components/overlay/divider";
 import { Button } from "../ui/button";
 import { authClient } from "@/lib/auth.client";
 import { useNavigate, useRouterState } from "@tanstack/react-router";
-import { ShowcaseDependencies } from "../showcase/showcase.dependencies";
 import { Ban, Shield } from "lucide-react";
 import { useMutation } from "@tanstack/react-query";
 import { putRoomAccessLink } from "@/api/rooms/put-room-access-link";
@@ -19,6 +19,7 @@ import { Badge } from "../ui/badge";
 import { LegalConsentCheckbox } from "../legal/legal-consent-checkbox";
 
 export const RoomAccessLink = () => {
+  const sidebarColumns = useSidebarColumns();
   const navigate = useNavigate();
   const [accepted, setAccepted] = React.useState(false);
 
@@ -105,7 +106,9 @@ export const RoomAccessLink = () => {
 
   return (
     <>
-      <main className="w-full h-full grid grid-cols-[4fr_8fr] xl:grid-cols-[3fr_9fr] flex justify-center items-center relative">
+      <main
+        className={`w-full h-full grid ${sidebarColumns} justify-center items-center relative`}
+      >
         <ShowcaseLeftSidebar />
         <div className="w-full h-dvh flex flex-col items-center justify-center">
           <div className="max-w-lg w-full h-full lg:h-auto flex flex-col gap-8 items-center justify-center bg-background">
@@ -246,7 +249,6 @@ export const RoomAccessLink = () => {
             )}
           </div>
         </div>
-        <ShowcaseDependencies />
       </main>
     </>
   );

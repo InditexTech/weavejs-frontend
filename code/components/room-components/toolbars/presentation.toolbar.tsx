@@ -3,18 +3,25 @@
 // SPDX-License-Identifier: Apache-2.0
 
 import React from "react";
-import { Pickaxe, Presentation } from "lucide-react";
-import { ToolbarButton } from "../toolbar/toolbar-button";
+import { Presentation } from "lucide-react";
+import { DropdownMenuItem } from "@/components/ui/dropdown-menu";
+import { ToolbarMenu } from "../toolbar/toolbar-menu";
 import { useCollaborationRoom } from "@/store/store";
 import { useWeave } from "@inditextech/weave-react";
-import { Divider } from "../overlay/divider";
 import { useIsRoomReady } from "../hooks/use-is-room-ready";
 import { useBuildPresentation } from "../hooks/use-build-presentation";
 import { Progress } from "@/components/ui/progress";
 import { useQuery } from "@tanstack/react-query";
 import { getAllPages } from "@/api/pages/get-all-pages";
 
-export const PresentationToolbar = () => {
+type PresentationToolbarProps = {
+  /** Where the menu opens: up from the bottom bar, down from the top bar. */
+  side?: "top" | "bottom";
+};
+
+export const PresentationToolbar = ({
+  side = "top",
+}: Readonly<PresentationToolbarProps>) => {
   const isRoomSwitching = useWeave((state) => state.room.switching);
 
   const roomId = useCollaborationRoom((state) => state.room);
@@ -66,47 +73,37 @@ export const PresentationToolbar = () => {
 
   return (
     <>
-      <PresentationBuildStatus />
-      <ToolbarButton
-        icon={<Pickaxe strokeWidth={1} />}
-        disabled={presentationStatus === "loading"}
-        onClick={() => {
-          triggerPresentationBuild();
-        }}
-        label={
-          <div className="flex gap-3 justify-start items-center">
-            <p>Build presentation</p>
-          </div>
-        }
-        size="small"
-        variant="squared"
-        tooltipSideOffset={14}
-        tooltipSide="top"
-        tooltipAlign="center"
-      />
-      <ToolbarButton
-        icon={<Presentation strokeWidth={1} />}
-        onClick={() => {
-          setPresentationVisible(true);
-        }}
-        disabled={presentationStatus !== "loaded"}
-        label={
-          <div className="flex gap-3 justify-start items-center">
-            <p>Presentation mode</p>
-          </div>
-        }
-        size="small"
-        variant="squared"
-        tooltipSideOffset={14}
-        tooltipSide="top"
-        tooltipAlign="center"
-      />
-      <Divider className="h-[20px]" />
+      <ToolbarMenu
+        icon={<Presentation />}
+        label="Presentation"
+        side={side}
+        align="end"
+      >
+        <DropdownMenuItem
+          className="text-xs cursor-pointer rounded-none"
+          disabled={presentationStatus === "loading"}
+          onSelect={() => {
+            triggerPresentationBuild();
+          }}
+        >
+          Build presentation
+        </DropdownMenuItem>
+        <DropdownMenuItem
+          className="text-xs cursor-pointer rounded-none"
+          disabled={presentationStatus !== "loaded"}
+          onSelect={() => {
+            setPresentationVisible(true);
+          }}
+        >
+          Presentation mode
+        </DropdownMenuItem>
+      </ToolbarMenu>
     </>
   );
 };
 
-const PresentationBuildStatus = () => {
+/** How far the build of the presentation is, while it is built. */
+export const PresentationBuildStatus = () => {
   const pageInfo = useCollaborationRoom(
     (state) => state.pages.actualPageElement,
   );
@@ -140,7 +137,7 @@ const PresentationBuildStatus = () => {
           <div className="flex gap-3 justify-center items-center">
             <div className="flex gap-3 justify-between items-center">
               <div className="w-full font-mono text-xs text-center whitespace-nowrap">
-                BUILDING
+                Building
               </div>
               <div className="font-mono text-xs text-center whitespace-nowrap">
                 {Math.round((loadedPages / totalPages) * 100)}%
@@ -153,7 +150,7 @@ const PresentationBuildStatus = () => {
             <div className="flex justify-between items-center">
               {data?.length !== 0 && (
                 <div className="font-mono text-xs text-center whitespace-nowrap">
-                  {`${loadedPages} / ${totalPages}`} SLIDES
+                  {`${loadedPages} / ${totalPages}`} slides
                 </div>
               )}
             </div>

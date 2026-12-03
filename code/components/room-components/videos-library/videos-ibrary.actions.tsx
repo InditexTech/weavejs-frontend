@@ -10,8 +10,8 @@ import { WeaveStateElement } from "@inditextech/weave-types";
 import { delVideo } from "@/api/del-video";
 import { useWeave } from "@inditextech/weave-react";
 import { useCollaborationRoom } from "@/store/store";
+import { HeaderAction } from "../header-action";
 import { VideoEntity } from "./types";
-import { cn } from "@/lib/utils";
 import { useGetSession } from "../hooks/use-get-session";
 
 type VideoLibraryActions = {
@@ -90,21 +90,26 @@ export const VideosLibraryActions = ({
   const actions = React.useMemo(() => {
     const selectionActions = [];
 
-    if (realSelectedVideos.length > 0 && inUseSelectedVideos.length === 0) {
-      selectionActions.push(
-        <button
-          key="delete-selected"
-          className="cursor-pointer flex gap-2 justify-center items-center h-[40px] font-inter text-xs text-center bg-transparent hover:text-[#c9c9c9]"
-          onClick={() => {
-            for (const video of realSelectedVideos) {
-              handleDeleteVideo(video);
-            }
-          }}
-        >
-          <Trash strokeWidth={1} size={16} stroke="red" />
-        </button>,
-      );
-    }
+    selectionActions.push(
+      <HeaderAction
+        key="delete-selected"
+        ariaLabel="Delete selected"
+        label={
+          inUseSelectedVideos.length > 0
+            ? "Some are in use, they cannot be deleted"
+            : "Delete selected"
+        }
+        disabled={
+          realSelectedVideos.length === 0 || inUseSelectedVideos.length > 0
+        }
+        icon={<Trash className="text-[#c62828]" />}
+        onClick={() => {
+          for (const video of realSelectedVideos) {
+            handleDeleteVideo(video);
+          }
+        }}
+      />,
+    );
 
     return selectionActions;
   }, [handleDeleteVideo, inUseSelectedVideos.length, realSelectedVideos]);
@@ -114,16 +119,14 @@ export const VideosLibraryActions = ({
   }
 
   return (
-    <div className="w-full h-[40px] p-3 px-6 bg-white flex justify-between items-center border-t-[0.5px] border-[#c9c9c9]">
-      <div
-        className={cn("flex gap-2 items-center font-inter font-light text-xs", {
-          ["justify-start"]: actions.length > 0,
-          ["w-full justify-center"]: actions.length === 0,
-        })}
-      >
-        {actions.length > 0 ? "SELECTION ACTIONS" : <span>select a video</span>}
-      </div>
-      <div className="flex gap-2 justify-end items-center">{actions}</div>
-    </div>
+    <>
+      {actions}
+      {actions.length > 0 && (
+        <div
+          role="separator"
+          className="mx-[4px] h-[16px] w-[1px] shrink-0 bg-[#c9c9c9]"
+        />
+      )}
+    </>
   );
 };

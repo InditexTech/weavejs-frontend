@@ -37,7 +37,6 @@ export const RoomCanvas = React.memo(() => {
   const actualPageElement = useCollaborationRoom(
     (state) => state.pages.actualPageElement,
   );
-  const viewType = useCollaborationRoom((state) => state.viewType);
   const showMinimap = useCollaborationRoom((state) => state.ui.minimap);
   const backgroundColor = useCollaborationRoom(
     (state) => state.backgroundColor,
@@ -72,17 +71,7 @@ export const RoomCanvas = React.memo(() => {
   }, [weaveConnectionStatus, isRoomSwitching]);
 
   return (
-    <section
-      className={cn(
-        "fixed top-0 bottom-0 h-[calc(100%-var(--room-footer-h))] flex z-0 overflow-hidden relative",
-        {
-          ["left-[var(--room-left-w)] right-[var(--room-right-w)] w-[calc(100%-var(--room-left-w)-var(--room-right-w))] max-w-[calc(100%-var(--room-left-w)-var(--room-right-w))]"]:
-            !viewType || viewType === "fixed",
-          ["!left-[0px] !top-[var(--room-toolbar-h)] right-0 w-[calc(100%)] h-[calc(100%-var(--room-toolbar-h)-var(--room-footer-h))]"]:
-            viewType === "floating",
-        },
-      )}
-    >
+    <section className="absolute top-0 bottom-0 left-[var(--room-left-w)] right-[var(--room-right-w)] flex z-0 overflow-hidden">
       <div
         id="weave"
         tabIndex={0}
@@ -110,7 +99,7 @@ export const RoomCanvas = React.memo(() => {
           <div className="w-[380px] max-w-[380px] flex flex-col p-8 bg-white justify-center items-center gap-8">
             <div className="w-full flex flex-col gap-[2px] justify-center items-center">
               <div className="text-center text-base text-[#757575]">
-                <p>PAGE</p>
+                <p>Page</p>
               </div>
               <div className="w-full text-center font-light text-base">
                 {actualPageElement?.name ?? ""}

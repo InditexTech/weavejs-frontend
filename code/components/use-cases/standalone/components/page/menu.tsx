@@ -108,14 +108,15 @@ export function Menu() {
           align="start"
           side="bottom"
           alignOffset={-8}
-          sideOffset={8}
-          className="font-inter rounded-none !shadow-none !drop-shadow"
+          sideOffset={4}
+          className="font-inter rounded-none ! !"
         >
           {roomInfo?.roomUser?.role === "owner" &&
             roomInfo?.room.status !== "archived" && (
               <>
                 <DropdownMenuItem
-                  className="text-foreground cursor-pointer text-[#ff2c2c] hover:rounded-none"
+                  variant="destructive"
+                  className="cursor-pointer"
                   onPointerDown={handleArchiveRoom}
                 >
                   Archive
@@ -124,7 +125,7 @@ export function Menu() {
               </>
             )}
           <DropdownMenuItem
-            className="text-foreground cursor-pointer hover:rounded-none w-full"
+            className="cursor-pointer w-full"
             disabled={
               weaveConnectionStatus !== WEAVE_STORE_CONNECTION_STATUS.CONNECTED
             }
@@ -137,7 +138,7 @@ export function Menu() {
           </DropdownMenuItem>
           <DropdownMenuSeparator />
           <DropdownMenuItem
-            className="text-foreground cursor-pointer hover:rounded-none"
+            className="cursor-pointer"
             onPointerDown={handleExitRoom}
           >
             Exit

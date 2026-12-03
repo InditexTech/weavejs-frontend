@@ -60,7 +60,7 @@ export const ReferenceAreaSizeSelector = () => {
     >
       <DropdownMenuTrigger
         className={cn(
-          "flex gap-2 rounded-none h-[32px] font-inter font-light text-sm hover:text-[#c9c9c9] justify-start items-center uppercase cursor-pointer focus:outline-none",
+          "flex gap-2 rounded-none h-[32px] font-inter font-light text-sm hover:text-[#c9c9c9] justify-start items-center cursor-pointer focus:outline-none",
           {
             ["font-light text-[#c9c9c9]"]: menuOpen,
             ["font-light"]: !menuOpen,
@@ -78,14 +78,14 @@ export const ReferenceAreaSizeSelector = () => {
         align="end"
         side="bottom"
         alignOffset={0}
-        sideOffset={9}
+        sideOffset={4}
         className="font-inter rounded-none"
       >
         <DropdownMenuGroup>
           {sizes.map((size) => {
             return (
               <DropdownMenuItem
-                className="text-foreground cursor-pointer hover:rounded-none w-full"
+                className="cursor-pointer w-full"
                 onPointerDown={(e) => {
                   e.stopPropagation();
                   setMenuOpen(false);

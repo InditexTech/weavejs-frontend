@@ -7,12 +7,14 @@ import { Input } from "@/components/ui/input";
 
 type InputTextProps = {
   label: string;
+  align?: "left" | "right";
   value: string;
   onChange: (value: string) => void;
 };
 
 export const InputText = ({
   label,
+  align = "left",
   value,
   onChange,
 }: Readonly<InputTextProps>) => {
@@ -46,20 +48,24 @@ export const InputText = ({
   React.useEffect(() => {
     if (editingRef.current) {
       editingRef.current.focus();
+      editingRef.current.select();
     }
   }, [editing]);
 
   return (
-    <div className="w-full flex flex-col items-start justify-start relative">
+    <div
+      className="w-full h-7 flex items-center rounded-none bg-[#f5f5f5] border border-transparent transition-colors hover:border-[#e0e0e0] focus-within:!border-[#0d99ff] focus-within:bg-white"
+      title={label}
+    >
       {label && (
-        <div className="text-[#757575] mb-1 text-[12px] font-inter font-light">
+        <div className="pl-2 shrink-0 whitespace-nowrap text-[11px] leading-none font-inter text-[#8c8c8c] select-none">
           {label}
         </div>
       )}
       {!editing && (
         <Input
           type="text"
-          className="w-full py-0 h-[40px] rounded-none !text-[14px] !border-black font-normal text-black text-left focus:outline-none bg-transparent shadow-none"
+          className={`h-full flex-1 min-w-0 px-2 py-0 rounded-none !border-0 !ring-0 !text-[12px] font-normal text-[#1a1a1a] ${align === "right" ? "text-right" : "text-left"} focus:outline-none bg-transparent shadow-none`}
           value={value}
           onChange={(e) => {
             if (enterPressed) {
@@ -78,7 +84,7 @@ export const InputText = ({
         <Input
           ref={editingRef}
           type="text"
-          className="w-full py-0 h-[40px] rounded-none !text-[14px] !border-black font-normal text-black text-left focus:outline-none bg-transparent shadow-none"
+          className={`h-full flex-1 min-w-0 px-2 py-0 rounded-none !border-0 !ring-0 !text-[12px] font-normal text-[#1a1a1a] ${align === "right" ? "text-right" : "text-left"} focus:outline-none bg-transparent shadow-none`}
           value={editedValue}
           onChange={handleOnChange}
           onKeyDown={handleKeyDown}

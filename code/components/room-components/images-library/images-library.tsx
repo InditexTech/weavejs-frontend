@@ -7,17 +7,9 @@ import { v4 as uuidv4 } from "uuid";
 import { toast } from "sonner";
 import { useOnInView } from "react-intersection-observer";
 import { Badge } from "@/components/ui/badge";
-import { Label } from "@/components/ui/label";
-import { Switch } from "@/components/ui/switch";
 import { Checkbox } from "@/components/ui/checkbox";
 import { useMutation, useInfiniteQuery } from "@tanstack/react-query";
-import {
-  BrushCleaning,
-  Info,
-  SquareCheck,
-  SquareX,
-  Trash2,
-} from "lucide-react";
+import { BrushCleaning, Trash2 } from "lucide-react";
 import {
   WeaveStateElement,
   WeaveElementAttributes,
@@ -27,6 +19,7 @@ import { useWeave } from "@inditextech/weave-react";
 import { useCollaborationRoom } from "@/store/store";
 import { SIDEBAR_ELEMENTS } from "@/lib/constants";
 import * as ScrollArea from "@radix-ui/react-scroll-area";
+import { PanelCountFooter } from "../panel-footer";
 import { SidebarSelector } from "../sidebar-selector";
 import {
   WEAVE_IMAGE_TOOL_ACTION_NAME,
@@ -41,16 +34,12 @@ import { getImages as getImagesV2 } from "@/api/v2/get-images";
 import { postRemoveBackground as postRemoveBackgroundV2 } from "@/api/v2/post-remove-background";
 import { UploadedImage } from "./uploaded.image";
 import { GeneratedImage } from "./generated-image.image";
-import {
-  ContextMenu,
-  ContextMenuContent,
-  ContextMenuItem,
-  ContextMenuSeparator,
-  ContextMenuTrigger,
-} from "@/components/ui/context-menu";
+import {} from "@/components/ui/context-menu";
 import { cn } from "@/lib/utils";
 import { ImageEntity } from "./types";
 import { ImagesLibraryActions } from "./images-library.actions";
+import { TileAction, TileActions } from "../tile-actions";
+import { SelectAllToggle } from "../select-all-toggle";
 import { SidebarHeader } from "../sidebar-header";
 import { useIAChat } from "@/store/ia-chat";
 import { useGetSession } from "../hooks/use-get-session";
@@ -77,7 +66,6 @@ export const ImagesLibrary = () => {
 
   const [selectedImages, setSelectedImages] = React.useState<ImageEntity[]>([]);
   // const [images, setImages] = React.useState<ImageEntity[]>([]);
-  const [showSelection, setShowSelection] = React.useState<boolean>(false);
 
   const { session } = useGetSession();
 
@@ -342,6 +330,10 @@ export const ImagesLibrary = () => {
   //   );
   // }, [query.data]);
 
+  const imagesTotalCount =
+    (query.data as { pages?: { total?: number }[] } | undefined)?.pages?.[0]
+      ?.total ?? 0;
+
   const imagesToRender = React.useMemo(() => {
     const unsortedImages = [...Array.from(imageStoreRef.current.values())];
     const sortedImages = unsortedImages.toSorted((a, b) => {
@@ -381,6 +373,15 @@ export const ImagesLibrary = () => {
     setSelectedImages([]);
   }, []);
 
+  const selectableImages = React.useMemo(
+    () =>
+      imagesToRender.filter(
+        (image) =>
+          ["completed"].includes(image.status) && image.removalJobId === null,
+      ).length,
+    [imagesToRender],
+  );
+
   const handleCheckAll = React.useCallback(() => {
     const newSelectedImages = [];
 
@@ -419,75 +420,50 @@ export const ImagesLibrary = () => {
 
   return (
     <div
-      className={cn("w-full h-full", {
+      className={cn("w-full h-full flex flex-col", {
         ["hidden pointer-events-none"]:
           sidebarActive !== SIDEBAR_ELEMENTS.images,
-        ["block pointer-events-auto"]:
-          sidebarActive === SIDEBAR_ELEMENTS.images,
+        ["flex pointer-events-auto"]: sidebarActive === SIDEBAR_ELEMENTS.images,
       })}
     >
       <SidebarHeader
         actions={
-          <div className="flex justify-end items-center gap-4">
-            <div className="flex items-center space-x-2">
-              <Switch
-                id="selection-mode"
-                checked={showSelection}
-                onCheckedChange={(checked) => {
-                  setShowSelection(checked);
-                  if (!checked) {
-                    setSelectedImages([]);
-                  }
+          <>
+            <>
+              <ImagesLibraryActions
+                images={imagesToRender}
+                appImages={appImages}
+                selectedImages={selectedImages}
+                setSelectedImages={setSelectedImages}
+                onOptimisticDelete={(imageId) => {
+                  setPendingDeletions((prev) => new Set([...prev, imageId]));
                 }}
-                className="!w-[32px] cursor-pointer"
+                onRollbackDelete={(imageId) => {
+                  setPendingDeletions((prev) => {
+                    const next = new Set(prev);
+                    next.delete(imageId);
+                    return next;
+                  });
+                }}
               />
-              <Label
-                htmlFor="selection-mode"
-                className="!font-inter !text-xs cursor-pointer"
-              >
-                SELECTION
-              </Label>
-            </div>
-          </div>
+              <SelectAllToggle
+                selected={realSelectedImages.length}
+                total={selectableImages}
+                onSelectAll={handleCheckAll}
+                onClear={handleCheckNone}
+              />
+            </>
+          </>
         }
       >
         <SidebarSelector title="Images" />
       </SidebarHeader>
-      {showSelection && (
-        <div className="w-full h-[40px] p-0 px-6 bg-white flex justify-between items-center border-b-[0.5px] border-[#c9c9c9]">
-          <div className="flex gap-1 justify-start items-center font-inter font-light text-xs">
-            SELECTED{" "}
-            <Badge className="font-inter text-xs">
-              {realSelectedImages.length}
-            </Badge>
-          </div>
-          <div className="flex gap-2 justify-end items-center">
-            <button
-              className="cursor-pointer flex gap-1 justify-center items-center h-[40px] font-inter text-xs text-center bg-transparent hover:text-[#c9c9c9]"
-              onClick={() => {
-                handleCheckNone();
-              }}
-            >
-              <span>NONE</span> <SquareX size={20} strokeWidth={1} />
-            </button>
-            <button
-              className="cursor-pointer flex gap-1 justify-center items-center h-[40px] font-inter text-xs text-center bg-transparent hover:text-[#c9c9c9]"
-              onClick={() => {
-                handleCheckAll();
-              }}
-            >
-              <span>ALL</span>
-              <SquareCheck size={20} strokeWidth={1} />
-            </button>
-          </div>
-        </div>
-      )}
       {workloadsEnabled && (
         <>
           {imagesToRender.length === 0 && (
-            <div className="col-span-1 w-full h-[calc(100%-57px)] flex flex-col justify-center items-center text-sm text-center font-inter font-light">
-              <b className="font-normal text-[18px]">No images</b>
-              <span className="text-[14px]">
+            <div className="w-full py-[32px] px-[24px] flex flex-col justify-center items-center text-sm text-center font-inter font-light">
+              <b className="font-normal text-[14px]">No images</b>
+              <span className="text-[12px]">
                 {aiChatEnabled ? (
                   <>
                     Add an image to the room, or
@@ -501,12 +477,7 @@ export const ImagesLibrary = () => {
             </div>
           )}
           {imagesToRender.length > 0 && (
-            <ScrollArea.Root
-              className={cn("w-full overflow-hidden", {
-                ["h-[calc(100%-57px-40px-40px)]"]: showSelection,
-                ["h-[calc(100%-57px)]"]: !showSelection,
-              })}
-            >
+            <ScrollArea.Root className="w-full flex-1 min-h-0 overflow-hidden">
               <ScrollArea.Viewport className="h-full" ref={viewportRef}>
                 <div
                   className="w-full weaveDraggable p-0"
@@ -625,110 +596,74 @@ export const ImagesLibrary = () => {
                           )}
                           style={{ breakInside: "avoid", marginBottom: "1px" }}
                           onClick={() => {
-                            if (
-                              showSelection &&
-                              !(
-                                ["pending", "working"].includes(image.status) ||
-                                (image.removalJobId !== null &&
-                                  image.removalStatus !== null &&
-                                  ["pending", "working"].includes(
-                                    image.removalStatus,
-                                  ))
-                              )
-                            ) {
+                            if (!(
+                              ["pending", "working"].includes(image.status) ||
+                              (image.removalJobId !== null &&
+                                image.removalStatus !== null &&
+                                ["pending", "working"].includes(
+                                  image.removalStatus,
+                                ))
+                            )) {
                               handleCheckboxChange(!isChecked, image);
                             }
                           }}
                         >
-                          <ContextMenu>
-                            <ContextMenuTrigger asChild>
-                              <div className="group relative w-full">
-                                {imageComponent}
-                                {pendingDeletions.has(image.imageId) && (
-                                  <div className="pulseOverlay" />
-                                )}
-                                {showSelection &&
-                                  ["completed"].includes(image.status) &&
-                                  image.removalJobId === null && (
-                                    <div className="absolute top-[8px] right-[8px] z-10">
-                                      <Checkbox
-                                        id="terms"
-                                        className="bg-white rounded-none cursor-pointer"
-                                        value={image.imageId}
-                                        checked={isChecked}
-                                        onCheckedChange={(checked: boolean) => {
-                                          handleCheckboxChange(checked, image);
-                                        }}
-                                      />
-                                    </div>
-                                  )}
-                                {typeof appImage !== "undefined" && (
-                                  <div className="absolute right-0 bottom-0 hidden group-hover:flex gap-1 justify-start items-end p-2">
-                                    <Badge
-                                      className="px-1 font-inter tabular-nums rounded font-inter text-[11px]"
-                                      variant="default"
-                                    >
-                                      IN USE
-                                    </Badge>
-                                  </div>
-                                )}
-                              </div>
-                            </ContextMenuTrigger>
-                            <ContextMenuContent className="w-[240px] rounded-none border-[0.5px] border-[#c9c9c9] drop-shadow">
-                              {typeof appImage !== "undefined" && (
-                                <>
-                                  <ContextMenuItem
-                                    disabled
-                                    className="rounded-none uppercase font-inter text-xs"
-                                  >
-                                    <Info
-                                      strokeWidth={1}
-                                      size={16}
-                                      className="mr-2"
-                                    />
-                                    In use
-                                  </ContextMenuItem>
-                                  <ContextMenuSeparator />
-                                </>
-                              )}
-                              {["completed"].includes(image.status) && (
-                                <ContextMenuItem
-                                  className="rounded-none uppercase font-inter text-xs"
-                                  onClick={() => {
-                                    handleRemoveBackground(image);
-                                  }}
-                                >
-                                  <BrushCleaning
-                                    strokeWidth={1}
-                                    size={16}
-                                    className="mr-2"
-                                  />
-                                  Remove background
-                                </ContextMenuItem>
-                              )}
-                              {typeof appImage === "undefined" && (
-                                <>
-                                  {["completed"].includes(image.status) && (
-                                    <ContextMenuSeparator />
-                                  )}
-                                  <ContextMenuItem
-                                    className="rounded-none uppercase font-inter text-xs"
-                                    disabled={typeof appImage !== "undefined"}
-                                    onClick={() => {
-                                      handleDeleteImage(image);
+                          <div className="group relative w-full">
+                            {imageComponent}
+                            {pendingDeletions.has(image.imageId) && (
+                              <div className="pulseOverlay" />
+                            )}
+                            {["completed"].includes(image.status) &&
+                              image.removalJobId === null && (
+                                <div className="absolute top-[8px] left-[8px] z-20">
+                                  <Checkbox
+                                    aria-label="Select image"
+                                    className="bg-white rounded-none cursor-pointer"
+                                    value={image.imageId}
+                                    checked={isChecked}
+                                    onCheckedChange={(checked: boolean) => {
+                                      handleCheckboxChange(checked, image);
                                     }}
-                                  >
-                                    <Trash2
-                                      strokeWidth={1}
-                                      size={16}
-                                      className="mr-2"
-                                    />
-                                    Delete
-                                  </ContextMenuItem>
-                                </>
+                                  />
+                                </div>
                               )}
-                            </ContextMenuContent>
-                          </ContextMenu>
+                            {!pendingDeletions.has(image.imageId) && (
+                              <TileActions>
+                                {["completed"].includes(image.status) && (
+                                  <TileAction
+                                    label="Remove background"
+                                    onClick={() =>
+                                      handleRemoveBackground(image)
+                                    }
+                                  >
+                                    <BrushCleaning />
+                                  </TileAction>
+                                )}
+                                <TileAction
+                                  label={
+                                    typeof appImage === "undefined"
+                                      ? "Delete"
+                                      : "In use, it cannot be deleted"
+                                  }
+                                  danger
+                                  disabled={typeof appImage !== "undefined"}
+                                  onClick={() => handleDeleteImage(image)}
+                                >
+                                  <Trash2 />
+                                </TileAction>
+                              </TileActions>
+                            )}
+                            {typeof appImage !== "undefined" && (
+                              <div className="absolute right-0 bottom-0 hidden group-hover:flex gap-1 justify-start items-end p-2">
+                                <Badge
+                                  className="px-1 font-inter tabular-nums rounded font-inter text-[11px]"
+                                  variant="default"
+                                >
+                                  In use
+                                </Badge>
+                              </div>
+                            )}
+                          </div>
                         </div>
                       );
                     })}
@@ -745,7 +680,7 @@ export const ImagesLibrary = () => {
                     />
                   )}
                 {query.isFetchingNextPage && (
-                  <p className="font-inter text-xs uppercase text-center py-4">
+                  <p className="font-inter text-xs text-center py-4">
                     loading more...
                   </p>
                 )}
@@ -756,23 +691,19 @@ export const ImagesLibrary = () => {
           )}
         </>
       )}
-      {showSelection && (
-        <ImagesLibraryActions
-          images={imagesToRender}
-          appImages={appImages}
-          selectedImages={selectedImages}
-          setShowSelection={setShowSelection}
-          setSelectedImages={setSelectedImages}
-          onOptimisticDelete={(imageId) => {
-            setPendingDeletions((prev) => new Set([...prev, imageId]));
-          }}
-          onRollbackDelete={(imageId) => {
-            setPendingDeletions((prev) => {
-              const next = new Set(prev);
-              next.delete(imageId);
-              return next;
-            });
-          }}
+      {realSelectedImages.length === 0 && imagesToRender.length > 0 && (
+        <PanelCountFooter
+          count={Math.max(imagesTotalCount, imagesToRender.length)}
+          singular="image"
+          plural="images"
+        />
+      )}
+      {realSelectedImages.length > 0 && (
+        <PanelCountFooter
+          count={realSelectedImages.length}
+          of={selectableImages}
+          singular="selected"
+          plural="selected"
         />
       )}
     </div>

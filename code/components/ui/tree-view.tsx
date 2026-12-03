@@ -10,11 +10,11 @@ import { cn } from "@/lib/utils";
 import { WeaveUser } from "@inditextech/weave-types";
 
 const treeVariants = cva(
-  "group hover:before:opacity-100 before:absolute before:rounded-none before:left-0 px-2 before:w-full before:opacity-0 before:bg-accent/70 before:h-[2rem] before:-z-10",
+  "group hover:before:opacity-100 before:absolute before:rounded-none before:left-0 px-2 before:w-full before:opacity-0 before:bg-[#f7f7f7] before:h-[2rem] before:-z-10",
 );
 
 const selectedTreeVariants = cva(
-  "before:opacity-100 before:bg-accent/70 text-accent-foreground bg-zinc-100 rounded-none",
+  "before:opacity-100 before:bg-[#f2f2f2] text-accent-foreground rounded-none",
 );
 
 const dragOverVariants = cva(
@@ -39,6 +39,10 @@ interface TreeDataItem {
   draggable?: boolean;
   droppable?: boolean;
   lockInfo?: { user: WeaveUser; operation: string };
+  editing?: boolean;
+  onStartEdit?: () => void;
+  onRename?: (name: string) => void;
+  onCancelEdit?: () => void;
 }
 
 type TreeProps = React.HTMLAttributes<HTMLDivElement> & {
@@ -125,6 +129,21 @@ const TreeView = React.forwardRef<HTMLDivElement, TreeProps>(
     );
 
     const expandedItemIds = React.useMemo(() => {
+      if (expandAll) {
+        // every group open, whatever is selected
+        const open: string[] = [];
+        const collect = (items: TreeDataItem[] | TreeDataItem) => {
+          for (const item of Array.isArray(items) ? items : [items]) {
+            if (item.children?.length) {
+              open.push(item.id);
+              collect(item.children);
+            }
+          }
+        };
+        collect(data);
+        return open;
+      }
+
       if (!initialSelectedItems) {
         return [] as string[];
       }
@@ -343,17 +362,17 @@ const TreeNode = ({
               isOpen={value.includes(item.id)}
               default={defaultNodeIcon}
             />
-            <span className="w-full text-[10px] truncate">{item.name}</span>
+            <TreeName item={item} />
 
-            {!item.disabled && (
+            {!item.disabled && !item.editing && (
               <TreeActions
-                isSelected={selectedItems?.includes(item.id) ?? false}
                 status={item.status}
+                selected={selectedItems?.includes(item.id) ?? false}
               >
                 {item.actions}
               </TreeActions>
             )}
-            {item.disabled && (
+            {item.disabled && !item.editing && (
               <div className="flex justify-end items-center gap-1 pointer-events-auto h-[16px]">
                 <>{item.disabledActions}</>
               </div>
@@ -470,18 +489,16 @@ const TreeLeaf = React.forwardRef<
           isSelected={selectedItems?.includes(item.id)}
           default={defaultLeafIcon}
         />
-        <span className="flex-grow w-full text-[10px] truncate">
-          {item.name}
-        </span>
-        {!item.disabled && (
+        <TreeName item={item} />
+        {!item.disabled && !item.editing && (
           <TreeActions
-            isSelected={selectedItems?.includes(item.id) ?? false}
             status={item.status}
+            selected={selectedItems?.includes(item.id) ?? false}
           >
             {item.actions}
           </TreeActions>
         )}
-        {item.disabled && (
+        {item.disabled && !item.editing && (
           <div className="flex justify-end items-center gap-1 pointer-events-auto h-[16px]">
             <>{item.disabledActions}</>
           </div>
@@ -505,7 +522,7 @@ const AccordionTrigger = React.forwardRef<
       )}
       {...props}
     >
-      <ChevronRight className="h-4 w-4 shrink-0 transition-transform duration-200 text-accent-foreground/50 mr-1" />
+      <ChevronRight className="ml-1 h-3 w-3 shrink-0 stroke-[1.5] transition-transform duration-200 text-[#1a1a1a] mr-1" />
       {children}
     </AccordionPrimitive.Trigger>
   </AccordionPrimitive.Header>
@@ -549,25 +566,106 @@ const TreeIcon = ({
   } else if (item.icon) {
     Icon = item.icon;
   }
-  return Icon ? <Icon className="h-4 w-4 shrink-0" /> : <></>;
+  return Icon ? (
+    <Icon className="h-4 w-4 shrink-0 stroke-[1.25] text-[#595959]" />
+  ) : (
+    <></>
+  );
+};
+
+/** The name of a row: double-click it to rename, Enter saves, Escape or blur-with-no-change leaves it as it was. */
+const TreeName = ({ item }: { item: TreeDataItem }) => {
+  const inputRef = React.useRef<HTMLInputElement>(null);
+  const [draft, setDraft] = React.useState(item.name);
+  const done = React.useRef(false);
+
+  React.useEffect(() => {
+    if (item.editing) {
+      done.current = false;
+      setDraft(item.name);
+      requestAnimationFrame(() => {
+        inputRef.current?.focus();
+        inputRef.current?.select();
+      });
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [item.editing]);
+
+  const commit = () => {
+    if (done.current) return;
+    done.current = true;
+    const name = draft.trim();
+    if (name && name !== item.name) {
+      item.onRename?.(name);
+    }
+    item.onCancelEdit?.();
+  };
+
+  const cancel = () => {
+    done.current = true;
+    item.onCancelEdit?.();
+  };
+
+  if (item.editing) {
+    return (
+      <input
+        ref={inputRef}
+        value={draft}
+        aria-label="Layer name"
+        className="w-auto flex-1 min-w-0 h-[20px] -mx-1 px-1 text-[11px] font-normal bg-white outline-none ring-1 ring-inset ring-[#0d99ff] rounded-none"
+        onChange={(e) => setDraft(e.target.value)}
+        onClick={(e) => e.stopPropagation()}
+        onDoubleClick={(e) => e.stopPropagation()}
+        onKeyUp={(e) => e.stopPropagation()}
+        onKeyDown={(e) => {
+          e.stopPropagation();
+          if (e.key === "Enter") {
+            e.preventDefault();
+            commit();
+          }
+          if (e.key === "Escape") {
+            e.preventDefault();
+            cancel();
+          }
+        }}
+        onBlur={commit}
+      />
+    );
+  }
+
+  return (
+    <span
+      className="w-auto flex-1 min-w-0 -mx-1 px-1 h-[20px] leading-[20px] text-[11px] font-normal truncate"
+      onDoubleClick={
+        item.onStartEdit && !item.disabled
+          ? (e) => {
+              e.stopPropagation();
+              item.onStartEdit?.();
+            }
+          : undefined
+      }
+    >
+      {item.name}
+    </span>
+  );
 };
 
 const TreeActions = ({
   children,
   status,
-  isSelected,
+  selected = false,
 }: {
   children: React.ReactNode;
   status: React.ReactNode;
-  isSelected: boolean;
+  selected?: boolean;
 }) => {
   return (
-    <div className="relative">
+    <div className="relative min-h-[16px] mr-[6px]">
       <div
-        className={cn("absolute top-[-4px] right-0 group-hover:block", {
-          ["block"]: isSelected,
-          ["hidden"]: !isSelected,
-        })}
+        className={cn(
+          "absolute top-1/2 -translate-y-1/2 right-0 z-[1] hidden group-hover:block group-focus-within:block",
+          selected ? "bg-[#f2f2f2]" : "bg-[#f7f7f7]",
+        )}
       >
         <div className="flex gap-1 justify-end items-center">{children}</div>
       </div>

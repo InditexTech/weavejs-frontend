@@ -44,7 +44,7 @@ import {
   createCommentDOM,
   viewCommentDOM,
 } from "../../room-components/comment/comment-dom";
-import { getUserShort } from "./../users";
+import { getInitials } from "./../users";
 import { ThreadEntity } from "../../room-components/hooks/types";
 import { BACKGROUND_COLOR } from "@/store/store";
 
@@ -220,7 +220,7 @@ export const NODES = (
           return comment.status;
         },
         getUserShortName: (comment: ThreadEntity) => {
-          return getUserShort(comment.userMetadata.name).toUpperCase();
+          return getInitials(comment.userMetadata.name);
         },
         getUserFullName: (comment: ThreadEntity) => {
           return comment.userMetadata.name;

@@ -4,13 +4,7 @@
 
 import React from "react";
 import { ToolbarButton } from "../toolbar/toolbar-button";
-import {
-  MousePointer,
-  Undo,
-  Redo,
-  Eraser,
-  EllipsisVertical,
-} from "lucide-react";
+import { MousePointer, Undo, Redo, Eraser } from "lucide-react";
 import { useWeave } from "@inditextech/weave-react";
 import { Toolbar } from "../toolbar/toolbar";
 import { useCollaborationRoom } from "@/store/store";
@@ -26,25 +20,27 @@ import {
 import { useOtherTools } from "./hooks/use-other-tools";
 import { useTextTools } from "./hooks/use-text-tools";
 import { ToolGroup, type ToolGroupItem } from "./tool-group";
-import { useBreakpoint } from "./hooks/use-breakpoint";
+import { useTextToolPref } from "@/store/text-tool-pref";
 import { useIsRoomReady } from "../hooks/use-is-room-ready";
 import { formatForDisplay } from "@tanstack/react-hotkeys";
 import { STICKY_NOTE_ENABLED } from "@/lib/sticky-note";
-import { IMAGE_WITH_TITLE_ACTION_NAME } from "@/components/actions/image-with-title-tool/constants";
+import { motion } from "framer-motion";
+import { PENS_AND_ERASER_AVAILABLE } from "@/lib/pens-eraser/availability";
+import { isPenBarTool } from "@/lib/pens-eraser/pen-bar";
 
 export function ToolsOverlayMain() {
-  const [barOrientation, setBarOrientation] = React.useState<
-    "horizontal" | "vertical"
-  >("horizontal");
+  const [barOrientation] = React.useState<"horizontal" | "vertical">(
+    "horizontal",
+  );
 
   const [openGroup, setOpenGroup] = React.useState<string | null>(null);
 
   const instance = useWeave((state) => state.instance);
   const actualAction = useWeave((state) => state.actions.actual);
+  const penBarActive = PENS_AND_ERASER_AVAILABLE && isPenBarTool(actualAction);
   const canUndo = useWeave((state) => state.undoRedo.canUndo);
   const canRedo = useWeave((state) => state.undoRedo.canRedo);
 
-  const viewType = useCollaborationRoom((state) => state.viewType);
   const imageCroppingEnabled = useCollaborationRoom(
     (state) => state.images.cropping.enabled,
   );
@@ -125,12 +121,6 @@ export function ToolsOverlayMain() {
         ...SHAPES_TOOLS.strokeTool,
       },
       {
-        id: "arrowTool",
-        name: "Arrow",
-        section: "Lines",
-        ...SHAPES_TOOLS.arrowTool,
-      },
-      {
         id: "brushTool",
         name: "Brush",
         section: "Lines",
@@ -158,12 +148,6 @@ export function ToolsOverlayMain() {
         ...MEDIA_TOOLS[WEAVE_IMAGES_TOOL_ACTION_NAME],
       },
       {
-        id: IMAGE_WITH_TITLE_ACTION_NAME,
-        name: "Image with title",
-        section: "Images",
-        ...MEDIA_TOOLS[IMAGE_WITH_TITLE_ACTION_NAME],
-      },
-      {
         id: "videoTool",
         name: "Video",
         section: "Video",
@@ -173,59 +157,9 @@ export function ToolsOverlayMain() {
     [MEDIA_TOOLS],
   );
 
-  const textItems = React.useMemo<ToolGroupItem[]>(
-    () => [
-      {
-        id: "richTextTool",
-        name: "Rich text",
-        shortcut: "Shift+T",
-        ...TEXT_TOOLS.richTextTool,
-      },
-      { id: "textTool", name: "Text", shortcut: "T", ...TEXT_TOOLS.textTool },
-    ],
-    [TEXT_TOOLS],
-  );
-
-  const otherItems = React.useMemo<ToolGroupItem[]>(
-    () => [
-      {
-        id: "colorTokenTool",
-        name: "Color reference",
-        section: "Elements",
-        ...OTHER_TOOLS.colorTokenTool,
-      },
-      {
-        id: "frameTool",
-        name: "Frame",
-        section: "Layout",
-        ...OTHER_TOOLS.frameTool,
-      },
-      {
-        id: "commentTool",
-        name: "Comment",
-        section: "Collaboration",
-        hidden: !threadsEnabled,
-        ...OTHER_TOOLS.commentTool,
-      },
-      {
-        id: "measureTool",
-        name: "Measure",
-        section: "Other",
-        ...OTHER_TOOLS.measureTool,
-      },
-    ],
-    [OTHER_TOOLS, threadsEnabled],
-  );
-
-  const breakpoint = useBreakpoint();
-
-  React.useEffect(() => {
-    if (["2xl"].includes(breakpoint)) {
-      setBarOrientation("vertical");
-    } else {
-      setBarOrientation("vertical");
-    }
-  }, [breakpoint]);
+  const textToolPref = useTextToolPref((state) => state.tool);
+  const textActive =
+    actualAction === "textTool" || actualAction === "richTextTool";
 
   const isRoomReady = useIsRoomReady();
 
@@ -239,31 +173,45 @@ export function ToolsOverlayMain() {
 
   return (
     <div
-      className={cn(
-        "absolute flex gap-2 justify-center items-center top-[81px] bottom-[48px] xl:top-[16px]] 2xl:left-[16px] 2xl:bottom-[56px] 2xl:right-auto border-r-[#c9c9c9] pointer-events-none",
-        {
-          ["left-[508px] 2xl:left-[508px] drop-shadow"]: viewType === "fixed",
-          ["!left-[8px] bg-transparent !top-[0px] !bottom-[0px] z-1"]:
-            viewType === "floating",
-        },
-      )}
+      data-room-ui=""
+      className="absolute flex justify-center items-end bottom-[8px] left-[var(--room-left-i,0px)] right-[var(--room-right-i,0px)] pointer-events-none z-[10]"
     >
-      <div className="drop-shadow">
+      <motion.div
+        initial={false}
+        animate={
+          penBarActive
+            ? { opacity: 0, y: 16, scale: 0.96, filter: "blur(4px)" }
+            : { opacity: 1, y: 0, scale: 1, filter: "blur(0px)" }
+        }
+        transition={
+          penBarActive
+            ? { duration: 0.16, ease: [0.23, 1, 0.32, 1] }
+            : { duration: 0.28, ease: [0.23, 1, 0.32, 1], delay: 0.06 }
+        }
+        style={{ pointerEvents: penBarActive ? "none" : undefined }}
+        aria-hidden={penBarActive || undefined}
+        {...(penBarActive ? ({ inert: "" } as object) : {})}
+      >
         <Toolbar
+          label="Tools"
           orientation={barOrientation}
-          className={cn({
-            ["!h-[50px]"]: barOrientation === "horizontal",
-            ["!w-[50px]"]: barOrientation === "vertical",
-          })}
+          className={cn(
+            "!p-0 !gap-0 !border-[0.5px] !border-[#c9c9c9] shadow-[0_8px_24px_-12px_rgba(0,0,0,0.28)]",
+            {
+              ["!h-[44px]"]: barOrientation === "horizontal",
+              ["!w-[44px]"]: barOrientation === "vertical",
+            },
+          )}
         >
           <MoveToolTrigger
             tooltipSide={barOrientation === "horizontal" ? "top" : "right"}
           />
           <ToolbarButton
-            className="rounded-none !w-[40px]"
-            icon={<MousePointer className="px-2" size={40} strokeWidth={1} />}
+            className="rounded-none !w-[44px]"
+            icon={<MousePointer className="px-2" size={44} strokeWidth={1} />}
             disabled={!isRoomReady}
             active={actualAction === "selectionTool"}
+            pressed={actualAction === "selectionTool"}
             onClick={() => triggerTool("selectionTool")}
             label={
               <div className="flex gap-3 justify-start items-center">
@@ -272,27 +220,25 @@ export function ToolsOverlayMain() {
             }
             tooltipSide={barOrientation === "horizontal" ? "top" : "right"}
             tooltipAlign="center"
-            size="medium"
-          />
-          <ToolbarButton
-            className="rounded-none !w-[40px]"
-            icon={<Eraser className="px-2" size={40} strokeWidth={1} />}
-            disabled={!isRoomReady}
-            active={actualAction === "eraserTool"}
-            onClick={() => triggerTool("eraserTool")}
-            label={
-              <div className="flex gap-3 justify-start items-center">
-                <p>Erase</p>
-              </div>
-            }
-            tooltipSide={barOrientation === "horizontal" ? "top" : "right"}
-            tooltipAlign="center"
-            size="medium"
+            size="compact"
           />
           <ToolbarDivider
+            full
             orientation={
               barOrientation === "horizontal" ? "vertical" : "horizontal"
             }
+          />
+          <ToolbarButton
+            className="rounded-none !w-[44px]"
+            icon={OTHER_TOOLS["frameTool"].icon}
+            disabled={!isRoomReady}
+            active={OTHER_TOOLS["frameTool"].active()}
+            pressed={OTHER_TOOLS["frameTool"].active()}
+            onClick={OTHER_TOOLS["frameTool"].onClick}
+            label={OTHER_TOOLS["frameTool"].label}
+            tooltipSide={barOrientation === "horizontal" ? "top" : "right"}
+            tooltipAlign="center"
+            size="compact"
           />
           <ToolGroup
             id="shapes"
@@ -312,44 +258,69 @@ export function ToolsOverlayMain() {
             openGroup={openGroup}
             onOpenGroupChange={setOpenGroup}
           />
-          <ToolGroup
-            id="text"
-            items={textItems}
-            defaultItemId="richTextTool"
-            orientation={barOrientation}
+          <ToolbarButton
+            className="rounded-none !w-[44px]"
+            icon={TEXT_TOOLS.textTool.icon}
             disabled={!isRoomReady}
-            openGroup={openGroup}
-            onOpenGroupChange={setOpenGroup}
+            active={textActive}
+            pressed={textActive}
+            onClick={TEXT_TOOLS[textToolPref].onClick}
+            label={TEXT_TOOLS[textToolPref].label}
+            tooltipSide={barOrientation === "horizontal" ? "top" : "right"}
+            tooltipAlign="center"
+            size="compact"
           />
+          {(threadsEnabled || STICKY_NOTE_ENABLED) && (
+            <ToolbarDivider
+              full
+              orientation={
+                barOrientation === "horizontal" ? "vertical" : "horizontal"
+              }
+            />
+          )}
+          {threadsEnabled && (
+            <ToolbarButton
+              className="rounded-none !w-[44px]"
+              icon={OTHER_TOOLS["commentTool"].icon}
+              disabled={!isRoomReady}
+              active={OTHER_TOOLS["commentTool"].active()}
+              pressed={OTHER_TOOLS["commentTool"].active()}
+              onClick={OTHER_TOOLS["commentTool"].onClick}
+              label={OTHER_TOOLS["commentTool"].label}
+              tooltipSide={barOrientation === "horizontal" ? "top" : "right"}
+              tooltipAlign="center"
+              size="compact"
+            />
+          )}
           {STICKY_NOTE_ENABLED && (
             <ToolbarButton
-              className="rounded-none !w-[40px]"
+              className="rounded-none !w-[44px]"
               icon={SHAPES_TOOLS["stickyNoteTool"].icon}
               disabled={!isRoomReady}
               active={SHAPES_TOOLS["stickyNoteTool"].active()}
+              pressed={SHAPES_TOOLS["stickyNoteTool"].active()}
               onClick={SHAPES_TOOLS["stickyNoteTool"].onClick}
               label={SHAPES_TOOLS["stickyNoteTool"].label}
               tooltipSide={barOrientation === "horizontal" ? "top" : "right"}
               tooltipAlign="center"
-              size="medium"
+              size="compact"
             />
           )}
-          <ToolGroup
-            id="other"
-            items={otherItems}
-            rememberLast={false}
-            orientation={barOrientation}
+          <ToolbarButton
+            className="rounded-none !w-[44px]"
+            icon={OTHER_TOOLS["measureTool"].icon}
             disabled={!isRoomReady}
-            openGroup={openGroup}
-            onOpenGroupChange={setOpenGroup}
-            fallbackIcon={
-              <EllipsisVertical className="px-2" size={40} strokeWidth={1} />
-            }
-            fallbackLabel="Other tools"
+            active={OTHER_TOOLS["measureTool"].active()}
+            pressed={OTHER_TOOLS["measureTool"].active()}
+            onClick={OTHER_TOOLS["measureTool"].onClick}
+            label={OTHER_TOOLS["measureTool"].label}
+            tooltipSide={barOrientation === "horizontal" ? "top" : "right"}
+            tooltipAlign="center"
+            size="compact"
           />
           {/* <ToolbarButton
-          className="rounded-none !w-[40px]"
-          icon={<MapPinned className="px-2" size={40} strokeWidth={1} />}
+          className="rounded-none !w-[44px]"
+          icon={<MapPinned className="px-2" size={44} strokeWidth={1} />}
           disabled={
             weaveConnectionStatus !== WEAVE_STORE_CONNECTION_STATUS.CONNECTED
           }
@@ -367,13 +338,30 @@ export function ToolsOverlayMain() {
         />
         <ToolbarDivider orientation={barOrientation === "horizontal" ? "vertical" : "horizontal"} /> */}
           <ToolbarDivider
+            full
             orientation={
               barOrientation === "horizontal" ? "vertical" : "horizontal"
             }
           />
           <ToolbarButton
-            className="rounded-none !w-[40px]"
-            icon={<Undo className="px-2" size={40} strokeWidth={1} />}
+            className="rounded-none !w-[44px]"
+            icon={<Eraser className="px-2" size={44} strokeWidth={1} />}
+            disabled={!isRoomReady}
+            active={actualAction === "eraserTool"}
+            pressed={actualAction === "eraserTool"}
+            onClick={() => triggerTool("eraserTool")}
+            label={
+              <div className="flex gap-3 justify-start items-center">
+                <p>Erase</p>
+              </div>
+            }
+            tooltipSide={barOrientation === "horizontal" ? "top" : "right"}
+            tooltipAlign="center"
+            size="compact"
+          />
+          <ToolbarButton
+            className="rounded-none !w-[44px]"
+            icon={<Undo className="px-2" size={44} strokeWidth={1} />}
             disabled={!canUndo || !isRoomReady}
             onClick={() => {
               if (instance) {
@@ -389,11 +377,11 @@ export function ToolsOverlayMain() {
             }
             tooltipSide={barOrientation === "horizontal" ? "top" : "right"}
             tooltipAlign="center"
-            size="medium"
+            size="compact"
           />
           <ToolbarButton
-            className="rounded-none !w-[40px]"
-            icon={<Redo className="px-2" size={40} strokeWidth={1} />}
+            className="rounded-none !w-[44px]"
+            icon={<Redo className="px-2" size={44} strokeWidth={1} />}
             disabled={!canRedo || !isRoomReady}
             onClick={() => {
               if (instance) {
@@ -409,10 +397,10 @@ export function ToolsOverlayMain() {
             }
             tooltipSide={barOrientation === "horizontal" ? "top" : "right"}
             tooltipAlign="center"
-            size="medium"
+            size="compact"
           />
         </Toolbar>
-      </div>
+      </motion.div>
     </div>
   );
 }

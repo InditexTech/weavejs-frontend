@@ -141,7 +141,6 @@ export function BrushLabOverlay() {
     null,
   );
 
-
   // Only the configuration is saved; never a stroke or a sample.
   const persist = React.useCallback(() => {
     if (!handles) return;

@@ -52,7 +52,7 @@ export const RightSidebarTitle = () => {
           align="start"
           side="bottom"
           alignOffset={-12}
-          sideOffset={9}
+          sideOffset={4}
           className="font-inter rounded-none"
         >
           {Object.keys(SIDEBARS_MAP).map((key) => {
@@ -60,7 +60,7 @@ export const RightSidebarTitle = () => {
             return (
               <DropdownMenuItem
                 key={key}
-                className="text-foreground cursor-pointer hover:rounded-none w-full"
+                className="cursor-pointer w-full"
                 disabled={activeSidebar === key}
                 onPointerDown={() => {
                   setActiveSidebar(key as "comments" | "measures");
