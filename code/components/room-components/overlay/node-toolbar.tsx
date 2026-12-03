@@ -1002,7 +1002,7 @@ export const NodeToolbar = () => {
                           align="start"
                           side="left"
                           alignOffset={0}
-                          sideOffset={8}
+                          sideOffset={4}
                           className="min-w-auto !p-0 font-inter rounded-2xl !border-zinc-200 shadow-none flex flex-row"
                         >
                           <div className="grid grid-cols-1 gap-1justify-start items-center py-1 px-1">
@@ -1349,7 +1349,7 @@ export const NodeToolbar = () => {
                           align="center"
                           side="top"
                           alignOffset={-4}
-                          sideOffset={8}
+                          sideOffset={4}
                           className="min-w-auto !p-0 font-inter rounded-none drop-shadow !border-zinc-200 shadow-none flex flex-row"
                         >
                           <div className="flex gap-0 justify-center items-center py-1 px-1">
@@ -2010,7 +2010,7 @@ export const NodeToolbar = () => {
                       align="start"
                       side="left"
                       alignOffset={-4}
-                      sideOffset={8}
+                      sideOffset={4}
                       className="min-w-auto font-inter rounded-none shadow-none flex flex-row rounded-none"
                     >
                       <div className="flex gap-1">
@@ -2177,7 +2177,7 @@ export const NodeToolbar = () => {
                       align="start"
                       side="left"
                       alignOffset={-4}
-                      sideOffset={8}
+                      sideOffset={4}
                       className="min-w-auto font-inter rounded-none shadow-none flex flex-row rounded-none"
                     >
                       <div className="flex gap-1">
@@ -2399,7 +2399,7 @@ export const NodeToolbar = () => {
                   align="start"
                   side="bottom"
                   alignOffset={-4}
-                  sideOffset={8}
+                  sideOffset={4}
                   className="min-w-auto !p-0 font-inter rounded-none drop-shadow !border-zinc-200 shadow-none flex flex-row"
                 >
                   <div className="flex gap-0 justify-center items-center py-1 px-1">

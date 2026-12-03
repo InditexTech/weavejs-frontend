@@ -161,7 +161,7 @@ function FontFamilyControl({
         className="rounded-none p-0 w-[220px] border-[#c9c9c9]"
         side="bottom"
         align="start"
-        sideOffset={8}
+        sideOffset={4}
         onOpenAutoFocus={(e) => e.preventDefault()}
       >
         <Command>
@@ -381,7 +381,7 @@ function ColorControl({
         {...KEEP}
         side="bottom"
         align="start"
-        sideOffset={8}
+        sideOffset={4}
         className="rounded-none border-[#c9c9c9] w-[300px]"
         onOpenAutoFocus={(e) => e.preventDefault()}
       >
@@ -443,7 +443,7 @@ function LinkControl({
         {...KEEP}
         side="bottom"
         align="end"
-        sideOffset={8}
+        sideOffset={4}
         className="rounded-none border-[#c9c9c9] w-[320px] p-2 flex flex-col gap-2"
         onOpenAutoFocus={(e) => e.preventDefault()}
       >

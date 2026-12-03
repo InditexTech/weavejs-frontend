@@ -6,7 +6,8 @@ import React from "react";
 import { format, formatDistanceToNow } from "date-fns";
 import { useMutation } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { CommentAvatar } from "@/components/room-components/comment/comment-avatar";import { Ellipsis, Pencil, X } from "lucide-react";
+import { CommentAvatar } from "@/components/room-components/comment/comment-avatar";
+import { Ellipsis, Pencil, X } from "lucide-react";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -352,7 +353,7 @@ export const CommentAnswer = ({
                     align="end"
                     side="bottom"
                     alignOffset={0}
-                    sideOffset={8}
+                    sideOffset={4}
                     className="font-inter rounded-none shadow-none"
                   >
                     <DropdownMenuItem

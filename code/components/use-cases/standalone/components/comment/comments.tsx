@@ -14,7 +14,8 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Button } from "@/components/ui/button";
-import { CommentAvatar } from "@/components/room-components/comment/comment-avatar";import { ScrollArea } from "@/components/ui/scroll-area";
+import { CommentAvatar } from "@/components/room-components/comment/comment-avatar";
+import { ScrollArea } from "@/components/ui/scroll-area";
 import { Trash, CircleCheckBig, Ellipsis, Check, Clock } from "lucide-react";
 import { useWeave } from "@inditextech/weave-react";
 import { WEAVE_INSTANCE_STATUS } from "@inditextech/weave-types";
@@ -216,7 +217,7 @@ export const Comments = () => {
             <DropdownMenuContent
               side="bottom"
               align="end"
-              sideOffset={12}
+              sideOffset={4}
               className="rounded-none p-0"
             >
               <DropdownMenuItem

@@ -242,7 +242,7 @@ export function RoomHeaderShadowDom() {
                 align="start"
                 side="bottom"
                 alignOffset={-12}
-                sideOffset={9}
+                sideOffset={4}
                 className="font-inter rounded-none"
               >
                 <DropdownMenuItem className="text-foreground cursor-pointer hover:rounded-none w-full">

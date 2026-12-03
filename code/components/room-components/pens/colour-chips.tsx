@@ -86,7 +86,7 @@ export function ColourChips({
         <PopoverContent
           side="top"
           align="end"
-          sideOffset={12}
+          sideOffset={4}
           className="w-[300px] rounded-none border-[#c9c9c9]"
         >
           <ColorPickerInput value={color} onChange={onPick} />

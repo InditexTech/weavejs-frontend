@@ -157,20 +157,33 @@ export function RoomMenu() {
       <DropdownMenuTrigger
         aria-label="Room menu"
         className={cn(
-          "rounded-none cursor-pointer outline-none transition-colors duration-100 motion-reduce:transition-none",
-          "hover:bg-[#f2f2f2] focus-visible:ring-2 focus-visible:ring-[#0d99ff] focus-visible:ring-offset-1",
-          { ["bg-[#f2f2f2]"]: menuOpen },
+          "group rounded-none cursor-pointer outline-none",
+          "focus-visible:ring-2 focus-visible:ring-[#0d99ff] focus-visible:ring-offset-1",
         )}
       >
         <div className="flex gap-[2px] justify-center items-center w-[40px] h-[32px]">
-          <span className="[&_img]:!w-[26px] [&_img]:!h-[19px]">
+          <span
+            className={cn(
+              "[&_img]:!w-[26px] [&_img]:!h-[19px] block origin-center transition-transform duration-150 ease-out motion-reduce:transition-none",
+              "group-hover:scale-110 group-active:scale-95",
+              { ["scale-110"]: menuOpen },
+            )}
+          >
             <Logo kind="only-logo" variant="no-text" />
           </span>
-          {menuOpen ? (
-            <ChevronUp size={10} strokeWidth={1.5} />
-          ) : (
-            <ChevronDown size={10} strokeWidth={1.5} />
-          )}
+          <span
+            className={cn(
+              "flex transition-transform duration-150 ease-out motion-reduce:transition-none",
+              "group-hover:translate-y-[1px]",
+              { ["translate-y-[1px]"]: menuOpen },
+            )}
+          >
+            {menuOpen ? (
+              <ChevronUp size={10} strokeWidth={1.5} />
+            ) : (
+              <ChevronDown size={10} strokeWidth={1.5} />
+            )}
+          </span>
         </div>
       </DropdownMenuTrigger>
       <DropdownMenuContent
@@ -180,7 +193,7 @@ export function RoomMenu() {
         align="start"
         side="bottom"
         alignOffset={1}
-        sideOffset={-3}
+        sideOffset={4}
         className={SURFACE}
       >
         {roomInfo?.roomUser?.role === "owner" && (

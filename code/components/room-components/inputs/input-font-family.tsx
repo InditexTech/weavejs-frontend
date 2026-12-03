@@ -71,7 +71,7 @@ function InputFontFamily({
           align="end"
           side="top"
           alignOffset={0}
-          sideOffset={9}
+          sideOffset={4}
         >
           <Command>
             <CommandInput

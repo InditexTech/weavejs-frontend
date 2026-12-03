@@ -149,7 +149,7 @@ export const ConnectedUsers = () => {
       <DropdownMenuContent
         side="bottom"
         align="end"
-        sideOffset={8}
+        sideOffset={4}
         className="min-w-[240px] rounded-none p-0 shadow-none drop-shadow"
       >
         <DropdownMenuLabel className="px-3 py-2 font-inter text-xs font-light text-zinc-600">

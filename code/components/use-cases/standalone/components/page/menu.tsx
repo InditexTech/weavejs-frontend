@@ -108,7 +108,7 @@ export function Menu() {
           align="start"
           side="bottom"
           alignOffset={-8}
-          sideOffset={8}
+          sideOffset={4}
           className="font-inter rounded-none !shadow-none !drop-shadow"
         >
           {roomInfo?.roomUser?.role === "owner" &&

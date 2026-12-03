@@ -52,7 +52,7 @@ export const RightSidebarTitle = () => {
           align="start"
           side="bottom"
           alignOffset={-12}
-          sideOffset={9}
+          sideOffset={4}
           className="font-inter rounded-none"
         >
           {Object.keys(SIDEBARS_MAP).map((key) => {

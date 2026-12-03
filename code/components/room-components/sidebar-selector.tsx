@@ -113,7 +113,7 @@ export const SidebarSelector = ({ title }: Readonly<SidebarSelectorProps>) => {
         align="start"
         side="bottom"
         alignOffset={0}
-        sideOffset={9}
+        sideOffset={4}
         className={MENU_SURFACE}
       >
         <DropdownMenuGroup>

@@ -510,7 +510,7 @@ export const NodeToolbar = () => {
                   align="center"
                   side="bottom"
                   alignOffset={0}
-                  sideOffset={8}
+                  sideOffset={4}
                   className="min-w-auto !p-0 font-inter rounded-none !border-zinc-200 shadow-none flex flex-row"
                 >
                   <div className="grid grid-cols-[auto_auto] gap-1justify-start items-center py-1 px-1">
@@ -573,7 +573,7 @@ export const NodeToolbar = () => {
                               align="start"
                               side="left"
                               alignOffset={0}
-                              sideOffset={8}
+                              sideOffset={4}
                               className="min-w-auto font-inter rounded-none shadow-none flex flex-row"
                             >
                               <div
@@ -676,7 +676,7 @@ export const NodeToolbar = () => {
                               align="start"
                               side="left"
                               alignOffset={0}
-                              sideOffset={8}
+                              sideOffset={4}
                               className="min-w-auto font-inter rounded-none shadow-none flex flex-row"
                             >
                               <div
@@ -778,7 +778,7 @@ export const NodeToolbar = () => {
                               align="start"
                               side="left"
                               alignOffset={0}
-                              sideOffset={8}
+                              sideOffset={4}
                               className="min-w-auto font-inter rounded-none shadow-none flex flex-row"
                             >
                               <div
@@ -885,7 +885,7 @@ export const NodeToolbar = () => {
                               align="start"
                               side="left"
                               alignOffset={-4}
-                              sideOffset={8}
+                              sideOffset={4}
                               className="min-w-auto font-inter shadow-none flex flex-row rounded-full rounded-x-none"
                             >
                               <div className="flex flex-row-reverse gap-1">
@@ -1189,7 +1189,7 @@ export const NodeToolbar = () => {
                               align="start"
                               side="left"
                               alignOffset={0}
-                              sideOffset={8}
+                              sideOffset={4}
                               className="min-w-auto font-inter shadow-none flex flex-row rounded-full rounded-x-none"
                             >
                               <div className="flex flex-row-reverse gap-1">
@@ -1386,7 +1386,7 @@ export const NodeToolbar = () => {
                   align="center"
                   side="bottom"
                   alignOffset={-4}
-                  sideOffset={8}
+                  sideOffset={4}
                   className="min-w-auto !p-0 font-inter rounded-none !border-zinc-200 shadow-none flex flex-row"
                 >
                   <div className="flex flex-col gap-0 justify-center items-center py-1 px-1">

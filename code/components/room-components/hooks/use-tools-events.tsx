@@ -246,7 +246,7 @@ const AddFrameHint = () => {
                   align="end"
                   side="left"
                   alignOffset={0}
-                  sideOffset={8}
+                  sideOffset={4}
                   className="min-w-auto font-inter rounded-none shadow-none flex flex-row !z-[1000000000]"
                 >
                   <div

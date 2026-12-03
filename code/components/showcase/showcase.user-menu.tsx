@@ -158,11 +158,10 @@ export const ShowcaseUserMenu = ({
         </DropdownMenuTrigger>
       </SidebarTip>
       <DropdownMenuContent
-        // Its box starts where the box of the tooltips of the icons does (their
-        // pointer sits in the gap before it), and ends level with the avatar.
+        // 6px clear of the trigger, as every menu, and ends level with the avatar.
         side={menuSide}
         align="end"
-        sideOffset={menuSide === "right" ? (collapsed ? 25 : 26) : 8}
+        sideOffset={4}
         className="w-[224px] rounded-none border-[#c9c9c9] p-0 font-inter shadow-[0_12px_32px_-12px_rgba(0,0,0,0.25)]"
       >
         <DropdownMenuLabel className="p-0 font-normal">

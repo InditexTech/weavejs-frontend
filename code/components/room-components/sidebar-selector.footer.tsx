@@ -95,7 +95,7 @@ export const SidebarSelectorFooter = () => {
         align="end"
         side="bottom"
         alignOffset={0}
-        sideOffset={9}
+        sideOffset={4}
         className="font-inter rounded-none min-w-[200px]"
       >
         <DropdownMenuGroup>

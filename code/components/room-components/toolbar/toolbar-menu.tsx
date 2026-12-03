@@ -100,7 +100,7 @@ export function ToolbarMenu({
       <DropdownMenuContent
         side={side}
         align={align}
-        sideOffset={12}
+        sideOffset={4}
         onCloseAutoFocus={(e) => e.preventDefault()}
         className={cn(
           "font-inter rounded-none !shadow-none !drop-shadow",

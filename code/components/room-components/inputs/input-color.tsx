@@ -72,7 +72,7 @@ export const InputColor = ({
             align="end"
             side="left"
             alignOffset={0}
-            sideOffset={9}
+            sideOffset={4}
             className="rounded-none border-[#c9c9c9] w-[300px]"
           >
             <ColorPickerInput
