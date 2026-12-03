@@ -8,6 +8,7 @@ import { Badge } from "../ui/badge";
 import { ConnectedUsers } from "../room-components/connected-users";
 import { ConnectionStatus } from "../room-components/connection-status";
 import { ShareToolbar } from "../room-components/toolbars/share.toolbar";
+import { ZoomToolbar } from "../room-components/toolbars/zoom.toolbar";
 import { PresentationToolbar } from "../room-components/toolbars/presentation.toolbar";
 
 /**
@@ -20,6 +21,9 @@ export function RoomActions() {
     (state) => state.roomInfo.data?.room?.status === "archived",
   );
 
+  const floating =
+    useCollaborationRoom((state) => state.layoutMode) === "floating";
+
   return (
     <>
       <div className="min-w-0 flex items-center gap-2">
@@ -28,6 +32,7 @@ export function RoomActions() {
         <ConnectedUsers />
       </div>
       <div className="flex items-center gap-2">
+        {floating && <ZoomToolbar />}
         {/* the presentation keeps what it built, so it is always here */}
         <PresentationToolbar side="bottom" />
         <ShareToolbar />

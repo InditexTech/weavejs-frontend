@@ -63,7 +63,7 @@ export const RoomRightSidebar = () => {
       style={{ width: rightWidth }}
       className={cn("absolute z-[2] bg-white flex flex-col", {
         ["top-0 bottom-0 right-0 border-l-[0.5px] border-l-[#c9c9c9]"]: docked,
-        ["top-[8px] bottom-[8px] right-[8px] border-[0.5px] border-[#c9c9c9] rounded-[8px] drop-shadow"]:
+        ["top-[8px] bottom-[8px] right-[8px] border-[0.5px] border-[#c9c9c9] drop-shadow"]:
           !docked,
         ["pointer-events-auto"]: rightOpen,
         ["hidden pointer-events-none"]: !rightOpen,

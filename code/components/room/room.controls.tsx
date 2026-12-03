@@ -2,6 +2,7 @@
 //
 // SPDX-License-Identifier: Apache-2.0
 
+import { useCollaborationRoom } from "@/store/store";
 import { useIAChat } from "@/store/ia-chat";
 import { ZoomToolbar } from "../room-components/toolbars/zoom.toolbar";
 import { AIToolbar } from "../room-components/toolbars/ai.toolbar";
@@ -21,12 +22,14 @@ export const RoomAccountBar = ({
 /** What of the canvas can be changed: the AI prompt, the groups, the view and the zoom. */
 export const RoomViewControls = () => {
   const aiEnabled = useIAChat((state) => state.enabled);
+  const floating =
+    useCollaborationRoom((state) => state.layoutMode) === "floating";
 
   return (
     <div className="flex justify-end items-center gap-1">
       {aiEnabled && <AIToolbar />}
       <GroupsContextToolbar />
-      <ZoomToolbar />
+      {!floating && <ZoomToolbar />}
     </div>
   );
 };
