@@ -176,7 +176,24 @@ export const Comments = () => {
           Loading...
         </div>
       )}
-      {!isLoading && data.items.length === 0 && (
+      {!isLoading && error && (
+        <div
+          role="alert"
+          className="w-full py-[32px] px-[24px] font-inter text-sm font-light flex flex-col justify-center items-center text-center gap-2"
+        >
+          <b className="font-normal text-[14px]">Couldn't load comments</b>
+          <button
+            type="button"
+            className="text-[12px] text-[#1a1aff] hover:underline cursor-pointer"
+            onClick={() => {
+              refetch();
+            }}
+          >
+            Try again
+          </button>
+        </div>
+      )}
+      {!isLoading && !error && (data?.items?.length ?? 0) === 0 && (
         <div className="w-full py-[32px] px-[24px] font-inter text-sm font-light flex flex-col justify-center items-center text-center">
           <b className="font-normal text-[14px]">No comments yet</b>
           <span className="text-[12px]">
@@ -184,16 +201,16 @@ export const Comments = () => {
           </span>
         </div>
       )}
-      {!isLoading && data.items.length > 0 && (
+      {!isLoading && !error && (data?.items?.length ?? 0) > 0 && (
         <ScrollArea className="w-full flex-1 min-h-0 overflow-auto">
           <div className="flex flex-col gap-3 w-full p-[12px]">
-            {data.items.map((thread: ThreadEntity, index: number) => {
+            {data?.items.map((thread: ThreadEntity, index: number) => {
               return (
                 <CommentsComment
                   key={thread.threadId}
                   thread={thread}
                   index={index}
-                  amountOfComments={data.items.length}
+                  amountOfComments={data?.items.length ?? 0}
                 />
               );
             })}
@@ -202,7 +219,7 @@ export const Comments = () => {
       )}
       <div className="mt-auto shrink-0 w-full h-[40px] px-[24px] flex gap-3 justify-center items-center border-t border-[#c9c9c9]">
         <div className="flex justify-start items-center gap-2">
-          <div className="flex flex-inline gap-1 font-inter text-xs text-[#cd4b00]">
+          <div className="flex gap-1 font-inter text-xs text-[#b34200] items-center">
             <Clock strokeWidth={1} size={16} /> pending
           </div>
           <Badge variant="secondary" className="font-inter !text-xs">
@@ -214,7 +231,7 @@ export const Comments = () => {
           <>
             <div>·</div>
             <div className="flex justify-start items-center gap-2">
-              <div className="flex flex-inline gap-1 font-inter text-xs text-[#238830]">
+              <div className="flex gap-1 font-inter text-xs text-[#238830] items-center">
                 <Check strokeWidth={1} size={16} /> resolved
               </div>
               <Badge variant="secondary" className="font-inter !text-xs">
