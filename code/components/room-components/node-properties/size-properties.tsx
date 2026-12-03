@@ -16,6 +16,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { Maximize2, MoveVertical, Sparkles, Square } from "lucide-react";
 import { KeepRatioToggle } from "./keep-ratio-toggle";
 import {
   TEXT_LAYOUT,
@@ -23,10 +24,30 @@ import {
 } from "@inditextech/weave-sdk";
 
 const TEXT_LAYOUT_OPTIONS = [
-  { value: TEXT_LAYOUT.SMART, label: "Smart size" },
-  { value: TEXT_LAYOUT.AUTO_ALL, label: "Auto size" },
-  { value: TEXT_LAYOUT.AUTO_HEIGHT, label: "Auto height" },
-  { value: TEXT_LAYOUT.FIXED, label: "Fixed size" },
+  {
+    value: TEXT_LAYOUT.SMART,
+    label: "Smart size",
+    description: "Grows with the text, then follows the handles you drag",
+    icon: Sparkles,
+  },
+  {
+    value: TEXT_LAYOUT.AUTO_ALL,
+    label: "Auto size",
+    description: "Width and height follow the text",
+    icon: Maximize2,
+  },
+  {
+    value: TEXT_LAYOUT.AUTO_HEIGHT,
+    label: "Auto height",
+    description: "Fixed width, the height follows the text",
+    icon: MoveVertical,
+  },
+  {
+    value: TEXT_LAYOUT.FIXED,
+    label: "Fixed size",
+    description: "You set both, and the text wraps inside",
+    icon: Square,
+  },
 ];
 
 export function SizeProperties() {
@@ -121,45 +142,85 @@ export function SizeProperties() {
       </div> */}
       <div className="grid grid-cols-1 gap-2 w-full">
         {actualNode.type === "text" && (
-          <div className="w-full flex flex-col gap-1">
-            <span className="font-inter text-[11px] text-[#757575]">
-              Text sizing
-            </span>
-            <Select
-              value={actualNode.props.layout ?? TEXT_LAYOUT.SMART}
-              onValueChange={(value) => {
-                updateElement({
-                  ...actualNode,
-                  props: {
-                    ...actualNode.props,
-                    layout: value,
-                    smartFixedWidth: false,
-                    smartFixedHeight: false,
-                  },
-                });
-              }}
+          <Select
+            value={actualNode.props.layout ?? TEXT_LAYOUT.SMART}
+            onValueChange={(value) => {
+              updateElement({
+                ...actualNode,
+                props: {
+                  ...actualNode.props,
+                  layout: value,
+                  smartFixedWidth: false,
+                  smartFixedHeight: false,
+                },
+              });
+            }}
+          >
+            <div
+              className="w-full h-7 flex items-center rounded-none bg-[#f5f5f5] border border-transparent transition-colors hover:border-[#e0e0e0] focus-within:!border-[#0d99ff] focus-within:bg-white"
+              title="Text layout"
             >
+              <span className="pl-2 shrink-0 text-[11px] leading-none font-inter text-[#8c8c8c] select-none">
+                Text layout
+              </span>
               <SelectTrigger
-                aria-label="Text sizing"
-                className="w-full font-inter text-xs rounded-none !h-[28px] gap-2 px-2 !border-[0.5px] !border-[#c9c9c9] !shadow-none cursor-pointer"
+                aria-label="Text layout"
+                className="h-full flex-1 min-w-0 px-2 py-0 rounded-none !h-full !border-0 !ring-0 !shadow-none bg-transparent font-inter !text-[12px] font-normal text-[#1a1a1a] gap-2 cursor-pointer justify-end text-right"
               >
-                <SelectValue />
+                <SelectValue>
+                  {(() => {
+                    const current =
+                      TEXT_LAYOUT_OPTIONS.find(
+                        (option) =>
+                          option.value ===
+                          (actualNode.props.layout ?? TEXT_LAYOUT.SMART),
+                      ) ?? TEXT_LAYOUT_OPTIONS[0];
+                    const Icon = current.icon;
+                    return (
+                      <span className="flex min-w-0 flex-1 items-center justify-end gap-2">
+                        <Icon
+                          size={14}
+                          strokeWidth={1.5}
+                          className="shrink-0 text-[#1a1a1a]"
+                        />
+                        <span className="truncate font-medium">
+                          {current.label}
+                        </span>
+                      </span>
+                    );
+                  })()}
+                </SelectValue>
               </SelectTrigger>
-              <SelectContent className="rounded-none">
-                <SelectGroup>
-                  {TEXT_LAYOUT_OPTIONS.map((option) => (
+            </div>
+            <SelectContent className="rounded-none min-w-[260px]">
+              <SelectGroup>
+                {TEXT_LAYOUT_OPTIONS.map((option) => {
+                  const Icon = option.icon;
+                  return (
                     <SelectItem
                       key={option.value}
                       value={option.value}
-                      className="font-inter text-xs rounded-none"
+                      className="group items-start py-1.5 rounded-none"
                     >
-                      {option.label}
+                      <span className="flex items-start gap-2.5">
+                        <span className="mt-px flex size-6 shrink-0 items-center justify-center bg-white/10 group-data-[highlighted]:bg-white/20">
+                          <Icon size={14} strokeWidth={1.5} />
+                        </span>
+                        <span className="flex flex-col">
+                          <span className="font-inter text-[12px] font-medium leading-4">
+                            {option.label}
+                          </span>
+                          <span className="font-inter text-[10px] font-normal leading-[14px] text-white/50 group-data-[highlighted]:text-white/80">
+                            {option.description}
+                          </span>
+                        </span>
+                      </span>
                     </SelectItem>
-                  ))}
-                </SelectGroup>
-              </SelectContent>
-            </Select>
-          </div>
+                  );
+                })}
+              </SelectGroup>
+            </SelectContent>
+          </Select>
         )}
         <div className="grid grid-cols-2 gap-2 w-full">
           <InputNumber

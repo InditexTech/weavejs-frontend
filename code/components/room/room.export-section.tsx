@@ -52,10 +52,27 @@ const FIELD =
   "w-full h-7 flex items-center rounded-none bg-[#f5f5f5] border border-transparent transition-colors hover:border-[#e0e0e0] focus-within:!border-[#0d99ff] focus-within:bg-white has-[:disabled]:opacity-50 has-[:disabled]:pointer-events-none";
 
 const LABEL =
-  "pl-2 shrink-0 max-w-[60%] truncate text-[11px] leading-none font-inter text-[#8c8c8c] select-none";
+  "pl-2 shrink-0 whitespace-nowrap text-[11px] leading-none font-inter text-[#8c8c8c] select-none";
 
 const TRIGGER =
-  "h-full flex-1 min-w-0 px-2 py-0 rounded-none !h-full !border-0 !ring-0 !shadow-none bg-transparent font-inter !text-[12px] font-normal text-[#1a1a1a] focus-visible:!ring-0";
+  "h-full flex-1 min-w-0 px-2 py-0 rounded-none !h-full !border-0 !ring-0 !shadow-none bg-transparent font-inter !text-[12px] font-normal text-[#1a1a1a] justify-end text-right focus-visible:!ring-0 [&>span]:flex-1 [&>span]:text-right";
+
+const Swatch = ({ color }: Readonly<{ color: string }>) => (
+  <span
+    aria-hidden="true"
+    className="inline-block shrink-0 size-4 border border-[#c9c9c9]"
+    style={
+      color === "transparent"
+        ? {
+            backgroundColor: "#fff",
+            backgroundImage:
+              "conic-gradient(#d9d9d9 25%, #fff 0 50%, #d9d9d9 0 75%, #fff 0)",
+            backgroundSize: "8px 8px",
+          }
+        : { background: color }
+    }
+  />
+);
 
 const Choose = ({
   label,
@@ -64,6 +81,7 @@ const Choose = ({
   disabled,
   options,
   className,
+  swatches = false,
 }: Readonly<{
   label: string;
   value: string;
@@ -71,11 +89,12 @@ const Choose = ({
   disabled?: boolean;
   options: { value: string; name: string }[];
   className?: string;
+  swatches?: boolean;
 }>) => (
   <div className={cn(FIELD, className)} title={label}>
     <span className={LABEL}>{label}</span>
     <Select value={value} onValueChange={onChange} disabled={disabled}>
-      <SelectTrigger aria-label={label} className={TRIGGER}>
+      <SelectTrigger aria-label={label} className={cn(TRIGGER, "gap-2")}>
         <SelectValue />
       </SelectTrigger>
       <SelectContent className="rounded-none">
@@ -86,7 +105,14 @@ const Choose = ({
               value={option.value}
               className="font-inter text-xs rounded-none"
             >
-              {option.name}
+              {swatches ? (
+                <span className="flex items-center gap-2">
+                  <Swatch color={option.value} />
+                  {option.name}
+                </span>
+              ) : (
+                option.name
+              )}
             </SelectItem>
           ))}
         </SelectGroup>
@@ -110,12 +136,13 @@ const Padding = ({
     <span className={LABEL}>{label}</span>
     <Input
       aria-label={`${label} (px)`}
-      className="h-full flex-1 min-w-0 px-2 py-0 rounded-none !border-0 !ring-0 !text-[12px] font-normal tabular-nums text-[#1a1a1a] text-left bg-transparent shadow-none focus:outline-none"
+      className="h-full flex-1 min-w-0 px-2 py-0 rounded-none !border-0 !ring-0 !text-[12px] font-normal tabular-nums text-[#1a1a1a] text-right bg-transparent shadow-none focus:outline-none"
       value={value}
       disabled={disabled}
       inputMode="numeric"
-      onFocus={() => {
+      onFocus={(event) => {
         window.weaveOnFieldFocus = true;
+        event.currentTarget.select();
       }}
       onBlurCapture={() => {
         window.weaveOnFieldFocus = false;
@@ -282,6 +309,8 @@ export const RoomExportSection = () => {
               onChange={setBackground}
               disabled={busy}
               options={BACKGROUNDS}
+              className="col-span-2"
+              swatches
             />
           )}
         </div>

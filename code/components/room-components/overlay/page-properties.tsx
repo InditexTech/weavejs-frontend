@@ -60,8 +60,13 @@ export const PageProperties = () => {
               onClick={() => setHintsMuted(!hintsMuted)}
             />
           </div>
-          <div className="flex flex-col gap-[2px] font-inter text-[10px] font-light text-zinc-500">
-            Background
+          <div
+            className="w-full h-7 flex items-center rounded-none bg-[#f5f5f5] border border-transparent transition-colors hover:border-[#e0e0e0] focus-within:!border-[#0d99ff] focus-within:bg-white"
+            title="Background"
+          >
+            <span className="pl-2 shrink-0 text-[11px] leading-none font-inter text-[#8c8c8c] select-none">
+              Background
+            </span>
             <Select
               value={view.backgroundColor}
               onValueChange={(color) =>
@@ -70,16 +75,11 @@ export const PageProperties = () => {
             >
               <SelectTrigger
                 aria-label="Background"
-                className="font-inter text-xs rounded-none !h-[28px] w-full !border-[#c9c9c9] !shadow-none"
+                className="h-full flex-1 min-w-0 px-2 py-0 rounded-none !h-full !border-0 !ring-0 !shadow-none bg-transparent font-inter !text-[12px] font-normal text-[#1a1a1a] gap-2 justify-end text-right focus-visible:!ring-0"
               >
-                <span className="flex min-w-0 flex-1 items-center gap-2 text-black">
+                <span className="flex min-w-0 flex-1 items-center justify-end gap-2 text-[#1a1a1a]">
                   <Swatch color={view.backgroundColor} />
-                  <span className="font-mono uppercase">
-                    {view.backgroundColor.replace("#", "")}
-                  </span>
-                  <span className="truncate font-light text-zinc-500">
-                    {current?.name}
-                  </span>
+                  <span className="truncate">{current?.name}</span>
                 </span>
               </SelectTrigger>
               <SelectContent className="rounded-none">

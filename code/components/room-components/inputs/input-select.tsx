@@ -25,7 +25,7 @@ import React from "react";
 const FIELD =
   "w-full h-7 flex items-center rounded-none bg-[#f5f5f5] border border-transparent transition-colors hover:border-[#e0e0e0] focus-within:!border-[#0d99ff] focus-within:bg-white has-[:disabled]:opacity-50 has-[:disabled]:pointer-events-none";
 const LABEL =
-  "pl-2 shrink-0 max-w-[60%] truncate text-[11px] leading-none font-inter text-[#8c8c8c] select-none";
+  "pl-2 shrink-0 whitespace-nowrap text-[11px] leading-none font-inter text-[#8c8c8c] select-none";
 
 function InputSelect({
   hideSearch = false,
@@ -37,7 +37,7 @@ function InputSelect({
 }: {
   hideSearch?: boolean;
   label?: string;
-  options: { value: string; label: string }[];
+  options: { value: string; label: string; icon?: React.ReactNode }[];
   value: string;
   onChange: (value: string) => void;
   disabled?: boolean;
@@ -56,6 +56,8 @@ function InputSelect({
       onChange(selectedOption);
     }
   }, [selectedOption, onChange]);
+
+  const selected = options.find((option) => option.value === selectedOption);
 
   return (
     <Popover
@@ -79,11 +81,11 @@ function InputSelect({
               aria-label={label}
               aria-expanded={open}
               disabled={disabled}
-              className="h-full flex-1 min-w-0 px-2 flex items-center justify-between gap-1 bg-transparent font-inter text-[12px] font-normal text-[#1a1a1a] text-left outline-none cursor-pointer disabled:cursor-default"
+              className="h-full flex-1 min-w-0 px-2 flex items-center justify-end gap-1 bg-transparent font-inter text-[12px] font-normal text-[#1a1a1a] text-right outline-none cursor-pointer disabled:cursor-default"
             >
-              <span className="truncate">
-                {options.find((option) => option.value === selectedOption)
-                  ?.label ?? "-"}
+              <span className="flex min-w-0 flex-1 items-center justify-end gap-2">
+                {selected?.icon}
+                <span className="truncate">{selected?.label ?? "-"}</span>
               </span>
               {!disabled && (
                 <ChevronDown className="h-4 w-4 shrink-0 opacity-50" />
@@ -96,7 +98,7 @@ function InputSelect({
         align="start"
         className="w-[var(--radix-popover-anchor-width)] min-w-[160px] rounded-none border-0 bg-[#1e1e1e] p-2 text-white shadow-[0_5px_17px_rgba(0,0,0,0.3),0_2px_7px_rgba(0,0,0,0.15)]"
       >
-        <Command className="!bg-transparent !text-white">
+        <Command className="!bg-transparent !text-white rounded-none">
           {!hideSearch && (
             <CommandInput
               className="!text-[12px] text-white placeholder:text-white/50 font-normal bg-transparent shadow-none"
@@ -122,9 +124,20 @@ function InputSelect({
                     setSelectedOption(option.value);
                     setOpen(false);
                   }}
-                  className="min-h-[28px] rounded-none px-2 py-1 text-[12px] text-white data-[selected=true]:bg-[#0d99ff] data-[selected=true]:text-white"
+                  className={cn(
+                    "min-h-[28px] rounded-none px-2 py-1 text-[12px] text-white transition-colors [&_svg]:!text-current data-[selected=true]:bg-[#0d99ff] data-[selected=true]:text-white",
+                    selectedOption === option.value && "bg-white/15",
+                  )}
                 >
-                  <span className="font-normal">{option.label}</span>
+                  {option.icon}
+                  <span
+                    className={cn(
+                      "font-normal",
+                      selectedOption === option.value && "font-medium",
+                    )}
+                  >
+                    {option.label}
+                  </span>
                   {selectedOption === option.value && (
                     <Check className="ml-auto h-4 w-4 !text-current" />
                   )}

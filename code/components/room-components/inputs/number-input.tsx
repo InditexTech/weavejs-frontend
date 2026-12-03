@@ -27,7 +27,7 @@ export interface NumberInputProps extends Omit<
 }
 
 const INPUT_CLASS =
-  "h-full flex-1 min-w-0 px-2 py-0 rounded-none !border-0 !ring-0 !text-[12px] font-normal tabular-nums text-[#1a1a1a] text-left bg-transparent shadow-none focus:outline-none";
+  "h-full flex-1 min-w-0 px-2 py-0 rounded-none !border-0 !ring-0 !text-[12px] font-normal tabular-nums text-[#1a1a1a] text-right bg-transparent shadow-none focus:outline-none";
 
 export const NumberInput = React.forwardRef<HTMLInputElement, NumberInputProps>(
   (
@@ -85,6 +85,7 @@ export const NumberInput = React.forwardRef<HTMLInputElement, NumberInputProps>(
     React.useEffect(() => {
       if (editingRef.current) {
         editingRef.current.focus();
+        editingRef.current.select();
       }
     }, [editing]);
 
@@ -98,7 +99,7 @@ export const NumberInput = React.forwardRef<HTMLInputElement, NumberInputProps>(
         title={label}
       >
         {label && (
-          <div className="pl-2 shrink-0 max-w-[60%] truncate text-[11px] leading-none font-inter text-[#8c8c8c] select-none">
+          <div className="pl-2 shrink-0 whitespace-nowrap text-[11px] leading-none font-inter text-[#8c8c8c] select-none">
             {label}
           </div>
         )}

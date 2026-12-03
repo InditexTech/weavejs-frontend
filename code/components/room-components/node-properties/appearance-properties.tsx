@@ -10,7 +10,7 @@ import { useWeave } from "@inditextech/weave-react";
 import { useCollaborationRoom } from "@/store/store";
 import { InputNumber } from "../inputs/input-number";
 import { ArrowProperties } from "./arrow-properties";
-import { InputColor } from "../inputs/input-color";
+import { StickyNoteColorSelect } from "../inputs/sticky-note-color-select";
 import {
   DEFAULT_STICKY_NOTE_COLOR,
   STICKY_NOTE_LABEL_DEFAULTS,
@@ -114,11 +114,6 @@ export function AppearanceProperties() {
         </div>
         {isStickyNote && (
           <>
-            <InputColor
-              label="Note color"
-              value={actualNode.props.color ?? DEFAULT_STICKY_NOTE_COLOR}
-              onChange={(value) => updateProp({ color: value })}
-            />
             <InputNumber
               label="Padding X"
               min={0}
@@ -139,6 +134,13 @@ export function AppearanceProperties() {
               }
               onChange={(value) => updateProp({ labelPaddingY: value })}
             />
+            <div className="col-span-2">
+              <StickyNoteColorSelect
+                variant="grid" // "grid" | "menu" | "notes"
+                value={actualNode.props.color ?? DEFAULT_STICKY_NOTE_COLOR}
+                onChange={(value) => updateProp({ color: value })}
+              />
+            </div>
           </>
         )}
         {["rectangle"].includes(actualNode.type) && (

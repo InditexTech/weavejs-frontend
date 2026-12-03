@@ -95,6 +95,10 @@ export function StrokeProperties() {
   // The pen section carries the size, colour and opacity of the brush.
   const penSection = PENS_AND_ERASER_AVAILABLE && actualAction === "brushTool";
 
+  const lineStyling =
+    ["stroke-single", "connector"].includes(actualNode.type) ||
+    ["strokeTool", "arrowTool"].includes(actualAction);
+
   return (
     <PropertySection title="Stroke">
       {/* <div className="w-full flex justify-between items-center gap-3">
@@ -123,26 +127,27 @@ export function StrokeProperties() {
       </div> */}
       <div className="grid grid-cols-2 gap-2 w-full">
         {!penSection && (
-          <InputColor
-            label="Color"
-            value={actualNode.props.stroke}
-            onChange={(value) => {
-              const updatedNode: WeaveStateElement = {
-                ...actualNode,
-                props: {
-                  ...actualNode.props,
-                  stroke: value,
-                },
-              };
-              updateElement(updatedNode);
-            }}
-          />
+          <div className={lineStyling ? "col-span-2" : "col-span-1"}>
+            <InputColor
+              label="Color"
+              value={actualNode.props.stroke}
+              onChange={(value) => {
+                const updatedNode: WeaveStateElement = {
+                  ...actualNode,
+                  props: {
+                    ...actualNode.props,
+                    stroke: value,
+                  },
+                };
+                updateElement(updatedNode);
+              }}
+            />
+          </div>
         )}
-        {(["stroke-single", "connector"].includes(actualNode.type) ||
-          ["strokeTool", "arrowTool"].includes(actualAction)) && (
+        {lineStyling && (
           <>
             <InputNumber
-              label="Width (px)"
+              label="Width"
               value={actualNode.props.strokeWidth ?? 1}
               onChange={(value) => {
                 const updatedNode: WeaveStateElement = {
@@ -155,7 +160,7 @@ export function StrokeProperties() {
                 updateElement(updatedNode);
               }}
             />
-            <div className="col-span-2">
+            <div className="col-span-1">
               <InputSelect
                 hideSearch
                 label="Style"
@@ -188,6 +193,31 @@ export function StrokeProperties() {
               />
             </div>
           </>
+        )}
+        {(["rectangle", "ellipse", "regular-polygon", "star"].includes(
+          actualNode.type,
+        ) ||
+          [
+            "rectangleTool",
+            "ellipseTool",
+            "regularPolygonTool",
+            "starTool",
+          ].includes(actualAction)) && (
+          <InputNumber
+            label="Width"
+            value={actualNode.props.strokeWidth ?? 1}
+            min={0}
+            onChange={(value) => {
+              const updatedNode: WeaveStateElement = {
+                ...actualNode,
+                props: {
+                  ...actualNode.props,
+                  strokeWidth: value,
+                },
+              };
+              updateElement(updatedNode);
+            }}
+          />
         )}
         {actualAction === "brushTool" && <PenSection />}
         {(actualNode.type === "stroke" || actualAction === "brushTool") &&
