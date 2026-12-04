@@ -15,12 +15,14 @@ type InputColorProps = {
   label?: string;
   value: string;
   onChange: (value: string) => void;
+  disabled?: boolean;
 };
 
 export const InputColor = ({
   label,
   value,
   onChange,
+  disabled,
 }: Readonly<InputColorProps>) => {
   const editingRef = React.useRef<HTMLInputElement>(null);
   const [enterPressed, setEnterPressed] = React.useState<boolean>(false);
@@ -56,7 +58,8 @@ export const InputColor = ({
 
   return (
     <div
-      className="w-full h-7 flex items-center rounded-none bg-[#f5f5f5] border border-transparent transition-colors hover:border-[#e0e0e0] focus-within:!border-[#0d99ff] focus-within:bg-white"
+      className="w-full h-7 flex items-center rounded-none bg-[#f5f5f5] border border-transparent transition-colors hover:border-[#e0e0e0] focus-within:!border-[#0d99ff] focus-within:bg-white aria-disabled:opacity-50 aria-disabled:pointer-events-none"
+      aria-disabled={disabled || undefined}
       title={label}
     >
       <div className="w-full h-full flex items-center relative">

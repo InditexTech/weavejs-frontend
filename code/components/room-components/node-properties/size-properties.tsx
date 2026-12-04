@@ -3,6 +3,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 import React from "react";
+import type Konva from "konva";
 import { PropertySection } from "./property-section";
 import { WeaveStateElement } from "@inditextech/weave-types";
 import { useWeave } from "@inditextech/weave-react";
@@ -95,6 +96,29 @@ export function SizeProperties() {
     [instance, actualAction, nodePropertiesAction],
   );
 
+  const resizeStroke = React.useCallback(
+    (node: WeaveStateElement, newWidth: number, newHeight: number) => {
+      if (!instance) return;
+      const width = node.props.width || 1;
+      const height = node.props.height || 1;
+      const konvaNode = instance
+        .getStage()
+        .findOne(`#${node.props.id ?? node.key}`);
+      const handler = instance.getNodeHandler<{
+        scaleReset: (node: Konva.Node) => void;
+        serialize: (node: Konva.Node) => WeaveStateElement;
+      }>("stroke");
+      if (!konvaNode || !handler) return;
+      konvaNode.scale({
+        x: Math.max(newWidth, 1) / width,
+        y: Math.max(newHeight, 1) / height,
+      });
+      handler.scaleReset(konvaNode);
+      instance.updateNode(handler.serialize(konvaNode));
+    },
+    [instance],
+  );
+
   React.useEffect(() => {
     if (actualNode && ["image", "image-with-title"].includes(actualNode.type)) {
       setMaintainAspectRatio(true);
@@ -111,6 +135,10 @@ export function SizeProperties() {
   }
 
   if (!actualAction && !actualNode) return null;
+
+  if (["stroke-single", "arrow"].includes(actualNode.type)) {
+    return null;
+  }
 
   if (
     actualAction &&
@@ -254,6 +282,11 @@ export function SizeProperties() {
                 newHeight = value / ratio;
               }
 
+              if (actualNode.type === "stroke") {
+                resizeStroke(actualNode, newWidth, newHeight);
+                return;
+              }
+
               const updatedNode: WeaveStateElement = {
                 ...actualNode,
                 props: {
@@ -299,8 +332,13 @@ export function SizeProperties() {
               if (!isImage && maintainAspectRatio) {
                 const ratio = actualNode.props.width / actualNode.props.height;
 
-                newWidth = value;
-                newHeight = value / ratio;
+                newWidth = value * ratio;
+                newHeight = value;
+              }
+
+              if (actualNode.type === "stroke") {
+                resizeStroke(actualNode, newWidth, newHeight);
+                return;
               }
 
               const updatedNode: WeaveStateElement = {
@@ -321,27 +359,10 @@ export function SizeProperties() {
               updateElement(updatedNode);
             }}
           />
-          {["update"].includes(nodePropertiesAction) && (
-            <InputNumber
-              label="Scale %"
-              value={(actualNode.props.scaleX ?? 1) * 100}
-              disabled={actualNode.type === "frame"}
-              onChange={(value) => {
-                const updatedNode: WeaveStateElement = {
-                  ...actualNode,
-                  props: {
-                    ...actualNode.props,
-                    scaleX: value / 100,
-                    scaleY: value / 100,
-                  },
-                };
-                updateElement(updatedNode);
-              }}
-            />
-          )}
-
           <KeepRatioToggle
-            disabled={["image", "image-with-title"].includes(actualNode.type)}
+            disabled={["image", "image-with-title", "frame"].includes(
+              actualNode.type,
+            )}
             pressed={maintainAspectRatio}
             onClick={() => {
               setMaintainAspectRatio((prev) => !prev);

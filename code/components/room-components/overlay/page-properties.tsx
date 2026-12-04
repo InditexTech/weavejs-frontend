@@ -16,6 +16,7 @@ import { BACKGROUND_COLOR, type BackgroundColor } from "@/store/store";
 import { useToolHintPrefs } from "@/store/tool-hint";
 import { HeaderAction } from "../header-action";
 import { RoomExportSection } from "@/components/room/room.export-section";
+import { PropertySection } from "../node-properties/property-section";
 import { useRoomView } from "../hooks/use-room-view";
 
 const BACKGROUNDS: { color: BackgroundColor; name: string }[] = [
@@ -46,20 +47,19 @@ export const PageProperties = () => {
   return (
     <div className="w-full h-full flex flex-col">
       <ScrollArea className="w-full flex-1 min-h-0">
-        <section
-          aria-label="Page"
-          className="px-[16px] py-[12px] border-b border-[#e5e5e5]"
-        >
-          <div className="mb-[8px] -mt-[4px] -mr-[8px] flex items-center justify-between">
-            <h3 className="font-inter text-xs font-medium">Page</h3>
+        <PropertySection
+          title="Page"
+          action={
             <HeaderAction
+              className="mr-0.5"
               icon={<Lightbulb />}
               ariaLabel={hintsMuted ? "Show tool hints" : "Hide tool hints"}
               label={hintsMuted ? "Show tool hints" : "Hide tool hints"}
               pressed={!hintsMuted}
               onClick={() => setHintsMuted(!hintsMuted)}
             />
-          </div>
+          }
+        >
           <div
             className="w-full h-7 flex items-center rounded-none bg-[#f5f5f5] border border-transparent transition-colors hover:border-[#e0e0e0] focus-within:!border-[#0d99ff] focus-within:bg-white"
             title="Background"
@@ -100,7 +100,7 @@ export const PageProperties = () => {
               </SelectContent>
             </Select>
           </div>
-        </section>
+        </PropertySection>
         <RoomExportSection />
       </ScrollArea>
     </div>

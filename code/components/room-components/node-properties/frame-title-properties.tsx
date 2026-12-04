@@ -6,9 +6,11 @@ import React from "react";
 import { WeaveStateElement } from "@inditextech/weave-types";
 import { useWeave } from "@inditextech/weave-react";
 import { useCollaborationRoom } from "@/store/store";
+import { PropertySection } from "./property-section";
 import { InputText } from "../inputs/input-text";
+import { FrameProperties } from "./frame-properties";
 
-export function ImageTemplateProperties() {
+export function FrameTitleProperties() {
   const instance = useWeave((state) => state.instance);
   const node = useWeave((state) => state.selection.node);
   const nodes = useWeave((state) => state.selection.nodes);
@@ -55,12 +57,10 @@ export function ImageTemplateProperties() {
 
   if (!instance || !actualNode) return null;
 
-  if (!actualAction && !actualNode) return null;
-
   if (
     actualAction &&
     ["selectionTool"].includes(actualAction) &&
-    !["image-template"].includes(actualNode.type)
+    !["frame"].includes(actualNode.type)
   ) {
     return null;
   }
@@ -69,30 +69,27 @@ export function ImageTemplateProperties() {
     return null;
 
   return (
-    <div className="border-b border-[#e5e5e5] p-[24px] flex flex-col gap-[16px]">
-      <div className="w-full flex justify-between items-center gap-3">
-        <div className="cursor-pointer hover:no-underline items-center py-0">
-          <span className="text-[13px] font-inter font-light">
-            Image template properties
-          </span>
+    <PropertySection title="Shape">
+      <div className="grid grid-cols-2 gap-2 w-full">
+        <div className="col-span-2">
+          <InputText
+            label="Frame title"
+            align="right"
+            placeholder="Frame XXX"
+            value={`${actualNode.props.title ?? ""}`}
+            onChange={(value) => {
+              updateElement({
+                ...actualNode,
+                props: {
+                  ...actualNode.props,
+                  title: value,
+                },
+              });
+            }}
+          />
         </div>
+        <FrameProperties />
       </div>
-      <div className="grid grid-cols-1 gap-3 w-full">
-        <InputText
-          label="Template ID"
-          value={`${actualNode.props.templateId ?? "-"}`}
-          onChange={(value) => {
-            const updatedNode: WeaveStateElement = {
-              ...actualNode,
-              props: {
-                ...actualNode.props,
-                templateId: value,
-              },
-            };
-            updateElement(updatedNode);
-          }}
-        />
-      </div>
-    </div>
+    </PropertySection>
   );
 }

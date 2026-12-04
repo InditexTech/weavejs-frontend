@@ -5,6 +5,7 @@
 import React from "react";
 import { useWeave } from "@inditextech/weave-react";
 import { useCollaborationRoom } from "@/store/store";
+import { FrameTitleProperties } from "./../node-properties/frame-title-properties";
 import { PositionProperties } from "./../node-properties/position-properties";
 import { SizeProperties } from "./../node-properties/size-properties";
 import { AppearanceProperties } from "./../node-properties/appearance-properties";
@@ -17,10 +18,11 @@ import { WeaveSelection } from "@inditextech/weave-types";
 import { MetaProperties } from "../node-properties/meta-properties";
 import { EllipseProperties } from "../node-properties/ellipse-properties";
 import { StarProperties } from "../node-properties/star-properties";
+import { PolygonProperties } from "../node-properties/polygon-properties";
 import { RegularPolygonProperties } from "../node-properties/regular-polygon-properties";
 import { AlignProperties } from "../node-properties/align-properties";
 import { useNodeActionName } from "./hooks/use-node-action-name";
-import { ImageTemplateProperties } from "../node-properties/image-template-properties";
+import { FrameTemplateProperties } from "../node-properties/frame-template-properties";
 import { RoomExportSection } from "@/components/room/room.export-section";
 import { SidebarSelector } from "../sidebar-selector";
 import { SidebarHeader } from "../sidebar-header";
@@ -28,6 +30,7 @@ import { HeaderAction } from "../header-action";
 import { SIDEBAR_ELEMENTS } from "@/lib/constants";
 import { WEAVE_IMAGE_TOOL_ACTION_NAME } from "@inditextech/weave-sdk";
 import { cn } from "@/lib/utils";
+import { ToolHint } from "../context-bar/tool-hint";
 import { ImageWithTitleProperties } from "../node-properties/image-with-title-properties";
 
 export const NodeProperties = () => {
@@ -58,6 +61,7 @@ export const NodeProperties = () => {
         "ellipseTool",
         "stickyNoteTool",
         "regularPolygonTool",
+        "polygonTool",
         "brushTool",
         WEAVE_IMAGE_TOOL_ACTION_NAME,
         "videoTool",
@@ -155,14 +159,17 @@ export const NodeProperties = () => {
       </SidebarHeader>
       <ScrollArea className="w-full h-[calc(100%-60px)]">
         <div className="w-full flex flex-col">
+          <ToolHint />
           <MetaProperties />
           <ImageWithTitleProperties />
-          <ImageTemplateProperties />
+          <FrameTemplateProperties />
           <PositionProperties />
           <SizeProperties />
+          <FrameTitleProperties />
           <AlignProperties />
           <EllipseProperties />
           <StarProperties />
+          <PolygonProperties />
           <RegularPolygonProperties />
           <AppearanceProperties />
           <TypographyProperties />

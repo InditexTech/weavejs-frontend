@@ -32,7 +32,6 @@ import { AppConfigurationDialog } from "../room-components/overlay/app-configura
 import { ToolsOverlay } from "../room-components/overlay/tools-overlay";
 import { NodeToolbar } from "../room-components/overlay/node-toolbar";
 import { ContextBar } from "../room-components/context-bar/context-bar";
-import { ToolHint } from "../room-components/context-bar/tool-hint";
 import ChatBotPrompt from "../room-components/ai-components/chatbot.prompt";
 import { ContextMenuRender } from "../room-components/context-menu";
 import { WeaveContextMenuPlugin } from "@inditextech/weave-sdk";
@@ -112,7 +111,6 @@ export const RoomLayout = React.memo(() => {
       >
         <RoomCanvas />
         {roomLoaded && <ContextBar />}
-        {roomLoaded && <ToolHint />}
         {roomLoaded && <NodeToolbar />}
         {<ToolsOverlay />}
         {roomFullyLoaded && (

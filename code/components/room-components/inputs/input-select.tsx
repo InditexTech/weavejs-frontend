@@ -37,7 +37,13 @@ function InputSelect({
 }: {
   hideSearch?: boolean;
   label?: string;
-  options: { value: string; label: string; icon?: React.ReactNode }[];
+  options: {
+    value: string;
+    label: string;
+    icon?: React.ReactNode;
+    /** Draws the label in this font, as a font picker does. */
+    fontFamily?: string;
+  }[];
   value: string;
   onChange: (value: string) => void;
   disabled?: boolean;
@@ -85,7 +91,12 @@ function InputSelect({
             >
               <span className="flex min-w-0 flex-1 items-center justify-end gap-2">
                 {selected?.icon}
-                <span className="truncate">{selected?.label ?? "-"}</span>
+                <span
+                  className="truncate"
+                  style={{ fontFamily: selected?.fontFamily }}
+                >
+                  {selected?.label ?? "-"}
+                </span>
               </span>
               {!disabled && (
                 <ChevronDown className="h-4 w-4 shrink-0 opacity-50" />
@@ -98,10 +109,16 @@ function InputSelect({
         align="start"
         className="w-[var(--radix-popover-anchor-width)] min-w-[160px] rounded-none border-0 bg-[#1e1e1e] p-2 text-white shadow-[0_5px_17px_rgba(0,0,0,0.3),0_2px_7px_rgba(0,0,0,0.15)]"
       >
-        <Command className="!bg-transparent !text-white rounded-none">
+        <Command
+          className={cn(
+            "!bg-transparent !text-white rounded-none",
+            // the search: a compact row with a faint divider, a smaller icon
+            "[&_[data-slot=command-input-wrapper]]:-mx-2 [&_[data-slot=command-input-wrapper]]:mb-2 [&_[data-slot=command-input-wrapper]]:h-8 [&_[data-slot=command-input-wrapper]]:border-white/10 [&_[data-slot=command-input-wrapper]]:px-4 [&_[data-slot=command-input-wrapper]_svg]:size-3.5",
+          )}
+        >
           {!hideSearch && (
             <CommandInput
-              className="!text-[12px] text-white placeholder:text-white/50 font-normal bg-transparent shadow-none"
+              className="!h-8 !py-0 !text-[12px] text-white placeholder:text-white/60 font-normal bg-transparent shadow-none"
               onFocus={() => {
                 window.weaveOnFieldFocus = true;
               }}
@@ -111,30 +128,33 @@ function InputSelect({
               placeholder="Search..."
             />
           )}
-          <CommandList>
-            <CommandEmpty>
+          <CommandList className="p-0">
+            <CommandEmpty className="py-4">
               <span className="text-[12px] text-white/50">Nothing found.</span>
             </CommandEmpty>
             <CommandGroup className="!p-0">
               {options.map((option) => (
                 <CommandItem
                   key={option.value}
-                  value={option.value}
+                  // what the search matches on: the name that is shown and the value
+                  value={`${option.label} ${option.value}`}
                   onSelect={() => {
                     setSelectedOption(option.value);
                     setOpen(false);
                   }}
                   className={cn(
-                    "min-h-[28px] rounded-none px-2 py-1 text-[12px] text-white transition-colors [&_svg]:!text-current data-[selected=true]:bg-[#0d99ff] data-[selected=true]:text-white",
+                    "min-h-[28px] rounded-none border-b border-white/5 px-2 py-1 text-[12px] text-white last:border-b-0 transition-colors [&_svg]:!text-current data-[selected=true]:bg-[#0d99ff] data-[selected=true]:text-white",
                     selectedOption === option.value && "bg-white/15",
                   )}
                 >
                   {option.icon}
                   <span
                     className={cn(
-                      "font-normal",
+                      "truncate font-normal",
+                      option.fontFamily && "text-[14px]",
                       selectedOption === option.value && "font-medium",
                     )}
+                    style={{ fontFamily: option.fontFamily }}
                   >
                     {option.label}
                   </span>

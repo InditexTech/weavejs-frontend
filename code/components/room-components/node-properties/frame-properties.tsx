@@ -6,7 +6,6 @@ import React from "react";
 import { WeaveStateElement } from "@inditextech/weave-types";
 import { useWeave } from "@inditextech/weave-react";
 import { useCollaborationRoom } from "@/store/store";
-import { InputText } from "../inputs/input-text";
 import { InputNumber } from "../inputs/input-number";
 
 export function FrameProperties() {
@@ -56,8 +55,6 @@ export function FrameProperties() {
 
   if (!instance || !actualNode) return null;
 
-  if (!actualAction && !actualNode) return null;
-
   if (
     actualAction &&
     ["selectionTool"].includes(actualAction) &&
@@ -71,23 +68,6 @@ export function FrameProperties() {
 
   return (
     <>
-      <div className="col-span-2">
-        <InputText
-          label="Frame title"
-          align="right"
-          value={`${actualNode.props.title ?? "Frame XXX"}`}
-          onChange={(value) => {
-            const updatedNode: WeaveStateElement = {
-              ...actualNode,
-              props: {
-                ...actualNode.props,
-                title: value,
-              },
-            };
-            updateElement(updatedNode);
-          }}
-        />
-      </div>
       <InputNumber
         label="Real width"
         value={actualNode.props.frameWidth ?? 1920}
@@ -118,6 +98,11 @@ export function FrameProperties() {
           updateElement(updatedNode);
         }}
       />
+      {nodePropertiesAction === "update" && (
+        <p className="col-span-2 m-0 font-inter text-[11px] leading-4 text-[#8c8c8c]">
+          The real size is set when the frame is created.
+        </p>
+      )}
     </>
   );
 }

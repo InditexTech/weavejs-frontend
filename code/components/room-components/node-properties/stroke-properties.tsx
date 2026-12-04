@@ -194,13 +194,18 @@ export function StrokeProperties() {
             </div>
           </>
         )}
-        {(["rectangle", "ellipse", "regular-polygon", "star"].includes(
-          actualNode.type,
-        ) ||
+        {([
+          "rectangle",
+          "ellipse",
+          "regular-polygon",
+          "polygon",
+          "star",
+        ].includes(actualNode.type) ||
           [
             "rectangleTool",
             "ellipseTool",
             "regularPolygonTool",
+            "polygonTool",
             "starTool",
           ].includes(actualAction)) && (
           <InputNumber

@@ -26,7 +26,7 @@ export const RoomViewControls = () => {
     useCollaborationRoom((state) => state.layoutMode) === "floating";
 
   return (
-    <div className="flex justify-end items-center gap-1">
+    <div className="flex justify-end items-center gap-1 empty:hidden">
       {aiEnabled && <AIToolbar />}
       <GroupsContextToolbar />
       {!floating && <ZoomToolbar />}

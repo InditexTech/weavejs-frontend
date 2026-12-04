@@ -340,7 +340,7 @@ export const CommentAnswer = ({
                       variant="link"
                       onClick={() => setMenuOpen((prev) => !prev)}
                     >
-                      <Ellipsis strokeWidth={1} size={16} />
+                      <Ellipsis strokeWidth={1} className="size-4" />
                     </Button>
                   </DropdownMenuTrigger>
                   <DropdownMenuContent

@@ -10,7 +10,6 @@ import { useWeave } from "@inditextech/weave-react";
 import { useCollaborationRoom } from "@/store/store";
 import { InputNumber } from "../inputs/input-number";
 import { InputColor } from "../inputs/input-color";
-import { FrameProperties } from "./frame-properties";
 import { ArrowProperties } from "./arrow-properties";
 import { StickyNoteColorSelect } from "../inputs/sticky-note-color-select";
 import { DEFAULT_STICKY_NOTE_COLOR } from "@inditextech/weave-sdk";
@@ -103,7 +102,6 @@ export function AppearanceProperties() {
             />
           </div>
         )}
-        <FrameProperties />
         {actualAction !== "colorTokenTool" && (
           <div className="col-span-1">
             <InputNumber

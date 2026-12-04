@@ -193,9 +193,13 @@ export function TypographyProperties() {
     ...(!familyMixed &&
     familyValue &&
     !fonts.some((font) => font.name === familyValue)
-      ? [{ value: familyValue, label: familyValue }]
+      ? [{ value: familyValue, label: familyValue, fontFamily: familyValue }]
       : []),
-    ...fonts.map((font) => ({ value: font.name, label: font.id })),
+    ...fonts.map((font) => ({
+      value: font.name,
+      label: font.id,
+      fontFamily: font.name,
+    })),
   ];
 
   return (

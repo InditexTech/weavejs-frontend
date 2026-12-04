@@ -873,41 +873,41 @@ test.describe("the context bar", () => {
     });
   });
 
-  test("shows what a tool asks for in the bar, until the tool is done", async ({
+  test("shows what a tool asks for in the sidebar, until the tool is done", async ({
     room,
   }) => {
     await room.getByRole("button", { name: "Rectangle" }).click();
 
-    const bar = contextBar(room);
-    const hint = bar.getByText("Add a rectangle", { exact: true });
+    const sidebar = room.locator("aside").last();
+    const hint = sidebar.getByText(/to add a fixed size rectangle/);
     await expect(hint).toBeVisible();
-    await expect(bar).toHaveAttribute("data-placement", "docked");
 
-    // it is announced, and it does not take the pointer from the canvas of the room
-    await expect(bar.getByRole("status")).toContainText("Add a rectangle");
+    // it is announced, and it does not float over the canvas
+    await expect(sidebar.getByRole("status")).toContainText(
+      "fixed size rectangle",
+    );
+    await expect(
+      contextBar(room).getByText(/to add a fixed size rectangle/),
+    ).toHaveCount(0);
 
     await selectTool(room).click();
-    await expect(
-      room.getByText("Add a rectangle", { exact: true }),
-    ).toHaveCount(0);
+    await expect(room.getByText(/to add a fixed size rectangle/)).toHaveCount(
+      0,
+    );
   });
 
   test("the hint of the next tool replaces the one of the last", async ({
     room,
   }) => {
     await room.getByRole("button", { name: "Rectangle" }).click();
-    await expect(
-      room.getByText("Add a rectangle", { exact: true }),
-    ).toBeVisible();
+    await expect(room.getByText(/to add a fixed size rectangle/)).toBeVisible();
 
     await room.mouse.click(700, 700);
     await room.keyboard.press("b");
-    await expect(
-      room.getByText("Free-hand drawing", { exact: true }),
-    ).toBeVisible();
-    await expect(
-      room.getByText("Add a rectangle", { exact: true }),
-    ).toHaveCount(0);
+    await expect(room.getByText(/and move to draw a stroke/)).toBeVisible();
+    await expect(room.getByText(/to add a fixed size rectangle/)).toHaveCount(
+      0,
+    );
   });
 
   test("adding a shape with a tool does not break the room, and takes its hint away", async ({
@@ -917,14 +917,12 @@ test.describe("the context bar", () => {
     room.on("pageerror", (error) => errors.push(error.message));
 
     await room.getByRole("button", { name: "Rectangle" }).click();
-    await expect(
-      room.getByText("Add a rectangle", { exact: true }),
-    ).toBeVisible();
+    await expect(room.getByText(/to add a fixed size rectangle/)).toBeVisible();
     await room.mouse.click(700, 700);
 
-    await expect(
-      room.getByText("Add a rectangle", { exact: true }),
-    ).toHaveCount(0);
+    await expect(room.getByText(/to add a fixed size rectangle/)).toHaveCount(
+      0,
+    );
     await expect(room.getByText(ROOM_NAME, { exact: true })).toBeVisible();
     expect(errors).toEqual([]);
   });

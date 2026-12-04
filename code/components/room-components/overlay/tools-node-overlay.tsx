@@ -50,6 +50,7 @@ export function ToolsNodeOverlay() {
         "ellipseTool",
         "stickyNoteTool",
         "regularPolygonTool",
+        "polygonTool",
         "brushTool",
         WEAVE_IMAGE_TOOL_ACTION_NAME,
         "videoTool",
