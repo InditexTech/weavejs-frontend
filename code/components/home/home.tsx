@@ -62,25 +62,7 @@ const HomeInternal = ({ view }: Readonly<Required<HomeProps>>) => {
 };
 
 const Toasts = () => {
-  const toasterContent = (
-    <Toaster
-      offset={16}
-      mobileOffset={16}
-      position="bottom-right"
-      toastOptions={{
-        classNames: {
-          toast: "w-full !font-light text-xs",
-          content: "w-full",
-          title: "w-full !font-light text-sm",
-          description: "w-full !font-light text-xs !text-black",
-        },
-        style: {
-          borderRadius: "0px",
-          boxShadow: "none",
-        },
-      }}
-    />
-  );
+  const toasterContent = <Toaster />;
 
   // Only render in the browser
   if (typeof window === "undefined") return null;

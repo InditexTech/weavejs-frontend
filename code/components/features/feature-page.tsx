@@ -49,7 +49,7 @@ export function FeaturePage({ featureId }: Readonly<{ featureId: string }>) {
               </p>
             </div>
           </ShowcaseShell>
-          <Toaster offset={16} mobileOffset={16} />
+          <Toaster />
         </>
       ) : (
         <NotFound />

@@ -271,21 +271,7 @@ export const Room = () => {
           <RoomLoader />
         </main>
       )}
-      <Toaster
-        offset={16}
-        mobileOffset={16}
-        toastOptions={{
-          classNames: {
-            toast: "font-inter font-light text-xs",
-            title: "w-full font-inter font-semibold text-sm",
-            description: "w-full font-inter font-light text-xs !text-black",
-          },
-          style: {
-            borderRadius: "0px",
-            boxShadow: "none",
-          },
-        }}
-      />
+      <Toaster toastOptions={{ classNames: { toast: "font-inter" } }} />
     </>
   );
 };

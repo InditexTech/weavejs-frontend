@@ -193,19 +193,7 @@ export function UseCasesPage() {
           </p>
         </div>
       </ShowcaseShell>
-      <Toaster
-        offset={16}
-        mobileOffset={16}
-        toastOptions={{
-          classNames: {
-            toast: "w-full !font-light text-xs drop-shadow",
-            content: "w-full",
-            title: "w-full !font-light text-sm",
-            description: "w-full !font-light text-xs !text-black",
-          },
-          style: { borderRadius: "0px", boxShadow: "none" },
-        }}
-      />
+      <Toaster />
     </>
   );
 }
