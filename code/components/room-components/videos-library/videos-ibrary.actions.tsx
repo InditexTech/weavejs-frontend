@@ -42,7 +42,7 @@ export const VideosLibraryActions = ({
       );
     },
     onMutate: () => {
-      const toastId = toast.loading("Requesting videos deletion...");
+      const toastId = toast.loading("Deleting videos…");
       return { toastId };
     },
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -52,7 +52,7 @@ export const VideosLibraryActions = ({
       }
     },
     onError() {
-      toast.error("Error requesting videos deletion.");
+      toast.error("Couldn't delete the videos. Try again.");
     },
   });
 

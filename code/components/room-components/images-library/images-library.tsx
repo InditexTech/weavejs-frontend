@@ -101,7 +101,7 @@ export const ImagesLibrary = () => {
       );
     },
     onMutate: () => {
-      const toastId = toast.loading("Requesting images background removal...");
+      const toastId = toast.loading("Removing image backgrounds…");
       return { toastId };
     },
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -111,7 +111,7 @@ export const ImagesLibrary = () => {
       }
     },
     onError() {
-      toast.error("Error requesting images background removal.");
+      toast.error("Couldn't remove the image backgrounds. Try again.");
     },
   });
 
@@ -125,7 +125,7 @@ export const ImagesLibrary = () => {
       );
     },
     onMutate: (imageId: string) => {
-      const toastId = toast.loading("Requesting images deletion...");
+      const toastId = toast.loading("Deleting images…");
       setPendingDeletions((prev) => new Set([...prev, imageId]));
       return { toastId, imageId };
     },
@@ -144,7 +144,7 @@ export const ImagesLibrary = () => {
           return next;
         });
       }
-      toast.error("Error requesting images deletion.");
+      toast.error("Couldn't delete the template. Try again.");
     },
   });
 

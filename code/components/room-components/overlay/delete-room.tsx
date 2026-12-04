@@ -50,7 +50,7 @@ export function DeleteRoomDialog() {
     mutationFn: async ({ roomId }: { roomId: string }) => {
       setArchiving(true);
       setRoomsDeleteVisible(false);
-      loadingRef.current = toast.loading(`Archiving the room...`);
+      loadingRef.current = toast.loading(`Archiving room…`);
 
       return await delRoom(roomId);
     },
@@ -64,10 +64,10 @@ export function DeleteRoomDialog() {
       const queryKey = ["getRooms"];
       queryClient.invalidateQueries({ queryKey });
 
-      toast.success(`Room archived successfully`);
+      toast.success(`Room archived`);
     },
     onError() {
-      toast.error(`Failed to archive the room. Please check and try again`);
+      toast.error(`Couldn't archive the room. Try again.`);
     },
   });
 

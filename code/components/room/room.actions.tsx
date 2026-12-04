@@ -21,9 +21,6 @@ export function RoomActions() {
     (state) => state.roomInfo.data?.room?.status === "archived",
   );
 
-  const floating =
-    useCollaborationRoom((state) => state.layoutMode) === "floating";
-
   return (
     <>
       <div className="min-w-0 flex items-center gap-2">
@@ -32,9 +29,9 @@ export function RoomActions() {
         <ConnectedUsers />
       </div>
       <div className="flex items-center gap-2">
-        {floating && <ZoomToolbar />}
+        <ZoomToolbar />
         {/* the presentation keeps what it built, so it is always here */}
-        <PresentationToolbar side="bottom" />
+        <PresentationToolbar />
         <ShareToolbar />
       </div>
     </>

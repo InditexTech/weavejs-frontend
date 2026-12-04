@@ -100,7 +100,7 @@ export const Comments = () => {
     },
     onError(error) {
       console.error(error);
-      toast.error("Failed to create thread answer");
+      toast.error("Couldn't post the reply. Try again.");
     },
   });
 
@@ -135,7 +135,7 @@ export const Comments = () => {
     },
     onError(error) {
       console.error(error);
-      toast.error("Failed to delete thread");
+      toast.error("Couldn't delete the thread. Try again.");
     },
   });
 

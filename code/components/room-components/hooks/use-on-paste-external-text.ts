@@ -37,7 +37,7 @@ export function useOnPasteExternalText() {
       if (pastingToastIdRef.current) {
         toast.dismiss(pastingToastIdRef.current);
         pastingToastIdRef.current = null;
-        toast.success("Paste successful");
+        toast.success("Pasted");
       }
 
       if (!positionCalculatedRef.current) {
@@ -108,7 +108,7 @@ export function useOnPasteExternalText() {
       if (isClipboardAPIAvailable() && items?.length === 1) {
         const item = items[0];
         if (item.types.includes("text/plain")) {
-          pastingToastIdRef.current = toast.loading("Pasting...");
+          pastingToastIdRef.current = toast.loading("Pasting…");
 
           const blob = await item.getType("text/plain");
           const text = await blob.text();

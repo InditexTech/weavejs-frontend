@@ -53,7 +53,7 @@ export function EditRoomDialog() {
     mutationFn: async ({ roomId, name }: { roomId: string; name: string }) => {
       setEditing(true);
       setRoomsEditVisible(false);
-      loadingRef.current = toast.loading("Editing the room, please wait...");
+      loadingRef.current = toast.loading("Saving room changes…");
 
       return await putRoom(roomId, {
         name,
@@ -69,10 +69,10 @@ export function EditRoomDialog() {
       const queryKey = ["getRooms"];
       queryClient.invalidateQueries({ queryKey });
 
-      toast.success(`Room edited successfully`);
+      toast.success(`Room updated`);
     },
     onError() {
-      toast.error(`Failed to edit the room. Please check and try again`);
+      toast.error(`Couldn't update the room. Try again.`);
     },
   });
 

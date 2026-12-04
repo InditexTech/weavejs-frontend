@@ -61,7 +61,7 @@ export function ToolbarMenu({
         aria-label={label}
         className={cn(
           "relative flex h-[28px] min-w-[28px] cursor-pointer items-center justify-center",
-          "hover:text-[#666666] aria-expanded:bg-[#f0f0f0] focus-visible:outline focus-visible:outline-1 focus-visible:outline-black",
+          "transition-colors duration-100 motion-reduce:transition-none hover:bg-[#f2f2f2] hover:text-black aria-expanded:bg-[#e5e5e5] aria-expanded:text-black focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0d99ff]",
           {
             ["pointer-events-none"]: selectionActive,
             ["pointer-events-none cursor-default text-black opacity-50"]:

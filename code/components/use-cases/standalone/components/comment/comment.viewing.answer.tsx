@@ -102,7 +102,7 @@ export const CommentAnswer = ({
     },
     onError(error) {
       console.error(error);
-      toast.error("Failed to edit thread");
+      toast.error("Couldn't edit the thread. Try again.");
     },
   });
 
@@ -140,7 +140,7 @@ export const CommentAnswer = ({
     },
     onError(error) {
       console.error(error);
-      toast.error("Failed to edit thread answer");
+      toast.error("Couldn't edit the reply. Try again.");
     },
   });
 
@@ -173,7 +173,7 @@ export const CommentAnswer = ({
     },
     onError(error) {
       console.error(error);
-      toast.error("Failed to delete thread answer");
+      toast.error("Couldn't delete the reply. Try again.");
     },
   });
 

@@ -51,7 +51,7 @@ export const TemplatesLibraryActions = ({
       );
     },
     onMutate: () => {
-      const toastId = toast.loading("Requesting templates deletion...");
+      const toastId = toast.loading("Deleting templates…");
       return { toastId };
     },
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -61,7 +61,7 @@ export const TemplatesLibraryActions = ({
       }
     },
     onError() {
-      toast.error("Error requesting templates deletion.");
+      toast.error("Couldn't delete the templates. Try again.");
     },
   });
 

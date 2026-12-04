@@ -704,3 +704,154 @@ html[data-sidebar-ready] .sidebar-root {
     transition: none;
   }
 }
+
+/*
+ * The presentation: it opens, fades out and fades its parts in. Plain
+ * keyframes, because the project has no plugin for `animate-in` and friends.
+ */
+@keyframes presEnter {
+  from {
+    opacity: 0;
+    transform: scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes presExit {
+  from {
+    opacity: 1;
+    transform: none;
+  }
+  to {
+    opacity: 0;
+    transform: scale(0.985);
+  }
+}
+
+@keyframes presFade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes presFadeOut {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes presRise {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.pres-enter {
+  animation: presEnter 300ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.pres-exit {
+  animation: presExit 160ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  pointer-events: none;
+}
+
+.pres-fade {
+  animation: presFade var(--pres-ms, 250ms) ease-out both;
+}
+
+.pres-fade-out {
+  animation: presFadeOut 150ms ease-in forwards;
+  pointer-events: none;
+}
+
+.pres-rise {
+  animation: presRise 260ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pres-enter,
+  .pres-exit,
+  .pres-fade,
+  .pres-fade-out,
+  .pres-rise {
+    animation: none;
+  }
+}
+
+/*
+ * A change of layout is a cross-fade of the whole room, from the browser's own
+ * snapshots: nothing is resized and redrawn while it plays, so the canvas
+ * does not flicker.
+ */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 240ms;
+  animation-timing-function: cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+/*
+ * Changing the page of a room: a line of marching ants under the top edge and a
+ * chip with the name while it takes a while, then the new page rises in.
+ */
+@keyframes pageAnts {
+  to {
+    background-position: 14px 0;
+  }
+}
+
+@keyframes pageChipIn {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -6px);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
+}
+
+@keyframes pageReveal {
+  from {
+    opacity: 0.55;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.page-switch-ants {
+  background: repeating-linear-gradient(
+    90deg,
+    #1a1a1a 0 8px,
+    transparent 8px 14px
+  );
+  background-size: 28px 2px;
+  animation: pageAnts 500ms linear infinite;
+}
+
+.page-switch-reveal {
+  animation: pageReveal 240ms cubic-bezier(0.23, 1, 0.32, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .page-switch-ants,
+  .page-switch-reveal {
+    animation: none;
+  }
+}

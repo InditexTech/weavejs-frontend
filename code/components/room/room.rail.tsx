@@ -132,12 +132,6 @@ export const RoomRail = () => {
                             },
                           )}
                         >
-                          {active && (
-                            <span
-                              aria-hidden="true"
-                              className="absolute -left-[8px] top-[10px] bottom-[10px] w-[2px] bg-[#2d2d2d]"
-                            />
-                          )}
                           {icon}
                         </button>
                       </TooltipTrigger>

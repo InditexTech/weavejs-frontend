@@ -174,7 +174,7 @@ export function HelpPage() {
       await navigator.clipboard.writeText(text);
       toast.success("Versions copied");
     } catch {
-      toast.error("Could not copy the versions");
+      toast.error("Couldn't copy the versions");
     }
   };
 

@@ -122,17 +122,17 @@ export const useCreatePageFromTemplate = (
     },
     onSuccess: async (page) => {
       await handleSwitchPage(pagesAmount + 1, page.pageId);
-      toast.success("Template materialized on the page successfully");
+      toast.success("Template added to the page");
     },
     onError: () => {
-      toast.error("Error creating page");
+      toast.error("Couldn't create the page. Try again.");
     },
   });
 
   const createPageFromTemplate = React.useCallback(
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     async (templateId: string, templateData: any) => {
-      createToastRef.current = toast.loading("Creating page...", {
+      createToastRef.current = toast.loading("Creating page…", {
         duration: Infinity,
       });
       createPage.mutate({

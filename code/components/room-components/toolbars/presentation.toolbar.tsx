@@ -4,8 +4,7 @@
 
 import React from "react";
 import { Presentation } from "lucide-react";
-import { DropdownMenuItem } from "@/components/ui/dropdown-menu";
-import { ToolbarMenu } from "../toolbar/toolbar-menu";
+import { ToolbarButton } from "../toolbar/toolbar-button";
 import { useCollaborationRoom } from "@/store/store";
 import { useWeave } from "@inditextech/weave-react";
 import { useIsRoomReady } from "../hooks/use-is-room-ready";
@@ -14,14 +13,7 @@ import { Progress } from "@/components/ui/progress";
 import { useQuery } from "@tanstack/react-query";
 import { getAllPages } from "@/api/pages/get-all-pages";
 
-type PresentationToolbarProps = {
-  /** Where the menu opens: up from the bottom bar, down from the top bar. */
-  side?: "top" | "bottom";
-};
-
-export const PresentationToolbar = ({
-  side = "top",
-}: Readonly<PresentationToolbarProps>) => {
+export const PresentationToolbar = () => {
   const isRoomSwitching = useWeave((state) => state.room.switching);
 
   const roomId = useCollaborationRoom((state) => state.room);
@@ -43,62 +35,48 @@ export const PresentationToolbar = ({
   const isRoomReady = useIsRoomReady();
 
   React.useEffect(() => {
-    let presentationInstanceId = null;
-    if (typeof sessionStorage !== "undefined") {
-      try {
-        presentationInstanceId = JSON.parse(
-          sessionStorage.getItem(`weave_${roomId}_presentation_instance_id`) ||
-            "{}",
-        );
-      } catch (ex) {
-        console.error(
-          "Error parsing presentation instance id from storage",
-          ex,
-        );
-        presentationInstanceId = null;
-      }
-
-      setPresentationInstanceId(presentationInstanceId);
-      if (presentationInstanceId === null) {
-        setPresentationStatus("idle");
-      } else {
-        setPresentationStatus("loaded");
-      }
+    if (typeof sessionStorage === "undefined") {
+      return;
     }
+
+    let presentationInstanceId: string | null = null;
+    try {
+      const stored = sessionStorage.getItem(
+        `weave_${roomId}_presentation_instance_id`,
+      );
+      presentationInstanceId = stored ? JSON.parse(stored) : null;
+    } catch (ex) {
+      console.error("Error parsing presentation instance id from storage", ex);
+      presentationInstanceId = null;
+    }
+
+    setPresentationInstanceId(presentationInstanceId);
+    setPresentationStatus(presentationInstanceId ? "loaded" : "idle");
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   if (!isRoomReady || isRoomSwitching) {
     return null;
   }
 
+  // One action: the slides open as soon as they are ready, and are built first when they are not.
+  const present = () => {
+    setPresentationVisible(true);
+    if (presentationStatus !== "loaded" && presentationStatus !== "loading") {
+      triggerPresentationBuild();
+    }
+  };
+
   return (
-    <>
-      <ToolbarMenu
-        icon={<Presentation />}
-        label="Presentation"
-        side={side}
-        align="end"
-      >
-        <DropdownMenuItem
-          className="text-xs cursor-pointer rounded-none"
-          disabled={presentationStatus === "loading"}
-          onSelect={() => {
-            triggerPresentationBuild();
-          }}
-        >
-          Build presentation
-        </DropdownMenuItem>
-        <DropdownMenuItem
-          className="text-xs cursor-pointer rounded-none"
-          disabled={presentationStatus !== "loaded"}
-          onSelect={() => {
-            setPresentationVisible(true);
-          }}
-        >
-          Presentation mode
-        </DropdownMenuItem>
-      </ToolbarMenu>
-    </>
+    <ToolbarButton
+      icon={<Presentation strokeWidth={1} />}
+      label={<p>Presentation</p>}
+      ariaLabel="Presentation"
+      tooltipSide="bottom"
+      tooltipSideOffset={14}
+      className="hover:bg-[#f2f2f2] hover:text-black focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0d99ff]"
+      onClick={present}
+    />
   );
 };
 
@@ -140,7 +118,10 @@ export const PresentationBuildStatus = () => {
                 Building
               </div>
               <div className="font-mono text-xs text-center whitespace-nowrap">
-                {Math.round((loadedPages / totalPages) * 100)}%
+                {totalPages === 0
+                  ? 0
+                  : Math.round((loadedPages / totalPages) * 100)}
+                %
               </div>
             </div>
             <Progress

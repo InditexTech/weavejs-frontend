@@ -899,24 +899,22 @@ export function useKeyboardHandler() {
             } catch (e) {
               if (e instanceof Error && e.cause === "RotationNotAligned") {
                 toast.error(
-                  "The selected image cannot be cropped. Check that both elements, image and reference, have the same rotation angle and try again.",
+                  "Can't crop this image. The image and its reference must have the same rotation angle.",
                 );
               }
               if (e instanceof Error && e.cause === "InvalidImageNode") {
-                toast.error(
-                  "The provided element defined as an Image is not valid.",
-                );
+                toast.error("The selected element isn't a valid image.");
               }
             }
           }
         } else {
           toast.error(
-            "To crop an image with reference to another element, select both the image and the reference element and try again.",
+            "To crop with a reference, select the image and the reference element.",
           );
         }
       } else {
         toast.error(
-          "To crop an image with reference to another element, select both the image and the reference element and try again.",
+          "To crop with a reference, select the image and the reference element.",
         );
       }
     },

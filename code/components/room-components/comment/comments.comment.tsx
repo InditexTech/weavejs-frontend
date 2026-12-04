@@ -82,7 +82,7 @@ export const CommentsComment = ({
     },
     onError(error) {
       console.error(error);
-      toast.error("Failed to resolve thread");
+      toast.error("Couldn't resolve the thread. Try again.");
     },
   });
 
@@ -115,7 +115,7 @@ export const CommentsComment = ({
     },
     onError(error) {
       console.error(error);
-      toast.error("Failed to delete thread");
+      toast.error("Couldn't delete the thread. Try again.");
     },
   });
 

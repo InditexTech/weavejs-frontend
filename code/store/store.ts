@@ -60,6 +60,8 @@ interface CollaborationRoomState {
   afterLoadFit: boolean;
   signingIn: boolean;
   layoutMode: LayoutMode;
+  /** Floating, with only the first line of the right sidebar. */
+  minimalUi: boolean;
   /** Every bar and panel is out of the way, to leave the canvas alone. */
   uiHidden: boolean;
   showLeftSidebar: boolean;
@@ -339,6 +341,7 @@ interface CollaborationRoomState {
   setFramesPages: (newPages: { title: string; nodes: string[] }[]) => void;
   setFramesCount: (newCount: number | null) => void;
   setLayoutMode: (layoutMode: LayoutMode) => void;
+  setMinimalUi: (minimalUi: boolean) => void;
   setUiHidden: (uiHidden: boolean) => void;
   setShowLeftSidebar: (newShowLeftSidebar: boolean) => void;
   setShowRightSidebar: (newShowRightSidebar: boolean) => void;
@@ -425,6 +428,7 @@ export const useCollaborationRoom = create<CollaborationRoomState>()((set) => {
     afterLoadFit: false,
     signingIn: false,
     layoutMode: "docked",
+    minimalUi: false,
     uiHidden: false,
     showLeftSidebar: false,
     showRightSidebar: true,
@@ -1007,6 +1011,11 @@ export const useCollaborationRoom = create<CollaborationRoomState>()((set) => {
       set((state) => ({
         ...state,
         layoutMode: newLayoutMode,
+      })),
+    setMinimalUi: (newMinimalUi) =>
+      set((state) => ({
+        ...state,
+        minimalUi: newMinimalUi,
       })),
     setShowLeftSidebar: (newShowSidebar) =>
       set((state) => ({

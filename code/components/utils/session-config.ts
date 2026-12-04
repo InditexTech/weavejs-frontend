@@ -7,6 +7,7 @@ import { BACKGROUND_COLOR, BackgroundColor, LayoutMode } from "@/store/store";
 
 type WeaveSessionConfig = {
   layoutMode: LayoutMode;
+  minimalUi?: boolean;
   ai: {
     prompt: {
       /** The prompt of the AI chat starts hidden, until it is asked for. */
@@ -37,6 +38,7 @@ type WeaveSessionConfig = {
 
 const defaultSessionConfig: WeaveSessionConfig = {
   layoutMode: "docked",
+  minimalUi: false,
   ai: {
     prompt: {
       hidden: true,

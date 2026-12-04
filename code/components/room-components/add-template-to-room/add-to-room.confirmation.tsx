@@ -77,7 +77,7 @@ export function AddToRoomConfirmation() {
       setVisible(false);
     },
     onError() {
-      toast.error("Failed to create template, please try again");
+      toast.error("Couldn't create the template. Try again.");
     },
   });
 

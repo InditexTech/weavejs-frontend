@@ -48,7 +48,7 @@ export const useManageRoomPages = (roomId: string | undefined) => {
       setActualPageId(page.pageId);
     },
     onError: (error) => {
-      console.error("Error creating page", error);
+      console.error("Couldn't create the page. Try again.", error);
       setStatus("error");
     },
   });

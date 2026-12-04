@@ -31,6 +31,7 @@ import {
   DoorOpen,
   ExternalLink,
   Scale,
+  PanelTop,
   Settings2,
   ShieldCheck,
 } from "lucide-react";
@@ -46,6 +47,7 @@ import { HelpDrawerTrigger } from "../room-components/help/help-drawer";
 import { useIsRoomReady } from "../room-components/hooks/use-is-room-ready";
 import { formatForDisplay } from "@tanstack/react-hotkeys";
 import { MENU_ITEM, MENU_SURFACE } from "./room.menu-style";
+import { useChooseLayout } from "../room-components/hooks/use-choose-layout";
 import { isBrushLabEnabled } from "@/lib/brush-lab/flag";
 
 const ITEM = MENU_ITEM;
@@ -95,6 +97,9 @@ export function RoomMenu() {
 
   const textToolPref = useTextToolPref((state) => state.tool);
   const setTextToolPref = useTextToolPref((state) => state.setTool);
+
+  const minimalUi = useCollaborationRoom((state) => state.minimalUi);
+  const chooseLayout = useChooseLayout();
 
   const [menuOpen, setMenuOpen] = React.useState(false);
 
@@ -155,7 +160,7 @@ export function RoomMenu() {
           "focus-visible:ring-2 focus-visible:ring-[#0d99ff] focus-visible:ring-offset-1",
         )}
       >
-        <div className="flex gap-[2px] justify-center items-center w-[40px] h-[32px]">
+        <div className="flex gap-[2px] justify-center items-center size-[40px]">
           <span
             className={cn(
               "[&_img]:!w-[26px] [&_img]:!h-[19px] block origin-center transition-transform duration-150 ease-out motion-reduce:transition-none",
@@ -173,7 +178,7 @@ export function RoomMenu() {
         }}
         align="start"
         side="bottom"
-        alignOffset={1}
+        alignOffset={0}
         sideOffset={4}
         className={SURFACE}
       >
@@ -318,6 +323,17 @@ export function RoomMenu() {
             </DropdownMenuSubContent>
           </DropdownMenuPortal>
         </DropdownMenuSub>
+        <DropdownMenuItem
+          className={ITEM}
+          disabled={!isRoomReady}
+          onPointerDown={() => {
+            chooseLayout(minimalUi ? "docked" : "floating", !minimalUi);
+            setMenuOpen(false);
+          }}
+        >
+          <PanelTop strokeWidth={1.25} /> Minimal UI
+          {minimalUi && <Check strokeWidth={1.5} className="ml-auto" />}
+        </DropdownMenuItem>
         <DropdownMenuSeparator />
         {LEGAL_PAGES.map((page) => (
           <DropdownMenuItem key={page.to} asChild className={ITEM}>

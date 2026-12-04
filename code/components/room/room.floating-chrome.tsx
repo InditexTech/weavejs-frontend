@@ -40,7 +40,7 @@ export const RoomFloatingChrome = () => {
           width: "max-content",
           maxWidth: 280,
         }}
-        className={`${CARD} flex h-[44px] items-center overflow-hidden p-[6px]`}
+        className={`${CARD} flex h-[44px] items-center overflow-hidden p-[2px]`}
       >
         <RoomMenu />
         <div className="min-w-0 flex-1 flex items-center px-[8px]">
@@ -55,7 +55,7 @@ export const RoomFloatingChrome = () => {
         style={{ bottom: ROOM_FLOAT_GAP, left: ROOM_FLOAT_GAP }}
         className="w-[40px] empty:hidden"
       >
-        <RoomRailStatus />
+        <RoomRailStatus showBuild={false} />
       </div>
     </>
   );

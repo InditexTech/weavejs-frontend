@@ -961,7 +961,7 @@ export const NodeToolbar = () => {
                         return;
                       }
 
-                      const id = toast.loading("Generating attachment...");
+                      const id = toast.loading("Generating attachment…");
 
                       const selectionImage = (await instance.exportNodes(
                         nodes.map((n) => n.instance),
@@ -1011,7 +1011,7 @@ export const NodeToolbar = () => {
                       );
 
                       setLinkedNode(nodeInstance || null);
-                      toast.success("Image set as template link.");
+                      toast.success("Image set as template link");
                     }}
                     label={
                       <div className="flex gap-3 justify-start items-center">
@@ -1147,7 +1147,7 @@ export const NodeToolbar = () => {
                                     {
                                       onError: () => {
                                         toast.error(
-                                          "Error requesting image background removal.",
+                                          "Couldn't remove the image background. Try again.",
                                         );
                                       },
                                       onSettled: () => {
@@ -1157,7 +1157,9 @@ export const NodeToolbar = () => {
                                   );
                                 } catch (error) {
                                   console.error(error);
-                                  toast.error("Error transforming the image.");
+                                  toast.error(
+                                    "Couldn't transform the image. Try again.",
+                                  );
                                 }
                               }
                             }}
@@ -1223,7 +1225,7 @@ export const NodeToolbar = () => {
                                     {
                                       onError: () => {
                                         toast.error(
-                                          "Error requesting image negation.",
+                                          "Couldn't invert the image colors. Try again.",
                                         );
                                       },
                                       onSettled: () => {
@@ -1233,7 +1235,9 @@ export const NodeToolbar = () => {
                                   );
                                 } catch (error) {
                                   console.error(error);
-                                  toast.error("Error transforming the image.");
+                                  toast.error(
+                                    "Couldn't transform the image. Try again.",
+                                  );
                                 }
                               }
                             }}
@@ -1310,7 +1314,9 @@ export const NodeToolbar = () => {
                                   );
                                 } catch (error) {
                                   console.error(error);
-                                  toast.error("Error transforming the image.");
+                                  toast.error(
+                                    "Couldn't transform the image. Try again.",
+                                  );
                                 }
                               }
                             }}
@@ -1387,7 +1393,9 @@ export const NodeToolbar = () => {
                                   );
                                 } catch (error) {
                                   console.error(error);
-                                  toast.error("Error transforming the image.");
+                                  toast.error(
+                                    "Couldn't transform the image. Try again.",
+                                  );
                                 }
                               }
                             }}
@@ -1463,7 +1471,9 @@ export const NodeToolbar = () => {
                                   );
                                 } catch (error) {
                                   console.error(error);
-                                  toast.error("Error transforming the image.");
+                                  toast.error(
+                                    "Couldn't transform the image. Try again.",
+                                  );
                                 }
                               }
                             }}

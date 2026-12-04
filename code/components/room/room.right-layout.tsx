@@ -28,6 +28,7 @@ export const RoomRightSidebar = () => {
   const hasSelection = useWeave((state) => state.selection.nodes.length > 0);
 
   const { docked, rightOpen, rightWidth } = useSidebarsLayout();
+  const minimal = useCollaborationRoom((state) => state.minimalUi) && !docked;
   const sidebarActive = useCollaborationRoom((state) => state.sidebar.active);
   const nodePropertiesAction = useCollaborationRoom(
     (state) => state.nodeProperties.action,
@@ -63,17 +64,22 @@ export const RoomRightSidebar = () => {
       style={{ width: rightWidth }}
       className={cn("absolute z-[2] bg-white flex flex-col", {
         ["top-0 bottom-0 right-0 border-l-[0.5px] border-l-[#c9c9c9]"]: docked,
-        ["top-[8px] bottom-[8px] right-[8px] border-[0.5px] border-[#c9c9c9] drop-shadow"]:
+        ["top-[8px] right-[8px] border-[0.5px] border-[#c9c9c9] drop-shadow"]:
           !docked,
+        ["bottom-[8px]"]: !docked && !minimal,
         ["pointer-events-auto"]: rightOpen,
         ["hidden pointer-events-none"]: !rightOpen,
       })}
     >
-      <div className="shrink-0 flex flex-col gap-2 px-[12px] py-[8px] border-b border-[#e5e5e5]">
+      <div
+        className={cn("shrink-0 flex flex-col gap-2 px-[12px] py-[8px]", {
+          ["border-b border-[#e5e5e5]"]: !minimal,
+        })}
+      >
         <RoomAccountBar />
-        <RoomViewControls />
+        {!minimal && <RoomViewControls />}
       </div>
-      {showContent && !isRoomSwitching && (
+      {!minimal && showContent && !isRoomSwitching && (
         <div className="w-full flex-1 min-h-0 bg-white">
           {library && <LibraryPanels />}
           {!library && (ofShape ? <PropertiesPanel /> : <PageProperties />)}

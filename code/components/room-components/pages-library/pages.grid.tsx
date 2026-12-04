@@ -208,7 +208,7 @@ export const PagesGrid = () => {
               <button
                 className="aspect-video border-[0.5px] border-[#c9c9c9] rounded-lg overflow-hidden flex justify-center items-center hover:bg-black/5 transition-colors cursor-pointer"
                 onClick={() => {
-                  createToastRef.current = toast.loading("Creating page...", {
+                  createToastRef.current = toast.loading("Creating page…", {
                     duration: Infinity,
                   });
                   setPagesGridVisible(false);

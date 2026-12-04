@@ -3,7 +3,6 @@
 // SPDX-License-Identifier: Apache-2.0
 
 import React from "react";
-import { Lightbulb } from "lucide-react";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import {
   Select,
@@ -11,10 +10,17 @@ import {
   SelectGroup,
   SelectItem,
   SelectTrigger,
+  SelectValue,
 } from "@/components/ui/select";
+import { Checkbox } from "@/components/ui/checkbox";
+import {
+  WEAVE_GRID_DOT_TYPES,
+  WEAVE_GRID_TYPES,
+  type WeaveStageGridDotType,
+  type WeaveStageGridType,
+} from "@inditextech/weave-sdk";
 import { BACKGROUND_COLOR, type BackgroundColor } from "@/store/store";
 import { useToolHintPrefs } from "@/store/tool-hint";
-import { HeaderAction } from "../header-action";
 import { RoomExportSection } from "@/components/room/room.export-section";
 import { PropertySection } from "../node-properties/property-section";
 import { useRoomView } from "../hooks/use-room-view";
@@ -24,12 +30,81 @@ const BACKGROUNDS: { color: BackgroundColor; name: string }[] = [
   { color: BACKGROUND_COLOR.GRAY, name: "Gray" },
 ];
 
+const FIELD =
+  "w-full h-7 flex items-center rounded-none bg-[#f5f5f5] border border-transparent transition-colors hover:border-[#e0e0e0] focus-within:!border-[#0d99ff] focus-within:bg-white has-[:disabled]:opacity-50 has-[:disabled]:pointer-events-none";
+
+const LABEL =
+  "pl-2 shrink-0 whitespace-nowrap text-[11px] leading-none font-inter text-[#8c8c8c] select-none";
+
+const TRIGGER =
+  "h-full flex-1 min-w-0 px-2 py-0 rounded-none !h-full !border-0 !ring-0 !shadow-none bg-transparent font-inter !text-[12px] font-normal text-[#1a1a1a] justify-end text-right cursor-pointer disabled:cursor-default focus-visible:!ring-0 [&>span]:flex-1 [&>span]:!flex [&>span]:justify-end [&>span]:text-right";
+
 const Swatch = ({ color }: Readonly<{ color: string }>) => (
   <span
     aria-hidden="true"
-    className="size-[16px] shrink-0 border border-[#c9c9c9]"
+    className="inline-block size-4 shrink-0 border border-[#c9c9c9]"
     style={{ background: color }}
   />
+);
+
+const Toggle = ({
+  label,
+  checked,
+  onChange,
+  className = "",
+}: Readonly<{
+  label: string;
+  checked: boolean;
+  onChange: () => void;
+  className?: string;
+}>) => (
+  <label
+    className={`${className} h-7 flex items-center min-w-0 gap-2 cursor-pointer select-none font-inter text-[12px] text-[#1a1a1a]`}
+    title={label}
+  >
+    <Checkbox
+      checked={checked}
+      onCheckedChange={onChange}
+      className="size-3.5 rounded-none border-[#c9c9c9] bg-white shadow-none focus-visible:ring-0 focus-visible:border-[#1a1a1a] data-[state=checked]:bg-[#1a1a1a] data-[state=checked]:border-[#1a1a1a] data-[state=checked]:text-white"
+    />
+    <span className="truncate">{label}</span>
+  </label>
+);
+
+const Choice = ({
+  label,
+  value,
+  options,
+  disabled,
+  onChange,
+}: Readonly<{
+  label: string;
+  value: string;
+  options: { value: string; name: string }[];
+  disabled?: boolean;
+  onChange: (value: string) => void;
+}>) => (
+  <div className={FIELD} title={label}>
+    <span className={LABEL}>{label}</span>
+    <Select value={value} onValueChange={onChange} disabled={disabled}>
+      <SelectTrigger aria-label={label} className={TRIGGER}>
+        <SelectValue />
+      </SelectTrigger>
+      <SelectContent className="rounded-none" position="popper">
+        <SelectGroup>
+          {options.map((option) => (
+            <SelectItem
+              key={option.value}
+              value={option.value}
+              className="font-inter text-xs rounded-none"
+            >
+              {option.name}
+            </SelectItem>
+          ))}
+        </SelectGroup>
+      </SelectContent>
+    </Select>
+  </div>
 );
 
 /**
@@ -40,49 +115,25 @@ export const PageProperties = () => {
   const view = useRoomView();
   const hintsMuted = useToolHintPrefs((state) => state.muted);
   const setHintsMuted = useToolHintPrefs((state) => state.setMuted);
-  const current = BACKGROUNDS.find(
-    ({ color }) => color === view.backgroundColor,
-  );
+  const dotsDisabled =
+    !view.gridEnabled || view.gridType !== WEAVE_GRID_TYPES.DOTS;
 
   return (
     <div className="w-full h-full flex flex-col">
       <ScrollArea className="w-full flex-1 min-h-0">
-        <PropertySection
-          title="Page"
-          action={
-            <HeaderAction
-              className="mr-0.5"
-              icon={<Lightbulb />}
-              ariaLabel={hintsMuted ? "Show tool hints" : "Hide tool hints"}
-              label={hintsMuted ? "Show tool hints" : "Hide tool hints"}
-              pressed={!hintsMuted}
-              onClick={() => setHintsMuted(!hintsMuted)}
-            />
-          }
-        >
-          <div
-            className="w-full h-7 flex items-center rounded-none bg-[#f5f5f5] border border-transparent transition-colors hover:border-[#e0e0e0] focus-within:!border-[#0d99ff] focus-within:bg-white"
-            title="Background"
-          >
-            <span className="pl-2 shrink-0 text-[11px] leading-none font-inter text-[#8c8c8c] select-none">
-              Background
-            </span>
+        <PropertySection title="Page">
+          <div className={FIELD} title="Background">
+            <span className={LABEL}>Background</span>
             <Select
               value={view.backgroundColor}
               onValueChange={(color) =>
                 view.changeBackgroundColor(color as BackgroundColor)
               }
             >
-              <SelectTrigger
-                aria-label="Background"
-                className="h-full flex-1 min-w-0 px-2 py-0 rounded-none !h-full !border-0 !ring-0 !shadow-none bg-transparent font-inter !text-[12px] font-normal text-[#1a1a1a] gap-2 justify-end text-right focus-visible:!ring-0"
-              >
-                <span className="flex min-w-0 flex-1 items-center justify-end gap-2 text-[#1a1a1a]">
-                  <Swatch color={view.backgroundColor} />
-                  <span className="truncate">{current?.name}</span>
-                </span>
+              <SelectTrigger aria-label="Background" className={TRIGGER}>
+                <SelectValue />
               </SelectTrigger>
-              <SelectContent className="rounded-none">
+              <SelectContent className="rounded-none" position="popper">
                 <SelectGroup>
                   {BACKGROUNDS.map(({ color, name }) => (
                     <SelectItem
@@ -90,15 +141,71 @@ export const PageProperties = () => {
                       value={color}
                       className="font-inter text-xs rounded-none"
                     >
-                      <span className="flex items-center gap-2">
-                        <Swatch color={color} />
-                        {name}
-                      </span>
+                      <Swatch color={color} />
+                      {name}
                     </SelectItem>
                   ))}
                 </SelectGroup>
               </SelectContent>
             </Select>
+          </div>
+        </PropertySection>
+        <PropertySection title="Visibility">
+          <div className="grid grid-cols-2 gap-2">
+            <Toggle
+              label="Users pointers"
+              checked={view.usersPointersVisible}
+              onChange={view.toggleUsersPointers}
+            />
+            <Toggle
+              label="Comments"
+              checked={view.commentsVisible}
+              onChange={view.toggleComments}
+            />
+            <Toggle
+              label="Page area"
+              checked={view.referenceAreaVisible}
+              onChange={view.toggleReferenceArea}
+            />
+            <Toggle
+              label="Show tool hints"
+              checked={!hintsMuted}
+              onChange={() => setHintsMuted(!hintsMuted)}
+            />
+          </div>
+        </PropertySection>
+        <PropertySection title="Reference Grid">
+          <div className="grid grid-cols-2 gap-2">
+            <Toggle
+              className="col-span-2"
+              label="Show grid"
+              checked={view.gridEnabled}
+              onChange={view.toggleGrid}
+            />
+            <Choice
+              label="Type"
+              value={view.gridType}
+              disabled={!view.gridEnabled}
+              options={[
+                { value: WEAVE_GRID_TYPES.LINES, name: "Lines" },
+                { value: WEAVE_GRID_TYPES.DOTS, name: "Dots" },
+              ]}
+              onChange={(type) =>
+                view.changeGridType(type as WeaveStageGridType)
+              }
+            />
+            <Choice
+              label="Dots"
+              value={view.gridDotsKind}
+              disabled={dotsDisabled}
+              options={[
+                { value: WEAVE_GRID_DOT_TYPES.CIRCLE, name: "Circle" },
+                { value: WEAVE_GRID_DOT_TYPES.SQUARE, name: "Square" },
+              ]}
+              onChange={(kind) =>
+                view.changeGridDotsKind(kind as WeaveStageGridDotType)
+              }
+            />
           </div>
         </PropertySection>
         <RoomExportSection />

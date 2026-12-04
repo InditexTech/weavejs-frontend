@@ -31,6 +31,9 @@ export const useBuildPresentation = () => {
   const setPresentationStatus = useCollaborationRoom(
     (state) => state.setPresentationStatus,
   );
+  const setPresentationPagesStatus = useCollaborationRoom(
+    (state) => state.setPresentationPagesStatus,
+  );
 
   const mutateGenerateImages = useMutation({
     mutationFn: async ({
@@ -44,6 +47,8 @@ export const useBuildPresentation = () => {
       roomId: string;
       options: WeaveExportNodesOptions;
     }) => {
+      // a new build starts from zero, not from where the last one ended
+      setPresentationPagesStatus(0);
       setPresentationStatus("loading");
       return await postGeneratePresentationModeImagesAsync(
         session?.user.id ?? "",
@@ -57,7 +62,7 @@ export const useBuildPresentation = () => {
     onError(error) {
       setPresentationStatus("error");
       console.error(error);
-      toast.error("Failed to build presentation, please try again");
+      toast.error("Couldn't build the presentation. Try again.");
     },
   });
 

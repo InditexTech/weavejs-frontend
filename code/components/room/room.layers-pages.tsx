@@ -215,7 +215,7 @@ const PagesSection = ({
       });
     },
     onError: () => {
-      toast.error("Failed to rename the page. Please check and try again");
+      toast.error("Couldn't rename the page. Try again.");
     },
   });
 
@@ -324,7 +324,7 @@ const PagesSection = ({
             label="New page"
             disabled={disabled || createPage.isPending}
             onClick={() => {
-              createToastRef.current = toast.loading("Creating page...", {
+              createToastRef.current = toast.loading("Creating page…", {
                 duration: Infinity,
               });
               createPage.mutate({ name: "New page", thumbnail: "" });

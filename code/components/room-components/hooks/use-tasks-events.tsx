@@ -264,14 +264,14 @@ export const useTasksEvents = () => {
                 toastExportPageToImageRef.current = toast.loading(
                   "Export page to image",
                   {
-                    description: "Completed, triggering download",
+                    description: "Ready, starting download",
                     duration: Infinity,
                   },
                 );
               } else {
                 toast.loading("Export page to image", {
                   id: toastExportPageToImageRef.current,
-                  description: "Completed, triggering download",
+                  description: "Ready, starting download",
                   duration: 4000,
                 });
               }
@@ -287,7 +287,7 @@ export const useTasksEvents = () => {
                 setImageExporting(false);
                 toast.error("Export page to image", {
                   id: toastExportPageToImageRef.current,
-                  description: "Failed to download image, try again",
+                  description: "Couldn't download the image. Try again.",
                   duration: 4000,
                 });
                 toastExportPageToImageRef.current = null;
@@ -296,7 +296,7 @@ export const useTasksEvents = () => {
 
               toast.loading("Export page to image", {
                 id: toastExportPageToImageRef.current,
-                description: "Downloading image, please wait",
+                description: "Downloading image…",
                 duration: Infinity,
               });
 
@@ -327,14 +327,14 @@ export const useTasksEvents = () => {
                 toastExportPageToImageRef.current = toast.error(
                   "Export page to image",
                   {
-                    description: "Failed to export page to image, try again",
+                    description: "Couldn't export the page. Try again.",
                     duration: 4000,
                   },
                 );
               } else {
                 toast.error("Export page to image", {
                   id: toastExportPageToImageRef.current,
-                  description: "Failed to export page to image, try again",
+                  description: "Couldn't export the page. Try again.",
                   duration: 4000,
                 });
               }
@@ -384,14 +384,14 @@ export const useTasksEvents = () => {
                 toastExportRoomToPdfRef.current = toast.loading(
                   "Export room to PDF",
                   {
-                    description: "Completed, triggering download",
+                    description: "Ready, starting download",
                     duration: Infinity,
                   },
                 );
               } else {
                 toast.loading("Export room to PDF", {
                   id: toastExportRoomToPdfRef.current,
-                  description: "Completed, triggering download",
+                  description: "Ready, starting download",
                   duration: 4000,
                 });
               }
@@ -503,7 +503,7 @@ export const useTasksEvents = () => {
                 toastExportFramesToPdfRef.current = toast.loading(
                   "Export frames to PDF",
                   {
-                    description: "Completed, triggering download",
+                    description: "Ready, starting download",
                     duration: Infinity,
                   },
                 );
@@ -610,7 +610,9 @@ export const useTasksEvents = () => {
                   );
                 }
               }
-              toast.success("Presentation is ready");
+              if (!useCollaborationRoom.getState().presentation.visible) {
+                toast.success("Presentation ready");
+              }
               setPresentationInstanceId(presentationInstance);
               setPresentationStatus("loaded");
               break;

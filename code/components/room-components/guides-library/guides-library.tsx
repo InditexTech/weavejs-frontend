@@ -229,7 +229,7 @@ export const GuidesLibrary = () => {
       snappingManager.getGuidesManager().getAllCustomGuides(),
     ).flat();
     if (all.length === 0) {
-      toast.error("No guides to copy");
+      toast.error("There are no guides to copy");
       return;
     }
     try {
@@ -240,9 +240,9 @@ export const GuidesLibrary = () => {
           2,
         ),
       );
-      toast.success("All guides copied to clipboard");
+      toast.success("All guides copied");
     } catch {
-      toast.error("Failed to copy guides to clipboard, please try again");
+      toast.error("Couldn't copy guides. Try again.");
     }
   };
 
@@ -251,7 +251,7 @@ export const GuidesLibrary = () => {
     const manager = snappingManager.getGuidesManager();
     const all = Object.values(manager.getAllCustomGuides()).flat();
     if (all.length === 0) {
-      toast.error("No guides to delete");
+      toast.error("There are no guides to delete");
       return;
     }
     for (const guide of all) {

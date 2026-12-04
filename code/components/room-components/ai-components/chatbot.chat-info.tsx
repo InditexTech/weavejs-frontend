@@ -47,7 +47,7 @@ export const ChatBotChatInfo = ({ chat }: ChatBotChatInfoProps) => {
   const mutationEdit = useMutation({
     mutationFn: async (title: string) => {
       setSaving(true);
-      const id = toast.loading("Saving chat title...");
+      const id = toast.loading("Saving chat title…");
       toastRef.current = id;
       return await putChat(room ?? "", threadId, resourceId, { title });
     },
@@ -65,7 +65,7 @@ export const ChatBotChatInfo = ({ chat }: ChatBotChatInfoProps) => {
       setEditing(false);
     },
     onError() {
-      toast.error("An error occurred saving the chat title, please try again.");
+      toast.error("Couldn't save the chat title. Try again.");
     },
   });
 

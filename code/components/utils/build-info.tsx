@@ -27,7 +27,7 @@ export const BuildInfo = ({ className }: Readonly<BuildInfoProps>) => {
       await navigator.clipboard.writeText(fullSha);
       toast.success("Commit SHA copied");
     } catch {
-      toast.error("Could not copy the SHA");
+      toast.error("Couldn't copy the commit SHA");
     }
   };
 

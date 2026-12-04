@@ -61,7 +61,7 @@ export function DeleteRoomPageDialog() {
       setRoomPageRemoving(true);
       setArchiving(true);
       setRoomsPageDeleteVisible(false);
-      loadingRef.current = toast.loading(`Archiving the page, please wait...`);
+      loadingRef.current = toast.loading(`Archiving page…`);
 
       return await delPage(roomId, pageId);
     },
@@ -72,7 +72,7 @@ export function DeleteRoomPageDialog() {
       }
     },
     onSuccess: (_, { roomId: rid }) => {
-      toast.success(`Page archived successfully`);
+      toast.success(`Page archived`);
       queryClient.invalidateQueries({
         queryKey: ["getPagesInfiniteGrid", rid],
       });
@@ -81,7 +81,7 @@ export function DeleteRoomPageDialog() {
       });
     },
     onError() {
-      toast.error(`Failed to archive the page. Please check and try again`);
+      toast.error(`Couldn't archive the page. Try again.`);
     },
   });
 

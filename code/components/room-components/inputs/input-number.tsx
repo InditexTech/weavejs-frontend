@@ -15,6 +15,8 @@ type InputNumberProps = {
   onChange?: (value: number) => void;
   min?: number;
   max?: number;
+  suffix?: string;
+  tone?: "light" | "dark";
 };
 
 export const InputNumber = ({
@@ -26,6 +28,8 @@ export const InputNumber = ({
   disabled = false,
   min = -Infinity,
   max = Infinity,
+  suffix,
+  tone,
 }: Readonly<InputNumberProps>) => {
   const handleKeyDown = React.useCallback(
     (e: React.KeyboardEvent<HTMLInputElement>) => {
@@ -52,6 +56,8 @@ export const InputNumber = ({
       disabled={disabled}
       min={min}
       max={max}
+      suffix={suffix}
+      tone={tone}
       decimalScale={2}
       className={cn(className)}
       placeholder={placeholder}

@@ -160,7 +160,7 @@ export const ChatBotConversation = ({
         // not a JSON payload
       }
       if (statusCode === 401) {
-        toast.error("Please sign in again.");
+        toast.error("Your session expired. Sign in again.");
       } else if (
         statusCode === 403 ||
         statusCode === 404 ||
@@ -168,7 +168,7 @@ export const ChatBotConversation = ({
       ) {
         toast.error("You don't have access to this room or page.");
       } else {
-        toast.error("The AI request failed, please try again.");
+        toast.error("The AI request failed. Try again.");
       }
     },
     onFinish: ({ messages }) => {

@@ -37,6 +37,7 @@ export const useLoadRoomUserConfig = () => {
   );
 
   const setLayoutMode = useCollaborationRoom((state) => state.setLayoutMode);
+  const setMinimalUi = useCollaborationRoom((state) => state.setMinimalUi);
   const setAiChatHidden = useIAChat((state) => state.setHidden);
 
   React.useEffect(() => {
@@ -55,6 +56,9 @@ export const useLoadRoomUserConfig = () => {
     const sessionConfig = getSessionConfig(roomInfo.room.roomId);
 
     setLayoutMode(sessionConfig.layoutMode);
+    setMinimalUi(
+      sessionConfig.layoutMode === "floating" && !!sessionConfig.minimalUi,
+    );
 
     // Set AI prompt visibility
     setAiChatHidden(sessionConfig.ai.prompt.hidden);
@@ -117,6 +121,7 @@ export const useLoadRoomUserConfig = () => {
     roomInfo,
     setAiChatHidden,
     setLayoutMode,
+    setMinimalUi,
     setUIUsersPointersVisible,
     setUICommentsVisible,
     setUIReferenceAreaVisible,

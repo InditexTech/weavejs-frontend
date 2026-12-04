@@ -62,7 +62,7 @@ export function useOnPasteExternalImage() {
         pastingToastIdRef.current = null;
       }
 
-      toast.success("Paste successful");
+      toast.success("Pasted");
 
       const node = instance?.getStage().findOne(`#${nodeId}`);
 
@@ -171,7 +171,7 @@ export function useOnPasteExternalImage() {
       if (files.length === 1) {
         const resourceId = uuidv4();
 
-        pastingToastIdRef.current = toast.loading("Pasting...");
+        pastingToastIdRef.current = toast.loading("Pasting…");
 
         const imageSize = await getImageSizeFromFile(files[0]);
         const downscaleRatio = getDownscaleRatio(
@@ -180,7 +180,7 @@ export function useOnPasteExternalImage() {
         );
 
         const uploadImageFunction = async (file: File, resourceId: string) => {
-          const toastId = toast.loading("Uploading image...", {
+          const toastId = toast.loading("Uploading image…", {
             duration: Infinity,
             dismissible: false,
           });
@@ -190,14 +190,14 @@ export function useOnPasteExternalImage() {
             {
               onSuccess: async () => {
                 toast.dismiss(toastId);
-                toast.success("Image uploaded successfully");
+                toast.success("Image uploaded");
               },
               onError: (ex) => {
                 toast.dismiss(toastId);
-                toast.error("Error uploading image");
+                toast.error("Couldn't upload the image. Try again.");
 
                 console.error(ex);
-                console.error("Error uploading image");
+                console.error("Couldn't upload the image. Try again.");
               },
             },
           );

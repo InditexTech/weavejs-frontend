@@ -346,7 +346,7 @@ test("docked, the export has a preview of what will be exported", async ({
   await expect(preview).toHaveCount(0);
 });
 
-test("the zoom menu zooms, fits, and has what is shown of the canvas", async ({
+test("the zoom menu zooms and fits, and the panel of the page has what is shown of the canvas", async ({
   room,
 }) => {
   await expect(room.getByRole("button", { name: "Zoom in" })).toHaveCount(0);
@@ -361,24 +361,21 @@ test("the zoom menu zooms, fits, and has what is shown of the canvas", async ({
     await expect(room.getByRole("menuitem", { name: item })).toBeVisible();
   }
 
-  const grid = room.getByRole("menuitemcheckbox", { name: "Show grid" });
+  await room.keyboard.press("Escape");
+  // the visibility is in the panel of the page, with no menu
+  await expect(
+    room.getByRole("button", { name: "Visibility", exact: true }),
+  ).toHaveCount(0);
+
+  const grid = room.getByRole("checkbox", { name: "Show grid" });
   await expect(grid).not.toBeChecked();
   await grid.click();
   await expect(grid).toBeChecked();
-  // the menu stays open for the next choice
+  await expect(room.getByRole("checkbox", { name: "Comments" })).toBeChecked();
   await expect(
-    room.getByRole("menuitemcheckbox", { name: "Comments" }),
-  ).toBeChecked();
-  await expect(
-    room.getByRole("menuitemcheckbox", { name: "Users pointers" }),
+    room.getByRole("checkbox", { name: "Users pointers" }),
   ).toBeVisible();
-  await expect(
-    room.getByRole("menuitemcheckbox", { name: "Page area reference" }),
-  ).toBeVisible();
-  // the background is not here: it is in the panel of the page
-  await expect(room.getByRole("menuitemradio", { name: "Gray" })).toHaveCount(
-    0,
-  );
+  await expect(room.getByRole("checkbox", { name: "Page area" })).toBeVisible();
 });
 
 test("the strip has a tab for the layers and pages, the images, the videos, the frames, the guides, the templates and the colors", async ({

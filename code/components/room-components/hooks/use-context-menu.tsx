@@ -192,7 +192,7 @@ function useContextMenu() {
           onClick: async () => {
             setContextMenuShow(false);
 
-            const id = toast.loading("Generating attachment...");
+            const id = toast.loading("Generating attachment…");
 
             const selectionImage = (await instance.exportNodes(
               nodes.map((n) => n.instance),
@@ -251,7 +251,7 @@ function useContextMenu() {
             onClick: async () => {
               setLinkedNode(nodes[0].instance);
               setContextMenuShow(false);
-              toast.success("Image set as template link.");
+              toast.success("Image set as template link");
             },
           });
           // SEPARATOR
@@ -444,7 +444,9 @@ function useContextMenu() {
             let position = mousePoint;
 
             if (!mousePoint) {
-              toast.error("Unable to get cursor position.");
+              toast.error(
+                "Couldn't get the cursor position. Move the pointer over the canvas and try again.",
+              );
             }
 
             if (container !== instance.getMainLayer()) {
@@ -602,10 +604,14 @@ function useContextMenu() {
             } catch (error) {
               console.error(error);
               if (error instanceof Error && error.cause === "NoInstance") {
-                toast.error("Weave instance is not available.");
+                toast.error(
+                  "The canvas isn't ready yet. Try again in a moment.",
+                );
               }
               if (error instanceof Error && error.cause === "NoNodesSelected") {
-                toast.error("No nodes selected to generate JSON template.");
+                toast.error(
+                  "Select at least one element to generate a JSON template.",
+                );
               }
             }
           },
@@ -632,10 +638,14 @@ function useContextMenu() {
             } catch (error) {
               console.error(error);
               if (error instanceof Error && error.cause === "NoInstance") {
-                toast.error("Weave instance is not available.");
+                toast.error(
+                  "The canvas isn't ready yet. Try again in a moment.",
+                );
               }
               if (error instanceof Error && error.cause === "NoNodesSelected") {
-                toast.error("No nodes selected to generate JSON template.");
+                toast.error(
+                  "Select at least one element to generate a JSON template.",
+                );
               }
             }
           },

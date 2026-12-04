@@ -157,7 +157,7 @@ const ChatBotPrompt = () => {
 
       if (!room || !actualPageId) {
         console.error("Room or actualPageId is not available.");
-        toast.error("No active room or page available, please try again.");
+        toast.error("No active room or page. Try again.");
         return;
       }
 

@@ -7,6 +7,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useWeave } from "@inditextech/weave-react";
 import { putRoom } from "@/api/rooms/put-room";
 import { useCollaborationRoom } from "@/store/store";
+import { cn } from "@/lib/utils";
 import { InlineName } from "@/components/ui/inline-name";
 import { useIsRoomReady } from "../room-components/hooks/use-is-room-ready";
 
@@ -30,16 +31,17 @@ export const RoomName = () => {
       queryClient.invalidateQueries({ queryKey: ["getRoomInfo", room ?? ""] });
     },
     onError: () => {
-      toast.error("Failed to rename the room. Please check and try again");
+      toast.error("Couldn't rename the room. Try again.");
     },
   });
 
   return (
     <span
       className={
-        canEdit
-          ? "min-w-0 w-fit max-w-full focus-within:w-full -ml-[6px] px-[6px] h-[24px] flex items-center cursor-text transition-colors duration-100 motion-reduce:transition-none hover:bg-[#f2f2f2] focus-within:bg-white focus-within:hover:bg-white focus-within:ring-1 focus-within:ring-inset focus-within:ring-[#0d99ff]"
-          : "min-w-0 w-full flex-1 flex items-center cursor-default"
+        "text-[15px] " +
+        (canEdit
+          ? "min-w-0 w-fit max-w-full focus-within:w-full ml-[-2px] px-[6px] h-[28px] flex items-center cursor-pointer [&_*]:cursor-pointer focus-within:cursor-text focus-within:[&_*]:cursor-text transition-colors duration-100 motion-reduce:transition-none hover:bg-[#f2f2f2] focus-within:bg-white focus-within:hover:bg-white focus-within:ring-1 focus-within:ring-inset focus-within:ring-[#0d99ff]"
+          : "min-w-0 w-full flex-1 ml-[4px] flex items-center cursor-default")
       }
     >
       <InlineName
@@ -47,7 +49,8 @@ export const RoomName = () => {
         ariaLabel="Room name"
         editable={canEdit}
         onRename={(newName) => rename.mutate(newName)}
-        inputClassName="px-0 h-[24px] bg-transparent ring-0 text-[inherit] font-[inherit]"
+        className={cn("leading-[22px] h-[22px]", canEdit && "cursor-pointer")}
+        inputClassName="mx-0 px-0 h-[28px] bg-transparent ring-0 !cursor-text text-[inherit] font-[inherit] leading-[22px]"
       />
     </span>
   );

@@ -82,10 +82,10 @@ export const ChatBotDialogDeleteChat = ({
       setThreadId("not-defined");
       setAiView("chats");
 
-      toast.success("Chat deleted successfully");
+      toast.success("Chat deleted");
     },
     onError() {
-      toast.error("Error deleting the chat");
+      toast.error("Couldn't delete the chat. Try again.");
     },
   });
 

@@ -113,7 +113,7 @@ export const ConnectedUsers = () => {
     <DropdownMenu open={menuOpen} onOpenChange={setMenuOpen}>
       <DropdownMenuTrigger
         aria-label={`${everyone.length} in the room`}
-        className="flex items-center gap-1 pl-[6px] cursor-pointer rounded-full focus-visible:outline-offset-2"
+        className="group flex h-[28px] items-center gap-1 pl-[12px] pr-[6px] cursor-pointer transition-colors duration-100 motion-reduce:transition-none hover:bg-[#f2f2f2] aria-expanded:bg-[#e5e5e5] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0d99ff]"
       >
         <span className="flex items-center">
           {shown.map((user) => (
@@ -121,13 +121,13 @@ export const ConnectedUsers = () => {
               key={`${user.clientId ?? ""}.${user.email ?? user.id}`}
               user={user}
               size={24}
-              className="-ml-[6px] border-[2px] border-white"
+              className="-ml-[6px] border-[2px] border-white transition-colors duration-100 group-hover:border-[#f2f2f2] group-aria-expanded:border-[#e5e5e5]"
             />
           ))}
           {rest > 0 && (
             <span
               aria-hidden="true"
-              className="-ml-[6px] flex size-[24px] items-center justify-center rounded-full border-[2px] border-white bg-[#2d2d2d] font-inter text-[10px] text-white"
+              className="-ml-[6px] flex size-[24px] items-center justify-center rounded-full border-[2px] border-white bg-[#2d2d2d] font-inter text-[10px] text-white transition-colors duration-100 group-hover:border-[#f2f2f2] group-aria-expanded:border-[#e5e5e5]"
             >
               +{rest}
             </span>
@@ -136,7 +136,7 @@ export const ConnectedUsers = () => {
             <Presence
               user={me}
               size={24}
-              className="-ml-[6px] border-[2px] border-white"
+              className="-ml-[6px] border-[2px] border-white transition-colors duration-100 group-hover:border-[#f2f2f2] group-aria-expanded:border-[#e5e5e5]"
             />
           )}
         </span>

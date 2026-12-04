@@ -58,7 +58,7 @@ export function CreateRoomDialog({ kind }: Readonly<CreateRoomDialogProps>) {
     mutationFn: async ({ name, kind }: { name: string; kind: RoomKind }) => {
       setCreating(true);
       setRoomsCreateVisible(false);
-      loadingRef.current = toast.loading("Creating room, please wait...");
+      loadingRef.current = toast.loading("Creating room…");
 
       return await postRoom({
         name,
@@ -93,7 +93,7 @@ export function CreateRoomDialog({ kind }: Readonly<CreateRoomDialogProps>) {
       }
     },
     onError() {
-      toast.error("Failed to create the room. Please check and try again");
+      toast.error("Couldn't create the room. Try again.");
     },
   });
 

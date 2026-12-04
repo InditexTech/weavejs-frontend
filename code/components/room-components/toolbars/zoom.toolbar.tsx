@@ -5,44 +5,31 @@
 import React from "react";
 import { formatForDisplay } from "@tanstack/react-hotkeys";
 import { useWeave } from "@inditextech/weave-react";
-import { ChevronDown } from "lucide-react";
-import {
-  WEAVE_GRID_DOT_TYPES,
-  WEAVE_GRID_TYPES,
-  type WeaveStageGridDotType,
-  type WeaveStageGridType,
-} from "@inditextech/weave-sdk";
+import { Check, ChevronDown } from "lucide-react";
+import type { WeaveStageZoomPlugin } from "@inditextech/weave-sdk";
 import { ToolbarMenu } from "../toolbar/toolbar-menu";
 import {
-  DropdownMenuCheckboxItem,
   DropdownMenuItem,
-  DropdownMenuLabel,
-  DropdownMenuRadioGroup,
-  DropdownMenuRadioItem,
   DropdownMenuSeparator,
-  DropdownMenuPortal,
   DropdownMenuShortcut,
-  DropdownMenuSub,
-  DropdownMenuSubContent,
-  DropdownMenuSubTrigger,
 } from "@/components/ui/dropdown-menu";
 import { MENU_ITEM, MENU_SURFACE } from "@/components/room/room.menu-style";
+import { InputNumber } from "../inputs/input-number";
 import { useIsRoomReady } from "../hooks/use-is-room-ready";
-import { useRoomView } from "../hooks/use-room-view";
 
 const ITEM = MENU_ITEM;
 const SURFACE = MENU_SURFACE;
-const SUB = ITEM;
-const CHECK_ITEM = ITEM;
 
-// A choice does not close the menu, so that several can be made.
-const keepOpen = (event: Event) => event.preventDefault();
+const MIN_ZOOM_PERCENT = 1;
+const MAX_ZOOM_PERCENT = 5000;
+const PRESET_ZOOM_PERCENTS = [50, 100, 200];
 
 export function ZoomToolbar() {
   const instance = useWeave((state) => state.instance);
   const actualAction = useWeave((state) => state.actions.actual);
   const isRoomSwitching = useWeave((state) => state.room.switching);
 
+  const hasSelection = useWeave((state) => state.selection.nodes.length > 0);
   const zoomValue = useWeave((state) => state.zoom.value);
   const canZoomIn = useWeave((state) => state.zoom.canZoomIn);
   const canZoomOut = useWeave((state) => state.zoom.canZoomOut);
@@ -60,6 +47,19 @@ export function ZoomToolbar() {
     [instance, actualAction],
   );
 
+  const handleSetZoom = React.useCallback(
+    (percent: number) => {
+      const clamped = Math.min(
+        MAX_ZOOM_PERCENT,
+        Math.max(MIN_ZOOM_PERCENT, percent),
+      );
+      instance
+        ?.getPlugin<WeaveStageZoomPlugin>("stageZoom")
+        ?.setZoom(clamped / 100);
+    },
+    [instance],
+  );
+
   const isZoomingAllowed = React.useMemo(() => {
     const allowedZoomActions = ["selectionTool", "moveTool", "eraserTool"];
     if (typeof actualAction === "undefined") {
@@ -72,7 +72,6 @@ export function ZoomToolbar() {
   }, [actualAction]);
 
   const isRoomReady = useIsRoomReady();
-  const view = useRoomView();
 
   if (!isRoomReady || isRoomSwitching) {
     return null;
@@ -83,9 +82,6 @@ export function ZoomToolbar() {
       previousAction: actualAction,
       overrideZoom: false,
     });
-
-  const dotsDisabled =
-    !view.gridEnabled || view.gridType === WEAVE_GRID_TYPES.LINES;
 
   return (
     <ToolbarMenu
@@ -101,6 +97,18 @@ export function ZoomToolbar() {
       align="end"
       contentClassName={`${SURFACE} min-w-[220px]`}
     >
+      <div onKeyDown={(event) => event.stopPropagation()}>
+        <InputNumber
+          tone="dark"
+          label="Zoom"
+          suffix="%"
+          min={MIN_ZOOM_PERCENT}
+          max={MAX_ZOOM_PERCENT}
+          value={Math.round(zoomValue * 100)}
+          onChange={handleSetZoom}
+        />
+      </div>
+      <DropdownMenuSeparator />
       <DropdownMenuItem
         className={ITEM}
         disabled={!canZoomIn}
@@ -129,6 +137,23 @@ export function ZoomToolbar() {
           {formatForDisplay("Shift+ArrowUp")}
         </DropdownMenuShortcut>
       </DropdownMenuItem>
+      {PRESET_ZOOM_PERCENTS.map((percent) => {
+        const isCurrent = Math.round(zoomValue * 100) === percent;
+        return (
+          <DropdownMenuItem
+            key={percent}
+            className={`${ITEM} justify-between`}
+            data-current={isCurrent ? "true" : undefined}
+            aria-current={isCurrent ? "true" : undefined}
+            onSelect={() => handleSetZoom(percent)}
+          >
+            Zoom to {percent}%
+            {isCurrent && (
+              <Check aria-hidden="true" size={14} strokeWidth={1.5} />
+            )}
+          </DropdownMenuItem>
+        );
+      })}
       <DropdownMenuSeparator />
       <DropdownMenuItem
         className={ITEM}
@@ -141,6 +166,7 @@ export function ZoomToolbar() {
       </DropdownMenuItem>
       <DropdownMenuItem
         className={ITEM}
+        disabled={!hasSelection}
         onSelect={() => fit("fitToSelectionTool")}
       >
         Fit to selection
@@ -154,103 +180,6 @@ export function ZoomToolbar() {
           {formatForDisplay("Shift+3")}
         </DropdownMenuShortcut>
       </DropdownMenuItem>
-
-      <DropdownMenuSeparator />
-      <DropdownMenuSub>
-        <DropdownMenuSubTrigger className={SUB}>Show</DropdownMenuSubTrigger>
-        <DropdownMenuPortal>
-          <DropdownMenuSubContent className={SURFACE}>
-            <DropdownMenuCheckboxItem
-              className={CHECK_ITEM}
-              checked={view.usersPointersVisible}
-              onCheckedChange={view.toggleUsersPointers}
-              onSelect={keepOpen}
-            >
-              Users pointers
-            </DropdownMenuCheckboxItem>
-            <DropdownMenuCheckboxItem
-              className={CHECK_ITEM}
-              checked={view.commentsVisible}
-              onCheckedChange={view.toggleComments}
-              onSelect={keepOpen}
-            >
-              Comments
-            </DropdownMenuCheckboxItem>
-            <DropdownMenuCheckboxItem
-              className={CHECK_ITEM}
-              checked={view.referenceAreaVisible}
-              onCheckedChange={view.toggleReferenceArea}
-              onSelect={keepOpen}
-            >
-              Page area reference
-            </DropdownMenuCheckboxItem>
-          </DropdownMenuSubContent>
-        </DropdownMenuPortal>
-      </DropdownMenuSub>
-      <DropdownMenuSub>
-        <DropdownMenuSubTrigger className={SUB}>
-          Reference grid
-        </DropdownMenuSubTrigger>
-        <DropdownMenuPortal>
-          <DropdownMenuSubContent className={SURFACE}>
-            <DropdownMenuCheckboxItem
-              className={CHECK_ITEM}
-              checked={view.gridEnabled}
-              onCheckedChange={view.toggleGrid}
-              onSelect={keepOpen}
-            >
-              Show grid
-            </DropdownMenuCheckboxItem>
-            <DropdownMenuRadioGroup
-              value={view.gridType}
-              onValueChange={(type) =>
-                view.changeGridType(type as WeaveStageGridType)
-              }
-            >
-              <DropdownMenuRadioItem
-                className={CHECK_ITEM}
-                value={WEAVE_GRID_TYPES.LINES}
-                disabled={!view.gridEnabled}
-                onSelect={keepOpen}
-              >
-                Lines
-              </DropdownMenuRadioItem>
-              <DropdownMenuRadioItem
-                className={CHECK_ITEM}
-                value={WEAVE_GRID_TYPES.DOTS}
-                disabled={!view.gridEnabled}
-                onSelect={keepOpen}
-              >
-                Dots
-              </DropdownMenuRadioItem>
-            </DropdownMenuRadioGroup>
-            <DropdownMenuLabel>Dots</DropdownMenuLabel>
-            <DropdownMenuRadioGroup
-              value={view.gridDotsKind}
-              onValueChange={(kind) =>
-                view.changeGridDotsKind(kind as WeaveStageGridDotType)
-              }
-            >
-              <DropdownMenuRadioItem
-                className={CHECK_ITEM}
-                value={WEAVE_GRID_DOT_TYPES.CIRCLE}
-                disabled={dotsDisabled}
-                onSelect={keepOpen}
-              >
-                Circle
-              </DropdownMenuRadioItem>
-              <DropdownMenuRadioItem
-                className={CHECK_ITEM}
-                value={WEAVE_GRID_DOT_TYPES.SQUARE}
-                disabled={dotsDisabled}
-                onSelect={keepOpen}
-              >
-                Square
-              </DropdownMenuRadioItem>
-            </DropdownMenuRadioGroup>
-          </DropdownMenuSubContent>
-        </DropdownMenuPortal>
-      </DropdownMenuSub>
     </ToolbarMenu>
   );
 }

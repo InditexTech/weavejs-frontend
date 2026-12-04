@@ -44,7 +44,7 @@ export function UploadImage() {
         },
         onError: (ex) => {
           console.error(ex);
-          console.error("Error uploading image");
+          console.error("Couldn't upload the image. Try again.");
         },
         onSettled: () => {
           setUploadingImage(false);

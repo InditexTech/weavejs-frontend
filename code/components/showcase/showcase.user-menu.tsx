@@ -46,9 +46,9 @@ const getInitials = (name?: string | null) => {
 export const copyUserId = async (userId: string) => {
   try {
     await navigator.clipboard.writeText(userId);
-    toast.success("User ID copied to clipboard");
+    toast.success("User ID copied");
   } catch {
-    toast.error("Could not copy the user ID");
+    toast.error("Couldn't copy the user ID");
   }
 };
 

@@ -72,7 +72,7 @@ export const TemplatesLibrary = () => {
       );
     },
     onMutate: () => {
-      const toastId = toast.loading("Requesting template deletion...");
+      const toastId = toast.loading("Deleting template…");
       return { toastId };
     },
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -82,7 +82,7 @@ export const TemplatesLibrary = () => {
       }
     },
     onError() {
-      toast.error("Error requesting images deletion.");
+      toast.error("Couldn't delete the template. Try again.");
     },
   });
 
@@ -354,7 +354,9 @@ export const TemplatesLibrary = () => {
                                   `Template ${template.name} set as active`,
                                 );
                               } catch {
-                                toast.error("Error setting actual template");
+                                toast.error(
+                                  "Couldn't set the active template. Try again.",
+                                );
                               }
                             }}
                           >
@@ -374,7 +376,9 @@ export const TemplatesLibrary = () => {
                                   templateData,
                                 );
                               } catch {
-                                toast.error("Error parsing template data");
+                                toast.error(
+                                  "Couldn't read the template data. The file may be invalid.",
+                                );
                               }
                             }}
                           >

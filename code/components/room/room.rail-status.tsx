@@ -3,10 +3,12 @@
 // SPDX-License-Identifier: Apache-2.0
 
 import React from "react";
-import { Hammer, MemoryStick } from "lucide-react";
+import { MemoryStick, Presentation } from "lucide-react";
+import { useQuery } from "@tanstack/react-query";
 import { useWeave } from "@inditextech/weave-react";
 import { useCollaborationRoom } from "@/store/store";
 import { cn } from "@/lib/utils";
+import { getAllPages } from "@/api/pages/get-all-pages";
 import { useIsRoomReady } from "../room-components/hooks/use-is-room-ready";
 import { readHeapMemory } from "../room-components/toolbars/memory.toolbar";
 
@@ -79,11 +81,21 @@ const StatusItem = ({
  * presentation and, when the diagnostics are on, the memory. Each shows as a ring with its icon; the tooltip has the detail, and there is
  * nothing to click and nothing while there is nothing to tell.
  */
-export const RoomRailStatus = () => {
+export const RoomRailStatus = ({
+  showBuild = true,
+}: Readonly<{ showBuild?: boolean }>) => {
   const isRoomReady = useIsRoomReady();
   const isRoomSwitching = useWeave((state) => state.room.switching);
-  const building =
-    useCollaborationRoom((state) => state.presentation.status) === "loading";
+  const buildStatus = useCollaborationRoom(
+    (state) => state.presentation.status,
+  );
+  const building = showBuild && buildStatus === "loading";
+  const loadedPages = useCollaborationRoom(
+    (state) => state.presentation.loadedPages,
+  );
+  const roomId = useCollaborationRoom(
+    (state) => state.pages.actualPageElement?.roomId,
+  );
   const diagnostics = useCollaborationRoom(
     (state) => state.ui.diagnostics.visible,
   );
@@ -100,6 +112,18 @@ export const RoomRailStatus = () => {
     return () => clearInterval(intervalId);
   }, [diagnostics]);
 
+  const { data: pagesData } = useQuery({
+    queryKey: ["getAllPages", roomId ?? ""],
+    queryFn: () => getAllPages(roomId ?? "", "active"),
+    enabled: !!roomId && building,
+  });
+  const totalPages = pagesData?.items?.length ?? 0;
+  // the ring fills as the slides are rendered; it turns only until the number of slides is known
+  const buildPercent =
+    totalPages > 0
+      ? Math.min(100, Math.round((loadedPages / totalPages) * 100))
+      : null;
+
   const busy = isRoomReady && !isRoomSwitching;
 
   if (!(building || diagnostics)) {
@@ -111,8 +135,14 @@ export const RoomRailStatus = () => {
       {busy && building && (
         <StatusItem
           label="Building the presentation"
-          icon={<Hammer strokeWidth={1.25} />}
-          percent={null}
+          icon={<Presentation strokeWidth={1.25} />}
+          caption={buildPercent === null ? undefined : `${buildPercent}%`}
+          detail={
+            totalPages > 0
+              ? `Building the presentation: ${Math.min(loadedPages, totalPages)} of ${totalPages} slides`
+              : undefined
+          }
+          percent={buildPercent}
         />
       )}
       {diagnostics &&

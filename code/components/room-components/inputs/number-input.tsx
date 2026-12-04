@@ -24,10 +24,24 @@ export interface NumberInputProps extends Omit<
   onValueChange?: (value: number | undefined) => void;
   fixedDecimalScale?: boolean;
   decimalScale?: number;
+  tone?: "light" | "dark";
 }
 
 const INPUT_CLASS =
-  "h-full flex-1 min-w-0 px-2 py-0 rounded-none !border-0 !ring-0 !text-[12px] font-normal tabular-nums text-[#1a1a1a] text-right bg-transparent shadow-none focus:outline-none";
+  "h-full flex-1 min-w-0 px-2 py-0 rounded-none !border-0 !ring-0 !text-[12px] font-normal tabular-nums text-right bg-transparent shadow-none focus:outline-none";
+
+const TONES = {
+  light: {
+    box: "bg-[#f5f5f5] hover:border-[#e0e0e0] focus-within:bg-white",
+    label: "text-[#8c8c8c]",
+    input: "text-[#1a1a1a]",
+  },
+  dark: {
+    box: "bg-white/10 hover:border-white/25 focus-within:bg-white/5",
+    label: "text-white/50",
+    input: "text-white",
+  },
+} as const;
 
 export const NumberInput = React.forwardRef<HTMLInputElement, NumberInputProps>(
   (
@@ -42,10 +56,12 @@ export const NumberInput = React.forwardRef<HTMLInputElement, NumberInputProps>(
       fixedDecimalScale = false,
       decimalScale = 0,
       value,
+      tone = "light",
       ...props
     },
     ref,
   ) => {
+    const t = TONES[tone];
     const editingRef = React.useRef<HTMLInputElement>(null);
     const [editing, setEditing] = React.useState<boolean>(false);
     const [editedValue, setEditedValue] = React.useState<number | undefined>(
@@ -92,14 +108,20 @@ export const NumberInput = React.forwardRef<HTMLInputElement, NumberInputProps>(
     return (
       <div
         className={cn(
-          "w-full h-7 flex items-center rounded-none bg-[#f5f5f5] border border-transparent transition-colors",
-          "hover:border-[#e0e0e0] focus-within:!border-[#0d99ff] focus-within:bg-white",
+          "w-full h-7 flex items-center rounded-none border border-transparent transition-colors",
+          "focus-within:!border-[#0d99ff]",
+          t.box,
           props.disabled && "opacity-50 pointer-events-none",
         )}
         title={label}
       >
         {label && (
-          <div className="pl-2 shrink-0 whitespace-nowrap text-[11px] leading-none font-inter text-[#8c8c8c] select-none">
+          <div
+            className={cn(
+              "pl-2 shrink-0 whitespace-nowrap text-[11px] leading-none font-inter select-none",
+              t.label,
+            )}
+          >
             {label}
           </div>
         )}
@@ -124,7 +146,7 @@ export const NumberInput = React.forwardRef<HTMLInputElement, NumberInputProps>(
               placeholder={placeholder}
               getInputRef={ref}
               {...props}
-              className={cn(INPUT_CLASS, props.className)}
+              className={cn(INPUT_CLASS, t.input, props.className)}
             />
           )}
           {editing && (
@@ -147,7 +169,7 @@ export const NumberInput = React.forwardRef<HTMLInputElement, NumberInputProps>(
               placeholder={placeholder}
               getInputRef={editingRef}
               {...props}
-              className={cn(INPUT_CLASS, props.className)}
+              className={cn(INPUT_CLASS, t.input, props.className)}
             />
           )}
         </div>
