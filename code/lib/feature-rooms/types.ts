@@ -26,7 +26,15 @@ export type FeatureTool = {
   /** Key of the hotkeys library, without modifiers. */
   key?: string;
   /** The name of the icon in `lucide-react`. */
-  icon: "MousePointer2" | "Hand" | "Square" | "Circle" | "Star" | "Hexagon";
+  icon:
+    | "MousePointer2"
+    | "Hand"
+    | "Square"
+    | "Circle"
+    | "Star"
+    | "Hexagon"
+    | "Minus"
+    | "MoveUpRight";
 };
 
 /**

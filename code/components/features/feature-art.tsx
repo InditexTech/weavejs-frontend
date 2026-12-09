@@ -134,7 +134,6 @@ const ART: Record<string, React.ReactNode> = {
       fill={TINT}
     />
   ),
-  polygon: <polygon points="68,98 88,42 130,54 172,36 168,102" fill={TINT} />,
   star: <polygon points={star(120, 72, 44, 19)} fill={TINT} />,
   line: (
     <>
@@ -242,14 +241,6 @@ const ART: Record<string, React.ReactNode> = {
       <line x1="82" y1="55" x2="158" y2="55" />
       <line x1="82" y1="71" x2="130" y2="71" />
       <circle cx="174" cy="36" r="8" fill={ACCENT} stroke="none" />
-    </>
-  ),
-  connector: (
-    <>
-      <rect x="48" y="30" width="56" height="34" fill={TINT} />
-      <rect x="136" y="82" width="56" height="34" fill={TINT} />
-      <path d="M104 47 H120 V99 H128" stroke={ACCENT} strokeWidth="1.5" />
-      <polygon points="136,99 126,94 126,104" fill={ACCENT} stroke="none" />
     </>
   ),
   measure: (
@@ -527,16 +518,6 @@ const ART: Record<string, React.ReactNode> = {
         stroke={SOFT}
       />
       <rect x="104" y="62" width="60" height="44" fill={TINT} stroke={INK} />
-    </>
-  ),
-  "stage-minimap": (
-    <>
-      <rect x="44" y="28" width="152" height="90" fill={PAPER} />
-      <rect x="62" y="48" width="34" height="24" fill={TINT} />
-      <circle cx="116" cy="62" r="14" fill={TINT} />
-      <rect x="132" y="74" width="46" height="34" fill={PAPER} />
-      <rect x="140" y="82" width="12" height="8" fill={TINT} />
-      <rect x="148" y="86" width="20" height="14" stroke={ACCENT} fill="none" />
     </>
   ),
   "stage-panning": (

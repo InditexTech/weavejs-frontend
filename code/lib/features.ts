@@ -48,7 +48,6 @@ export const FEATURES: Feature[] = [
     "Shapes",
     "Rectangles, ellipses, stars and regular polygons, with a fill and a border.",
   ),
-  f("nodes", "polygon", "Polygon", "A shape drawn point by point."),
   f(
     "nodes",
     "lines",
@@ -77,12 +76,6 @@ export const FEATURES: Feature[] = [
     "comment",
     "Comments",
     "Threads pinned to a place on the canvas, shown as they are written.",
-  ),
-  f(
-    "nodes",
-    "connector",
-    "Connector",
-    "A link that stays attached to the nodes at its ends.",
   ),
   f("nodes", "measure", "Measure", "A ruler between two points."),
   f(
@@ -134,7 +127,6 @@ export const FEATURES: Feature[] = [
     "Grid",
     "A grid behind the canvas to measure against.",
   ),
-  f("plugins", "stage-minimap", "Minimap", "A small map of the whole canvas."),
   f(
     "plugins",
     "stage-resize",

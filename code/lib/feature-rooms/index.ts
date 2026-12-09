@@ -10,6 +10,7 @@ import type { FeatureRoomDefinition } from "./types";
  */
 const ROOMS: Record<string, () => Promise<FeatureRoomDefinition>> = {
   shapes: async () => (await import("./shapes")).SHAPES_ROOM,
+  lines: async () => (await import("./lines")).LINES_ROOM,
 };
 
 export const hasFeatureRoom = (featureId: string) => featureId in ROOMS;

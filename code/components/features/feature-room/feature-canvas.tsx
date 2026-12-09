@@ -14,6 +14,7 @@ import {
   Minus,
   Plus,
   Hexagon,
+  MoveUpRight,
   MousePointer2,
   Square,
   Star,
@@ -35,6 +36,8 @@ const ICONS = {
   Circle,
   Star,
   Hexagon,
+  Minus,
+  MoveUpRight,
 } as const;
 
 const VISITOR: WeaveUser = {

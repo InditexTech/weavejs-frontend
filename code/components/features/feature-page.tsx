@@ -43,19 +43,17 @@ export function FeaturePage({ featureId }: Readonly<{ featureId: string }>) {
   if (feature && hasFeatureRoom(featureId)) {
     return (
       <RequireSession>
-        <ShowcaseShell contentClassName="overflow-hidden">
-          {definition ? (
-            <DesktopOnly>
-              <FeatureRoom
-                key={featureId}
-                feature={feature}
-                category={category?.title ?? ""}
-                next={next}
-                definition={definition}
-              />
-            </DesktopOnly>
-          ) : null}
-        </ShowcaseShell>
+        {definition ? (
+          <DesktopOnly>
+            <FeatureRoom
+              key={featureId}
+              feature={feature}
+              category={category?.title ?? ""}
+              next={next}
+              definition={definition}
+            />
+          </DesktopOnly>
+        ) : null}
         <Toaster />
       </RequireSession>
     );
