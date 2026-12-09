@@ -2,6 +2,7 @@
 //
 // SPDX-License-Identifier: Apache-2.0
 
+import { Hotkey } from "@/components/ui/hotkey";
 import React from "react";
 import { nextRoomsOffset } from "./next-rooms-offset";
 import { useOnInView } from "react-intersection-observer";
@@ -356,13 +357,9 @@ export const Rooms = ({ kind }: Readonly<RoomsProps>) => {
             />
             {searchText === "" && (
               <InputGroupAddon align="inline-end">
-                <kbd
-                  aria-hidden="true"
-                  title='Press "/" to search'
-                  className="font-inter text-xs font-light text-[#757575] border-[0.5px] border-[#c9c9c9] px-1.5 py-0.5"
-                >
-                  /
-                </kbd>
+                <span aria-hidden="true" title='Press "/" to search'>
+                  <Hotkey keys="/" />
+                </span>
               </InputGroupAddon>
             )}
             {searchText !== "" && (

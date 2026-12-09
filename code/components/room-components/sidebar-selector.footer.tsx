@@ -2,6 +2,7 @@
 //
 // SPDX-License-Identifier: Apache-2.0
 
+import { Hotkey } from "@/components/ui/hotkey";
 import React from "react";
 import {
   DropdownMenu,
@@ -30,7 +31,6 @@ import { SidebarActive, useCollaborationRoom } from "@/store/store";
 import { SIDEBAR_ELEMENTS } from "@/lib/constants";
 import { useWeave } from "@inditextech/weave-react";
 import { useIAChat } from "@/store/ia-chat";
-import { formatForDisplay } from "@tanstack/react-hotkeys";
 
 const TITLE_MAP: Record<string, string> = {
   [SIDEBAR_ELEMENTS.nodeProperties]: "Selection",
@@ -126,7 +126,7 @@ export const SidebarSelectorFooter = () => {
           >
             <Images strokeWidth={1} /> Images
             <DropdownMenuShortcut>
-              {formatForDisplay("Alt+Mod+I")}
+              <Hotkey keys={"Alt+Mod+I"} />
             </DropdownMenuShortcut>
           </DropdownMenuItem>
           <DropdownMenuItem
@@ -139,7 +139,7 @@ export const SidebarSelectorFooter = () => {
           >
             <Video strokeWidth={1} /> Videos
             <DropdownMenuShortcut>
-              {formatForDisplay("Alt+Mod+V")}
+              <Hotkey keys={"Alt+Mod+V"} />
             </DropdownMenuShortcut>
           </DropdownMenuItem>
           <DropdownMenuItem
@@ -152,7 +152,7 @@ export const SidebarSelectorFooter = () => {
           >
             <Projector strokeWidth={1} /> Frames
             <DropdownMenuShortcut>
-              {formatForDisplay("Alt+Mod+F")}
+              <Hotkey keys={"Alt+Mod+F"} />
             </DropdownMenuShortcut>
           </DropdownMenuItem>
           {/* <DropdownMenuItem
@@ -165,7 +165,7 @@ export const SidebarSelectorFooter = () => {
           >
             <LayoutPanelTop strokeWidth={1} /> Templates
             <DropdownMenuShortcut>
-              {formatForDisplay("Alt+Mod+T")}
+              <Hotkey keys={"Alt+Mod+T"} />
             </DropdownMenuShortcut>
           </DropdownMenuItem> */}
           <DropdownMenuItem
@@ -178,7 +178,7 @@ export const SidebarSelectorFooter = () => {
           >
             <SwatchBook strokeWidth={1} /> Color tokens
             <DropdownMenuShortcut>
-              {formatForDisplay("Alt+Mod+C")}
+              <Hotkey keys={"Alt+Mod+C"} />
             </DropdownMenuShortcut>
           </DropdownMenuItem>
           {threadsEnabled && (
@@ -192,7 +192,7 @@ export const SidebarSelectorFooter = () => {
             >
               <MessageCircle strokeWidth={1} /> Comments
               <DropdownMenuShortcut>
-                {formatForDisplay("Alt+Mod+O")}
+                <Hotkey keys={"Alt+Mod+O"} />
               </DropdownMenuShortcut>
             </DropdownMenuItem>
           )}

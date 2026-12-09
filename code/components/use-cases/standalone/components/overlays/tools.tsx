@@ -2,6 +2,7 @@
 //
 // SPDX-License-Identifier: Apache-2.0
 
+import { Hotkey } from "@/components/ui/hotkey";
 import React from "react";
 import { ToolbarButton } from "@/components/room-components/toolbar/toolbar-button";
 import {
@@ -26,7 +27,6 @@ import { motion } from "framer-motion";
 import { cn } from "@/lib/utils";
 import { PENS_AND_ERASER_AVAILABLE } from "@/lib/pens-eraser/availability";
 import { isPenBarTool } from "@/lib/pens-eraser/pen-bar";
-import { formatForDisplay } from "@tanstack/react-hotkeys";
 import {
   TOOLBAR_SHORTCUTS,
   useToolbarHotkeys,
@@ -104,7 +104,7 @@ export function Tools() {
             label={
               <div className="flex gap-3 justify-start items-center">
                 <p>Select</p>
-                {formatForDisplay(TOOLBAR_SHORTCUTS.selectionTool)}
+                <Hotkey keys={TOOLBAR_SHORTCUTS.selectionTool} />
               </div>
             }
             tooltipSide="top"
@@ -124,7 +124,7 @@ export function Tools() {
             label={
               <div className="flex gap-3 justify-start items-center">
                 <p>Rectangle</p>
-                {formatForDisplay(TOOLBAR_SHORTCUTS.rectangleTool)}
+                <Hotkey keys={TOOLBAR_SHORTCUTS.rectangleTool} />
               </div>
             }
             tooltipSide="top"
@@ -143,7 +143,7 @@ export function Tools() {
             label={
               <div className="flex gap-3 justify-start items-center">
                 <p>Line</p>
-                {formatForDisplay(TOOLBAR_SHORTCUTS.strokeTool)}
+                <Hotkey keys={TOOLBAR_SHORTCUTS.strokeTool} />
               </div>
             }
             tooltipSide="top"
@@ -162,7 +162,7 @@ export function Tools() {
             label={
               <div className="flex gap-3 justify-start items-center">
                 <p>Brush</p>
-                {formatForDisplay(TOOLBAR_SHORTCUTS.brushTool)}
+                <Hotkey keys={TOOLBAR_SHORTCUTS.brushTool} />
               </div>
             }
             tooltipSide="top"
@@ -181,7 +181,7 @@ export function Tools() {
             label={
               <div className="flex gap-3 justify-start items-center">
                 <p>Image</p>
-                {formatForDisplay(TOOLBAR_SHORTCUTS.imageTool)}
+                <Hotkey keys={TOOLBAR_SHORTCUTS.imageTool} />
               </div>
             }
             tooltipSide="top"
@@ -200,7 +200,7 @@ export function Tools() {
             label={
               <div className="flex gap-3 justify-start items-center">
                 <p>Rich Text</p>
-                {formatForDisplay(TOOLBAR_SHORTCUTS.richTextTool)}
+                <Hotkey keys={TOOLBAR_SHORTCUTS.richTextTool} />
               </div>
             }
             tooltipSide="top"
@@ -230,7 +230,7 @@ export function Tools() {
             label={
               <div className="flex gap-3 justify-start items-center">
                 <p>Measure</p>
-                {formatForDisplay(TOOLBAR_SHORTCUTS.customMeasureTool)}
+                <Hotkey keys={TOOLBAR_SHORTCUTS.customMeasureTool} />
               </div>
             }
             tooltipSide="top"
@@ -251,7 +251,7 @@ export function Tools() {
             label={
               <div className="flex gap-3 justify-start items-center">
                 <p>Comment</p>
-                {formatForDisplay(TOOLBAR_SHORTCUTS.commentTool)}
+                <Hotkey keys={TOOLBAR_SHORTCUTS.commentTool} />
               </div>
             }
             tooltipSide="top"
@@ -271,7 +271,7 @@ export function Tools() {
             label={
               <div className="flex gap-3 justify-start items-center">
                 <p>Eraser</p>
-                {formatForDisplay(TOOLBAR_SHORTCUTS.eraserTool)}
+                <Hotkey keys={TOOLBAR_SHORTCUTS.eraserTool} />
               </div>
             }
             tooltipSide="top"

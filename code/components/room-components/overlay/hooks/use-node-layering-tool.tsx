@@ -2,11 +2,11 @@
 //
 // SPDX-License-Identifier: Apache-2.0
 
+import { Hotkey } from "@/components/ui/hotkey";
 import { BringToFront, ArrowUp, ArrowDown, SendToBack } from "lucide-react";
 import React from "react";
 import { useWeave } from "@inditextech/weave-react";
 import { WeaveElementInstance } from "@inditextech/weave-types";
-import { formatForDisplay } from "@tanstack/react-hotkeys";
 
 export const useNodeLayeringTool = () => {
   const instance = useWeave((state) => state.instance);
@@ -27,7 +27,7 @@ export const useNodeLayeringTool = () => {
         label: (
           <div className="flex gap-3 justify-start items-center">
             <p>Bring to front</p>
-            {formatForDisplay("]")}
+            <Hotkey keys={"]"} />
           </div>
         ),
         onClick: () => {
@@ -50,7 +50,7 @@ export const useNodeLayeringTool = () => {
         label: (
           <div className="flex gap-3 justify-start items-center">
             <p>Move up</p>
-            {formatForDisplay("Mod+]")}
+            <Hotkey keys={"Mod+]"} />
           </div>
         ),
         onClick: () => {
@@ -73,7 +73,7 @@ export const useNodeLayeringTool = () => {
         label: (
           <div className="flex gap-3 justify-start items-center">
             <p>Move down</p>
-            {formatForDisplay("Mod+[")}
+            <Hotkey keys={"Mod+["} />
           </div>
         ),
         onClick: () => {
@@ -96,7 +96,7 @@ export const useNodeLayeringTool = () => {
         label: (
           <div className="flex gap-3 justify-start items-center">
             <p>Send to back</p>
-            {formatForDisplay("J")}
+            <Hotkey keys={"J"} />
           </div>
         ),
         onClick: () => {

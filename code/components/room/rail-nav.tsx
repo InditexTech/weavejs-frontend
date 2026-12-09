@@ -3,6 +3,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 import React from "react";
+import { Hotkey } from "@/components/ui/hotkey";
 import { cn } from "@/lib/utils";
 import {
   Tooltip,
@@ -102,7 +103,7 @@ export const RailNav = ({
                     <TooltipContent side="right" sideOffset={10}>
                       {label}
                       {shortcut && (
-                        <span className="ml-2 opacity-70">{shortcut}</span>
+                        <Hotkey keys={shortcut} className="ml-2 opacity-70" />
                       )}
                     </TooltipContent>
                   </Tooltip>

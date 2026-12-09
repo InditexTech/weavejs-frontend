@@ -2,10 +2,10 @@
 //
 // SPDX-License-Identifier: Apache-2.0
 
+import { Hotkey } from "@/components/ui/hotkey";
 import React from "react";
 import { ALargeSmall, Type } from "lucide-react";
 import { useWeave } from "@inditextech/weave-react";
-import { formatForDisplay } from "@tanstack/react-hotkeys";
 
 export const useTextTools = () => {
   const instance = useWeave((state) => state.instance);
@@ -39,7 +39,7 @@ export const useTextTools = () => {
         label: (
           <div className="flex gap-3 justify-start items-center">
             <p>Rich text</p>
-            {formatForDisplay("Shift+T")}
+            <Hotkey keys={"Shift+T"} />
           </div>
         ),
         onClick: () => triggerTool("richTextTool"),
@@ -50,7 +50,7 @@ export const useTextTools = () => {
         label: (
           <div className="flex gap-3 justify-start items-center">
             <p>Text</p>
-            {formatForDisplay("T")}
+            <Hotkey keys={"T"} />
           </div>
         ),
         onClick: () => triggerTool("textTool"),

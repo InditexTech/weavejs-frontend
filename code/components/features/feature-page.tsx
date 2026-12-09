@@ -49,7 +49,6 @@ export function FeaturePage({ featureId }: Readonly<{ featureId: string }>) {
             <FeatureRoom
               key={featureId}
               feature={feature}
-              category={category?.title ?? ""}
               prev={prev}
               next={next}
               definition={definition}

@@ -183,7 +183,7 @@ function DropdownMenuShortcut({
   return (
     <span
       data-slot="dropdown-menu-shortcut"
-      className={cn("ml-auto pl-4 text-[11px] opacity-60", className)}
+      className={cn("ml-auto pl-4", className)}
       {...props}
     />
   );

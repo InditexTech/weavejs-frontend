@@ -2,6 +2,7 @@
 //
 // SPDX-License-Identifier: Apache-2.0
 
+import { Hotkey } from "@/components/ui/hotkey";
 import { toast } from "sonner";
 import React from "react";
 import { SidebarActive, useCollaborationRoom } from "@/store/store";
@@ -18,7 +19,6 @@ import {
 } from "@inditextech/weave-sdk";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Clipboard, Eye, EyeOff, Trash } from "lucide-react";
-import { Kbd, KbdGroup } from "@/components/ui/kbd";
 import { GuidesTree, type GuidesGroup } from "./guides-tree";
 
 type GuidesRenderData = {
@@ -362,16 +362,10 @@ export const GuidesLibrary = () => {
             <b className="font-normal text-sm">No guides created</b>
             <span className="text-xs">
               Add a horizontal guide by pressing{" "}
-              <KbdGroup>
-                <Kbd>G</Kbd>
-                <Kbd>H</Kbd>
-              </KbdGroup>
+              <Hotkey keys={["G", "H"]} className="text-xs opacity-100" />
               <br />
               or a vertical guide by pressing{" "}
-              <KbdGroup>
-                <Kbd>G</Kbd>
-                <Kbd>V</Kbd>
-              </KbdGroup>
+              <Hotkey keys={["G", "V"]} className="text-xs opacity-100" />
             </span>
           </div>
         )}

@@ -2,8 +2,8 @@
 //
 // SPDX-License-Identifier: Apache-2.0
 
+import { Hotkey } from "@/components/ui/hotkey";
 import { PanelLeftClose, PanelLeftOpen } from "lucide-react";
-import { formatForDisplay } from "@tanstack/react-hotkeys";
 import { useWeave } from "@inditextech/weave-react";
 import { useCollaborationRoom } from "@/store/store";
 import { useChooseLayout } from "../room-components/hooks/use-choose-layout";
@@ -37,7 +37,7 @@ export const RoomLayoutButton = ({
         <div className="flex gap-3 justify-start items-center">
           <p>{label}</p>
           <span className="text-xs opacity-70">
-            {formatForDisplay("Mod+Shift+\\\\")}
+            <Hotkey keys={"Mod+Shift+\\\\"} />
           </span>
         </div>
       }

@@ -2,6 +2,7 @@
 //
 // SPDX-License-Identifier: Apache-2.0
 
+import { Hotkey } from "@/components/ui/hotkey";
 import React from "react";
 import { cn } from "@/lib/utils";
 import { useNavigate } from "@tanstack/react-router";
@@ -23,13 +24,13 @@ import { Logo } from "@/components/utils/logo";
 import { WEAVE_STORE_CONNECTION_STATUS } from "@inditextech/weave-types";
 import { useStandaloneUseCase } from "../../store/store";
 import { useCollaborationRoom } from "@/store/store";
-import { formatForDisplay } from "@tanstack/react-hotkeys";
 import {
   WEAVE_NODES_SELECTION_KEY,
   type WeaveNodesSelectionPlugin,
 } from "@inditextech/weave-sdk";
 import { DOCUMENTATION_URL, GITHUB_URL } from "@/lib/constants";
 import { LEGAL_PAGES } from "@/lib/legal-pages";
+import { openCookieSettings } from "@/lib/onetrust";
 import { useRoomView } from "@/components/room-components/hooks/use-room-view";
 import { HelpDrawerTrigger } from "@/components/room-components/help/help-drawer";
 import { MENU_ITEM, MENU_SURFACE } from "@/components/room/room.menu-style";
@@ -177,7 +178,7 @@ export function Menu() {
               >
                 Select all
                 <DropdownMenuShortcut>
-                  {formatForDisplay("Mod+Shift+A")}
+                  <Hotkey keys={"Mod+Shift+A"} />
                 </DropdownMenuShortcut>
               </DropdownMenuItem>
             </DropdownMenuSubContent>
@@ -213,7 +214,7 @@ export function Menu() {
               >
                 Print state to console
                 <DropdownMenuShortcut>
-                  {formatForDisplay("Alt+Mod+C")}
+                  <Hotkey keys={"Alt+Mod+C"} />
                 </DropdownMenuShortcut>
               </DropdownMenuItem>
             </DropdownMenuSubContent>
@@ -246,6 +247,9 @@ export function Menu() {
             </a>
           </DropdownMenuItem>
         ))}
+        <DropdownMenuItem className={MENU_ITEM} onSelect={openCookieSettings}>
+          Cookie settings
+        </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>
   );

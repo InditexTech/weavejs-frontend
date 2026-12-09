@@ -2,9 +2,9 @@
 //
 // SPDX-License-Identifier: Apache-2.0
 
+import { Hotkey } from "@/components/ui/hotkey";
 import React from "react";
 import { Check, ChevronDown } from "lucide-react";
-import { formatForDisplay } from "@tanstack/react-hotkeys";
 import { cn } from "@/lib/utils";
 import {
   DropdownMenu,
@@ -249,7 +249,7 @@ export function ToolGroup({
                   <span className="flex-1">{item.name}</span>
                   {item.shortcut && (
                     <DropdownMenuShortcut>
-                      {formatForDisplay(item.shortcut)}
+                      <Hotkey keys={item.shortcut} />
                     </DropdownMenuShortcut>
                   )}
                   {isActive && <Check size={14} strokeWidth={1.5} />}

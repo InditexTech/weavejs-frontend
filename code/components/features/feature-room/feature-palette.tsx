@@ -2,12 +2,13 @@
 //
 // SPDX-License-Identifier: Apache-2.0
 
+import { Hotkey } from "@/components/ui/hotkey";
 import React from "react";
 import { Command } from "cmdk";
 import { Dialog as DialogPrimitive } from "radix-ui";
 import { useNavigate } from "@tanstack/react-router";
 import { ChevronDown } from "lucide-react";
-import { formatForDisplay, useHotkey } from "@tanstack/react-hotkeys";
+import { useHotkey } from "@tanstack/react-hotkeys";
 import { FEATURES, FEATURE_CATEGORIES } from "@/lib/features";
 import { hasFeatureRoom } from "@/lib/feature-rooms";
 
@@ -58,9 +59,7 @@ export function FeaturePalette({
         >
           <span className="truncate">{name}</span>
           <ChevronDown aria-hidden="true" size={12} strokeWidth={1} />
-          <kbd className="ml-1 border border-[#c9c9c9] px-1.5 font-mono text-[10px] font-normal text-[#757575]">
-            {formatForDisplay("Mod+K")}
-          </kbd>
+          <Hotkey keys="Mod+K" className="ml-1 font-normal" />
         </button>
       </DialogPrimitive.Trigger>
       <DialogPrimitive.Portal>

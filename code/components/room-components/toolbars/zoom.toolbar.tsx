@@ -2,8 +2,9 @@
 //
 // SPDX-License-Identifier: Apache-2.0
 
+import { Hotkey } from "@/components/ui/hotkey";
 import React from "react";
-import { formatForDisplay, useHotkey } from "@tanstack/react-hotkeys";
+import { useHotkey } from "@tanstack/react-hotkeys";
 import { useWeave } from "@inditextech/weave-react";
 import { Check, ChevronDown } from "lucide-react";
 import type { WeaveStageZoomPlugin } from "@inditextech/weave-sdk";
@@ -148,7 +149,7 @@ export function ZoomToolbar({
       >
         Zoom in
         <DropdownMenuShortcut>
-          {formatForDisplay("Shift+ArrowDown")}
+          <Hotkey keys={"Shift+ArrowDown"} />
         </DropdownMenuShortcut>
       </DropdownMenuItem>
       <DropdownMenuItem
@@ -162,7 +163,7 @@ export function ZoomToolbar({
       >
         Zoom out
         <DropdownMenuShortcut>
-          {formatForDisplay("Shift+ArrowUp")}
+          <Hotkey keys={"Shift+ArrowUp"} />
         </DropdownMenuShortcut>
       </DropdownMenuItem>
       {PRESET_ZOOM_PERCENTS.map((percent) => {
@@ -189,7 +190,7 @@ export function ZoomToolbar({
       >
         Fit to screen
         <DropdownMenuShortcut>
-          {formatForDisplay("Shift+1")}
+          <Hotkey keys={"Shift+1"} />
         </DropdownMenuShortcut>
       </DropdownMenuItem>
       <DropdownMenuItem
@@ -199,7 +200,7 @@ export function ZoomToolbar({
       >
         Fit to selection
         <DropdownMenuShortcut>
-          {formatForDisplay("Shift+2")}
+          <Hotkey keys={"Shift+2"} />
         </DropdownMenuShortcut>
       </DropdownMenuItem>
       {!fitImageId && (
@@ -209,7 +210,7 @@ export function ZoomToolbar({
         >
           Fit to page
           <DropdownMenuShortcut>
-            {formatForDisplay("Shift+3")}
+            <Hotkey keys={"Shift+3"} />
           </DropdownMenuShortcut>
         </DropdownMenuItem>
       )}
@@ -221,7 +222,7 @@ export function ZoomToolbar({
         >
           Fit to image
           <DropdownMenuShortcut>
-            {formatForDisplay("Shift+3")}
+            <Hotkey keys={"Shift+3"} />
           </DropdownMenuShortcut>
         </DropdownMenuItem>
       )}

@@ -2,6 +2,7 @@
 //
 // SPDX-License-Identifier: Apache-2.0
 
+import { Hotkey } from "@/components/ui/hotkey";
 import {
   Brush,
   Circle,
@@ -16,7 +17,6 @@ import {
 import React from "react";
 import { useWeave } from "@inditextech/weave-react";
 import { WeavePolygonToolAction } from "@inditextech/weave-sdk";
-import { formatForDisplay } from "@tanstack/react-hotkeys";
 import { useGetSession } from "../../hooks/use-get-session";
 
 export const useShapesTools = () => {
@@ -52,7 +52,7 @@ export const useShapesTools = () => {
         label: (
           <div className="text-xs flex gap-3 justify-start items-center">
             <p>Rectangle</p>
-            {formatForDisplay("R")}
+            <Hotkey keys={"R"} />
           </div>
         ),
         onClick: () => triggerTool("rectangleTool"),
@@ -63,7 +63,7 @@ export const useShapesTools = () => {
         label: (
           <div className="text-xs flex gap-3 justify-start items-center">
             <p>Ellipse</p>
-            {formatForDisplay("E")}
+            <Hotkey keys={"E"} />
           </div>
         ),
         onClick: () => triggerTool("ellipseTool"),
@@ -74,7 +74,7 @@ export const useShapesTools = () => {
       //   label: (
       //     <div className="text-xs flex gap-3 justify-start items-center">
       //       <p>Regular polygon</p>
-      //       {formatForDisplay("P")}
+      //       <Hotkey keys={"P"} />
       //     </div>
       //   ),
       //   onClick: () => triggerTool("regularPolygonTool"),
@@ -85,7 +85,7 @@ export const useShapesTools = () => {
         label: (
           <div className="text-xs flex gap-3 justify-start items-center">
             <p>Sticky note</p>
-            {formatForDisplay("N")}
+            <Hotkey keys={"N"} />
           </div>
         ),
         onClick: () => {
@@ -104,7 +104,7 @@ export const useShapesTools = () => {
         label: (
           <div className="text-xs flex gap-3 justify-start items-center">
             <p>Polygon</p>
-            {formatForDisplay("P")}
+            <Hotkey keys={"P"} />
           </div>
         ),
         onClick: () => {
@@ -128,7 +128,7 @@ export const useShapesTools = () => {
         label: (
           <div className="text-xs flex gap-3 justify-start items-center">
             <p>Star</p>
-            {formatForDisplay("J")}
+            <Hotkey keys={"J"} />
           </div>
         ),
         onClick: () => triggerTool("starTool"),
@@ -139,7 +139,7 @@ export const useShapesTools = () => {
         label: (
           <div className="text-xs flex gap-3 justify-start items-center">
             <p>Line</p>
-            {formatForDisplay("L")}
+            <Hotkey keys={"L"} />
           </div>
         ),
         onClick: () => {
@@ -152,7 +152,7 @@ export const useShapesTools = () => {
         label: (
           <div className="text-xs flex gap-3 justify-start items-center">
             <p>Arrow</p>
-            {formatForDisplay("L")}
+            <Hotkey keys={"L"} />
           </div>
         ),
         onClick: () => {
@@ -177,7 +177,7 @@ export const useShapesTools = () => {
         label: (
           <div className="text-xs flex gap-3 justify-start items-center">
             <p>Brush</p>
-            {formatForDisplay("B")}
+            <Hotkey keys={"B"} />
           </div>
         ),
         onClick: () => triggerTool("brushTool"),

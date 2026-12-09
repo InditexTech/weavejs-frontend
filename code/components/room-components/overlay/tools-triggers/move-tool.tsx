@@ -2,12 +2,12 @@
 //
 // SPDX-License-Identifier: Apache-2.0
 
+import { Hotkey } from "@/components/ui/hotkey";
 import React from "react";
 import { useWeave } from "@inditextech/weave-react";
 import { ToolbarButton } from "../../toolbar/toolbar-button";
 import { Hand } from "lucide-react";
 import { WEAVE_STORE_CONNECTION_STATUS } from "@inditextech/weave-types";
-import { formatForDisplay } from "@tanstack/react-hotkeys";
 
 type MoveToolTriggerProps = {
   tooltipSide?: "top" | "bottom" | "left" | "right";
@@ -52,7 +52,7 @@ export const MoveToolTrigger = ({
       label={
         <div className="flex gap-3 justify-start items-center">
           <p>Move</p>
-          {formatForDisplay("M")}
+          <Hotkey keys={"M"} />
         </div>
       }
       tooltipSide={tooltipSide}

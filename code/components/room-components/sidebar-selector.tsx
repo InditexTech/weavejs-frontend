@@ -2,6 +2,7 @@
 //
 // SPDX-License-Identifier: Apache-2.0
 
+import { Hotkey } from "@/components/ui/hotkey";
 import React from "react";
 import {
   DropdownMenu,
@@ -19,7 +20,6 @@ import { SidebarActive, useCollaborationRoom } from "@/store/store";
 import { SIDEBAR_ELEMENTS } from "@/lib/constants";
 import { useWeave } from "@inditextech/weave-react";
 import { useIAChat } from "@/store/ia-chat";
-import { formatForDisplay } from "@tanstack/react-hotkeys";
 import { useQuery } from "@tanstack/react-query";
 import { Badge } from "@/components/ui/badge";
 import { getTemplates } from "@/api/get-templates";
@@ -149,7 +149,7 @@ export const SidebarSelector = ({ title }: Readonly<SidebarSelectorProps>) => {
           >
             <span className="flex-1">Images</span>
             <DropdownMenuShortcut>
-              {formatForDisplay("Shift+I")}
+              <Hotkey keys={"Shift+I"} />
             </DropdownMenuShortcut>
           </DropdownMenuItem>
           <DropdownMenuItem
@@ -162,7 +162,7 @@ export const SidebarSelector = ({ title }: Readonly<SidebarSelectorProps>) => {
           >
             <span className="flex-1">Videos</span>
             <DropdownMenuShortcut>
-              {formatForDisplay("Shift+V")}
+              <Hotkey keys={"Shift+V"} />
             </DropdownMenuShortcut>
           </DropdownMenuItem>
           {!docked && (
@@ -176,7 +176,7 @@ export const SidebarSelector = ({ title }: Readonly<SidebarSelectorProps>) => {
             >
               <span className="flex-1">Frames</span>
               <DropdownMenuShortcut>
-                {formatForDisplay("Shift+F")}
+                <Hotkey keys={"Shift+F"} />
               </DropdownMenuShortcut>
             </DropdownMenuItem>
           )}
@@ -191,7 +191,7 @@ export const SidebarSelector = ({ title }: Readonly<SidebarSelectorProps>) => {
             >
               <span className="flex-1">Guides</span>
               <DropdownMenuShortcut>
-                {formatForDisplay("Shift+G")}
+                <Hotkey keys={"Shift+G"} />
               </DropdownMenuShortcut>
             </DropdownMenuItem>
           )}
@@ -206,7 +206,7 @@ export const SidebarSelector = ({ title }: Readonly<SidebarSelectorProps>) => {
             >
               <span className="flex-1">Templates</span>
               <DropdownMenuShortcut>
-                {formatForDisplay("Shift+T")}
+                <Hotkey keys={"Shift+T"} />
               </DropdownMenuShortcut>
             </DropdownMenuItem>
           )}
@@ -221,7 +221,7 @@ export const SidebarSelector = ({ title }: Readonly<SidebarSelectorProps>) => {
             >
               <span className="flex-1">Color tokens</span>
               <DropdownMenuShortcut>
-                {formatForDisplay("Shift+C")}
+                <Hotkey keys={"Shift+C"} />
               </DropdownMenuShortcut>
             </DropdownMenuItem>
           )}
@@ -236,7 +236,7 @@ export const SidebarSelector = ({ title }: Readonly<SidebarSelectorProps>) => {
             >
               <span className="flex-1">Comments</span>
               <DropdownMenuShortcut>
-                {formatForDisplay("Shift+O")}
+                <Hotkey keys={"Shift+O"} />
               </DropdownMenuShortcut>
             </DropdownMenuItem>
           )}

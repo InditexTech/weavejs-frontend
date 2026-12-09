@@ -2,13 +2,12 @@
 //
 // SPDX-License-Identifier: Apache-2.0
 
+import { Hotkey } from "@/components/ui/hotkey";
 import React from "react";
 import { Image } from "@unpic/react";
 import { useCollaborationRoom } from "@/store/store";
 import { useQuery } from "@tanstack/react-query";
 import {
-  ArrowLeft,
-  ArrowRight,
   ChevronLeft,
   ChevronRight,
   GalleryHorizontalEnd,
@@ -20,7 +19,6 @@ import { getAllPages } from "@/api/pages/get-all-pages";
 import { useBuildPresentation } from "@/components/room-components/hooks/use-build-presentation";
 import { Progress } from "@/components/ui/progress";
 import { Logo } from "@/components/utils/logo";
-import { Kbd, KbdGroup } from "@/components/ui/kbd";
 import { cn } from "@/lib/utils";
 
 /** How many pages the build screen shows on each side of the one that is rendering. */
@@ -35,7 +33,6 @@ const EXIT_MS = 160;
 /** How long the grid of slides takes to fade out; the same as `.pres-fade-out` in globals.css. */
 const GRID_EXIT_MS = 150;
 /** The keys of the help text, on the dark bars. */
-const KEY = "h-6 min-w-6 bg-white/15 px-1.5 text-white";
 
 const isTyping = (target: EventTarget | null) =>
   target instanceof HTMLElement &&
@@ -602,26 +599,22 @@ export const PresentationMode = () => {
         )}
       >
         <span className="flex items-center gap-1.5">
-          <KbdGroup>
-            <Kbd className={KEY}>
-              <ArrowLeft />
-            </Kbd>
-            <Kbd className={KEY}>
-              <ArrowRight />
-            </Kbd>
-          </KbdGroup>
+          <Hotkey
+            keys={["ArrowLeft", "ArrowRight"]}
+            className="text-xs opacity-100"
+          />
           to move
         </span>
         <span className="flex items-center gap-1.5">
-          <Kbd className={KEY}>G</Kbd>
+          <Hotkey keys="G" className="text-xs opacity-100" />
           all the slides
         </span>
         <span className="flex items-center gap-1.5">
-          <Kbd className={KEY}>F</Kbd>
+          <Hotkey keys="F" className="text-xs opacity-100" />
           fullscreen
         </span>
         <span className="flex items-center gap-1.5">
-          <Kbd className={KEY}>Esc</Kbd>
+          <Hotkey keys="Escape" className="text-xs opacity-100" />
           to leave
         </span>
       </div>

@@ -62,7 +62,6 @@ const Prompt = ({ children }: Readonly<{ children: string }>) => {
 
 type FeatureRoomProps = {
   feature: Feature;
-  category: string;
   prev?: Feature;
   next?: Feature;
   definition: FeatureRoomDefinition;
@@ -75,7 +74,6 @@ type FeatureRoomProps = {
  */
 export function FeatureRoom({
   feature,
-  category,
   prev,
   next,
   definition,
@@ -157,10 +155,6 @@ export function FeatureRoom({
             >
               Features
             </Link>
-            <span aria-hidden="true" className="text-[#c9c9c9]">
-              /
-            </span>
-            <span className="text-[#757575]">{category}</span>
             <span aria-hidden="true" className="text-[#c9c9c9]">
               /
             </span>

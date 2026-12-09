@@ -2,6 +2,7 @@
 //
 // SPDX-License-Identifier: Apache-2.0
 
+import { Hotkey } from "@/components/ui/hotkey";
 import React from "react";
 import { Check } from "lucide-react";
 import { DropdownMenuItem } from "@/components/ui/dropdown-menu";
@@ -41,11 +42,7 @@ export function ToolbarMenuItem({
         <span className="size-4 shrink-0" />
       )}
       <span className="flex-1 whitespace-nowrap">{label}</span>
-      {shortcut && (
-        <span className="ml-4 text-[11px] tracking-wide opacity-60">
-          {shortcut}
-        </span>
-      )}
+      {shortcut && <Hotkey keys={shortcut} className="ml-4" />}
       {checked && <Check size={14} strokeWidth={2} className="ml-2" />}
     </DropdownMenuItem>
   );

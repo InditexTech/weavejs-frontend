@@ -2,6 +2,7 @@
 //
 // SPDX-License-Identifier: Apache-2.0
 
+import { Hotkey } from "@/components/ui/hotkey";
 import React from "react";
 import { useWeave } from "@inditextech/weave-react";
 import {
@@ -15,7 +16,6 @@ import {
 } from "lucide-react";
 import { SidebarActive, useCollaborationRoom } from "@/store/store";
 import { SIDEBAR_ELEMENTS } from "@/lib/constants";
-import { formatForDisplay } from "@tanstack/react-hotkeys";
 
 export const useOtherTools = () => {
   const instance = useWeave((state) => state.instance);
@@ -167,7 +167,7 @@ export const useOtherTools = () => {
         label: (
           <div className="flex gap-3 justify-start items-center">
             <p>Color token reference</p>
-            {formatForDisplay("K")}
+            <Hotkey keys={"K"} />
           </div>
         ),
         onClick: () => triggerTool("colorTokenTool"),

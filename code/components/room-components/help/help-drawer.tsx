@@ -2,9 +2,9 @@
 //
 // SPDX-License-Identifier: Apache-2.0
 
+import { Hotkey } from "@/components/ui/hotkey";
 import React from "react";
 import { XIcon } from "lucide-react";
-import { formatForDisplay } from "@tanstack/react-hotkeys";
 import {
   DropdownMenuItem,
   DropdownMenuShortcut,
@@ -14,7 +14,6 @@ import { DRAWER_ELEMENTS } from "@/lib/constants";
 import { cn } from "@/lib/utils";
 import {
   HELP_CATEGORIES,
-  hotkeyParts,
   type HelpCategory,
 } from "./help-shortcuts-data";
 
@@ -43,43 +42,15 @@ export const HelpDrawerTrigger = ({
     >
       Keyboard shortcuts
       <DropdownMenuShortcut>
-        {formatForDisplay("Alt+Mod+C")}
+        <Hotkey keys={"Alt+Mod+C"} />
       </DropdownMenuShortcut>
     </DropdownMenuItem>
   );
 };
 
-const isMac = () =>
-  typeof navigator !== "undefined" &&
-  /Mac|iPhone|iPad/.test(navigator.platform);
-
-/** A key as the platform draws it: the symbol of the modifier on a Mac, its name elsewhere. */
-const displayKey = (part: string) => {
-  const mac = isMac();
-  switch (part) {
-    case "Mod":
-      return mac ? "⌘" : "Ctrl";
-    case "Shift":
-      return mac ? "⇧" : "Shift";
-    case "Alt":
-      return mac ? "⌥" : "Alt";
-    default:
-      return part.length === 1 ? part.toUpperCase() : part;
-  }
-};
-
-/** One shortcut as keycaps, a key each. */
+/** One shortcut, as the rest of the app draws them. */
 const Keycaps = ({ hotkey }: Readonly<{ hotkey: string }>) => (
-  <span className="flex shrink-0 items-center gap-[3px]">
-    {hotkeyParts(hotkey).map((part, index) => (
-      <kbd
-        key={`${part}-${index}`}
-        className="inline-flex h-[22px] min-w-[22px] items-center justify-center bg-white/10 px-1.5 font-inter text-[11px] font-medium text-white shadow-[inset_0_-2px_0_rgba(0,0,0,0.35)]"
-      >
-        {displayKey(part)}
-      </kbd>
-    ))}
-  </span>
+  <Hotkey keys={hotkey} className="shrink-0 text-xs opacity-100" />
 );
 
 /** Five columns are in view, and a part of the sixth, to show that there are more. */

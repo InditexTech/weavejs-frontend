@@ -2,6 +2,7 @@
 //
 // SPDX-License-Identifier: Apache-2.0
 
+import { Hotkey } from "@/components/ui/hotkey";
 import React from "react";
 import { cn } from "@/lib/utils";
 import { useNavigate } from "@tanstack/react-router";
@@ -27,6 +28,7 @@ import { Logo } from "@/components/utils/logo";
 import { Check } from "lucide-react";
 import { DOCUMENTATION_URL, GITHUB_URL } from "@/lib/constants";
 import { LEGAL_PAGES } from "@/lib/legal-pages";
+import { openCookieSettings } from "@/lib/onetrust";
 import {
   getSessionConfig,
   setSessionConfig,
@@ -34,7 +36,6 @@ import {
 import { useExportPageToImageServerSide } from "../room-components/hooks/use-export-page-to-image-server-side";
 import { HelpDrawerTrigger } from "../room-components/help/help-drawer";
 import { useIsRoomReady } from "../room-components/hooks/use-is-room-ready";
-import { formatForDisplay } from "@tanstack/react-hotkeys";
 import { toggleAllGuides } from "../room-components/hooks/toggle-all-guides";
 import { MENU_ITEM, MENU_SURFACE } from "./room.menu-style";
 import { useChooseLayout } from "../room-components/hooks/use-choose-layout";
@@ -325,7 +326,7 @@ export function RoomMenu() {
               >
                 Undo
                 <DropdownMenuShortcut>
-                  {formatForDisplay("Mod+Z")}
+                  <Hotkey keys={"Mod+Z"} />
                 </DropdownMenuShortcut>
               </DropdownMenuItem>
               <DropdownMenuItem
@@ -335,7 +336,7 @@ export function RoomMenu() {
               >
                 Redo
                 <DropdownMenuShortcut>
-                  {formatForDisplay("Mod+Y")}
+                  <Hotkey keys={"Mod+Y"} />
                 </DropdownMenuShortcut>
               </DropdownMenuItem>
               <DropdownMenuSeparator />
@@ -346,7 +347,7 @@ export function RoomMenu() {
               >
                 Select all
                 <DropdownMenuShortcut>
-                  {formatForDisplay("Mod+Shift+A")}
+                  <Hotkey keys={"Mod+Shift+A"} />
                 </DropdownMenuShortcut>
               </DropdownMenuItem>
             </DropdownMenuSubContent>
@@ -397,7 +398,7 @@ export function RoomMenu() {
               >
                 Collaborator cursors
                 <DropdownMenuShortcut>
-                  {formatForDisplay("Mod+Shift+U")}
+                  <Hotkey keys={"Mod+Shift+U"} />
                 </DropdownMenuShortcut>
               </DropdownMenuCheckboxItem>
               <DropdownMenuCheckboxItem
@@ -492,7 +493,7 @@ export function RoomMenu() {
                     >
                       Print to console
                       <DropdownMenuShortcut>
-                        {formatForDisplay("Alt+Mod+C")}
+                        <Hotkey keys={"Alt+Mod+C"} />
                       </DropdownMenuShortcut>
                     </DropdownMenuItem>
                     <DropdownMenuItem
@@ -502,7 +503,7 @@ export function RoomMenu() {
                     >
                       Copy to clipboard
                       <DropdownMenuShortcut>
-                        {formatForDisplay("Mod+S")}
+                        <Hotkey keys={"Mod+S"} />
                       </DropdownMenuShortcut>
                     </DropdownMenuItem>
                   </DropdownMenuSubContent>
@@ -538,6 +539,9 @@ export function RoomMenu() {
             </a>
           </DropdownMenuItem>
         ))}
+        <DropdownMenuItem className={ITEM} onSelect={openCookieSettings}>
+          Cookie settings
+        </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>
   );

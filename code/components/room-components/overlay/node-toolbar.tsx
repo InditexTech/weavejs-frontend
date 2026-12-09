@@ -2,6 +2,7 @@
 //
 // SPDX-License-Identifier: Apache-2.0
 
+import { Hotkey } from "@/components/ui/hotkey";
 import { v4 as uuidv4 } from "uuid";
 import { toast } from "sonner";
 import { useWeave } from "@inditextech/weave-react";
@@ -88,7 +89,6 @@ import { usePromptInputAttachments } from "@/components/ai-elements/prompt-input
 import { useIAChat } from "@/store/ia-chat";
 import { SelectionBar } from "../context-bar/selection-bar";
 import { useGetSession } from "../hooks/use-get-session";
-import { formatForDisplay } from "@tanstack/react-hotkeys";
 
 export const NodeToolbar = () => {
   const actualNodeRef = React.useRef<WeaveStateElement | undefined>(undefined);
@@ -1966,7 +1966,7 @@ export const NodeToolbar = () => {
                   <ToolbarMenuItem
                     icon={<BringToFront />}
                     label="Bring to front"
-                    shortcut={formatForDisplay("]")}
+                    shortcut={"]"}
                     disabled={
                       weaveConnectionStatus !==
                       WEAVE_STORE_CONNECTION_STATUS.CONNECTED
@@ -1994,7 +1994,7 @@ export const NodeToolbar = () => {
                   <ToolbarMenuItem
                     icon={<ArrowUp />}
                     label="Move up"
-                    shortcut={formatForDisplay("Mod+]")}
+                    shortcut={"Mod+]"}
                     disabled={
                       weaveConnectionStatus !==
                       WEAVE_STORE_CONNECTION_STATUS.CONNECTED
@@ -2020,7 +2020,7 @@ export const NodeToolbar = () => {
                   <ToolbarMenuItem
                     icon={<ArrowDown />}
                     label="Move down"
-                    shortcut={formatForDisplay("Mod+[")}
+                    shortcut={"Mod+["}
                     disabled={
                       weaveConnectionStatus !==
                       WEAVE_STORE_CONNECTION_STATUS.CONNECTED
@@ -2046,7 +2046,7 @@ export const NodeToolbar = () => {
                   <ToolbarMenuItem
                     icon={<SendToBack />}
                     label="Send to back"
-                    shortcut={formatForDisplay("[")}
+                    shortcut={"["}
                     disabled={
                       weaveConnectionStatus !==
                       WEAVE_STORE_CONNECTION_STATUS.CONNECTED
@@ -2097,7 +2097,7 @@ export const NodeToolbar = () => {
                 label={
                   <div className="flex gap-3 justify-start items-center">
                     <p>Group</p>
-                    {formatForDisplay("Shift+Mod+G")}
+                    <Hotkey keys={"Shift+Mod+G"} />
                   </div>
                 }
                 tooltipSide="top"
@@ -2126,7 +2126,7 @@ export const NodeToolbar = () => {
                 label={
                   <div className="flex gap-3 justify-start items-center">
                     <p>Un-group</p>
-                    {formatForDisplay("Shift+Mod+U")}
+                    <Hotkey keys={"Shift+Mod+U"} />
                   </div>
                 }
                 tooltipSide="top"
@@ -2258,7 +2258,7 @@ export const NodeToolbar = () => {
               label={
                 <div className="flex gap-3 justify-start items-center">
                   <p>Copy</p>
-                  {formatForDisplay("Mod+C")}
+                  <Hotkey keys={"Mod+C"} />
                 </div>
               }
               tooltipSide="top"
@@ -2295,7 +2295,7 @@ export const NodeToolbar = () => {
               label={
                 <div className="flex gap-3 justify-start items-center">
                   <p>Remove</p>
-                  {formatForDisplay("Del")}
+                  <Hotkey keys={"Del"} />
                 </div>
               }
               tooltipSide="top"

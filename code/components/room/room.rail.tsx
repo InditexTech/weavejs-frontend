@@ -15,7 +15,6 @@ import { ColorTokensIcon } from "@/components/icons/color-tokens-icon";
 import { FramesIcon } from "@/components/icons/frames-icon";
 import { GuidesIcon } from "@/components/icons/guides-icon";
 import { MeasuresIcon } from "@/components/icons/measures-icon";
-import { formatForDisplay } from "@tanstack/react-hotkeys";
 import { useCollaborationRoom } from "@/store/store";
 import { useWeave } from "@inditextech/weave-react";
 import { WEAVE_STORE_CONNECTION_STATUS } from "@inditextech/weave-types";
@@ -97,7 +96,7 @@ export const RoomRail = () => {
         group.map((tab) => ({
           id: tab,
           ...TABS[tab],
-          shortcut: formatForDisplay(`Alt+${LEFT_TAB_ORDER.indexOf(tab) + 1}`),
+          shortcut: `Alt+${LEFT_TAB_ORDER.indexOf(tab) + 1}`,
         })),
       )}
       current={current}

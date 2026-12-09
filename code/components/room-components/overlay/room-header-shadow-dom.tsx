@@ -2,6 +2,7 @@
 //
 // SPDX-License-Identifier: Apache-2.0
 
+import { Hotkey } from "@/components/ui/hotkey";
 import { v4 as uuidv4 } from "uuid";
 import React from "react";
 import { cn } from "@/lib/utils";
@@ -54,7 +55,6 @@ import { LlmSetupDialog } from "./llm-setup";
 import { WeaveStoreAzureWebPubsub } from "@inditextech/weave-store-azure-web-pubsub/client";
 import { useIAChat } from "@/store/ia-chat";
 import { ZoomToolbar } from "../toolbars/zoom.toolbar";
-import { formatForDisplay } from "@tanstack/react-hotkeys";
 
 export function RoomHeaderShadowDom() {
   const instance = useWeave((state) => state.instance);
@@ -466,7 +466,7 @@ export function RoomHeaderShadowDom() {
                   >
                     <Braces /> Print state to console
                     <DropdownMenuShortcut>
-                      {formatForDisplay("Alt+Mod+C")}
+                      <Hotkey keys={"Alt+Mod+C"} />
                     </DropdownMenuShortcut>
                   </DropdownMenuItem>
                   <DropdownMenuItem

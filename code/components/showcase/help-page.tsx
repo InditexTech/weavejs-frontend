@@ -2,10 +2,10 @@
 //
 // SPDX-License-Identifier: Apache-2.0
 
+import { Hotkey } from "@/components/ui/hotkey";
 import React from "react";
 import { ExternalLink } from "lucide-react";
 import { toast } from "sonner";
-import { formatForDisplay } from "@tanstack/react-hotkeys";
 import { Button } from "@/components/ui/button";
 import { LegalPage } from "@/components/legal/legal-page";
 import { prose } from "@/components/legal/prose";
@@ -153,7 +153,7 @@ const ShortcutTable = ({
         {rows.map(([combo, what]) => (
           <tr key={`${combo}-${what}`}>
             <td className={prose.td}>
-              <kbd className={prose.kbd}>{formatForDisplay(combo)}</kbd>
+              <Hotkey keys={combo} />
             </td>
             <td className={prose.td}>{what}</td>
           </tr>
