@@ -2,8 +2,14 @@
 //
 // SPDX-License-Identifier: Apache-2.0
 
-import { afterEach, describe, expect, it, vi } from "vitest";
-import { getOneTrustConfig, openCookieSettings } from "./onetrust";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import {
+  getOneTrustConfig,
+  hasFunctionalConsent,
+  openCookieSettings,
+  readPreference,
+  savePreference,
+} from "./onetrust";
 
 describe("getOneTrustConfig", () => {
   it("resolves dev", () => {
@@ -45,5 +51,34 @@ describe("openCookieSettings", () => {
 
   it("does nothing when OneTrust is not loaded", () => {
     expect(() => openCookieSettings()).not.toThrow();
+  });
+});
+
+describe("preferences storage", () => {
+  beforeEach(() => {
+    vi.stubEnv("VITE_APP_ENV", "dev");
+    localStorage.clear();
+    delete (window as { OnetrustActiveGroups?: string }).OnetrustActiveGroups;
+  });
+  afterEach(() => vi.unstubAllEnvs());
+
+  it("does not store before functional consent", () => {
+    savePreference("k", "v");
+    expect(localStorage.getItem("k")).toBeNull();
+    expect(hasFunctionalConsent()).toBe(false);
+  });
+
+  it("stores and reads with functional consent", () => {
+    (window as { OnetrustActiveGroups?: string }).OnetrustActiveGroups =
+      ",C0001,C0003,";
+    savePreference("k", "v");
+    expect(readPreference("k")).toBe("v");
+  });
+
+  it("forgets and ignores the value when consent is missing", () => {
+    localStorage.setItem("k", "v");
+    expect(readPreference("k")).toBeNull();
+    savePreference("k", "v");
+    expect(localStorage.getItem("k")).toBeNull();
   });
 });

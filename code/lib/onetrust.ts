@@ -35,3 +35,37 @@ export function openCookieSettings(): void {
     window as Window & { OneTrust?: { ToggleInfoDisplay?: () => void } }
   ).OneTrust?.ToggleInfoDisplay?.();
 }
+
+const FUNCTIONAL_GROUP = "C0003";
+
+/**
+ * Whether preferences may be kept in the browser (functional category).
+ * Without a OneTrust tenant there is no banner, so nothing to wait for.
+ */
+export function hasFunctionalConsent(): boolean {
+  if (typeof window === "undefined") return false;
+  if (!getOneTrustConfig(getAppEnv())) return true;
+  const groups = (window as Window & { OnetrustActiveGroups?: string })
+    .OnetrustActiveGroups;
+  return typeof groups === "string" && groups.includes(FUNCTIONAL_GROUP);
+}
+
+/** Reads a remembered preference; null without consent. */
+export function readPreference(key: string): string | null {
+  if (!hasFunctionalConsent()) return null;
+  try {
+    return globalThis.localStorage?.getItem(key) ?? null;
+  } catch {
+    return null;
+  }
+}
+
+/** Remembers a preference only with consent; otherwise forgets it. */
+export function savePreference(key: string, value: string): void {
+  try {
+    if (hasFunctionalConsent()) globalThis.localStorage?.setItem(key, value);
+    else globalThis.localStorage?.removeItem(key);
+  } catch {
+    // Not remembering the choice is fine.
+  }
+}
