@@ -69,3 +69,12 @@ export function savePreference(key: string, value: string): void {
     // Not remembering the choice is fine.
   }
 }
+
+/** Fills the cookie declaration (#ot-sdk-cookie-policy) when the page was reached by client navigation. */
+export function renderCookieDeclaration(): void {
+  (
+    window as Window & {
+      OneTrust?: { initializeCookiePolicyHtml?: () => void };
+    }
+  ).OneTrust?.initializeCookiePolicyHtml?.();
+}

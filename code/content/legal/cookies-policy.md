@@ -1,3 +1,7 @@
+---
+version: 1.0
+effective: 2026-12-03
+---
 In this Cookies Policy you will find information on how we use cookies and similar devices installed on the terminals of users of [weavejs.cloud.inditex.com](https://weavejs.cloud.inditex.com) (hereinafter, the "Platform"). The use of cookies may sometimes be related to personal data processing, therefore we recommend you consult our [Privacy Policy](/privacy-policy), available on our Platform, if you would like information on how we use the personal data of the Platform users or how to exercise your rights.
 
 ## 1. What is a Cookie?
@@ -35,6 +39,8 @@ In any case, the Cookies we use never store sensitive information such as passwo
 ## 4. How Can I Manage the Use of Cookies on This Platform?
 
 In the Cookies settings panel, available at all times on our Platform, you can find all the information on the Cookies used by this Platform, along with information on the purpose, duration and management (first or third-party) of each Cookie, so you can enable or disable the use of Cookies that are not strictly necessary for Platform functioning.
+
+<!-- cookie-list -->
 
 When you disable cookies, where possible, the affected cookies are deleted from your browser and, in any case, when you reject a cookie but it is not possible to delete it, we always proceed to block it. Therefore, we will never use the cookies that you reject, and we will do everything possible to delete them (please note that certain deletion mechanisms are beyond our control, as they depend on the third party responsible for the cookie).
 

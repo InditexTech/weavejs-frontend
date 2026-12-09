@@ -11,13 +11,16 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as ComingSoonRouteImport } from './routes/coming-soon'
-import { Route as CookiesPolicyRouteImport } from './routes/cookies-policy'
 import { Route as HelpRouteImport } from './routes/help'
-import { Route as LegalNoticeRouteImport } from './routes/legal-notice'
-import { Route as PrivacyPolicyRouteImport } from './routes/privacy-policy'
+import { Route as CookiesPolicyIndexRouteImport } from './routes/cookies-policy/index'
+import { Route as CookiesPolicyVersionRouteImport } from './routes/cookies-policy/$version'
 import { Route as ErrorIndexRouteImport } from './routes/error/index'
 import { Route as FeaturesIndexRouteImport } from './routes/features/index'
 import { Route as FeaturesFeatureIdRouteImport } from './routes/features/$featureId'
+import { Route as LegalNoticeIndexRouteImport } from './routes/legal-notice/index'
+import { Route as LegalNoticeVersionRouteImport } from './routes/legal-notice/$version'
+import { Route as PrivacyPolicyIndexRouteImport } from './routes/privacy-policy/index'
+import { Route as PrivacyPolicyVersionRouteImport } from './routes/privacy-policy/$version'
 import { Route as RoomsIndexRouteImport } from './routes/rooms/index'
 import { Route as RoomsRoomIdRouteImport } from './routes/rooms/$roomId'
 import { Route as RoomsAccessLinkRouteImport } from './routes/rooms/access-link'
@@ -40,24 +43,19 @@ const ComingSoonRoute = ComingSoonRouteImport.update({
   path: '/coming-soon',
   getParentRoute: () => rootRouteImport,
 } as any)
-const CookiesPolicyRoute = CookiesPolicyRouteImport.update({
-  id: '/cookies-policy',
-  path: '/cookies-policy',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const HelpRoute = HelpRouteImport.update({
   id: '/help',
   path: '/help',
   getParentRoute: () => rootRouteImport,
 } as any)
-const LegalNoticeRoute = LegalNoticeRouteImport.update({
-  id: '/legal-notice',
-  path: '/legal-notice',
+const CookiesPolicyIndexRoute = CookiesPolicyIndexRouteImport.update({
+  id: '/cookies-policy/',
+  path: '/cookies-policy/',
   getParentRoute: () => rootRouteImport,
 } as any)
-const PrivacyPolicyRoute = PrivacyPolicyRouteImport.update({
-  id: '/privacy-policy',
-  path: '/privacy-policy',
+const CookiesPolicyVersionRoute = CookiesPolicyVersionRouteImport.update({
+  id: '/cookies-policy/$version',
+  path: '/cookies-policy/$version',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ErrorIndexRoute = ErrorIndexRouteImport.update({
@@ -73,6 +71,26 @@ const FeaturesIndexRoute = FeaturesIndexRouteImport.update({
 const FeaturesFeatureIdRoute = FeaturesFeatureIdRouteImport.update({
   id: '/features/$featureId',
   path: '/features/$featureId',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LegalNoticeIndexRoute = LegalNoticeIndexRouteImport.update({
+  id: '/legal-notice/',
+  path: '/legal-notice/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LegalNoticeVersionRoute = LegalNoticeVersionRouteImport.update({
+  id: '/legal-notice/$version',
+  path: '/legal-notice/$version',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PrivacyPolicyIndexRoute = PrivacyPolicyIndexRouteImport.update({
+  id: '/privacy-policy/',
+  path: '/privacy-policy/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PrivacyPolicyVersionRoute = PrivacyPolicyVersionRouteImport.update({
+  id: '/privacy-policy/$version',
+  path: '/privacy-policy/$version',
   getParentRoute: () => rootRouteImport,
 } as any)
 const RoomsIndexRoute = RoomsIndexRouteImport.update({
@@ -135,15 +153,18 @@ const UseCasesStandaloneInstanceIdChar123ImageIdChar125Route =
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/coming-soon': typeof ComingSoonRoute
-  '/cookies-policy': typeof CookiesPolicyRoute
   '/help': typeof HelpRoute
-  '/legal-notice': typeof LegalNoticeRoute
-  '/privacy-policy': typeof PrivacyPolicyRoute
+  '/cookies-policy/$version': typeof CookiesPolicyVersionRoute
   '/features/$featureId': typeof FeaturesFeatureIdRoute
+  '/legal-notice/$version': typeof LegalNoticeVersionRoute
+  '/privacy-policy/$version': typeof PrivacyPolicyVersionRoute
   '/rooms/$roomId': typeof RoomsRoomIdRoute
   '/rooms/access-link': typeof RoomsAccessLinkRoute
+  '/cookies-policy/': typeof CookiesPolicyIndexRoute
   '/error/': typeof ErrorIndexRoute
   '/features/': typeof FeaturesIndexRoute
+  '/legal-notice/': typeof LegalNoticeIndexRoute
+  '/privacy-policy/': typeof PrivacyPolicyIndexRoute
   '/rooms/': typeof RoomsIndexRoute
   '/use-cases/': typeof UseCasesIndexRoute
   '/use-cases/standalone/': typeof UseCasesStandaloneIndexRoute
@@ -157,15 +178,18 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/coming-soon': typeof ComingSoonRoute
-  '/cookies-policy': typeof CookiesPolicyRoute
   '/help': typeof HelpRoute
-  '/legal-notice': typeof LegalNoticeRoute
-  '/privacy-policy': typeof PrivacyPolicyRoute
+  '/cookies-policy/$version': typeof CookiesPolicyVersionRoute
   '/features/$featureId': typeof FeaturesFeatureIdRoute
+  '/legal-notice/$version': typeof LegalNoticeVersionRoute
+  '/privacy-policy/$version': typeof PrivacyPolicyVersionRoute
   '/rooms/$roomId': typeof RoomsRoomIdRoute
   '/rooms/access-link': typeof RoomsAccessLinkRoute
+  '/cookies-policy': typeof CookiesPolicyIndexRoute
   '/error': typeof ErrorIndexRoute
   '/features': typeof FeaturesIndexRoute
+  '/legal-notice': typeof LegalNoticeIndexRoute
+  '/privacy-policy': typeof PrivacyPolicyIndexRoute
   '/rooms': typeof RoomsIndexRoute
   '/use-cases': typeof UseCasesIndexRoute
   '/use-cases/standalone': typeof UseCasesStandaloneIndexRoute
@@ -180,15 +204,18 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/coming-soon': typeof ComingSoonRoute
-  '/cookies-policy': typeof CookiesPolicyRoute
   '/help': typeof HelpRoute
-  '/legal-notice': typeof LegalNoticeRoute
-  '/privacy-policy': typeof PrivacyPolicyRoute
+  '/cookies-policy/$version': typeof CookiesPolicyVersionRoute
   '/features/$featureId': typeof FeaturesFeatureIdRoute
+  '/legal-notice/$version': typeof LegalNoticeVersionRoute
+  '/privacy-policy/$version': typeof PrivacyPolicyVersionRoute
   '/rooms/$roomId': typeof RoomsRoomIdRoute
   '/rooms/access-link': typeof RoomsAccessLinkRoute
+  '/cookies-policy/': typeof CookiesPolicyIndexRoute
   '/error/': typeof ErrorIndexRoute
   '/features/': typeof FeaturesIndexRoute
+  '/legal-notice/': typeof LegalNoticeIndexRoute
+  '/privacy-policy/': typeof PrivacyPolicyIndexRoute
   '/rooms/': typeof RoomsIndexRoute
   '/use-cases/': typeof UseCasesIndexRoute
   '/use-cases/standalone/': typeof UseCasesStandaloneIndexRoute
@@ -204,15 +231,18 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/coming-soon'
-    | '/cookies-policy'
     | '/help'
-    | '/legal-notice'
-    | '/privacy-policy'
+    | '/cookies-policy/$version'
     | '/features/$featureId'
+    | '/legal-notice/$version'
+    | '/privacy-policy/$version'
     | '/rooms/$roomId'
     | '/rooms/access-link'
+    | '/cookies-policy/'
     | '/error/'
     | '/features/'
+    | '/legal-notice/'
+    | '/privacy-policy/'
     | '/rooms/'
     | '/use-cases/'
     | '/use-cases/standalone/'
@@ -226,15 +256,18 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/coming-soon'
-    | '/cookies-policy'
     | '/help'
-    | '/legal-notice'
-    | '/privacy-policy'
+    | '/cookies-policy/$version'
     | '/features/$featureId'
+    | '/legal-notice/$version'
+    | '/privacy-policy/$version'
     | '/rooms/$roomId'
     | '/rooms/access-link'
+    | '/cookies-policy'
     | '/error'
     | '/features'
+    | '/legal-notice'
+    | '/privacy-policy'
     | '/rooms'
     | '/use-cases'
     | '/use-cases/standalone'
@@ -248,15 +281,18 @@ export interface FileRouteTypes {
     | '__root__'
     | '/'
     | '/coming-soon'
-    | '/cookies-policy'
     | '/help'
-    | '/legal-notice'
-    | '/privacy-policy'
+    | '/cookies-policy/$version'
     | '/features/$featureId'
+    | '/legal-notice/$version'
+    | '/privacy-policy/$version'
     | '/rooms/$roomId'
     | '/rooms/access-link'
+    | '/cookies-policy/'
     | '/error/'
     | '/features/'
+    | '/legal-notice/'
+    | '/privacy-policy/'
     | '/rooms/'
     | '/use-cases/'
     | '/use-cases/standalone/'
@@ -271,15 +307,18 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   ComingSoonRoute: typeof ComingSoonRoute
-  CookiesPolicyRoute: typeof CookiesPolicyRoute
   HelpRoute: typeof HelpRoute
-  LegalNoticeRoute: typeof LegalNoticeRoute
-  PrivacyPolicyRoute: typeof PrivacyPolicyRoute
+  CookiesPolicyVersionRoute: typeof CookiesPolicyVersionRoute
   FeaturesFeatureIdRoute: typeof FeaturesFeatureIdRoute
+  LegalNoticeVersionRoute: typeof LegalNoticeVersionRoute
+  PrivacyPolicyVersionRoute: typeof PrivacyPolicyVersionRoute
   RoomsRoomIdRoute: typeof RoomsRoomIdRoute
   RoomsAccessLinkRoute: typeof RoomsAccessLinkRoute
+  CookiesPolicyIndexRoute: typeof CookiesPolicyIndexRoute
   ErrorIndexRoute: typeof ErrorIndexRoute
   FeaturesIndexRoute: typeof FeaturesIndexRoute
+  LegalNoticeIndexRoute: typeof LegalNoticeIndexRoute
+  PrivacyPolicyIndexRoute: typeof PrivacyPolicyIndexRoute
   RoomsIndexRoute: typeof RoomsIndexRoute
   UseCasesIndexRoute: typeof UseCasesIndexRoute
   UseCasesStandaloneIndexRoute: typeof UseCasesStandaloneIndexRoute
@@ -307,13 +346,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ComingSoonRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/cookies-policy': {
-      id: '/cookies-policy'
-      path: '/cookies-policy'
-      fullPath: '/cookies-policy'
-      preLoaderRoute: typeof CookiesPolicyRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/help': {
       id: '/help'
       path: '/help'
@@ -321,18 +353,18 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof HelpRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/legal-notice': {
-      id: '/legal-notice'
-      path: '/legal-notice'
-      fullPath: '/legal-notice'
-      preLoaderRoute: typeof LegalNoticeRouteImport
+    '/cookies-policy/': {
+      id: '/cookies-policy/'
+      path: '/cookies-policy'
+      fullPath: '/cookies-policy/'
+      preLoaderRoute: typeof CookiesPolicyIndexRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/privacy-policy': {
-      id: '/privacy-policy'
-      path: '/privacy-policy'
-      fullPath: '/privacy-policy'
-      preLoaderRoute: typeof PrivacyPolicyRouteImport
+    '/cookies-policy/$version': {
+      id: '/cookies-policy/$version'
+      path: '/cookies-policy/$version'
+      fullPath: '/cookies-policy/$version'
+      preLoaderRoute: typeof CookiesPolicyVersionRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/error/': {
@@ -354,6 +386,34 @@ declare module '@tanstack/react-router' {
       path: '/features/$featureId'
       fullPath: '/features/$featureId'
       preLoaderRoute: typeof FeaturesFeatureIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/legal-notice/': {
+      id: '/legal-notice/'
+      path: '/legal-notice'
+      fullPath: '/legal-notice/'
+      preLoaderRoute: typeof LegalNoticeIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/legal-notice/$version': {
+      id: '/legal-notice/$version'
+      path: '/legal-notice/$version'
+      fullPath: '/legal-notice/$version'
+      preLoaderRoute: typeof LegalNoticeVersionRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/privacy-policy/': {
+      id: '/privacy-policy/'
+      path: '/privacy-policy'
+      fullPath: '/privacy-policy/'
+      preLoaderRoute: typeof PrivacyPolicyIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/privacy-policy/$version': {
+      id: '/privacy-policy/$version'
+      path: '/privacy-policy/$version'
+      fullPath: '/privacy-policy/$version'
+      preLoaderRoute: typeof PrivacyPolicyVersionRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/rooms/': {
@@ -439,15 +499,18 @@ declare module '@tanstack/react-router' {
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   ComingSoonRoute: ComingSoonRoute,
-  CookiesPolicyRoute: CookiesPolicyRoute,
   HelpRoute: HelpRoute,
-  LegalNoticeRoute: LegalNoticeRoute,
-  PrivacyPolicyRoute: PrivacyPolicyRoute,
+  CookiesPolicyVersionRoute: CookiesPolicyVersionRoute,
   FeaturesFeatureIdRoute: FeaturesFeatureIdRoute,
+  LegalNoticeVersionRoute: LegalNoticeVersionRoute,
+  PrivacyPolicyVersionRoute: PrivacyPolicyVersionRoute,
   RoomsRoomIdRoute: RoomsRoomIdRoute,
   RoomsAccessLinkRoute: RoomsAccessLinkRoute,
+  CookiesPolicyIndexRoute: CookiesPolicyIndexRoute,
   ErrorIndexRoute: ErrorIndexRoute,
   FeaturesIndexRoute: FeaturesIndexRoute,
+  LegalNoticeIndexRoute: LegalNoticeIndexRoute,
+  PrivacyPolicyIndexRoute: PrivacyPolicyIndexRoute,
   RoomsIndexRoute: RoomsIndexRoute,
   UseCasesIndexRoute: UseCasesIndexRoute,
   UseCasesStandaloneIndexRoute: UseCasesStandaloneIndexRoute,

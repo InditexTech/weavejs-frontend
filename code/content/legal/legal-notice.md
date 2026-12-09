@@ -1,3 +1,7 @@
+---
+version: 1.0
+effective: 2026-12-03
+---
 The terms and conditions set out below (the "General Conditions") govern access to and use of the website available at [https://weavejs.cloud.inditex.com/](https://weavejs.cloud.inditex.com/) and its pages (the "Website"), owned by Industria de Diseño Textil, S.A. ("Inditex"), a company with registered office at Avenida de la Diputación, Edificio Inditex, 15142 Arteixo (A Coruña), registered in the Companies Registry of the Province of A Coruña, Volume 964 of the Archive, General Section, Folio 17, Sheet No. C-3.342, Tax ID (C.I.F.) A-15075062, and contact e-mail address [oso@inditex.com](mailto:oso@inditex.com).
 
 Access to the Website and the use of its Contents and Services imply acceptance of the General Conditions in the version published at the time the user accesses it. The latest version of the General Conditions may be consulted at any time on the Website itself. If the user does not accept the General Conditions in force, the user must refrain from accessing the Website and from using the Contents and Services available on it.
@@ -163,5 +167,3 @@ Unless otherwise indicated, communications related to these General Conditions m
 ### Further Information
 
 For any additional information, suggestion or proposal, you can contact [oso@inditex.com](mailto:oso@inditex.com).
-
-_Last updated: 3 December 2026_

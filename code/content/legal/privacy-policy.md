@@ -1,3 +1,7 @@
+---
+version: 1.0
+effective: 2026-12-03
+---
 ## Our Privacy Policy at a Glance
 
 - **Who we are.** We are Industria de Diseño Textil, S.A. (Inditex, S.A.) and we process your personal data as controller. This means that we are responsible for how we use and protect your data.
