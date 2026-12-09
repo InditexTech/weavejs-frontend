@@ -11,6 +11,7 @@ import { SidebarHeader } from "@/components/room-components/sidebar-header";
 import { ShowcaseUserMenu } from "@/components/showcase/showcase.user-menu";
 import { useGetSession } from "@/components/room-components/hooks/use-get-session";
 import { FeatureMenu } from "./feature-menu";
+import { FeaturePalette } from "./feature-palette";
 import {
   ROOM_LOADER_LEAVE_MS,
   ROOM_LOADER_MIN_MS,
@@ -163,7 +164,9 @@ export function FeatureRoom({
             <span aria-hidden="true" className="text-[#c9c9c9]">
               /
             </span>
-            <h1 className="truncate font-light">{feature.name}</h1>
+            <h1 className="min-w-0 font-light">
+              <FeaturePalette currentId={feature.id} name={feature.name} />
+            </h1>
           </nav>
         </header>
 
