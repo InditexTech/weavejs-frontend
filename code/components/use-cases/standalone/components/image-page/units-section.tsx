@@ -7,6 +7,7 @@ import merge from "lodash/merge";
 import { useMutation } from "@tanstack/react-query";
 import { useWeave } from "@inditextech/weave-react";
 import { Button } from "@/components/ui/button";
+import { PropertySection } from "@/components/room-components/node-properties/property-section";
 import { InputText } from "@/components/room-components/inputs/input-text";
 import { useStandaloneUseCase } from "../../store/store";
 import { useMeasuresInfo } from "../../hooks/use-measures-info";
@@ -166,10 +167,7 @@ export const UnitsSection = ({
   unit,
   onChange,
 }: Readonly<{ unit: string; onChange: (unit: string) => void }>) => (
-  <section aria-label="Units" className="shrink-0 px-[16px] py-[12px]">
-    <h3 className="mb-[8px] font-inter text-xs font-medium">Units</h3>
-    <div className="flex flex-col gap-[8px]">
-      <InputText label="Units" value={unit} onChange={onChange} />
-    </div>
-  </section>
+  <PropertySection title="Units" divider={false}>
+    <InputText label="Measures unit" value={unit} onChange={onChange} />
+  </PropertySection>
 );

@@ -14,6 +14,7 @@ import {
 import { ColorTokensIcon } from "@/components/icons/color-tokens-icon";
 import { FramesIcon } from "@/components/icons/frames-icon";
 import { GuidesIcon } from "@/components/icons/guides-icon";
+import { MeasuresIcon } from "@/components/icons/measures-icon";
 import { formatForDisplay } from "@tanstack/react-hotkeys";
 import { useCollaborationRoom } from "@/store/store";
 import { useWeave } from "@inditextech/weave-react";
@@ -39,12 +40,13 @@ const TABS: Record<LeftTab, { label: string; icon: React.ReactNode }> = {
   colors: { label: "Color Tokens", icon: <ColorTokensIcon /> },
   comments: { label: "Comments", icon: <MessageSquare /> },
   agent: { label: "Agent", icon: <Sparkles /> },
+  measures: { label: "Measures", icon: <MeasuresIcon /> },
 };
 
 /** The tabs that go together, with a thin line between one group and the next. */
 const GROUPS: LeftTab[][] = [
   ["room", "images", "videos"],
-  ["frames", "guides", "templates", "colors"],
+  ["frames", "guides", "measures", "templates", "colors"],
   ["comments", "agent"],
 ];
 

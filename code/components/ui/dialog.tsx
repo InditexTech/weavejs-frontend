@@ -67,8 +67,11 @@ function DialogContent({
   showCloseButton = false,
   size = "md",
   placement = "center",
+  light = false,
   ...props
 }: React.ComponentProps<typeof DialogPrimitive.Content> & {
+  /** White, with the fields and the focus of the light theme; it is dark unless it is told. */
+  light?: boolean;
   showCloseButton?: boolean;
   size?: keyof typeof dialogSizes;
   placement?: keyof typeof dialogPlacements;
@@ -79,7 +82,8 @@ function DialogContent({
       <DialogPrimitive.Content
         data-slot="dialog-content"
         className={cn(
-          "dialog-panel fixed left-[50%] z-50 grid w-full max-w-[calc(100%-2rem)] max-h-[calc(100dvh-2.5rem)] translate-x-[-50%] gap-3 overflow-y-auto overscroll-contain dark rounded-none bg-[#1e1e1e] p-4 font-sans text-white border-0 shadow-surface outline-none",
+          "dialog-panel fixed left-[50%] z-50 grid w-full max-w-[calc(100%-2rem)] max-h-[calc(100dvh-2.5rem)] translate-x-[-50%] gap-3 overflow-y-auto overscroll-contain rounded-none p-4 font-sans border-0 shadow-surface outline-none",
+          light ? "bg-white text-[#1b1d22]" : "dark bg-[#1e1e1e] text-white",
           dialogPlacements[placement],
           dialogSizes[size],
           className,

@@ -3,6 +3,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 import React from "react";
+import { readPreference, savePreference } from "@/lib/onetrust";
 
 export type RoomsView = "captions" | "list";
 
@@ -10,14 +11,10 @@ export const ROOMS_VIEW_STORAGE_KEY = "weave.rooms.view";
 export const DEFAULT_ROOMS_VIEW: RoomsView = "captions";
 
 export function readRoomsView(): RoomsView {
-  try {
-    const stored = globalThis.localStorage?.getItem(ROOMS_VIEW_STORAGE_KEY);
-    return stored === "list" || stored === "captions"
-      ? stored
-      : DEFAULT_ROOMS_VIEW;
-  } catch {
-    return DEFAULT_ROOMS_VIEW;
-  }
+  const stored = readPreference(ROOMS_VIEW_STORAGE_KEY);
+  return stored === "list" || stored === "captions"
+    ? stored
+    : DEFAULT_ROOMS_VIEW;
 }
 
 /** The way the rooms are laid out; remembered between visits. */
@@ -31,11 +28,7 @@ export function useRoomsView() {
 
   const setView = React.useCallback((next: RoomsView) => {
     setViewState(next);
-    try {
-      globalThis.localStorage?.setItem(ROOMS_VIEW_STORAGE_KEY, next);
-    } catch {
-      // Not remembering the choice is fine.
-    }
+    savePreference(ROOMS_VIEW_STORAGE_KEY, next);
   }, []);
 
   return [view, setView] as const;

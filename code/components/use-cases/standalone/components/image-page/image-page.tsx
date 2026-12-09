@@ -10,8 +10,8 @@ import {
   LoaderCircle,
   MessageSquare,
   Plus,
-  Ruler,
 } from "lucide-react";
+import { MeasuresIcon } from "@/components/icons/measures-icon";
 import { useWeave } from "@inditextech/weave-react";
 import {
   WEAVE_INSTANCE_STATUS,
@@ -20,6 +20,7 @@ import {
 import { Toaster } from "@/components/ui/sonner";
 import { useCollaborationRoom } from "@/store/store";
 import { useLoadRoom } from "@/components/room-components/hooks/use-load-room";
+import { ROOM_LEFT_WIDTH, ROOM_RAIL_WIDTH } from "@/lib/room-layout";
 import { RailNav, type RailTab } from "@/components/room/rail-nav";
 import { SidebarHeader } from "@/components/room-components/sidebar-header";
 import {
@@ -54,6 +55,7 @@ import {
   useStandaloneImages,
 } from "../../hooks/use-standalone-images";
 import { ImagesPanel } from "./images-panel";
+import { useImageHotkeys } from "../../hooks/use-image-hotkeys";
 import { UploadImage } from "../upload-image";
 import { useUploadStandaloneImage } from "../../hooks/use-standalone-images";
 import { Button } from "@/components/ui/button";
@@ -69,7 +71,7 @@ type Tab = "images" | "comments" | "measures";
 const TABS: Record<Tab, RailTab> = {
   images: { id: "images", label: "Images", icon: <ImagesIcon /> },
   comments: { id: "comments", label: "Comments", icon: <MessageSquare /> },
-  measures: { id: "measures", label: "Measures", icon: <Ruler /> },
+  measures: { id: "measures", label: "Measures", icon: <MeasuresIcon /> },
 };
 
 /** The tabs that go together, with a thin line between one group and the next. */
@@ -88,7 +90,13 @@ const IMAGE_STEPS = [
   "Syncing",
 ] as const;
 
-const LEFT_WIDTH = 320;
+/** The image must stay ready this long before the loader leaves. */
+const ROOM_LOADER_STABLE_MS = 350;
+
+/** The card of a change of image is seen at least this long. */
+const IMAGE_CARD_MIN_MS = 700;
+
+const LEFT_WIDTH = ROOM_LEFT_WIDTH;
 const RIGHT_WIDTH = 300;
 
 /**
@@ -137,6 +145,7 @@ export const StandaloneImagePage = () => {
   const instance = useWeave((state) => state.instance);
   const { open: propertiesOpen } = useNodePropertiesTarget();
   useStandaloneNodePropertiesSync();
+  useImageHotkeys();
 
   const status = useWeave((state) => state.status);
   const roomLoaded = useWeave((state) => state.room.loaded);
@@ -229,7 +238,12 @@ export const StandaloneImagePage = () => {
       status === WEAVE_INSTANCE_STATUS.RUNNING &&
       roomLoaded
     ) {
-      instance.triggerAction("selectionTool");
+      // after the canvas has fitted the image, which leaves another tool in use
+      const timeout = window.setTimeout(
+        () => instance.triggerAction("selectionTool"),
+        400,
+      );
+      return () => window.clearTimeout(timeout);
     }
   }, [instance, imageId, imageReady, status, roomLoaded]);
   const ready =
@@ -252,25 +266,25 @@ export const StandaloneImagePage = () => {
               : "starting";
 
   // The loader is seen for a while even when the image is quick to load, so that
-  // its animation plays whole. The first moment it is ready is latched.
+  // its animation plays whole.
   const enteredAt = React.useRef(Date.now());
-  const [latched, setLatched] = React.useState(false);
   const [leaving, setLeaving] = React.useState(false);
   const [removed, setRemoved] = React.useState(false);
 
+  // Ready must hold for a moment: the first render of an image is ready for an
+  // instant, before the canvas has started to fetch, and leaving then would show
+  // the card of the change right after the loader.
   React.useEffect(() => {
-    if (ready) setLatched(true);
-  }, [ready]);
-
-  React.useEffect(() => {
-    if (!latched) return;
+    if (leaving || !ready) return;
     const remaining = Math.max(
-      0,
+      ROOM_LOADER_STABLE_MS,
       ROOM_LOADER_MIN_MS - (Date.now() - enteredAt.current),
     );
-    const timeout = setTimeout(() => setLeaving(true), remaining);
+    const timeout = setTimeout(() => {
+      setLeaving(true);
+    }, remaining);
     return () => clearTimeout(timeout);
-  }, [latched]);
+  }, [ready, leaving]);
 
   React.useEffect(() => {
     if (!leaving) return;
@@ -282,9 +296,33 @@ export const StandaloneImagePage = () => {
   // card shows what is going on, and the new one slides in from the side it is on.
   const roomReady =
     imageReady && status === WEAVE_INSTANCE_STATUS.RUNNING && roomLoaded;
-  const switching = removed && !!imageId && !roomReady && !missing;
+  // a dip of the connection on the image that is already open is not a change of image
+  const [settledImageId, setSettledImageId] = React.useState<string | null>(
+    null,
+  );
+  // Ready must hold for a moment: right after the canvas of a new image mounts,
+  // the stale state reads as ready for an instant, and settling then would
+  // skip the card. The card is also seen for a minimum time.
+  const imageChangedAt = React.useRef(Date.now());
+  React.useEffect(() => {
+    imageChangedAt.current = Date.now();
+  }, [imageId]);
+  React.useEffect(() => {
+    if (!roomReady || !imageId) return;
+    const remaining = Math.max(
+      ROOM_LOADER_STABLE_MS,
+      IMAGE_CARD_MIN_MS - (Date.now() - imageChangedAt.current),
+    );
+    const timeout = window.setTimeout(
+      () => setSettledImageId(imageId),
+      remaining,
+    );
+    return () => window.clearTimeout(timeout);
+  }, [roomReady, imageId]);
+  const settled = !!imageId && settledImageId === imageId;
+  const switching = removed && !!imageId && !roomReady && !settled && !missing;
   // panels stay in place but disabled until the image is ready
-  const busy = !!imageId && !roomReady;
+  const busy = !!imageId && !roomReady && !settled;
 
   const previousPosition = React.useRef(position >= 0 ? position : 0);
   const [direction, setDirection] = React.useState<1 | -1>(1);
@@ -379,7 +417,7 @@ export const StandaloneImagePage = () => {
       <div className="relative flex h-dvh w-full overflow-hidden bg-white">
         <aside
           data-room-ui=""
-          style={{ width: 56 }}
+          style={{ width: ROOM_RAIL_WIDTH }}
           className="shrink-0 border-r-[0.5px] border-r-[#c9c9c9] bg-white"
         >
           <RailNav
@@ -553,11 +591,15 @@ export const StandaloneImagePage = () => {
         >
           <div className="shrink-0 flex flex-col gap-2 border-b border-[#e5e5e5] px-[12px] py-[8px]">
             <div className="flex items-center justify-between gap-3">
-              <div className="min-w-0 flex items-center gap-2">
+              <div className="min-h-[28px] min-w-0 flex items-center gap-2">
                 <ConnectedUsers />
               </div>
               <div className="flex items-center gap-2">
-                <RoomZoomToolbar alwaysVisible disabled={busy} />
+                <RoomZoomToolbar
+                  alwaysVisible
+                  disabled={busy}
+                  fitImageId={managingImageId}
+                />
                 <SaveButton canSave={canSave && !busy} onSave={save} />
               </div>
             </div>
@@ -567,8 +609,11 @@ export const StandaloneImagePage = () => {
               ["opacity-50"]: busy,
             })}
           >
-            {propertiesOpen ? (
-              <StandaloneNodeProperties />
+            {propertiesOpen && !busy ? (
+              <StandaloneNodeProperties
+                busy={busy}
+                onExportingChange={setExporting}
+              />
             ) : (
               <>
                 <SidebarHeader>Image</SidebarHeader>
@@ -590,11 +635,12 @@ export const StandaloneImagePage = () => {
                   </div>
                   <InputText label="Id" value={imageId ?? ""} readOnly />
                 </div>
-                <div className="flex-1 min-h-0 overflow-y-auto border-t border-[#e5e5e5] divide-y divide-[#e5e5e5]">
+                <div className="flex-1 min-h-0 overflow-y-auto [scrollbar-gutter:stable] border-t border-[#e5e5e5] divide-y divide-[#e5e5e5]">
                   <UnitsSection unit={unit} onChange={setUnit} />
                   <RoomExportSection
                     pdf={false}
                     alwaysVisible
+                    nodeId={managingImageId}
                     disabled={busy}
                     onExportingChange={setExporting}
                   />

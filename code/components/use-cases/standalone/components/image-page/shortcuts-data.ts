@@ -29,4 +29,41 @@ export const STANDALONE_HELP_CATEGORIES: HelpCategory[] = [
       { label: "Comment tool", hotkey: TOOLBAR_SHORTCUTS.commentTool },
     ],
   },
+  {
+    id: "zoom",
+    label: "Zoom",
+    shortcuts: [
+      { label: "Zoom in", hotkey: "Mod++" },
+      { label: "Zoom out", hotkey: "Mod+-" },
+      { label: "Fit to screen", hotkey: "Shift+1" },
+      { label: "Fit to selection", hotkey: "Shift+2" },
+      { label: "Fit to image", hotkey: "Shift+3" },
+    ],
+  },
+  {
+    id: "selection",
+    label: "Selection",
+    shortcuts: [
+      { label: "Select all", hotkey: "Shift+Mod+A" },
+      { label: "Select none", hotkey: "Shift+Esc" },
+    ],
+  },
+  {
+    id: "edit",
+    label: "Edit",
+    shortcuts: [
+      { label: "Undo", hotkey: "Shift+Mod+," },
+      { label: "Redo", hotkey: "Shift+Mod+." },
+    ],
+  },
+  {
+    id: "arrange",
+    label: "Arrange",
+    shortcuts: [
+      { label: "Bring to front", hotkey: "]" },
+      { label: "Move up", hotkey: "Mod+]" },
+      { label: "Move down", hotkey: "Mod+[" },
+      { label: "Send to back", hotkey: "[" },
+    ],
+  },
 ];

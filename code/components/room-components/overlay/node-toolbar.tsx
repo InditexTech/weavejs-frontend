@@ -81,7 +81,7 @@ import { fileToDataURL } from "@/components/utils/images";
 import { postNegateImage } from "@/api/post-negate-image";
 import { postFlipImage } from "@/api/post-flip-image";
 import { postGrayscaleImage } from "@/api/post-grayscale-image";
-import merge from "lodash/merge";
+import { useReferenceMeasure } from "../measures/use-reference-measure";
 import { ImageTemplateNode } from "@/components/nodes/image-template/image-template";
 import { IMAGE_TEMPLATE_FIT } from "@/components/nodes/image-template/constants";
 import { usePromptInputAttachments } from "@/components/ai-elements/prompt-input";
@@ -132,9 +132,7 @@ export const NodeToolbar = () => {
   const imageCroppingEnabled = useCollaborationRoom(
     (state) => state.images.cropping.enabled,
   );
-  const setReferenceMeasurePixels = useCollaborationRoom(
-    (state) => state.setReferenceMeasurePixels,
-  );
+  const { set: setAsReferenceMeasure } = useReferenceMeasure();
 
   const linkedNode = useCollaborationRoom((state) => state.linkedNode);
   const setLinkedNode = useCollaborationRoom((state) => state.setLinkedNode);
@@ -680,44 +678,8 @@ export const NodeToolbar = () => {
                         .getStage()
                         .findOne(`#${node?.key}`);
 
-                      const measureHandler =
-                        instance.getNodeHandler<WeaveMeasureNode>("measure");
-                      if (nodeInstance && measureHandler) {
-                        const distanceInPixels =
-                          measureHandler.getNormalizedDistance(
-                            nodeInstance as Konva.Group,
-                          );
-
-                        const actualSavedConfig = JSON.parse(
-                          sessionStorage.getItem(
-                            `weave_measurement_config_${room}`,
-                          ) || "{}",
-                        );
-
-                        const updatedConfig = {
-                          referenceMeasurePixels: distanceInPixels,
-                        };
-
-                        const finalConfiguration = merge(
-                          actualSavedConfig,
-                          updatedConfig,
-                        );
-
-                        sessionStorage.setItem(
-                          `weave_measurement_config_${room}`,
-                          JSON.stringify(finalConfiguration),
-                        );
-
-                        setReferenceMeasurePixels(distanceInPixels);
-
-                        const scale =
-                          distanceInPixels /
-                          (actualSavedConfig?.referenceMeasureUnits ?? "10");
-
-                        instance.emitEvent("onMeasureReferenceChange", {
-                          unit: finalConfiguration.units ?? "cms",
-                          unitPerPixel: scale,
-                        });
+                      if (nodeInstance) {
+                        setAsReferenceMeasure(nodeInstance as Konva.Group);
                       }
                     }}
                     label={
@@ -1946,7 +1908,7 @@ export const NodeToolbar = () => {
       <SelectionBar shiftX={-8}>
         <div className="pointer-events-auto flex items-center bg-white border rounded-none border-zinc-200 shadow-surface">
           <div className="flex gap-[2px] h-[26px] justify-end items-center px-0.5 my-0.5">
-            {!["measure"].includes(actualNode?.type as string) && (
+            {
               <DropdownMenu
                 modal={false}
                 open={actualMenusOpen.includes("layering")}
@@ -2109,7 +2071,7 @@ export const NodeToolbar = () => {
                   />
                 </DropdownMenuContent>
               </DropdownMenu>
-            )}
+            }
             <ToolbarDivider orientation="vertical" compact />
             {isMultiNodesSelected && (
               <ToolbarButton

@@ -77,7 +77,7 @@ export function MeasureDefinitionDialog() {
   const canClose = !!scale && !Number.isNaN(scale);
 
   const save = () => {
-    if (!instance || !measureId || inputMeasure === "") {
+    if (!instance || !measureId || !(Number.parseFloat(inputMeasure) > 0)) {
       return;
     }
 
@@ -102,7 +102,8 @@ export function MeasureDefinitionDialog() {
     >
       <DialogContent
         size="sm"
-        className="gap-0 border border-[#e4e6eb] bg-white p-0 text-[#1b1d22]"
+        light
+        className="gap-0 border border-[#e4e6eb] p-0"
         onPointerDownOutside={(e) => {
           e.preventDefault();
           clickedOutsideRef.current = true;
@@ -120,42 +121,46 @@ export function MeasureDefinitionDialog() {
           >
             <Ruler size={16} strokeWidth={1.5} />
           </div>
-          <div className="flex min-w-0 flex-1 flex-col gap-1">
+          <div className="flex min-w-0 flex-col gap-1">
             <DialogTitle className="text-lg font-normal leading-6 tracking-[-0.01em]">
-              Explicit measure
+              Set the real length
             </DialogTitle>
-            <DialogDescription className="text-[12.5px] leading-[1.55] text-[#5b606b]">
-              Define the explicit measurement for the selected measure.
+            <DialogDescription className="break-words text-[12.5px] leading-[1.55] text-[#5b606b]">
+              {`How long is this line${unit ? `, in ${unit}` : ""}?`}
             </DialogDescription>
-            <div className="mt-3 flex items-center gap-2">
-              <Input
-                type="text"
-                inputMode="decimal"
-                aria-label="Measure"
-                autoFocus
-                className="h-9 w-[200px] rounded-none border-[#e4e6eb] bg-white text-right text-sm font-normal text-[#1b1d22] shadow-none focus-visible:border-[#0d99ff] focus-visible:ring-0"
-                value={inputMeasure}
-                onChange={(e) => {
-                  setInputMeasure(e.target.value);
-                }}
-                onKeyDown={(e) => {
-                  if (e.key === "Enter") {
-                    e.preventDefault();
-                    save();
-                  }
-                }}
-                onFocus={() => {
-                  window.weaveOnFieldFocus = true;
-                }}
-                onBlurCapture={() => {
-                  window.weaveOnFieldFocus = false;
-                }}
-              />
-              <span className="text-sm text-[#5b606b]">{unit}</span>
-            </div>
           </div>
         </div>
-        <DialogFooter className="gap-2 border-t border-[#e4e6eb] bg-[#f6f7f9] px-4 py-2.5">
+        <div className="flex items-center gap-2 px-4 pb-4">
+          <Input
+            autoFocus
+            type="number"
+            min={0}
+            step="any"
+            inputMode="decimal"
+            aria-label="Real length"
+            className="h-[32px] rounded-none bg-white font-inter text-sm tabular-nums"
+            value={inputMeasure}
+            onChange={(e) => {
+              setInputMeasure(e.target.value);
+            }}
+            onKeyDown={(e) => {
+              if (e.key === "Enter") {
+                e.preventDefault();
+                save();
+              }
+            }}
+            onFocus={() => {
+              window.weaveOnFieldFocus = true;
+            }}
+            onBlurCapture={() => {
+              window.weaveOnFieldFocus = false;
+            }}
+          />
+          {unit && (
+            <span className="font-inter text-sm text-[#757575]">{unit}</span>
+          )}
+        </div>
+        <DialogFooter className="gap-2 border-t border-[#e4e6eb] bg-white px-4 py-2.5">
           {canClose && (
             <Button
               type="button"
@@ -170,7 +175,7 @@ export function MeasureDefinitionDialog() {
           <Button
             type="button"
             size="sm"
-            disabled={inputMeasure === ""}
+            disabled={!(Number.parseFloat(inputMeasure) > 0)}
             className="cursor-pointer font-inter rounded-none bg-[#1b1d22] text-xs text-white hover:bg-black"
             onClick={save}
           >

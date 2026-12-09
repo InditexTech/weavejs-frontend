@@ -3,19 +3,14 @@
 // SPDX-License-Identifier: Apache-2.0
 
 import { create } from "zustand";
+import { readPreference, savePreference } from "@/lib/onetrust";
 
 export const SIDEBAR_STORAGE_KEY = "weave.sidebar.collapsed";
 
 /** The saved choice; collapsed until the user opens it. */
 export function readSidebarCollapsed(): boolean {
-  try {
-    const stored = globalThis.localStorage?.getItem(SIDEBAR_STORAGE_KEY);
-    if (stored === "true") return true;
-    if (stored === "false") return false;
-  } catch {
-    // Fall through to the default.
-  }
-  return true;
+  const stored = readPreference(SIDEBAR_STORAGE_KEY);
+  return stored !== "false";
 }
 
 type SidebarState = {
@@ -27,11 +22,7 @@ type SidebarState = {
 };
 
 function save(collapsed: boolean) {
-  try {
-    globalThis.localStorage?.setItem(SIDEBAR_STORAGE_KEY, String(collapsed));
-  } catch {
-    // Not remembering the choice is fine.
-  }
+  savePreference(SIDEBAR_STORAGE_KEY, String(collapsed));
 }
 
 /**

@@ -3,7 +3,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 import React from "react";
-import { formatForDisplay } from "@tanstack/react-hotkeys";
+import { formatForDisplay, useHotkey } from "@tanstack/react-hotkeys";
 import { useWeave } from "@inditextech/weave-react";
 import { Check, ChevronDown } from "lucide-react";
 import type { WeaveStageZoomPlugin } from "@inditextech/weave-sdk";
@@ -27,7 +27,13 @@ const PRESET_ZOOM_PERCENTS = [50, 100, 200];
 export function ZoomToolbar({
   alwaysVisible = false,
   disabled = false,
-}: Readonly<{ alwaysVisible?: boolean; disabled?: boolean }>) {
+  fitImageId,
+}: Readonly<{
+  alwaysVisible?: boolean;
+  disabled?: boolean;
+  /** The image that is open, in a standalone room: "fit" is then to it, and not to the stage. */
+  fitImageId?: string | null;
+}>) {
   const instance = useWeave((state) => state.instance);
   const actualAction = useWeave((state) => state.actions.actual);
   const isRoomSwitching = useWeave((state) => state.room.switching);
@@ -75,6 +81,19 @@ export function ZoomToolbar({
   }, [actualAction]);
 
   const isRoomReady = useIsRoomReady();
+
+  const fitToImage = React.useCallback(() => {
+    if (!fitImageId) {
+      return;
+    }
+    instance
+      ?.getPlugin<WeaveStageZoomPlugin>("stageZoom")
+      ?.fitToNodes([fitImageId]);
+  }, [instance, fitImageId]);
+
+  useHotkey({ key: "3", mod: false, shift: true }, fitToImage, {
+    enabled: !!fitImageId && isRoomReady && isZoomingAllowed && !disabled,
+  });
 
   // while switching pages it stays in place, disabled, so the bar does not shift
   if (!alwaysVisible && !isRoomReady && !isRoomSwitching) {
@@ -183,12 +202,29 @@ export function ZoomToolbar({
           {formatForDisplay("Shift+2")}
         </DropdownMenuShortcut>
       </DropdownMenuItem>
-      <DropdownMenuItem className={ITEM} onSelect={() => fit("fitToPageTool")}>
-        Fit to page
-        <DropdownMenuShortcut>
-          {formatForDisplay("Shift+3")}
-        </DropdownMenuShortcut>
-      </DropdownMenuItem>
+      {!fitImageId && (
+        <DropdownMenuItem
+          className={ITEM}
+          onSelect={() => fit("fitToPageTool")}
+        >
+          Fit to page
+          <DropdownMenuShortcut>
+            {formatForDisplay("Shift+3")}
+          </DropdownMenuShortcut>
+        </DropdownMenuItem>
+      )}
+      {fitImageId && (
+        <DropdownMenuItem
+          className={ITEM}
+          disabled={!isRoomReady}
+          onSelect={fitToImage}
+        >
+          Fit to image
+          <DropdownMenuShortcut>
+            {formatForDisplay("Shift+3")}
+          </DropdownMenuShortcut>
+        </DropdownMenuItem>
+      )}
     </ToolbarMenu>
   );
 }

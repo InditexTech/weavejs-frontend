@@ -240,6 +240,18 @@ export const SidebarSelector = ({ title }: Readonly<SidebarSelectorProps>) => {
               </DropdownMenuShortcut>
             </DropdownMenuItem>
           )}
+          {!docked && (
+            <DropdownMenuItem
+              className={MENU_ITEM}
+              onPointerDown={(e) => {
+                e.stopPropagation();
+                setMenuOpen(false);
+                sidebarToggle(SIDEBAR_ELEMENTS.measures);
+              }}
+            >
+              <span className="flex-1">Measures</span>
+            </DropdownMenuItem>
+          )}
           {!docked && aiChatEnabled && AI_AVAILABLE && (
             <>
               <DropdownMenuSeparator />

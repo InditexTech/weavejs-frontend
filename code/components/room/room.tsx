@@ -40,6 +40,7 @@ import { useLoadPage } from "../room-components/hooks/use-load-page";
 import { useGetSession } from "../room-components/hooks/use-get-session";
 import { DeleteRoomDialog } from "../room-components/overlay/delete-room";
 import { DeleteRoomPageDialog } from "../room-components/overlay/delete-room-page";
+import { ReferenceMeasureDialog } from "../room-components/measures/reference-measure-dialog";
 import { useLoadRoom } from "../room-components/hooks/use-load-room";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { RoomAccessLinkDialog } from "../room-components/overlay/room-acces-link";
@@ -399,6 +400,7 @@ const RoomInternal = React.memo(() => {
       <DeleteRoomDialog />
       <RoomAccessLinkDialog />
       <DeleteRoomPageDialog />
+      <ReferenceMeasureDialog />
     </>
   );
 });

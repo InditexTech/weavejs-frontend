@@ -13,6 +13,7 @@ import { NodeProperties } from "../room-components/overlay/node-properties";
 import { Comments } from "../room-components/comment/comments";
 import { VideosLibrary } from "../room-components/videos-library/videos-library";
 import { TemplatesLibrary } from "../room-components/templates-library/templates-library";
+import { Measures } from "../room-components/measures/measures";
 import { GuidesLibrary } from "../room-components/guides-library/guides-library";
 
 // Loaded on demand: pulls in markdown, math and diagram renderers.
@@ -41,6 +42,7 @@ export const LibraryPanels = () => {
       <FramesLibrary key={SIDEBAR_ELEMENTS.frames} />
       <ColorTokensLibrary key={SIDEBAR_ELEMENTS.colorTokens} />
       <Comments key={SIDEBAR_ELEMENTS.comments} />
+      <Measures key={SIDEBAR_ELEMENTS.measures} />
       {aiChatEnabled && <ChatBot key={SIDEBAR_ELEMENTS.aiChat} />}
     </AnimatePresence>
   );

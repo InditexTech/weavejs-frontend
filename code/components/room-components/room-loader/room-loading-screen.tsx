@@ -74,7 +74,7 @@ export const RoomLoadingScreen = ({
     data-state={leaving ? "closed" : "open"}
     className="loader-root relative h-full w-full overflow-hidden"
   >
-    <div className="loader-bg absolute inset-0 bg-neutral-100" />
+    <div className="loader-bg loader-bg-solid absolute inset-0 bg-neutral-100" />
     <div className="relative flex h-full w-full flex-col justify-between p-[clamp(1.5rem,5vw,4rem)]">
       <div className="loader-logo w-fit">
         <Logo kind="landscape" variant="no-text" scale={1.2} />

@@ -77,7 +77,8 @@ export function ConfirmDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent
         size="sm"
-        className="gap-0 border border-[#e4e6eb] bg-white p-0 text-[#1b1d22]"
+        light
+        className="gap-0 border border-[#e4e6eb] p-0"
         onOpenAutoFocus={(e) => {
           // Destructive actions start on the safe choice.
           if (tone === "danger") {
@@ -108,7 +109,7 @@ export function ConfirmDialog({
           </div>
         </div>
         {children}
-        <DialogFooter className="gap-2 border-t border-[#e4e6eb] bg-[#f6f7f9] px-4 py-2.5">
+        <DialogFooter className="gap-2 border-t border-[#e4e6eb] bg-white px-4 py-2.5">
           {footer ?? (
             <>
               <Button

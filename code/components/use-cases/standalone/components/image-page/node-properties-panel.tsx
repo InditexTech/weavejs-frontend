@@ -12,7 +12,6 @@ import { ScrollArea } from "@/components/ui/scroll-area";
 import { HeaderAction } from "@/components/room-components/header-action";
 import { SidebarHeader } from "@/components/room-components/sidebar-header";
 import { useNodeActionName } from "@/components/room-components/overlay/hooks/use-node-action-name";
-import { PropertySection } from "@/components/room-components/node-properties/property-section";
 import { MetaProperties } from "@/components/room-components/node-properties/meta-properties";
 import { PositionProperties } from "@/components/room-components/node-properties/position-properties";
 import { SizeProperties } from "@/components/room-components/node-properties/size-properties";
@@ -20,7 +19,15 @@ import { AppearanceProperties } from "@/components/room-components/node-properti
 import { TypographyProperties } from "@/components/room-components/node-properties/typography-properties";
 import { FillProperties } from "@/components/room-components/node-properties/fill-properties";
 import { StrokeProperties } from "@/components/room-components/node-properties/stroke-properties";
+import { RoomExportSection } from "@/components/room/room.export-section";
+import {
+  MeasureActions,
+  MeasureButton,
+  MeasureReading,
+} from "@/components/room-components/measures/measure-reading";
+import { useTextNodeEditing } from "@/components/room-components/overlay/text-toolbar/use-text-node-editing";
 import { useStandaloneUseCase } from "../../store/store";
+import { useMeasuresInfo } from "../../hooks/use-measures-info";
 import { MEASURE_NODE_TYPE } from "../../nodes/measure/constants";
 import type { MeasureNode } from "../../nodes/measure/measure";
 
@@ -42,48 +49,123 @@ export function useNodePropertiesTarget() {
   const node = useWeave((state) => state.selection.node);
   const nodes = useWeave((state) => state.selection.nodes);
 
+  const editingText = useTextNodeEditing();
+
   const creating = !!actualAction && CREATE_ACTIONS.includes(actualAction);
   const selected = nodes.length > 0 && actualAction === "selectionTool";
 
-  return { open: creating || selected, creating, node, nodes };
+  return { open: creating || selected || editingText, creating, node, nodes };
 }
 
+/**
+ * A selected measure, reading first: its value in the unit is what is seen, the
+ * role it has (the reference, or from the scale) is the label above it, and
+ * its pixels and the scale are the quiet line under it.
+ */
 const MeasureProperties = ({ nodeInstance }: { nodeInstance: Konva.Node }) => {
   const instance = useWeave((state) => state.instance);
-  const unit = useStandaloneUseCase((state) => state.measurement.unit);
+  const unit = useStandaloneUseCase((state) => state.measurement.unit) ?? "";
+  const instanceId = useStandaloneUseCase((state) => state.instanceId);
+  const managingImageId = useStandaloneUseCase(
+    (state) => state.managing.imageId,
+  );
   const setMeasureId = useStandaloneUseCase((state) => state.setMeasureId);
   const setMeasurementDefinitionOpen = useStandaloneUseCase(
     (state) => state.setMeasurementDefinitionOpen,
   );
+  const { scale, measures } = useMeasuresInfo();
 
   const handler = instance?.getNodeHandler<MeasureNode>(MEASURE_NODE_TYPE);
-  const distance = handler?.getDistance(nodeInstance as Konva.Group);
+  const px = handler?.getDistance(nodeInstance as Konva.Group) ?? 0;
   const real = nodeInstance.getAttr("realMeasure");
+  const isReference = real !== undefined;
+  const unitPerPixel = parseFloat(nodeInstance.getAttr("unitPerPixel"));
+  const scaled = !isReference && !Number.isNaN(unitPerPixel);
+
+  const references = measures.filter(
+    (measure) => measure.getAttr("realMeasure") !== undefined,
+  );
+  const referenceIndex = references.findIndex(
+    (measure) => measure.getAttr("id") === nodeInstance.getAttr("id"),
+  );
+  const scaleText =
+    scale && !Number.isNaN(scale) ? `${scale.toFixed(2)} px / ${unit}` : "";
+
+  const define = () => {
+    setMeasureId(nodeInstance.getAttr("id") as string);
+    setMeasurementDefinitionOpen(true);
+  };
+
+  const clearReference = () => {
+    if (!instance) return;
+    const config = JSON.parse(
+      sessionStorage.getItem(
+        `weave.js_standalone_${instanceId}_${managingImageId}_config`,
+      ) || "{}",
+    );
+    instance.emitEvent("onMeasureChange", {
+      nodeId: nodeInstance.getAttr("id"),
+      unit: config.measurement?.unit,
+    });
+  };
 
   return (
-    <PropertySection title="Measure">
-      <dl className="m-0 grid grid-cols-[auto_1fr] items-baseline gap-x-3 gap-y-1 font-inter text-xs">
-        <dt className="text-[#8c8c8c]">Distance</dt>
-        <dd className="m-0 text-right tabular-nums">
-          {distance === undefined ? "-" : `${distance.toFixed(2)} px`}
-        </dd>
-        <dt className="text-[#8c8c8c]">Real length</dt>
-        <dd className="m-0 text-right tabular-nums">
-          {real ? `${real} ${unit ?? ""}` : "Not set"}
-        </dd>
-      </dl>
-      <button
-        type="button"
-        className="mt-1 flex h-[32px] w-full cursor-pointer items-center justify-center gap-2 border border-[#c9c9c9] font-inter text-xs transition-colors hover:bg-[#f0f0f0] active:scale-[0.97] motion-reduce:transition-none"
-        onClick={() => {
-          setMeasureId(nodeInstance.getAttr("id") as string);
-          setMeasurementDefinitionOpen(true);
-        }}
-      >
-        <Ruler size={14} strokeWidth={1.5} />
-        {real ? "Change real length" : "Set real length"}
-      </button>
-    </PropertySection>
+    <MeasureReading
+      role={isReference ? "reference" : scaled ? "scaled" : "unscaled"}
+      value={
+        isReference
+          ? String(real)
+          : scaled
+            ? (px / unitPerPixel).toFixed(2)
+            : px.toFixed(2)
+      }
+      unit={isReference || scaled ? unit : "px"}
+      detail={
+        isReference
+          ? `= ${px.toFixed(2)} px${scaleText && ` · scale ${scaleText}`}`
+          : scaled
+            ? `${px.toFixed(2)} px${scaleText && ` · scale ${scaleText}`}`
+            : "Give one line a real length and every line reads in units."
+      }
+      badgeNote={
+        isReference && references.length > 1
+          ? `${referenceIndex + 1} of ${references.length}`
+          : undefined
+      }
+    >
+      {isReference && references.length > 1 && (
+        <p className="m-0 border-b border-[#e5e5e5] px-3 py-3 font-inter text-xs text-[#757575]">
+          The scale averages{" "}
+          <b className="font-medium text-[#1a1a1a]">
+            {references.length} references
+          </b>
+          . Remove one to avoid drift.
+        </p>
+      )}
+      <MeasureActions>
+        {isReference ? (
+          <>
+            <MeasureButton
+              icon={<Ruler size={14} strokeWidth={1.5} />}
+              onClick={define}
+            >
+              Change length
+            </MeasureButton>
+            <MeasureButton ghost onClick={clearReference}>
+              Stop using as reference
+            </MeasureButton>
+          </>
+        ) : (
+          <MeasureButton
+            primary={!scaled}
+            icon={<Ruler size={14} strokeWidth={1.5} />}
+            onClick={define}
+          >
+            {scaled ? "Use as reference instead" : "Set real length"}
+          </MeasureButton>
+        )}
+      </MeasureActions>
+    </MeasureReading>
   );
 };
 
@@ -124,11 +206,18 @@ export function useStandaloneNodePropertiesSync() {
  * The properties of what is selected on the image, at the right as they are
  * in a room: the same sections, for the nodes the image can hold.
  */
-export const StandaloneNodeProperties = () => {
+export const StandaloneNodeProperties = ({
+  busy = false,
+  onExportingChange,
+}: Readonly<{
+  busy?: boolean;
+  onExportingChange?: (exporting: boolean) => void;
+}>) => {
   const instance = useWeave((state) => state.instance);
   const { creating, node, nodes } = useNodePropertiesTarget();
 
   const title = useNodeActionName();
+  const imageId = useStandaloneUseCase((state) => state.managing.imageId);
 
   const single = !creating && nodes.length === 1 ? nodes[0] : undefined;
   const isMeasure = node?.type === MEASURE_NODE_TYPE && !creating;
@@ -161,7 +250,16 @@ export const StandaloneNodeProperties = () => {
       <ScrollArea className="min-h-0 w-full flex-1">
         <div className="flex w-full flex-col">
           {isMeasure && single && (
-            <MeasureProperties nodeInstance={single.instance} />
+            <>
+              <MeasureProperties nodeInstance={single.instance} />
+              <RoomExportSection
+                pdf={false}
+                alwaysVisible
+                nodeId={imageId}
+                disabled={busy}
+                onExportingChange={onExportingChange}
+              />
+            </>
           )}
           {!isMeasure && (
             <>

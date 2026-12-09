@@ -17,6 +17,7 @@ export const SIDEBAR_ELEMENTS = {
   guides: "guides",
   nodesTree: "nodesTree",
   aiChat: "aiChat",
+  measures: "measures",
   nodeProperties: "nodeProperties",
 } as const;
 

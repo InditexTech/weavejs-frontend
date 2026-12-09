@@ -187,9 +187,12 @@ export const RoomExportSection = ({
   pdf = true,
   alwaysVisible = false,
   disabled = false,
+  nodeId,
   onExportingChange,
 }: Readonly<{
   pdf?: boolean;
+  /** Where there is no export area (standalone), the area is that of this node. */
+  nodeId?: string | null;
   alwaysVisible?: boolean;
   disabled?: boolean;
   onExportingChange?: (exporting: boolean) => void;
@@ -217,7 +220,8 @@ export const RoomExportSection = ({
     useExportPageToImageServerSide();
   const { handleExportRoomToPDFServerSide, isExporting: isExportingPdf } =
     useExportRoomToPDFServerSide();
-  const { roomState, generationState, pageThumbnail } = useGetPageThumbnail();
+  const { roomState, generationState, pageThumbnail } =
+    useGetPageThumbnail(nodeId);
 
   const { data: roomPages } = useQuery({
     queryKey: ["getPages", roomId ?? ""],
@@ -253,11 +257,18 @@ export const RoomExportSection = ({
   const exportRect = React.useCallback(() => {
     if (!instance) return undefined;
 
+    if (nodeId) {
+      const stage = instance.getStage();
+      return stage
+        .findOne(`#${nodeId}`)
+        ?.getClientRect({ relativeTo: stage, skipStroke: true });
+    }
+
     const plugin = instance.getPlugin<ExportAreaReferencePlugin>(
       EXPORT_AREA_REFERENCE_PLUGIN_KEY,
     );
     return plugin?.getExportRect({ relativeTo: instance.getStage() });
-  }, [instance]);
+  }, [instance, nodeId]);
 
   if (!alwaysVisible && (!isRoomReady || isRoomSwitching)) {
     return null;

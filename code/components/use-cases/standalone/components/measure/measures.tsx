@@ -3,10 +3,10 @@
 // SPDX-License-Identifier: Apache-2.0
 
 import React from "react";
+import { selectMeasure } from "@/components/room-components/measures/select-measure";
 import Konva from "konva";
 import { Check, PencilRuler, Ruler, X } from "lucide-react";
 import { useWeave } from "@inditextech/weave-react";
-import { WeaveStageZoomPlugin } from "@inditextech/weave-sdk";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { cn } from "@/lib/utils";
 import { useStandaloneUseCase } from "../../store/store";
@@ -92,14 +92,8 @@ export const Measures = () => {
     });
   };
 
-  const select = (measure: Konva.Group) => {
-    if (!instance) return;
-    const id = measure.getAttr("id") as string;
-    instance.selectNodesByKey([id]);
-    instance
-      .getPlugin<WeaveStageZoomPlugin>("stageZoom")
-      ?.fitToNodes([id], { smartZoom: true, overrideZoom: false });
-  };
+  const select = (measure: Konva.Group) =>
+    selectMeasure(instance, measure.getAttr("id") as string);
 
   const startMeasuring = () => instance?.triggerAction("customMeasureTool", {});
 
@@ -324,7 +318,7 @@ export const Measures = () => {
         )}
         {others.length > 0 && (
           <div className="px-[12px] pb-1 pt-2 font-inter text-[11px] uppercase tracking-[0.05em] text-[#757575]">
-            {scaleSet ? "Other lines" : "Lines"}
+            {scaleSet ? "Others" : "Lines"}
           </div>
         )}
         {others.map((measure) => {

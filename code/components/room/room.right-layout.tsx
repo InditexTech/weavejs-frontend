@@ -8,6 +8,7 @@ import { WEAVE_STORE_CONNECTION_STATUS } from "@inditextech/weave-types";
 import { cn } from "@/lib/utils";
 import { leftTabOf } from "@/lib/left-tabs";
 import { useWeave } from "@inditextech/weave-react";
+import { useTextNodeEditing } from "../room-components/overlay/text-toolbar/use-text-node-editing";
 import { PageProperties } from "../room-components/overlay/page-properties";
 import { useSidebarsLayout } from "../room-components/hooks/use-sidebars-layout";
 import { RoomAccountBar, RoomViewControls } from "./room.controls";
@@ -61,8 +62,10 @@ export const RoomRightSidebar = () => {
     contentSeen.current = true;
   }
 
+  const editingText = useTextNodeEditing();
   const ofShape =
     hasSelection ||
+    editingText ||
     (nodePropertiesAction === "create" && actualAction !== "selectionTool");
   const library = !docked && leftTabOf(sidebarActive) !== "room";
 

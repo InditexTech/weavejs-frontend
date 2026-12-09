@@ -13,7 +13,8 @@ export type LeftTab =
   | "templates"
   | "colors"
   | "comments"
-  | "agent";
+  | "agent"
+  | "measures";
 
 type Panel = (typeof SIDEBAR_ELEMENTS)[keyof typeof SIDEBAR_ELEMENTS];
 
@@ -26,6 +27,7 @@ const PANEL_TAB: Partial<Record<Panel, LeftTab>> = {
   [SIDEBAR_ELEMENTS.colorTokens]: "colors",
   [SIDEBAR_ELEMENTS.comments]: "comments",
   [SIDEBAR_ELEMENTS.aiChat]: "agent",
+  [SIDEBAR_ELEMENTS.measures]: "measures",
 };
 
 /** Which tab of the strip a panel belongs to: the room is what is not one of the others. */
@@ -44,6 +46,7 @@ export const LEFT_TAB_LABELS: Record<LeftTab, string> = {
   colors: "Color Tokens",
   comments: "Comments",
   agent: "Agent",
+  measures: "Measures",
 };
 
 /** The tabs in the order of the strip, with the panel each opens. */
@@ -60,6 +63,7 @@ export const LEFT_TABS: Record<
   colors: { open: () => SIDEBAR_ELEMENTS.colorTokens },
   comments: { open: () => SIDEBAR_ELEMENTS.comments },
   agent: { open: () => SIDEBAR_ELEMENTS.aiChat },
+  measures: { open: () => SIDEBAR_ELEMENTS.measures },
 };
 
 export const LEFT_TAB_ORDER = Object.keys(LEFT_TABS) as LeftTab[];

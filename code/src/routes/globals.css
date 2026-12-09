@@ -532,6 +532,11 @@ input[type="number"] {
   animation: roomFadeIn 120ms ease-out both;
 }
 
+/* A room loader covers the page from its first frame: fading in showed the page under it. */
+.loader-bg-solid {
+  animation: none;
+}
+
 .loader-root[data-state="closed"] .loader-bg {
   animation: roomFadeOut 250ms ease-out 520ms both;
 }

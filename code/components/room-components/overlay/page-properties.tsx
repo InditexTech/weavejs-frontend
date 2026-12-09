@@ -24,6 +24,8 @@ import { useToolHintPrefs } from "@/store/tool-hint";
 import { RoomExportSection } from "@/components/room/room.export-section";
 import { PropertySection } from "../node-properties/property-section";
 import { useRoomView } from "../hooks/use-room-view";
+import { InputText } from "../inputs/input-text";
+import { useMeasureUnits } from "../measures/use-reference-measure";
 
 const BACKGROUNDS: { color: BackgroundColor; name: string }[] = [
   { color: BACKGROUND_COLOR.WHITE, name: "White" },
@@ -113,6 +115,7 @@ const Choice = ({
  */
 export const PageProperties = () => {
   const view = useRoomView();
+  const { units, setUnits } = useMeasureUnits();
   const hintsMuted = useToolHintPrefs((state) => state.muted);
   const setHintsMuted = useToolHintPrefs((state) => state.setMuted);
   const dotsDisabled =
@@ -212,6 +215,9 @@ export const PageProperties = () => {
               }
             />
           </div>
+        </PropertySection>
+        <PropertySection title="Units">
+          <InputText label="Measures unit" value={units} onChange={setUnits} />
         </PropertySection>
         <RoomExportSection />
       </ScrollArea>

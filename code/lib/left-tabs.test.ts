@@ -59,6 +59,7 @@ describe("what a tab opens", () => {
       "colors",
       "comments",
       "agent",
+      "measures",
     ]);
   });
 });

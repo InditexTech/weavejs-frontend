@@ -9,7 +9,8 @@ import { ExportAreaReferencePlugin } from "@/components/plugins/export-area-refe
 import { EXPORT_AREA_REFERENCE_PLUGIN_KEY } from "@/components/plugins/export-area-reference/constants";
 import Konva from "konva";
 
-export const useGetPageThumbnail = () => {
+/** `nodeId`: the area to take is that of this node, where there is no export area (standalone). */
+export const useGetPageThumbnail = (nodeId?: string | null) => {
   const [roomState, setRoomState] = React.useState<
     "idle" | "loading" | "loaded"
   >("idle");
@@ -90,7 +91,7 @@ export const useGetPageThumbnail = () => {
           EXPORT_AREA_REFERENCE_PLUGIN_KEY,
         );
 
-      if (!exportAreaReferencePlugin) {
+      if (!exportAreaReferencePlugin && !nodeId) {
         return;
       }
 
@@ -109,7 +110,10 @@ export const useGetPageThumbnail = () => {
         layer.visible(layer === mainLayer);
       });
 
-      const exportRect = exportAreaReferencePlugin.getExportRect();
+      const exportRect = nodeId
+        ? (stage.findOne(`#${nodeId}`)?.getClientRect({ skipStroke: true }) ??
+          null)
+        : (exportAreaReferencePlugin?.getExportRect() ?? null);
 
       if (!exportRect) {
         setGenerationState("generated");
@@ -137,7 +141,7 @@ export const useGetPageThumbnail = () => {
     if (exportConfigVisible) {
       onRenderHandler();
     }
-  }, [instance, isRoomSwitching, roomState, exportConfigVisible]);
+  }, [instance, isRoomSwitching, roomState, exportConfigVisible, nodeId]);
 
   return { roomState, generationState, pageThumbnail };
 };

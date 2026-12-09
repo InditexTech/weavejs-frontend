@@ -278,20 +278,6 @@ export function ToolsOverlayMain() {
               }
             />
           )}
-          {threadsEnabled && (
-            <ToolbarButton
-              className="rounded-none !w-[44px]"
-              icon={OTHER_TOOLS["commentTool"].icon}
-              disabled={!isRoomReady}
-              active={OTHER_TOOLS["commentTool"].active()}
-              pressed={OTHER_TOOLS["commentTool"].active()}
-              onClick={OTHER_TOOLS["commentTool"].onClick}
-              label={OTHER_TOOLS["commentTool"].label}
-              tooltipSide={barOrientation === "horizontal" ? "top" : "right"}
-              tooltipAlign="center"
-              size="compact"
-            />
-          )}
           {STICKY_NOTE_ENABLED && (
             <ToolbarButton
               className="rounded-none !w-[44px]"
@@ -301,6 +287,20 @@ export function ToolsOverlayMain() {
               pressed={SHAPES_TOOLS["stickyNoteTool"].active()}
               onClick={SHAPES_TOOLS["stickyNoteTool"].onClick}
               label={SHAPES_TOOLS["stickyNoteTool"].label}
+              tooltipSide={barOrientation === "horizontal" ? "top" : "right"}
+              tooltipAlign="center"
+              size="compact"
+            />
+          )}
+          {threadsEnabled && (
+            <ToolbarButton
+              className="rounded-none !w-[44px]"
+              icon={OTHER_TOOLS["commentTool"].icon}
+              disabled={!isRoomReady}
+              active={OTHER_TOOLS["commentTool"].active()}
+              pressed={OTHER_TOOLS["commentTool"].active()}
+              onClick={OTHER_TOOLS["commentTool"].onClick}
+              label={OTHER_TOOLS["commentTool"].label}
               tooltipSide={barOrientation === "horizontal" ? "top" : "right"}
               tooltipAlign="center"
               size="compact"

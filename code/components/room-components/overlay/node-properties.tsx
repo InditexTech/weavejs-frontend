@@ -31,6 +31,7 @@ import { SIDEBAR_ELEMENTS } from "@/lib/constants";
 import { WEAVE_IMAGE_TOOL_ACTION_NAME } from "@inditextech/weave-sdk";
 import { cn } from "@/lib/utils";
 import { ToolHint } from "../context-bar/tool-hint";
+import { MeasureProperties } from "../measures/measure-properties";
 import { ImageWithTitleProperties } from "../node-properties/image-with-title-properties";
 
 export const NodeProperties = () => {
@@ -110,6 +111,10 @@ export const NodeProperties = () => {
 
   const title = useNodeActionName();
 
+  const isMeasure =
+    nodePropertiesAction === "update" && node?.type === "measure";
+  const single = nodes.length === 1 ? nodes[0] : undefined;
+
   if (!docked && sidebarActive !== "nodeProperties") {
     return null;
   }
@@ -159,22 +164,28 @@ export const NodeProperties = () => {
       </SidebarHeader>
       <ScrollArea className="w-full h-[calc(100%-60px)]">
         <div className="w-full flex flex-col">
-          <ToolHint />
-          <MetaProperties />
-          <ImageWithTitleProperties />
-          <FrameTemplateProperties />
-          <PositionProperties />
-          <SizeProperties />
-          <FrameTitleProperties />
-          <AlignProperties />
-          <EllipseProperties />
-          <StarProperties />
-          <PolygonProperties />
-          <RegularPolygonProperties />
-          <AppearanceProperties />
-          <TypographyProperties />
-          <FillProperties />
-          <StrokeProperties />
+          {isMeasure && single ? (
+            <MeasureProperties nodeInstance={single.instance} />
+          ) : (
+            <>
+              <ToolHint />
+              <MetaProperties />
+              <ImageWithTitleProperties />
+              <FrameTemplateProperties />
+              <PositionProperties />
+              <SizeProperties />
+              <FrameTitleProperties />
+              <AlignProperties />
+              <EllipseProperties />
+              <StarProperties />
+              <PolygonProperties />
+              <RegularPolygonProperties />
+              <AppearanceProperties />
+              <TypographyProperties />
+              <FillProperties />
+              <StrokeProperties />
+            </>
+          )}
           <RoomExportSection />
         </div>
       </ScrollArea>
