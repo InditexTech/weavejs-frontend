@@ -30,6 +30,68 @@ const Chip = ({ children }: Readonly<{ children: React.ReactNode }>) => (
   </span>
 );
 
+const KINDS = [
+  { id: "nodes", singular: "Node", plural: "Nodes" },
+  { id: "tools", singular: "Tool", plural: "Tools" },
+  { id: "plugins", singular: "Plugin", plural: "Plugins" },
+] as const;
+
+/**
+ * What the instance of the room registers, as one tile for each kind with its count.
+ * A tile opens to show the names, one kind at a time, so the footer stays short.
+ */
+const InstanceHas = ({
+  instance,
+}: Readonly<{ instance: FeatureRoomDefinition["instance"] }>) => {
+  const [open, setOpen] = React.useState<(typeof KINDS)[number]["id"] | null>(
+    null,
+  );
+  const kinds = KINDS.filter((kind) => instance[kind.id].length > 0);
+
+  return (
+    <section
+      aria-label="This instance has"
+      className="mt-auto shrink-0 border-t-[0.5px] border-[#e5e5e5] px-4 py-4"
+    >
+      <p className="mb-2 font-inter text-xs text-[#757575]">
+        This instance has
+      </p>
+      <div className="grid grid-cols-3 gap-[2px]">
+        {kinds.map((kind) => {
+          const count = instance[kind.id].length;
+          const active = open === kind.id;
+          return (
+            <button
+              key={kind.id}
+              type="button"
+              aria-expanded={active}
+              aria-controls="instance-has-names"
+              onClick={() => setOpen(active ? null : kind.id)}
+              className={cn(
+                "flex cursor-pointer flex-col items-start px-3 py-2 text-left font-inter transition-colors duration-100 motion-reduce:transition-none",
+                active
+                  ? "bg-[#1a1a1a] text-white"
+                  : "bg-[#f5f5f5] text-[#1a1a1a] hover:bg-[#e5e5e5]",
+              )}
+            >
+              <span className="text-lg font-light leading-6">{count}</span>
+              <span className="text-xs font-light opacity-70">
+                {count === 1 ? kind.singular : kind.plural}
+              </span>
+            </button>
+          );
+        })}
+      </div>
+      <div
+        id="instance-has-names"
+        className="mt-2 flex flex-wrap gap-1 empty:hidden"
+      >
+        {open && instance[open].map((name) => <Chip key={name}>{name}</Chip>)}
+      </div>
+    </section>
+  );
+};
+
 /** A prompt for an AI assistant that adds the feature to the visitor's project, to copy whole. */
 const Prompt = ({ children }: Readonly<{ children: string }>) => {
   const [copied, setCopied] = React.useState(false);
@@ -255,22 +317,7 @@ export function FeatureRoom({
               </p>
             )}
 
-            <section className="px-4 py-4">
-              <p className="mb-1.5 font-inter text-[11px] uppercase tracking-[0.05em] text-[#757575]">
-                This instance has
-              </p>
-              <div className="flex flex-wrap gap-1">
-                {definition.instance.nodes.map((name) => (
-                  <Chip key={`node-${name}`}>node · {name}</Chip>
-                ))}
-                {definition.instance.tools.map((name) => (
-                  <Chip key={`tool-${name}`}>tool · {name}</Chip>
-                ))}
-                {definition.instance.plugins.map((name) => (
-                  <Chip key={`plugin-${name}`}>plugin · {name}</Chip>
-                ))}
-              </div>
-            </section>
+            <InstanceHas instance={definition.instance} />
           </aside>
 
           <main className="relative min-w-0 flex-1 overflow-hidden bg-[#d6d6d6]">
