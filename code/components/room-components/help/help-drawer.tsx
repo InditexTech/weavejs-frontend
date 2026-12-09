@@ -12,10 +12,7 @@ import {
 import { useCollaborationRoom } from "@/store/store";
 import { DRAWER_ELEMENTS } from "@/lib/constants";
 import { cn } from "@/lib/utils";
-import {
-  HELP_CATEGORIES,
-  type HelpCategory,
-} from "./help-shortcuts-data";
+import { HELP_CATEGORIES, type HelpCategory } from "./help-shortcuts-data";
 
 type HelpDrawerTriggerProps = {
   onClick?: () => void;

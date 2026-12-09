@@ -37,7 +37,7 @@ export const RoomLayoutButton = ({
         <div className="flex gap-3 justify-start items-center">
           <p>{label}</p>
           <span className="text-xs opacity-70">
-            <Hotkey keys={"Mod+Shift+\\\\"} />
+            <Hotkey keys="Mod+Shift+\\" />
           </span>
         </div>
       }

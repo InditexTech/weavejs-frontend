@@ -14,6 +14,7 @@ Rules that were broken before. Read them before changing the UI.
   the text on `/cookies-policy`. Tailwind `text-base` is 16px and is **not** the
   base. Leave the size class off or use `text-sm`; use `text-xs` for hints. Full
   scale in [docs/typography.md](docs/typography.md).
+- No bold or medium in menus, palettes, popovers and lists (light or regular only).
 - Reading pages share `components/legal/prose.ts` ([docs/reading-pages.md](docs/reading-pages.md)).
 
 ## Menus, popovers, palettes
@@ -25,7 +26,8 @@ Rules that were broken before. Read them before changing the UI.
 ## Keyboard hints
 
 - Draw every shortcut with `<Hotkey keys="Mod+K" />` (`components/ui/hotkey.tsx`),
-  never with a raw `formatForDisplay()` string or a bespoke `<kbd>`.
+  never with a raw `formatForDisplay()` string or a bespoke `<kbd>`. For a `title` or
+  a label use `hotkeyLabel("Escape")` from the same file, never a typed "Esc" or "⌘B".
 
 ## Checks
 

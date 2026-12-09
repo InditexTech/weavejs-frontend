@@ -39,6 +39,12 @@ that lives in `components/legal/prose.ts`, not in the base.
 | Small / metadata / labels | `text-xs`               | 12px | captions, badges, hints                  |
 | Code                      | `font-mono text-[13px]` | 13px | inline code                              |
 
+## Weight
+
+Text is light (300) or regular (400). No bold or medium in menus, palettes,
+popovers and lists: tell a group heading apart by size, color or a line, not by
+weight. `font-medium` and `font-semibold` are for page headings only.
+
 ## Rules
 
 - Body text takes no size class: it inherits the base. Use `text-sm` only when a

@@ -2,7 +2,7 @@
 //
 // SPDX-License-Identifier: Apache-2.0
 
-import { Hotkey } from "@/components/ui/hotkey";
+import { Hotkey, hotkeyLabel } from "@/components/ui/hotkey";
 import React from "react";
 import { Image } from "@unpic/react";
 import { useCollaborationRoom } from "@/store/store";
@@ -647,7 +647,7 @@ export const PresentationMode = () => {
           </button>
           <button
             aria-label="Fullscreen"
-            title="Fullscreen (F)"
+            title={`Fullscreen (${hotkeyLabel("F")})`}
             className={ICON}
             onClick={toggleFullscreen}
           >
@@ -655,7 +655,7 @@ export const PresentationMode = () => {
           </button>
           <button
             aria-label="Close the presentation"
-            title="Close (Esc)"
+            title={`Close (${hotkeyLabel("Escape")})`}
             className={ICON}
             onClick={() => setPresentationMode(false)}
           >
@@ -698,7 +698,7 @@ export const PresentationMode = () => {
           <button
             aria-label="All the slides"
             aria-pressed={browse}
-            title="All the slides (G)"
+            title={`All the slides (${hotkeyLabel("G")})`}
             className={cn(ICON, browse && "bg-white/15 text-white")}
             onClick={() => setBrowse((prev) => !prev)}
           >

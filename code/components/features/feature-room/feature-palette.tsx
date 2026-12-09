@@ -66,7 +66,7 @@ export function FeaturePalette({
         <DialogPrimitive.Overlay className="fixed inset-0 z-50 bg-white/40" />
         <DialogPrimitive.Content
           aria-describedby={undefined}
-          className="fixed left-1/2 top-[72px] z-50 w-[480px] -translate-x-1/2 bg-[#1e1e1e] p-2 font-inter text-white shadow-surface outline-none"
+          className="fixed left-1/2 top-[72px] z-50 w-[480px] -translate-x-1/2 bg-[#1e1e1e] p-2 font-inter font-light text-white shadow-surface outline-none"
         >
           <DialogPrimitive.Title className="sr-only">
             Go to a feature
@@ -78,9 +78,7 @@ export function FeaturePalette({
                 placeholder="Search features…"
                 className="h-full w-full bg-transparent text-sm text-white outline-none placeholder:text-[#bbb]"
               />
-              <kbd className="ml-2 border border-[#555] px-1.5 font-mono text-[10px] text-[#aaa]">
-                esc
-              </kbd>
+              <Hotkey keys="Escape" className="ml-2" />
             </div>
             <Command.List className="max-h-[320px] overflow-y-auto [scrollbar-color:#5a5a5a_transparent] [scrollbar-width:thin]">
               <Command.Empty className="px-2 py-3 text-sm text-white/50">
@@ -90,7 +88,7 @@ export function FeaturePalette({
                 <Command.Group
                   key={category.id}
                   heading={category.title}
-                  className="mt-2 border-t border-white/25 pt-1 first:mt-0 first:border-t-0 first:pt-0 [&_[cmdk-group-heading]]:px-2 [&_[cmdk-group-heading]]:pb-1 [&_[cmdk-group-heading]]:pt-2 [&_[cmdk-group-heading]]:text-xs [&_[cmdk-group-heading]]:font-medium [&_[cmdk-group-heading]]:uppercase [&_[cmdk-group-heading]]:tracking-[0.06em] [&_[cmdk-group-heading]]:text-white/70"
+                  className="mt-2 border-t border-white/25 pt-1 first:mt-0 first:border-t-0 first:pt-0 [&_[cmdk-group-heading]]:px-2 [&_[cmdk-group-heading]]:pb-1 [&_[cmdk-group-heading]]:pt-2 [&_[cmdk-group-heading]]:text-xs [&_[cmdk-group-heading]]:uppercase [&_[cmdk-group-heading]]:tracking-wider [&_[cmdk-group-heading]]:text-white/70"
                 >
                   {FEATURES.filter(
                     (feature) => feature.category === category.id,

@@ -3,16 +3,13 @@
 // SPDX-License-Identifier: Apache-2.0
 
 import { PanelLeft } from "lucide-react";
+import { hotkeyLabel } from "@/components/ui/hotkey";
 import { cn } from "@/lib/utils";
 import { SidebarTip } from "./sidebar-tip";
 import { SIDEBAR_ID, useSidebar } from "@/store/sidebar";
 
-const isMac = () =>
-  typeof navigator !== "undefined" &&
-  /Mac|iPhone|iPad/.test(navigator.platform);
-
 export const sidebarLabel = (collapsed: boolean) =>
-  `${collapsed ? "Expand" : "Collapse"} sidebar (${isMac() ? "⌘B" : "Ctrl+B"})`;
+  `${collapsed ? "Expand" : "Collapse"} sidebar (${hotkeyLabel("Mod+B")})`;
 
 const FOCUS =
   "focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-black";

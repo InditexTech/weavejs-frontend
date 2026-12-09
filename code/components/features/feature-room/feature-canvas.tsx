@@ -33,6 +33,7 @@ import {
   uint8ToBase64,
   weavejsToYDoc,
 } from "@/components/use-cases/standalone/utils/utils";
+import { hotkeyLabel } from "@/components/ui/hotkey";
 import { cn } from "@/lib/utils";
 import type { FeatureRoomDefinition, FeatureTool } from "@/lib/feature-rooms";
 
@@ -106,7 +107,7 @@ const ToolButton = ({
       type="button"
       aria-label={tool.label}
       aria-pressed={active}
-      title={tool.key ? `${tool.label} (${tool.key})` : tool.label}
+      title={tool.key ? `${tool.label} (${hotkeyLabel(tool.key)})` : tool.label}
       disabled={!enabled}
       onClick={onTrigger}
       className={cn(
