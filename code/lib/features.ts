@@ -2,7 +2,7 @@
 //
 // SPDX-License-Identifier: Apache-2.0
 
-export type FeatureCategory = "nodes" | "tools" | "plugins";
+export type FeatureCategory = "draw" | "arrange" | "collaborate" | "share";
 
 export type Feature = {
   id: string;
@@ -17,19 +17,24 @@ export const FEATURE_CATEGORIES: {
   summary: string;
 }[] = [
   {
-    id: "nodes",
-    title: "Nodes",
-    summary: "The things you put on the canvas.",
+    id: "draw",
+    title: "Draw",
+    summary: "Put things on the canvas: shapes, lines, text, images and more.",
   },
   {
-    id: "tools",
-    title: "Tools",
-    summary: "What you use to create, move, measure and export them.",
+    id: "arrange",
+    title: "Arrange",
+    summary: "Pick, move, align and organize what is on the canvas.",
   },
   {
-    id: "plugins",
-    title: "Plugins",
-    summary: "What the canvas does around them, alone and with others.",
+    id: "collaborate",
+    title: "Collaborate",
+    summary: "Work on the same canvas with others, live.",
+  },
+  {
+    id: "share",
+    title: "Share",
+    summary: "Take what you made out of the canvas.",
   },
 ];
 
@@ -43,113 +48,113 @@ const f = (
 /** Everything Weave.js brings, each one a demo that is proposed, not built. */
 export const FEATURES: Feature[] = [
   f(
-    "nodes",
+    "draw",
     "shapes",
     "Shapes",
     "Rectangles, ellipses, stars and regular polygons, with a fill and a border.",
   ),
   f(
-    "nodes",
+    "draw",
     "lines",
     "Lines and arrows",
     "Straight lines between two points, with or without a head.",
   ),
   f(
-    "nodes",
+    "draw",
     "drawing",
     "Pen and brush",
     "Draw free lines with the pen, or paint them with the brush, and erase a stroke part by part.",
   ),
-  f("nodes", "text", "Text", "Words on the canvas, edited in place."),
+  f("draw", "text", "Text", "Words on the canvas, edited in place."),
   f(
-    "nodes",
+    "draw",
     "images",
     "Images",
     "One picture or a whole set, moved and resized like any other node.",
   ),
-  f("nodes", "video", "Video", "A video that plays on the canvas."),
-  f("nodes", "frame", "Frame", "A named area that holds other nodes."),
-  f("nodes", "group", "Group", "Several nodes that move and scale as one."),
-  f("nodes", "sticky-note", "Sticky note", "A short note with a color."),
+  f("draw", "video", "Video", "A video that plays on the canvas."),
+  f("draw", "frame", "Frame", "A named area that holds other nodes."),
+  f("draw", "sticky-note", "Sticky note", "A short note with a color."),
+  f("draw", "measure", "Measure", "A ruler between two points."),
   f(
-    "nodes",
-    "comment",
-    "Comments",
-    "Threads pinned to a place on the canvas, shown as they are written.",
+    "draw",
+    "stage-drop-area",
+    "Drop area",
+    "Drop files on the canvas to add them.",
   ),
-  f("nodes", "measure", "Measure", "A ruler between two points."),
+  f("arrange", "group", "Group", "Several nodes that move and scale as one."),
   f(
-    "tools",
+    "arrange",
     "selection",
     "Selection",
     "Pick one node or many, and transform them.",
   ),
   f(
-    "tools",
+    "arrange",
     "pan",
     "Pan and move",
     "Drag the canvas around, with the mouse or the arrow keys.",
   ),
-  f("tools", "eraser", "Eraser", "Take nodes off the canvas."),
+  f("arrange", "eraser", "Eraser", "Take nodes off the canvas."),
   f(
-    "tools",
+    "arrange",
     "align-snap",
     "Align and snap",
     "Line nodes up, with guides, and let them click into place near their neighbors.",
   ),
   f(
-    "tools",
-    "export",
-    "Export",
-    "Save the selected nodes, or the whole canvas, as an image.",
-  ),
-  f(
-    "tools",
+    "arrange",
     "zoom",
     "Zoom and fit",
     "Come closer or step back, and fit the canvas or a selection to the screen.",
   ),
   f(
-    "plugins",
+    "arrange",
     "copy-paste-nodes",
     "Copy and paste",
     "Copy nodes and paste them, here or in another room.",
   ),
   f(
-    "plugins",
+    "arrange",
     "context-menu",
     "Context menu",
     "Actions of the node under the cursor.",
   ),
   f(
-    "plugins",
+    "arrange",
     "stage-grid",
     "Grid",
     "A grid behind the canvas to measure against.",
   ),
   f(
-    "plugins",
+    "arrange",
     "stage-resize",
     "Resize",
     "The canvas follows the size of its window.",
   ),
   f(
-    "plugins",
-    "stage-drop-area",
-    "Drop area",
-    "Drop files on the canvas to add them.",
+    "collaborate",
+    "comment",
+    "Comments",
+    "Threads pinned to a place on the canvas, shown as they are written.",
   ),
   f(
-    "plugins",
+    "collaborate",
     "connected-users",
     "Connected users",
     "Who is in the room and where each person is looking.",
   ),
   f(
-    "plugins",
+    "collaborate",
     "users-pointers",
     "Pointers and selections",
     "The cursor of each person, and what they have selected, live.",
+  ),
+  f(
+    "share",
+    "export",
+    "Export",
+    "Save the selected nodes, or the whole canvas, as an image.",
   ),
 ];
 
