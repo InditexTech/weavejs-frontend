@@ -17,11 +17,17 @@ export type FeatureStep = {
   event: string;
   /** Narrows the event, for the ones that say more than one thing. */
   matches?: (payload: unknown) => boolean;
+  /** The `id` of the tool that has to be armed for the event to count, when two tools share an action. */
+  tool?: string;
 };
 
 /** A button of the dock: the action it triggers and the key that triggers it. */
 export type FeatureTool = {
   action: string;
+  /** Tells apart two buttons of the same action; the action itself when missing. */
+  id?: string;
+  /** The props the action is given when the button arms it. */
+  props?: Record<string, unknown>;
   label: string;
   /** Key of the hotkeys library, without modifiers. */
   key?: string;

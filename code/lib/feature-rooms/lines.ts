@@ -3,11 +3,9 @@
 // SPDX-License-Identifier: Apache-2.0
 
 import {
-  WeaveArrowNode,
-  WeaveArrowToolAction,
   WeaveLayerNode,
-  WeaveLineNode,
-  WeaveLineToolAction,
+  WeaveStrokeSingleNode,
+  WeaveStrokeToolAction,
   WeaveMoveToolAction,
   WeaveNodesSelectionPlugin,
   WeaveSelectionToolAction,
@@ -29,13 +27,15 @@ export const LINES_ROOM: FeatureRoomDefinition = {
       id: "line",
       title: "Draw a line",
       hint: "The path. Press L, then drag on the canvas.",
-      event: "onAddedLine",
+      event: "onAddedStroke",
+      tool: "line",
     },
     {
       id: "arrow",
       title: "Draw an arrow",
       hint: "Where the path ends. Press A, then drag.",
-      event: "onAddedArrow",
+      event: "onAddedStroke",
+      tool: "arrow",
     },
     {
       id: "move",
@@ -53,12 +53,38 @@ export const LINES_ROOM: FeatureRoomDefinition = {
       icon: "MousePointer2",
     },
     { action: "moveTool", label: "Move the canvas", key: "M", icon: "Hand" },
-    { action: "lineTool", label: "Line", key: "L", icon: "Minus" },
-    { action: "arrowTool", label: "Arrow", key: "A", icon: "MoveUpRight" },
+    {
+      action: "strokeTool",
+      id: "line",
+      label: "Line",
+      key: "L",
+      icon: "Minus",
+      props: {
+        stroke: "#000000ff",
+        strokeWidth: 2,
+        tipStartStyle: "none",
+        tipEndStyle: "none",
+      },
+    },
+    {
+      action: "strokeTool",
+      id: "arrow",
+      label: "Arrow",
+      key: "A",
+      icon: "MoveUpRight",
+      props: {
+        stroke: "#000000ff",
+        strokeWidth: 2,
+        tipStartStyle: "none",
+        tipEndStyle: "arrow",
+        tipEndBase: 10,
+        tipEndHeight: (Math.sqrt(3) / 2) * 10,
+      },
+    },
   ],
   instance: {
-    nodes: ["line", "arrow"],
-    tools: ["lineTool", "arrowTool", "selectionTool"],
+    nodes: ["strokeSingle"],
+    tools: ["strokeTool", "selectionTool"],
     plugins: ["nodesSelection", "stageZoom", "stagePanning"],
   },
   prompt: `Add the Lines and arrows feature of Weave.js to my project.
@@ -66,11 +92,11 @@ export const LINES_ROOM: FeatureRoomDefinition = {
 Weave.js (https://github.com/InditexTech/weavejs) is a framework to build collaborative canvases. A feature is made of nodes (what is drawn), actions (the tools that create them) and plugins (what the canvas does around them). My project already renders a canvas with <WeaveProvider> from @inditextech/weave-react; if it does not, set one up first with a standalone store (@inditextech/weave-store-standalone) and the base renderer (@inditextech/weave-renderer-konva-base).
 
 What to add:
-1. Nodes: register WeaveLineNode and WeaveArrowNode from @inditextech/weave-sdk. The stage and layer nodes must be there too.
-2. Tools: register WeaveLineToolAction and WeaveArrowToolAction. They are named lineTool and arrowTool. Holding Shift while drawing snaps the angle; Escape cancels.
+1. Nodes: register WeaveStrokeSingleNode from @inditextech/weave-sdk. The stage and layer nodes must be there too. A line and an arrow are the same node: an arrow is a line with a tip at its end.
+2. Tool: register WeaveStrokeToolAction, named strokeTool. Holding Shift while drawing snaps the angle; Escape cancels.
 3. Selection: register WeaveNodesSelectionPlugin, so a line or an arrow can be picked up, moved and have its end points dragged, one or many at a time.
-4. A toolbar with one button per tool. A button calls instance.triggerAction("<tool name>"); pressing it again calls instance.cancelAction("<tool name>"). Its active state comes from useWeave((state) => state.actions.actual). Optional keys: L and A.
-5. If the app should react to a new line, listen to the events onAddedLine and onAddedArrow on the instance.
+4. A toolbar with two buttons, Line and Arrow. Each calls instance.triggerAction("strokeTool") and then instance.updatePropsAction("strokeTool", props). A line uses { stroke: "#000000ff", strokeWidth: 2, tipStartStyle: "none", tipEndStyle: "none" }; an arrow adds tipEndStyle: "arrow", tipEndBase: 10 and tipEndHeight: (Math.sqrt(3) / 2) * 10. Pressing the active button again calls instance.cancelAction("strokeTool"). Its active state comes from useWeave((state) => state.actions.actual). Optional keys: L and A.
+5. If the app should react to a new line or arrow, listen to the event onAddedStroke on the instance.
 
 It is done when I can draw a line and an arrow, select both and move them together, and undo.
 
@@ -79,14 +105,12 @@ Keep to the style of the project, add only the packages above, and finish with t
     nodes: [
       new WeaveStageNode(),
       new WeaveLayerNode(),
-      new WeaveLineNode(),
-      new WeaveArrowNode(),
+      new WeaveStrokeSingleNode(),
     ],
     actions: [
       new WeaveMoveToolAction(),
       new WeaveSelectionToolAction(),
-      new WeaveLineToolAction(),
-      new WeaveArrowToolAction(),
+      new WeaveStrokeToolAction(),
     ],
     plugins: [
       new WeaveStagePanningPlugin(),

@@ -3,6 +3,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 import React from "react";
+import { createPortal } from "react-dom";
 import { WeaveProvider, useWeave } from "@inditextech/weave-react";
 import { WeaveStoreStandalone } from "@inditextech/weave-store-standalone/client";
 import { WEAVE_INSTANCE_STATUS } from "@inditextech/weave-types";
@@ -10,15 +11,21 @@ import type { WeaveFont, WeaveUser } from "@inditextech/weave-types";
 import {
   Circle,
   Hand,
-  Maximize,
   Minus,
-  Plus,
   Hexagon,
   MoveUpRight,
   MousePointer2,
   Square,
   Star,
 } from "lucide-react";
+import { Check, ChevronDown } from "lucide-react";
+import { ToolbarMenu } from "@/components/room-components/toolbar/toolbar-menu";
+import { InputNumber } from "@/components/room-components/inputs/input-number";
+import {
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+} from "@/components/ui/dropdown-menu";
+import { MENU_ITEM, MENU_SURFACE } from "@/components/room/room.menu-style";
 import { useHotkey } from "@tanstack/react-hotkeys";
 import type { WeaveStageZoomPlugin } from "@inditextech/weave-sdk";
 import useGetRendererKonvaBase from "@/components/room-components/hooks/use-get-renderer-konva-base";
@@ -120,11 +127,12 @@ const ToolButton = ({
 };
 
 /**
- * Zoom and pan, always there whatever the tool is: the plugin is used straight, not
- * through a tool, so a visitor in the middle of drawing can still come closer or step back.
+ * The zoom of the rooms, with the same menu: the plugin is used straight, not through a
+ * tool, so a visitor in the middle of drawing can still come closer or step back.
  */
 const ViewControls = ({ enabled }: Readonly<{ enabled: boolean }>) => {
   const instance = useWeave((state) => state.instance);
+  const hasSelection = useWeave((state) => state.selection.nodes.length > 0);
   // the zoom of this instance is read from its own events: the percentage is always its own
   const [zoom, setZoom] = React.useState(1);
   React.useEffect(() => {
@@ -136,59 +144,75 @@ const ViewControls = ({ enabled }: Readonly<{ enabled: boolean }>) => {
   }, [instance]);
 
   const plugin = () => instance?.getPlugin<WeaveStageZoomPlugin>("stageZoom");
-
-  const BUTTON =
-    "flex size-[32px] cursor-pointer items-center justify-center text-[#595959] transition-colors hover:bg-[#f2f2f2] hover:text-black disabled:cursor-not-allowed disabled:opacity-40 motion-reduce:transition-none [&_svg]:size-[16px] [&_svg]:stroke-[1.25]";
+  const percent = Math.round(zoom * 100);
+  const setPercent = (value: number) =>
+    plugin()?.setZoom(Math.min(5000, Math.max(1, value)) / 100);
 
   return (
-    <div className="absolute bottom-3 right-3 z-10 flex">
-      <div
-        role="group"
-        aria-label="Zoom"
-        className="flex border-[0.5px] border-[#c9c9c9] bg-white shadow-surface"
-      >
-        <button
-          type="button"
-          aria-label="Zoom out"
-          title="Zoom out"
-          disabled={!enabled}
-          className={BUTTON}
-          onClick={() => plugin()?.zoomOut()}
-        >
-          <Minus />
-        </button>
-        <button
-          type="button"
-          aria-label="Zoom to 100%"
-          title="Zoom to 100%"
-          disabled={!enabled}
-          className="min-w-[52px] cursor-pointer px-2 font-mono text-xs tabular-nums text-[#1a1a1a] transition-colors hover:bg-[#f2f2f2] disabled:cursor-not-allowed disabled:opacity-40 motion-reduce:transition-none"
-          onClick={() => plugin()?.setZoom(1)}
-        >
-          {Math.round(zoom * 100)}%
-        </button>
-        <button
-          type="button"
-          aria-label="Zoom in"
-          title="Zoom in"
-          disabled={!enabled}
-          className={BUTTON}
-          onClick={() => plugin()?.zoomIn()}
-        >
-          <Plus />
-        </button>
-        <button
-          type="button"
-          aria-label="Fit to the screen"
-          title="Fit to the screen"
-          disabled={!enabled}
-          className={BUTTON}
-          onClick={() => plugin()?.fitToScreen({ overrideZoom: true })}
-        >
-          <Maximize />
-        </button>
+    <ToolbarMenu
+      label="Zoom"
+      disabled={!enabled}
+      text={
+        <span className="flex min-w-[56px] items-center justify-end gap-1 pl-2 pr-1 font-mono text-xs tabular-nums">
+          {percent}%
+          <ChevronDown aria-hidden="true" size={12} strokeWidth={1} />
+        </span>
+      }
+      side="bottom"
+      align="end"
+      contentClassName={`${MENU_SURFACE} min-w-[220px]`}
+    >
+      <div onKeyDown={(event) => event.stopPropagation()}>
+        <InputNumber
+          tone="dark"
+          label="Zoom"
+          suffix="%"
+          min={1}
+          max={5000}
+          value={percent}
+          onChange={setPercent}
+        />
       </div>
-    </div>
+      <DropdownMenuSeparator />
+      <DropdownMenuItem
+        className={MENU_ITEM}
+        onSelect={() => plugin()?.zoomIn()}
+      >
+        Zoom in
+      </DropdownMenuItem>
+      <DropdownMenuItem
+        className={MENU_ITEM}
+        onSelect={() => plugin()?.zoomOut()}
+      >
+        Zoom out
+      </DropdownMenuItem>
+      {[50, 100, 200].map((preset) => (
+        <DropdownMenuItem
+          key={preset}
+          className={`${MENU_ITEM} justify-between`}
+          onSelect={() => setPercent(preset)}
+        >
+          Zoom to {preset}%
+          {percent === preset && (
+            <Check aria-hidden="true" size={14} strokeWidth={1.5} />
+          )}
+        </DropdownMenuItem>
+      ))}
+      <DropdownMenuSeparator />
+      <DropdownMenuItem
+        className={MENU_ITEM}
+        onSelect={() => plugin()?.fitToScreen({ overrideZoom: true })}
+      >
+        Fit to screen
+      </DropdownMenuItem>
+      <DropdownMenuItem
+        className={MENU_ITEM}
+        disabled={!hasSelection}
+        onSelect={() => plugin()?.fitToSelection({ overrideZoom: true })}
+      >
+        Fit to selection
+      </DropdownMenuItem>
+    </ToolbarMenu>
   );
 };
 
@@ -197,14 +221,19 @@ const FeatureStage = ({
   definition,
   onStepDone,
   onReady,
+  zoomSlot,
 }: Readonly<{
   definition: FeatureRoomDefinition;
   onStepDone: (stepId: string) => void;
   onReady: () => void;
+  zoomSlot: HTMLElement | null;
 }>) => {
   const instance = useWeave((state) => state.instance);
   const status = useWeave((state) => state.status);
   const actualAction = useWeave((state) => state.actions.actual);
+  const [armed, setArmed] = React.useState<string>();
+  const armedRef = React.useRef<string>();
+  armedRef.current = armed;
   const running = status === WEAVE_INSTANCE_STATUS.RUNNING;
 
   React.useEffect(() => {
@@ -219,6 +248,7 @@ const FeatureStage = ({
     if (!instance) return;
     const listeners = definition.steps.map((step) => {
       const listener = (payload: unknown) => {
+        if (step.tool && step.tool !== armedRef.current) return;
         if (!step.matches || step.matches(payload)) onStepDone(step.id);
       };
       instance.addEventListener(step.event, listener);
@@ -239,7 +269,11 @@ const FeatureStage = ({
         style={{ background: "#d6d6d6" }}
         className="absolute inset-0 overflow-hidden"
       />
-      <ViewControls enabled={!!instance && running} />
+      {zoomSlot &&
+        createPortal(
+          <ViewControls enabled={!!instance && running} />,
+          zoomSlot,
+        )}
       <div
         role="toolbar"
         aria-label="Tools"
@@ -247,22 +281,32 @@ const FeatureStage = ({
       >
         {definition.tools.map((tool) => (
           <ToolButton
-            key={tool.action}
+            key={tool.id ?? tool.action}
             tool={tool}
-            active={actualAction === tool.action}
+            active={
+              actualAction === tool.action &&
+              (!tool.props || armed === (tool.id ?? tool.action))
+            }
             enabled={!!instance && running}
             onTrigger={() => {
               if (!instance) return;
               // the tool of the selection is where every other one returns: it is not toggled off
+              const id = tool.id ?? tool.action;
               if (
                 actualAction === tool.action &&
-                tool.action !== "selectionTool"
+                tool.action !== "selectionTool" &&
+                (!tool.props || armed === id)
               ) {
                 instance.cancelAction(tool.action);
                 instance.triggerAction("selectionTool");
                 return;
               }
               instance.triggerAction(tool.action);
+              setArmed(id);
+              armedRef.current = id;
+              if (tool.props) {
+                instance.updatePropsAction(tool.action, tool.props);
+              }
             }}
           />
         ))}
@@ -276,10 +320,13 @@ export const FeatureCanvas = ({
   definition,
   onStepDone,
   onReady,
+  zoomSlot,
 }: Readonly<{
   definition: FeatureRoomDefinition;
   onStepDone: (stepId: string) => void;
   onReady: () => void;
+  /** Where the zoom controls are drawn: the sidebar of the room, outside the instance. */
+  zoomSlot: HTMLElement | null;
 }>) => {
   const renderer = useGetRendererKonvaBase();
 
@@ -314,6 +361,7 @@ export const FeatureCanvas = ({
         definition={definition}
         onStepDone={onStepDone}
         onReady={onReady}
+        zoomSlot={zoomSlot}
       />
     </WeaveProvider>
   );

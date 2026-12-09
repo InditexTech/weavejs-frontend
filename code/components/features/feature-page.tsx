@@ -23,6 +23,7 @@ import { PAGE_TITLE, PAGE_TITLE_TOP } from "@/lib/page-title";
 export function FeaturePage({ featureId }: Readonly<{ featureId: string }>) {
   const feature = findFeature(featureId);
   const category = FEATURE_CATEGORIES.find((c) => c.id === feature?.category);
+  const prev = FEATURES[FEATURES.findIndex((x) => x.id === featureId) - 1];
   const next = FEATURES[FEATURES.findIndex((x) => x.id === featureId) + 1];
 
   // a feature with a room loads it when it is opened
@@ -49,6 +50,7 @@ export function FeaturePage({ featureId }: Readonly<{ featureId: string }>) {
               key={featureId}
               feature={feature}
               category={category?.title ?? ""}
+              prev={prev}
               next={next}
               definition={definition}
             />

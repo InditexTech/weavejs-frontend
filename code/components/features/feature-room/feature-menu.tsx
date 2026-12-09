@@ -21,12 +21,17 @@ import { MENU_ITEM, MENU_SURFACE } from "@/components/room/room.menu-style";
 import type { Feature } from "@/lib/features";
 
 type FeatureMenuProps = {
+  prev?: Feature;
   next?: Feature;
   onReset: () => void;
 };
 
 /** The menu of the logo, at the top of the rail: the same trigger as the room's. */
-export function FeatureMenu({ next, onReset }: Readonly<FeatureMenuProps>) {
+export function FeatureMenu({
+  prev,
+  next,
+  onReset,
+}: Readonly<FeatureMenuProps>) {
   const navigate = useNavigate();
   const [open, setOpen] = React.useState(false);
 
@@ -69,6 +74,20 @@ export function FeatureMenu({ next, onReset }: Readonly<FeatureMenuProps>) {
         <DropdownMenuItem className={MENU_ITEM} onSelect={onReset}>
           Reset the canvas
         </DropdownMenuItem>
+        {prev && (
+          <DropdownMenuItem
+            className={MENU_ITEM}
+            onSelect={() =>
+              navigate({
+                to: "/features/$featureId",
+                params: { featureId: prev.id },
+                viewTransition: { types: ["back-to-rooms"] },
+              })
+            }
+          >
+            Previous: {prev.name}
+          </DropdownMenuItem>
+        )}
         {next && (
           <DropdownMenuItem
             className={MENU_ITEM}
