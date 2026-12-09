@@ -2,7 +2,8 @@
 //
 // SPDX-License-Identifier: Apache-2.0
 
-export type FeatureCategory = "draw" | "arrange" | "collaborate" | "share";
+export type FeatureCategory =
+  "draw" | "style" | "arrange" | "collaborate" | "share";
 
 export type Feature = {
   id: string;
@@ -20,6 +21,11 @@ export const FEATURE_CATEGORIES: {
     id: "draw",
     title: "Draw",
     summary: "Put things on the canvas: shapes, lines, text, images and more.",
+  },
+  {
+    id: "style",
+    title: "Style",
+    summary: "Change how what is on the canvas looks.",
   },
   {
     id: "arrange",
@@ -84,6 +90,12 @@ export const FEATURES: Feature[] = [
   ),
   f("arrange", "group", "Group", "Several nodes that move and scale as one."),
   f(
+    "style",
+    "appearance",
+    "Appearance",
+    "Change the fill, the border, the opacity and the corners of a node.",
+  ),
+  f(
     "arrange",
     "selection",
     "Selection",
@@ -131,6 +143,24 @@ export const FEATURES: Feature[] = [
     "stage-resize",
     "Resize",
     "The canvas follows the size of its window.",
+  ),
+  f(
+    "arrange",
+    "layering",
+    "Layering",
+    "Bring a node to the front, send it to the back, or move it one step.",
+  ),
+  f(
+    "arrange",
+    "lock-hide",
+    "Lock and hide",
+    "Lock a node so it cannot be moved, or hide it and show it again.",
+  ),
+  f(
+    "arrange",
+    "undo-redo",
+    "Undo and redo",
+    "Step back through what you did, and forward again.",
   ),
   f(
     "collaborate",

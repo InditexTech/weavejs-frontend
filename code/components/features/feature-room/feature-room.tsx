@@ -7,7 +7,6 @@ import { ClientOnly, Link } from "@tanstack/react-router";
 import { ArrowLeft, ArrowRight, Check, Copy, RotateCcw } from "lucide-react";
 import { RailNav } from "@/components/room/rail-nav";
 import { ROOM_RAIL_WIDTH, ROOM_RIGHT_WIDTH } from "@/lib/room-layout";
-import { SidebarHeader } from "@/components/room-components/sidebar-header";
 import { ShowcaseUserMenu } from "@/components/showcase/showcase.user-menu";
 import { useGetSession } from "@/components/room-components/hooks/use-get-session";
 import { FeatureMenu } from "./feature-menu";
@@ -332,7 +331,6 @@ export function FeatureRoom({
             </div>
           )}
         </div>
-        <SidebarHeader>Add it to your project</SidebarHeader>
         <p className="px-[12px] pb-2 pt-2 font-inter text-xs text-[#595959]">
           Paste this prompt into your AI coding assistant.
         </p>

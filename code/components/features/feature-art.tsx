@@ -746,6 +746,42 @@ ART["users-pointers"] = (
 );
 
 /** A small drawing of what a feature does, on a sheet of paper. */
+ART.appearance = (
+  <>
+    <rect x="62" y="34" width="70" height="56" fill={TINT} stroke={ACCENT} />
+    <circle
+      cx="150"
+      cy="86"
+      r="22"
+      fill={ACCENT}
+      stroke="none"
+      opacity="0.35"
+    />
+    <circle cx="150" cy="86" r="22" />
+  </>
+);
+ART.layering = (
+  <>
+    <rect x="60" y="30" width="62" height="50" fill={PAPER} />
+    <rect x="82" y="48" width="62" height="50" fill={TINT} />
+    <rect x="104" y="66" width="62" height="50" fill={PAPER} stroke={ACCENT} />
+  </>
+);
+ART["lock-hide"] = (
+  <>
+    <rect x="94" y="64" width="52" height="40" fill={TINT} />
+    <path d="M106 64 v-12 a14 14 0 0 1 28 0 v12" />
+  </>
+);
+ART["undo-redo"] = (
+  <>
+    <path d="M70 70 a28 28 0 0 1 50 -18" />
+    <polygon points="70,48 70,72 90,66" fill={ACCENT} stroke="none" />
+    <path d="M170 90 a28 28 0 0 1 -50 18" />
+    <polygon points="170,112 170,88 150,94" fill={ACCENT} stroke="none" />
+  </>
+);
+
 export function FeatureArt({ id }: Readonly<{ id: string }>) {
   return (
     <svg
