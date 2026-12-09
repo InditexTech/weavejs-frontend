@@ -19,7 +19,7 @@ type FeaturePaletteProps = {
 };
 
 const ITEM =
-  "flex h-[36px] cursor-pointer items-center justify-between gap-4 px-2 text-base text-white data-[selected=true]:bg-[#0d99ff]";
+  "flex h-[36px] cursor-pointer items-center justify-between gap-4 px-2 text-sm text-white data-[selected=true]:bg-[#0d99ff]";
 
 /**
  * Every feature in one place, to filter and go to. It opens from the name in the
@@ -76,14 +76,14 @@ export function FeaturePalette({
               <Command.Input
                 autoFocus
                 placeholder="Search features…"
-                className="h-full w-full bg-transparent text-base text-white outline-none placeholder:text-[#bbb]"
+                className="h-full w-full bg-transparent text-sm text-white outline-none placeholder:text-[#bbb]"
               />
               <kbd className="ml-2 border border-[#555] px-1.5 font-mono text-[10px] text-[#aaa]">
                 esc
               </kbd>
             </div>
             <Command.List className="max-h-[320px] overflow-y-auto [scrollbar-color:#5a5a5a_transparent] [scrollbar-width:thin]">
-              <Command.Empty className="px-2 py-3 text-base text-white/50">
+              <Command.Empty className="px-2 py-3 text-sm text-white/50">
                 No feature matches.
               </Command.Empty>
               {FEATURE_CATEGORIES.map((category) => (
