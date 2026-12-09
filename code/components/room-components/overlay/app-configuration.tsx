@@ -169,7 +169,7 @@ export function AppConfigurationDialog() {
                             <Input
                               id="baseWidth"
                               type="text"
-                              className="w-full py-0 h-[40px] rounded-none !text-[14px] !border-white/30 font-normal text-black text-left focus:outline-none bg-transparent shadow-none"
+                              className="w-full py-0 h-[40px] rounded-none !text-sm !border-white/30 font-normal text-black text-left focus:outline-none bg-transparent shadow-none"
                               value={baseWidthValue}
                               onChange={(e) => {
                                 setBaseWidthValue(e.target.value);
@@ -187,7 +187,7 @@ export function AppConfigurationDialog() {
                             <Input
                               id="baseHeight"
                               type="text"
-                              className="w-full py-0 h-[40px] rounded-none !text-[14px] !border-white/30 font-normal text-black text-left focus:outline-none bg-transparent shadow-none"
+                              className="w-full py-0 h-[40px] rounded-none !text-sm !border-white/30 font-normal text-black text-left focus:outline-none bg-transparent shadow-none"
                               value={baseHeightValue}
                               onChange={(e) => {
                                 setBaseHeightValue(e.target.value);
@@ -205,7 +205,7 @@ export function AppConfigurationDialog() {
                             <Input
                               id="multiplier"
                               type="text"
-                              className="w-full py-0 h-[40px] rounded-none !text-[14px] !border-white/30 font-normal text-black text-left focus:outline-none bg-transparent shadow-none"
+                              className="w-full py-0 h-[40px] rounded-none !text-sm !border-white/30 font-normal text-black text-left focus:outline-none bg-transparent shadow-none"
                               value={multiplierValue}
                               onChange={(e) => {
                                 setMultiplierValue(e.target.value);
@@ -233,7 +233,7 @@ export function AppConfigurationDialog() {
                     <Label className="mb-2">Units</Label>
                     <Input
                       type="text"
-                      className="w-full py-0 h-[40px] rounded-none !text-[14px] !border-white/30 font-normal text-black text-left focus:outline-none bg-transparent shadow-none"
+                      className="w-full py-0 h-[40px] rounded-none !text-sm !border-white/30 font-normal text-black text-left focus:outline-none bg-transparent shadow-none"
                       value={units}
                       onChange={(e) => {
                         setUnits(e.target.value);
@@ -267,7 +267,7 @@ export function AppConfigurationDialog() {
                     <Label className="mb-2">Reference measure</Label>
                     <Input
                       type="text"
-                      className="w-full py-0 h-[40px] rounded-none !text-[14px] !border-white/30 font-normal text-black text-left focus:outline-none bg-transparent shadow-none"
+                      className="w-full py-0 h-[40px] rounded-none !text-sm !border-white/30 font-normal text-black text-left focus:outline-none bg-transparent shadow-none"
                       value={referenceMeasureUnits}
                       onChange={(e) => {
                         setReferenceMeasureUnits(e.target.value);

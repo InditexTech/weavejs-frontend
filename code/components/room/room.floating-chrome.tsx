@@ -47,8 +47,8 @@ export const RoomFloatingChrome = () => {
         <div className="min-w-0 flex-1 flex items-stretch self-stretch px-[8px]">
           <RoomFloatingTitle />
         </div>
-        <div className="flex items-center">
-          <RoomLayoutButton tooltipSide="right" />
+        <div className="flex self-stretch">
+          <RoomLayoutButton tooltipSide="right" className="h-full w-[44px]" />
         </div>
       </div>
     </>

@@ -125,16 +125,16 @@ const AREAS = [
     meta: () => "Your rooms",
   },
   {
-    to: "/features",
-    title: "Features",
-    text: "Everything Weave.js brings, one demo each.",
-    meta: () => `${COUNTS.features} demos proposed`,
-  },
-  {
     to: "/use-cases",
     title: "Use cases",
     text: "What you can build with Weave.js.",
     meta: () => `${COUNTS.useCases} ways to use it`,
+  },
+  {
+    to: "/features",
+    title: "Features",
+    text: "Everything Weave.js brings, one demo each.",
+    meta: () => `${COUNTS.features} demos proposed`,
   },
 ] as const;
 

@@ -28,11 +28,11 @@ import { useExportRoomToPDFServerSide } from "../room-components/hooks/use-expor
 
 // the room as a PDF is a format too: each page of the room is a page of it
 const PDF = "application/pdf";
-const FORMATS = [
+const IMAGE_FORMATS = [
   { value: "image/png", name: "PNG" },
   { value: "image/jpeg", name: "JPEG" },
-  { value: PDF, name: "PDF" },
 ];
+const FORMATS = [...IMAGE_FORMATS, { value: PDF, name: "PDF" }];
 
 const BACKGROUNDS = [
   { value: "#FFFFFF", name: "White" },
@@ -55,7 +55,7 @@ const LABEL =
   "pl-2 shrink-0 whitespace-nowrap text-[11px] leading-none font-inter text-[#8c8c8c] select-none";
 
 const TRIGGER =
-  "h-full flex-1 min-w-0 px-2 py-0 rounded-none !h-full !border-0 !ring-0 !shadow-none bg-transparent font-inter !text-[12px] font-normal text-[#1a1a1a] justify-end text-right cursor-pointer disabled:cursor-default focus-visible:!ring-0 [&>span]:flex-1 [&>span]:!flex [&>span]:justify-end [&>span]:text-right";
+  "h-full flex-1 min-w-0 px-2 py-0 rounded-none !h-full !border-0 !ring-0 !shadow-none bg-transparent font-inter !text-xs font-normal text-[#1a1a1a] justify-end text-right cursor-pointer disabled:cursor-default focus-visible:!ring-0 [&>span]:flex-1 [&>span]:!flex [&>span]:justify-end [&>span]:text-right";
 
 const Swatch = ({ color }: Readonly<{ color: string }>) => (
   <span
@@ -136,7 +136,7 @@ const Padding = ({
     <span className={LABEL}>{label}</span>
     <Input
       aria-label={`${label} (px)`}
-      className="h-full flex-1 min-w-0 px-2 py-0 rounded-none !border-0 !ring-0 !text-[12px] font-normal tabular-nums text-[#1a1a1a] text-right bg-transparent shadow-none focus:outline-none"
+      className="h-full flex-1 min-w-0 px-2 py-0 rounded-none !border-0 !ring-0 !text-xs font-normal tabular-nums text-[#1a1a1a] text-right bg-transparent shadow-none focus:outline-none"
       value={value}
       disabled={disabled}
       inputMode="numeric"
@@ -183,7 +183,17 @@ const Action = ({
  * Figma: the page as an image, with a preview of what will be exported, and the
  * whole room as a PDF. It is all here, with nothing to open.
  */
-export const RoomExportSection = () => {
+export const RoomExportSection = ({
+  pdf = true,
+  alwaysVisible = false,
+  disabled = false,
+  onExportingChange,
+}: Readonly<{
+  pdf?: boolean;
+  alwaysVisible?: boolean;
+  disabled?: boolean;
+  onExportingChange?: (exporting: boolean) => void;
+}>) => {
   const sectionRef = React.useRef<HTMLElement>(null);
 
   const [format, setFormat] = React.useState("image/png");
@@ -214,8 +224,13 @@ export const RoomExportSection = () => {
     queryFn: () => getPages(roomId ?? "", "active", 0, 5),
     staleTime: 0,
     retry: false,
-    enabled: !!roomId,
+    enabled: pdf && !!roomId,
   });
+
+  const busyNow = isExporting || isExportingPdf;
+  React.useEffect(() => {
+    onExportingChange?.(busyNow);
+  }, [busyNow, onExportingChange]);
 
   const preview = React.useMemo(
     () => (pageThumbnail ? URL.createObjectURL(pageThumbnail) : null),
@@ -244,12 +259,17 @@ export const RoomExportSection = () => {
     return plugin?.getExportRect({ relativeTo: instance.getStage() });
   }, [instance]);
 
-  if (!isRoomReady || isRoomSwitching) {
+  if (!alwaysVisible && (!isRoomReady || isRoomSwitching)) {
     return null;
   }
 
   const isPdf = format === PDF;
-  const busy = exporting || isExporting || isExportingPdf;
+  const busy =
+    disabled ||
+    (alwaysVisible && (!isRoomReady || isRoomSwitching)) ||
+    exporting ||
+    isExporting ||
+    isExportingPdf;
   const formatName =
     FORMATS.find((f) => f.value === format)?.name ?? format.toUpperCase();
 
@@ -292,7 +312,7 @@ export const RoomExportSection = () => {
             value={format}
             onChange={setFormat}
             disabled={busy}
-            options={FORMATS}
+            options={pdf ? FORMATS : IMAGE_FORMATS}
           />
           <Choose
             label="Scale"

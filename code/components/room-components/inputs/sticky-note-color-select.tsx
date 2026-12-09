@@ -97,7 +97,7 @@ function MenuVariant({
               className="shrink-0 w-4 h-4 border border-black/15"
               style={{ background: value }}
             />
-            <span className="truncate text-[12px] font-inter text-[#1a1a1a] text-right">
+            <span className="truncate text-xs font-inter text-[#1a1a1a] text-right">
               {colorName(value)}
             </span>
           </span>
@@ -120,7 +120,7 @@ function MenuVariant({
                     onChange(c.value);
                     setOpen(false);
                   }}
-                  className={`w-full h-7 flex items-center gap-2 px-2 text-[12px] cursor-pointer hover:bg-[#0d99ff] ${FOCUS}`}
+                  className={`w-full h-7 flex items-center gap-2 px-2 text-xs cursor-pointer hover:bg-[#0d99ff] ${FOCUS}`}
                 >
                   <span
                     className="shrink-0 w-4 h-4 border border-white/20"

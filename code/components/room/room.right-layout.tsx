@@ -9,7 +9,6 @@ import { cn } from "@/lib/utils";
 import { leftTabOf } from "@/lib/left-tabs";
 import { useWeave } from "@inditextech/weave-react";
 import { PageProperties } from "../room-components/overlay/page-properties";
-import { useDelayedFlag } from "../room-components/hooks/use-delayed-flag";
 import { useSidebarsLayout } from "../room-components/hooks/use-sidebars-layout";
 import { RoomAccountBar, RoomViewControls } from "./room.controls";
 import { LibraryPanels, PropertiesPanel } from "./room.panels";
@@ -56,8 +55,7 @@ export const RoomRightSidebar = () => {
     isRoomSwitching ||
     !showContent ||
     leaving;
-  // a quick change of page does not flash the sidebar: it only dims if it takes long
-  const slow = useDelayedFlag(disabled && !leaving, 600);
+  const slow = disabled && !leaving;
   const contentSeen = React.useRef(false);
   if (!disabled) {
     contentSeen.current = true;

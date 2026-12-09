@@ -359,8 +359,8 @@ export const GuidesLibrary = () => {
         </SidebarHeader>
         {guidesToRender.length === 0 && (
           <div className="w-full py-[32px] px-[24px] flex flex-col justify-center items-center text-sm text-center font-inter font-light">
-            <b className="font-normal text-[14px]">No guides created</b>
-            <span className="text-[12px]">
+            <b className="font-normal text-sm">No guides created</b>
+            <span className="text-xs">
               Add a horizontal guide by pressing{" "}
               <KbdGroup>
                 <Kbd>G</Kbd>

@@ -29,7 +29,7 @@ export function ToolHint() {
           >
             <Lightbulb className="size-3.5" strokeWidth={1.75} />
           </span>
-          <div className="min-w-0 flex-1 text-[12px] font-normal leading-[17px] text-[#1a1a1a] text-pretty">
+          <div className="min-w-0 flex-1 text-xs font-normal leading-[17px] text-[#1a1a1a] text-pretty">
             {hint.description ?? hint.title}
           </div>
         </div>

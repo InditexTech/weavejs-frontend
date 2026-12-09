@@ -402,6 +402,12 @@ export class MeasureNode extends WeaveNode {
 
     this.initEvents();
 
+    // the plugin of the selection asks it of every node; a measure has no hover outline
+    (measure as unknown as { canBeHovered: () => boolean }).canBeHovered =
+      function () {
+        return false;
+      };
+
     measure.allowedAnchors = function () {
       return [];
     };
@@ -453,6 +459,7 @@ export class MeasureNode extends WeaveNode {
 
     const moveFromCircle = new Konva.Circle({
       id: `moveFromCircle-${props.id}`,
+      ownsDrag: true,
       edgeDistanceDisableOnDrag: true,
       edgeSnappingDisableOnDrag: true,
       x: fromPoint.x,
@@ -473,6 +480,7 @@ export class MeasureNode extends WeaveNode {
 
     const moveToCircle = new Konva.Circle({
       id: `moveToCircle-${props.id}`,
+      ownsDrag: true,
       edgeDistanceDisableOnDrag: true,
       edgeSnappingDisableOnDrag: true,
       x: toPoint.x,
@@ -528,6 +536,7 @@ export class MeasureNode extends WeaveNode {
 
     const moveSeparationRect = new Konva.Rect({
       id: `moveSeparationRect-${props.id}`,
+      ownsDrag: true,
       edgeDistanceDisableOnDrag: true,
       edgeSnappingDisableOnDrag: true,
       x: separatorPoint.left.x,

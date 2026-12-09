@@ -23,12 +23,12 @@ import { Route as RoomsRoomIdRouteImport } from './routes/rooms/$roomId'
 import { Route as RoomsAccessLinkRouteImport } from './routes/rooms/access-link'
 import { Route as UseCasesIndexRouteImport } from './routes/use-cases/index'
 import { Route as UseCasesStandaloneIndexRouteImport } from './routes/use-cases/standalone/index'
-import { Route as UseCasesStandaloneInstanceIdRouteImport } from './routes/use-cases/standalone/$instanceId'
 import { Route as V1LivenessIndexRouteImport } from './routes/v1/liveness/index'
 import { Route as V1PreviewIndexRouteImport } from './routes/v1/preview/index'
 import { Route as V1ReadinessIndexRouteImport } from './routes/v1/readiness/index'
 import { Route as V1StartupIndexRouteImport } from './routes/v1/startup/index'
 import { Route as ApiAiChatsChatIdRouteImport } from './routes/api/ai/chats/$chatId'
+import { Route as UseCasesStandaloneInstanceIdChar123ImageIdChar125RouteImport } from './routes/use-cases/standalone/$instanceId/{-$imageId}'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -100,12 +100,6 @@ const UseCasesStandaloneIndexRoute = UseCasesStandaloneIndexRouteImport.update({
   path: '/use-cases/standalone/',
   getParentRoute: () => rootRouteImport,
 } as any)
-const UseCasesStandaloneInstanceIdRoute =
-  UseCasesStandaloneInstanceIdRouteImport.update({
-    id: '/use-cases/standalone/$instanceId',
-    path: '/use-cases/standalone/$instanceId',
-    getParentRoute: () => rootRouteImport,
-  } as any)
 const V1LivenessIndexRoute = V1LivenessIndexRouteImport.update({
   id: '/v1/liveness/',
   path: '/v1/liveness/',
@@ -131,6 +125,12 @@ const ApiAiChatsChatIdRoute = ApiAiChatsChatIdRouteImport.update({
   path: '/api/ai/chats/$chatId',
   getParentRoute: () => rootRouteImport,
 } as any)
+const UseCasesStandaloneInstanceIdChar123ImageIdChar125Route =
+  UseCasesStandaloneInstanceIdChar123ImageIdChar125RouteImport.update({
+    id: '/use-cases/standalone/$instanceId/{-$imageId}',
+    path: '/use-cases/standalone/$instanceId/{-$imageId}',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -146,13 +146,13 @@ export interface FileRoutesByFullPath {
   '/features/': typeof FeaturesIndexRoute
   '/rooms/': typeof RoomsIndexRoute
   '/use-cases/': typeof UseCasesIndexRoute
-  '/use-cases/standalone/$instanceId': typeof UseCasesStandaloneInstanceIdRoute
   '/use-cases/standalone/': typeof UseCasesStandaloneIndexRoute
   '/v1/liveness/': typeof V1LivenessIndexRoute
   '/v1/preview/': typeof V1PreviewIndexRoute
   '/v1/readiness/': typeof V1ReadinessIndexRoute
   '/v1/startup/': typeof V1StartupIndexRoute
   '/api/ai/chats/$chatId': typeof ApiAiChatsChatIdRoute
+  '/use-cases/standalone/$instanceId/{-$imageId}': typeof UseCasesStandaloneInstanceIdChar123ImageIdChar125Route
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -168,13 +168,13 @@ export interface FileRoutesByTo {
   '/features': typeof FeaturesIndexRoute
   '/rooms': typeof RoomsIndexRoute
   '/use-cases': typeof UseCasesIndexRoute
-  '/use-cases/standalone/$instanceId': typeof UseCasesStandaloneInstanceIdRoute
   '/use-cases/standalone': typeof UseCasesStandaloneIndexRoute
   '/v1/liveness': typeof V1LivenessIndexRoute
   '/v1/preview': typeof V1PreviewIndexRoute
   '/v1/readiness': typeof V1ReadinessIndexRoute
   '/v1/startup': typeof V1StartupIndexRoute
   '/api/ai/chats/$chatId': typeof ApiAiChatsChatIdRoute
+  '/use-cases/standalone/$instanceId/{-$imageId}': typeof UseCasesStandaloneInstanceIdChar123ImageIdChar125Route
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -191,13 +191,13 @@ export interface FileRoutesById {
   '/features/': typeof FeaturesIndexRoute
   '/rooms/': typeof RoomsIndexRoute
   '/use-cases/': typeof UseCasesIndexRoute
-  '/use-cases/standalone/$instanceId': typeof UseCasesStandaloneInstanceIdRoute
   '/use-cases/standalone/': typeof UseCasesStandaloneIndexRoute
   '/v1/liveness/': typeof V1LivenessIndexRoute
   '/v1/preview/': typeof V1PreviewIndexRoute
   '/v1/readiness/': typeof V1ReadinessIndexRoute
   '/v1/startup/': typeof V1StartupIndexRoute
   '/api/ai/chats/$chatId': typeof ApiAiChatsChatIdRoute
+  '/use-cases/standalone/$instanceId/{-$imageId}': typeof UseCasesStandaloneInstanceIdChar123ImageIdChar125Route
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -215,13 +215,13 @@ export interface FileRouteTypes {
     | '/features/'
     | '/rooms/'
     | '/use-cases/'
-    | '/use-cases/standalone/$instanceId'
     | '/use-cases/standalone/'
     | '/v1/liveness/'
     | '/v1/preview/'
     | '/v1/readiness/'
     | '/v1/startup/'
     | '/api/ai/chats/$chatId'
+    | '/use-cases/standalone/$instanceId/{-$imageId}'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -237,13 +237,13 @@ export interface FileRouteTypes {
     | '/features'
     | '/rooms'
     | '/use-cases'
-    | '/use-cases/standalone/$instanceId'
     | '/use-cases/standalone'
     | '/v1/liveness'
     | '/v1/preview'
     | '/v1/readiness'
     | '/v1/startup'
     | '/api/ai/chats/$chatId'
+    | '/use-cases/standalone/$instanceId/{-$imageId}'
   id:
     | '__root__'
     | '/'
@@ -259,13 +259,13 @@ export interface FileRouteTypes {
     | '/features/'
     | '/rooms/'
     | '/use-cases/'
-    | '/use-cases/standalone/$instanceId'
     | '/use-cases/standalone/'
     | '/v1/liveness/'
     | '/v1/preview/'
     | '/v1/readiness/'
     | '/v1/startup/'
     | '/api/ai/chats/$chatId'
+    | '/use-cases/standalone/$instanceId/{-$imageId}'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -282,13 +282,13 @@ export interface RootRouteChildren {
   FeaturesIndexRoute: typeof FeaturesIndexRoute
   RoomsIndexRoute: typeof RoomsIndexRoute
   UseCasesIndexRoute: typeof UseCasesIndexRoute
-  UseCasesStandaloneInstanceIdRoute: typeof UseCasesStandaloneInstanceIdRoute
   UseCasesStandaloneIndexRoute: typeof UseCasesStandaloneIndexRoute
   V1LivenessIndexRoute: typeof V1LivenessIndexRoute
   V1PreviewIndexRoute: typeof V1PreviewIndexRoute
   V1ReadinessIndexRoute: typeof V1ReadinessIndexRoute
   V1StartupIndexRoute: typeof V1StartupIndexRoute
   ApiAiChatsChatIdRoute: typeof ApiAiChatsChatIdRoute
+  UseCasesStandaloneInstanceIdChar123ImageIdChar125Route: typeof UseCasesStandaloneInstanceIdChar123ImageIdChar125Route
 }
 
 declare module '@tanstack/react-router' {
@@ -391,13 +391,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof UseCasesStandaloneIndexRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/use-cases/standalone/$instanceId': {
-      id: '/use-cases/standalone/$instanceId'
-      path: '/use-cases/standalone/$instanceId'
-      fullPath: '/use-cases/standalone/$instanceId'
-      preLoaderRoute: typeof UseCasesStandaloneInstanceIdRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/v1/liveness/': {
       id: '/v1/liveness/'
       path: '/v1/liveness'
@@ -433,6 +426,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiAiChatsChatIdRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/use-cases/standalone/$instanceId/{-$imageId}': {
+      id: '/use-cases/standalone/$instanceId/{-$imageId}'
+      path: '/use-cases/standalone/$instanceId/{-$imageId}'
+      fullPath: '/use-cases/standalone/$instanceId/{-$imageId}'
+      preLoaderRoute: typeof UseCasesStandaloneInstanceIdChar123ImageIdChar125RouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -450,13 +450,14 @@ const rootRouteChildren: RootRouteChildren = {
   FeaturesIndexRoute: FeaturesIndexRoute,
   RoomsIndexRoute: RoomsIndexRoute,
   UseCasesIndexRoute: UseCasesIndexRoute,
-  UseCasesStandaloneInstanceIdRoute: UseCasesStandaloneInstanceIdRoute,
   UseCasesStandaloneIndexRoute: UseCasesStandaloneIndexRoute,
   V1LivenessIndexRoute: V1LivenessIndexRoute,
   V1PreviewIndexRoute: V1PreviewIndexRoute,
   V1ReadinessIndexRoute: V1ReadinessIndexRoute,
   V1StartupIndexRoute: V1StartupIndexRoute,
   ApiAiChatsChatIdRoute: ApiAiChatsChatIdRoute,
+  UseCasesStandaloneInstanceIdChar123ImageIdChar125Route:
+    UseCasesStandaloneInstanceIdChar123ImageIdChar125Route,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

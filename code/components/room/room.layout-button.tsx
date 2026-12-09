@@ -15,7 +15,11 @@ import { HeaderAction } from "../room-components/header-action";
  */
 export const RoomLayoutButton = ({
   tooltipSide = "bottom",
-}: Readonly<{ tooltipSide?: "bottom" | "right" | "left" | "top" }>) => {
+  className,
+}: Readonly<{
+  tooltipSide?: "bottom" | "right" | "left" | "top";
+  className?: string;
+}>) => {
   const isRoomSwitching = useWeave((state) => state.room.switching);
   const docked = useCollaborationRoom((state) => state.layoutMode) === "docked";
   const choose = useChooseLayout();
@@ -25,6 +29,7 @@ export const RoomLayoutButton = ({
   return (
     <HeaderAction
       icon={docked ? <PanelLeftClose /> : <PanelLeftOpen />}
+      className={className}
       ariaLabel={label}
       disabled={isRoomSwitching}
       onClick={() => choose()}

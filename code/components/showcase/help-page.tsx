@@ -47,7 +47,7 @@ const CANVAS_SHORTCUTS: { title: string; rows: Shortcut[] }[] = [
       ["T", "Text"],
       ["I", "Image"],
       ["O", "Images"],
-      ["P", "Color token"],
+      ["K", "Color token"],
       ["H", "Comment, when comments are enabled"],
     ],
   },
@@ -55,12 +55,10 @@ const CANVAS_SHORTCUTS: { title: string; rows: Shortcut[] }[] = [
     title: "Edit",
     rows: [
       ["Mod+C", "Copy"],
-      ["Mod+P", "Paste"],
-      ["Mod+D", "Duplicate"],
+      ["Mod+V", "Paste"],
       ["Shift+Mod+,", "Undo"],
       ["Shift+Mod+.", "Redo"],
       ["Shift+Mod+E", "Export the selection as an image"],
-      ["Shift+Mod+V", "Export the viewport as an image"],
     ],
   },
   {

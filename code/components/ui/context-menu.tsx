@@ -68,7 +68,7 @@ function ContextMenuSubTrigger({
       data-slot="context-menu-sub-trigger"
       data-inset={inset}
       className={cn(
-        "flex cursor-default items-center gap-2 min-h-[28px] rounded-none px-2 py-1 text-[12px] outline-hidden select-none focus:bg-[#0d99ff] focus:text-white data-[inset]:pl-8 data-[state=open]:bg-white/15 data-[state=open]:text-white focus:data-[state=open]:bg-[#0d99ff] data-[disabled]:pointer-events-none data-[disabled]:opacity-40 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 [&_svg]:text-current",
+        "flex cursor-default items-center gap-2 min-h-[28px] rounded-none px-2 py-1 text-xs outline-hidden select-none focus:bg-[#0d99ff] focus:text-white data-[inset]:pl-8 data-[state=open]:bg-white/15 data-[state=open]:text-white focus:data-[state=open]:bg-[#0d99ff] data-[disabled]:pointer-events-none data-[disabled]:opacity-40 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 [&_svg]:text-current",
         className,
       )}
       {...props}
@@ -128,7 +128,7 @@ function ContextMenuItem({
       data-inset={inset}
       data-variant={variant}
       className={cn(
-        "relative flex cursor-default items-center gap-2 min-h-[28px] rounded-none px-2 py-1 text-[12px] outline-hidden select-none focus:bg-[#0d99ff] focus:text-white data-[disabled]:pointer-events-none data-[disabled]:opacity-40 data-[inset]:pl-8 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 [&_svg]:text-current data-[variant=destructive]:text-[#ff6b6b] data-[variant=destructive]:focus:bg-[#ff2c2c] data-[variant=destructive]:focus:text-white",
+        "relative flex cursor-default items-center gap-2 min-h-[28px] rounded-none px-2 py-1 text-xs outline-hidden select-none focus:bg-[#0d99ff] focus:text-white data-[disabled]:pointer-events-none data-[disabled]:opacity-40 data-[inset]:pl-8 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 [&_svg]:text-current data-[variant=destructive]:text-[#ff6b6b] data-[variant=destructive]:focus:bg-[#ff2c2c] data-[variant=destructive]:focus:text-white",
         className,
       )}
       {...props}
@@ -146,7 +146,7 @@ function ContextMenuCheckboxItem({
     <ContextMenuPrimitive.CheckboxItem
       data-slot="context-menu-checkbox-item"
       className={cn(
-        "relative flex cursor-default items-center gap-2 min-h-[28px] rounded-none py-1 pr-2 pl-8 text-[12px] outline-hidden select-none focus:bg-[#0d99ff] focus:text-white data-[disabled]:pointer-events-none data-[disabled]:opacity-40 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+        "relative flex cursor-default items-center gap-2 min-h-[28px] rounded-none py-1 pr-2 pl-8 text-xs outline-hidden select-none focus:bg-[#0d99ff] focus:text-white data-[disabled]:pointer-events-none data-[disabled]:opacity-40 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
         className,
       )}
       checked={checked}
@@ -171,7 +171,7 @@ function ContextMenuRadioItem({
     <ContextMenuPrimitive.RadioItem
       data-slot="context-menu-radio-item"
       className={cn(
-        "relative flex cursor-default items-center gap-2 min-h-[28px] rounded-none py-1 pr-2 pl-8 text-[12px] outline-hidden select-none focus:bg-[#0d99ff] focus:text-white data-[disabled]:pointer-events-none data-[disabled]:opacity-40 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+        "relative flex cursor-default items-center gap-2 min-h-[28px] rounded-none py-1 pr-2 pl-8 text-xs outline-hidden select-none focus:bg-[#0d99ff] focus:text-white data-[disabled]:pointer-events-none data-[disabled]:opacity-40 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
         className,
       )}
       {...props}

@@ -27,7 +27,7 @@ import {
   WeaveEllipseNode,
   WeaveLineNode,
   WeaveStrokeSingleNode,
-  WeaveTextNode,
+  WeaveTextV2Node,
   WeaveImageNode,
   WeaveStarNode,
   WeaveArrowNode,
@@ -224,7 +224,9 @@ const NODES = () => [
   new WeaveLineNode(),
   new WeaveStrokeNode(),
   new WeaveStrokeSingleNode(),
-  new WeaveTextNode(),
+  new WeaveTextV2Node({
+    config: { richText: { enabled: false, indentStep: 1.5 } },
+  } as ConstructorParameters<typeof WeaveTextV2Node>[0]),
   new WeaveImageNode({
     config: {
       transform: {
@@ -534,7 +536,8 @@ const ACTIONS = (getUser: () => WeaveUser) => [
   new WeaveStrokeToolAction(),
   new WeaveBrushToolAction(),
   new WeaveImageToolAction(),
-  new WeaveTextToolAction(),
+  new WeaveTextToolAction({ props: { richText: false } }),
+  new WeaveTextToolAction({ name: "richTextTool", props: { richText: true } }),
   new WeaveZoomOutToolAction(),
   new WeaveZoomInToolAction(),
   new WeaveFitToScreenToolAction(),

@@ -25,7 +25,7 @@ export const HeaderAction = React.forwardRef<
     tooltipSideOffset={6}
     pressed={pressed}
     className={cn(
-      "size-[28px] min-w-0 shrink-0 rounded-none transition-colors duration-100 motion-reduce:transition-none",
+      "size-[28px] min-w-0 shrink-0 cursor-pointer rounded-none transition-colors duration-100 motion-reduce:transition-none",
       "hover:!bg-[#f2f2f2] hover:!text-black focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0d99ff]",
       "[&_svg]:!size-[16px] [&_svg]:stroke-[1.25]",
       { ["!bg-[#e5e5e5] text-black"]: pressed },

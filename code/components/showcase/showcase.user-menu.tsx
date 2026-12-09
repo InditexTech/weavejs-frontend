@@ -119,6 +119,8 @@ type ShowcaseUserMenuProps = {
   /** Only the avatar, whatever the state of the sidebar. */
   compact?: boolean;
   menuSide?: "right" | "bottom";
+  /** The menu shows only the user name: no email, no actions. */
+  nameOnly?: boolean;
 };
 
 export const ShowcaseUserMenu = ({
@@ -126,6 +128,7 @@ export const ShowcaseUserMenu = ({
   showCopyUserId = false,
   compact: forceCompact = false,
   menuSide = "right",
+  nameOnly = false,
 }: Readonly<ShowcaseUserMenuProps>) => {
   const sidebarCollapsed = useSidebar((s) => s.collapsed);
   const collapsed = forceCompact || sidebarCollapsed;
@@ -163,19 +166,21 @@ export const ShowcaseUserMenu = ({
       >
         <DropdownMenuLabel className="font-normal">
           <div className="grid min-w-0 text-left leading-tight">
-            <span className="truncate text-[12px] font-normal text-white">
+            <span className="truncate text-xs font-normal text-white">
               {user.name}
             </span>
-            <span
-              className="truncate text-[11px] font-normal text-white/50"
-              title={user.email}
-            >
-              {user.email}
-            </span>
+            {!nameOnly && (
+              <span
+                className="truncate text-[11px] font-normal text-white/50"
+                title={user.email}
+              >
+                {user.email}
+              </span>
+            )}
           </div>
         </DropdownMenuLabel>
-        <DropdownMenuSeparator />
-        {showCopyUserId && (
+        {!nameOnly && <DropdownMenuSeparator />}
+        {!nameOnly && showCopyUserId && (
           <DropdownMenuItem
             className={MENU_ITEM}
             onSelect={() => {
@@ -186,15 +191,17 @@ export const ShowcaseUserMenu = ({
             Copy user ID
           </DropdownMenuItem>
         )}
-        <DropdownMenuItem
-          className={MENU_ITEM}
-          onSelect={() => {
-            ask();
-          }}
-        >
-          <LogOut strokeWidth={1.25} />
-          Sign out
-        </DropdownMenuItem>
+        {!nameOnly && (
+          <DropdownMenuItem
+            className={MENU_ITEM}
+            onSelect={() => {
+              ask();
+            }}
+          >
+            <LogOut strokeWidth={1.25} />
+            Sign out
+          </DropdownMenuItem>
+        )}
       </DropdownMenuContent>
     </DropdownMenu>
   );

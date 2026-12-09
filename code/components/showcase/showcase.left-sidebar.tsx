@@ -229,18 +229,18 @@ export const ShowcaseLeftSidebar = () => {
                 </>
               )}
               <NavLink
-                to="/features"
-                label="Features"
-                active={isFeatures}
-                collapsed={collapsed}
-                icon={<Blocks strokeWidth={1} className="size-5" />}
-              />
-              <NavLink
                 to="/use-cases"
                 label="Use cases"
                 active={isUseCases}
                 collapsed={collapsed}
                 icon={<Shapes strokeWidth={1} className="size-5" />}
+              />
+              <NavLink
+                to="/features"
+                label="Features"
+                active={isFeatures}
+                collapsed={collapsed}
+                icon={<Blocks strokeWidth={1} className="size-5" />}
               />
             </div>
             <NavGroup title="Resources" collapsed={collapsed}>

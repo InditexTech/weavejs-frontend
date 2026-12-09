@@ -193,7 +193,7 @@ export function SizeProperties() {
               </span>
               <SelectTrigger
                 aria-label="Text layout"
-                className="h-full flex-1 min-w-0 px-2 py-0 rounded-none !h-full !border-0 !ring-0 !shadow-none bg-transparent font-inter !text-[12px] font-normal text-[#1a1a1a] gap-2 cursor-pointer justify-end text-right"
+                className="h-full flex-1 min-w-0 px-2 py-0 rounded-none !h-full !border-0 !ring-0 !shadow-none bg-transparent font-inter !text-xs font-normal text-[#1a1a1a] gap-2 cursor-pointer justify-end text-right"
               >
                 <SelectValue>
                   {(() => {
@@ -235,7 +235,7 @@ export function SizeProperties() {
                           <Icon size={14} strokeWidth={1.5} />
                         </span>
                         <span className="flex flex-col">
-                          <span className="font-inter text-[12px] font-medium leading-4">
+                          <span className="font-inter text-xs font-medium leading-4">
                             {option.label}
                           </span>
                           <span className="font-inter text-[10px] font-normal leading-[14px] text-white/50 group-data-[highlighted]:text-white/80">

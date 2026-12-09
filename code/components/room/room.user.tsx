@@ -80,7 +80,10 @@ function UserAvatar({ name, image, className }: Readonly<UserAvatarProps>) {
  * The account of the person in the room: an avatar with the state of the
  * connection on it, and a menu with who they are and how to sign out.
  */
-export function RoomUser() {
+export function RoomUser({
+  side = "bottom",
+  align = "end",
+}: Readonly<{ side?: "top" | "bottom"; align?: "start" | "center" | "end" }>) {
   const ask = useSignOut((state) => state.ask);
 
   const instance = useWeave((state) => state.instance);
@@ -104,8 +107,8 @@ export function RoomUser() {
   return (
     <ToolbarMenu
       label="Account"
-      side="bottom"
-      align="end"
+      side={side}
+      align={align}
       className="h-[32px] w-[32px] min-w-0 rounded-full focus-visible:outline-offset-2 data-[state=open]:bg-transparent"
       contentClassName={cn(MENU_SURFACE, "min-w-[240px] max-w-[320px]")}
       text={
@@ -124,7 +127,7 @@ export function RoomUser() {
       <DropdownMenuLabel className="flex items-center gap-3 px-2 py-1 font-normal">
         <UserAvatar name={name} image={image} className="size-[40px]" />
         <span className="flex min-w-0 flex-col leading-tight">
-          <span className="truncate text-[12px] font-normal text-white">
+          <span className="truncate text-xs font-normal text-white">
             {name}
           </span>
           <span className="truncate text-[11px] font-normal text-white/50">

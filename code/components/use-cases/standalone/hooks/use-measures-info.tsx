@@ -21,6 +21,9 @@ export const useMeasuresInfo = () => {
 
     const handleUpdateNodes = () => {
       const stage = instance.getStage();
+      if (!stage) {
+        return;
+      }
 
       const measures = stage.find<Konva.Group>(`.${MEASURE_NODE_TYPE}`);
       setMeasures(measures);
@@ -33,10 +36,16 @@ export const useMeasuresInfo = () => {
       }
     };
 
+    handleUpdateNodes();
+    const frame = requestAnimationFrame(handleUpdateNodes);
+
     instance.addEventListener("onStateChange", handleUpdateNodes);
+    instance.addEventListener("onRoomLoaded", handleUpdateNodes);
 
     return () => {
+      cancelAnimationFrame(frame);
       instance.removeEventListener("onStateChange", handleUpdateNodes);
+      instance.removeEventListener("onRoomLoaded", handleUpdateNodes);
     };
   }, [instance]);
 

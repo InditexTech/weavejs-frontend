@@ -15,7 +15,6 @@ import { ColorTokensIcon } from "@/components/icons/color-tokens-icon";
 import { FramesIcon } from "@/components/icons/frames-icon";
 import { GuidesIcon } from "@/components/icons/guides-icon";
 import { formatForDisplay } from "@tanstack/react-hotkeys";
-import { cn } from "@/lib/utils";
 import { useCollaborationRoom } from "@/store/store";
 import { useWeave } from "@inditextech/weave-react";
 import { WEAVE_STORE_CONNECTION_STATUS } from "@inditextech/weave-types";
@@ -26,12 +25,7 @@ import {
   leftTabOf,
   type LeftTab,
 } from "@/lib/left-tabs";
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipProvider,
-  TooltipTrigger,
-} from "@/components/ui/tooltip";
+import { RailNav } from "./rail-nav";
 import { RoomMenu } from "./room.menu";
 import { RoomRailStatus } from "./room.rail-status";
 
@@ -46,16 +40,6 @@ const TABS: Record<LeftTab, { label: string; icon: React.ReactNode }> = {
   comments: { label: "Comments", icon: <MessageSquare /> },
   agent: { label: "Agent", icon: <Sparkles /> },
 };
-
-// the same space on each side of a line, the logo's included
-const Separator = ({ first = false }: Readonly<{ first?: boolean }>) => (
-  <div
-    role="separator"
-    className={cn("mb-[12px] h-[1px] w-[28px] shrink-0 bg-[#e5e5e5]", {
-      ["mt-[12px]"]: !first,
-    })}
-  />
-);
 
 /** The tabs that go together, with a thin line between one group and the next. */
 const GROUPS: LeftTab[][] = [
@@ -105,69 +89,19 @@ export const RoomRail = () => {
   );
 
   return (
-    <TooltipProvider delayDuration={300} skipDelayDuration={150}>
-      <nav
-        aria-label="Navigation"
-        className="w-full h-full flex flex-col items-center px-[8px]"
-      >
-        <div className="shrink-0 h-[44px] flex items-center justify-center">
-          <RoomMenu />
-        </div>
-        <div className="w-full min-h-0 flex flex-col items-center overflow-x-hidden overflow-y-auto">
-          {groups.map((group, groupIndex) => (
-            <React.Fragment key={group[0]}>
-              {/* a line between the menu and the first tab, and between each group and the next */}
-              <Separator first={groupIndex === 0} />
-              <div className="w-full flex flex-col items-center gap-[4px]">
-                {group.map((tab) => {
-                  const { label, icon } = TABS[tab];
-                  const active = current === tab;
-                  const number = LEFT_TAB_ORDER.indexOf(tab) + 1;
-                  return (
-                    <Tooltip key={tab}>
-                      <TooltipTrigger asChild>
-                        <button
-                          type="button"
-                          aria-label={label}
-                          aria-pressed={active}
-                          disabled={!connected}
-                          onClick={() => choose(tab)}
-                          className={cn(
-                            "relative size-[40px] shrink-0 rounded-none flex items-center justify-center cursor-pointer outline-none disabled:cursor-not-allowed",
-                            "transition-[background-color,color,transform] duration-100 motion-reduce:transition-none active:scale-[0.96]",
-                            "focus-visible:ring-2 focus-visible:ring-[#0d99ff] focus-visible:ring-offset-1 [&_svg]:size-[20px] [&_svg]:stroke-[1.25]",
-                            {
-                              ["bg-[#2d2d2d] text-white hover:bg-black"]:
-                                active && connected,
-                              ["bg-[#e5e5e5] text-[#8f8f8f]"]:
-                                active && !connected,
-                              ["text-[#595959] hover:bg-[#f2f2f2] hover:text-black"]:
-                                !active && connected,
-                              ["text-[#b3b3b3]"]: !active && !connected,
-                            },
-                          )}
-                        >
-                          {icon}
-                        </button>
-                      </TooltipTrigger>
-                      <TooltipContent side="right" sideOffset={10}>
-                        {label}
-                        <span className="ml-2 opacity-70">
-                          {formatForDisplay(`Alt+${number}`)}
-                        </span>
-                      </TooltipContent>
-                    </Tooltip>
-                  );
-                })}
-              </div>
-            </React.Fragment>
-          ))}
-        </div>
-        <div className="flex-1" />
-        <div className="shrink-0 flex justify-center">
-          <RoomRailStatus />
-        </div>
-      </nav>
-    </TooltipProvider>
+    <RailNav
+      menu={<RoomMenu />}
+      groups={groups.map((group) =>
+        group.map((tab) => ({
+          id: tab,
+          ...TABS[tab],
+          shortcut: formatForDisplay(`Alt+${LEFT_TAB_ORDER.indexOf(tab) + 1}`),
+        })),
+      )}
+      current={current}
+      enabled={connected}
+      onChoose={(tab) => choose(tab as LeftTab)}
+      status={<RoomRailStatus />}
+    />
   );
 };

@@ -17,7 +17,6 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import {
-  X,
   Layers,
   Lock,
   EyeOff,
@@ -27,7 +26,6 @@ import {
   ArrowDown,
   SendToBack,
   Trash,
-  Paintbrush,
   FlipVertical2,
   Ruler,
   CircleX,
@@ -38,11 +36,10 @@ import {
   WEAVE_IMAGE_TOOL_ACTION_NAME,
   WeaveCopyPasteNodesPlugin,
 } from "@inditextech/weave-sdk";
-import { Button } from "@/components/ui/button";
 import { ToolbarButton } from "@/components/room-components/toolbar/toolbar-button";
 import { ToolbarDivider } from "@/components/room-components/toolbar/toolbar-divider";
-import { useNodeActionName } from "@/components/room-components/overlay/hooks/use-node-action-name";
-import { ColorPickerInput } from "@/components/room-components/inputs/color-picker";
+import { ToolbarMenuItem } from "@/components/room-components/toolbar/toolbar-menu-item";
+import { SelectionBar } from "@/components/room-components/context-bar/selection-bar";
 import { useStandaloneUseCase } from "../../store/store";
 import { MeasureNode } from "../../nodes/measure/measure";
 import { MEASURE_NODE_TYPE } from "../../nodes/measure/constants";
@@ -81,19 +78,6 @@ export const NodeToolbar = () => {
   );
   const nodeCreateProps = useStandaloneUseCase(
     (state) => state.nodeProperties.createProps,
-  );
-
-  const updateElement = React.useCallback(
-    (updatedNode: WeaveStateElement) => {
-      if (!instance) return;
-      if (actualAction && nodePropertiesAction === "create") {
-        instance.updatePropsAction(actualAction, updatedNode.props);
-      }
-      if (nodePropertiesAction === "update") {
-        instance.updateNode(updatedNode);
-      }
-    },
-    [instance, actualAction, nodePropertiesAction],
   );
 
   // Handle drag & transform
@@ -194,8 +178,6 @@ export const NodeToolbar = () => {
     };
   }, [instance, movingImageTemplate]);
 
-  const title = useNodeActionName();
-
   React.useEffect(() => {
     if (
       actualAction &&
@@ -256,32 +238,9 @@ export const NodeToolbar = () => {
     }
   }, [actualNode]);
 
-  const nodeDashBackground = React.useMemo(() => {
-    if (!actualNode) {
-      return "transparent";
-    }
-
-    switch ((actualNode.props.dash ?? []).join(",")) {
-      case "":
-        return actualNode.props.stroke;
-      case "4,2":
-        return `repeating-linear-gradient(90deg, ${actualNode.props.stroke} 0px, ${actualNode.props.stroke} 2px, transparent 2px, transparent 4px)`;
-      case "8,4":
-        return `repeating-linear-gradient(90deg, ${actualNode.props.stroke} 0px, ${actualNode.props.stroke} 4px, transparent 4px, transparent 8px)`;
-
-      default:
-        break;
-    }
-  }, [actualNode]);
-
   const isSingleNodeSelected = React.useMemo(() => {
     return nodes.length === 1;
   }, [nodes]);
-
-  const isTextNode = React.useMemo(
-    () => actualNode && (actualNode.type ?? "") === "text",
-    [actualNode],
-  );
 
   const isMeasureNode = React.useMemo(
     () => actualNode && (actualNode.type ?? "") === MEASURE_NODE_TYPE,
@@ -293,22 +252,6 @@ export const NodeToolbar = () => {
       actualNode && isMeasureNode && actualNode.props.realMeasure !== undefined,
     [actualNode, isMeasureNode],
   );
-
-  const canSetNodeStyling = React.useMemo(() => {
-    return (
-      isSingleNodeSelected &&
-      actualNode &&
-      ![
-        "mask",
-        "fuzzy-mask",
-        "image",
-        "video",
-        "color-token",
-        "image-template",
-        MEASURE_NODE_TYPE,
-      ].includes(actualNode.type as string)
-    );
-  }, [isSingleNodeSelected, actualNode]);
 
   if (dontRender) {
     return null;
@@ -328,16 +271,15 @@ export const NodeToolbar = () => {
 
   return (
     <>
-      <div className="pointer-events-none absolute px-0 py-0 top-[4px] left-[4px] right-[4px] flex flex-col gap-0 justify-start items-center">
-        <div className="flex gap-2 justify-start items-center rounded-none">
-          <div className="pointer-events-none  px-0 py-0 flex flex-col gap-0 justify-center items-center bg-white px-3 py-[10px] text-lg font-inter font-light drop-shadow">
-            {title.toUpperCase()}
-          </div>
-          <div className="bg-white flex gap-[2px] h-[48px] justify-end items-center px-1 my-1 drop-shadow">
-            {isMeasureNode && (
+      {isMeasureNode && (
+        <SelectionBar placement="bottom" shiftX={-8}>
+          <div className="pointer-events-auto flex items-center bg-white border rounded-none border-zinc-200 shadow-surface">
+            <div className="flex gap-[2px] h-[26px] justify-end items-center px-0.5 my-0.5">
               <>
                 <ToolbarButton
-                  className="rounded-none !min-w-[40px] !w-[40px] !h-[40px]"
+                  className="rounded-none"
+                  size="mini"
+                  tone="soft"
                   icon={
                     <FlipVertical2 className="px-0" size={20} strokeWidth={1} />
                   }
@@ -371,7 +313,9 @@ export const NodeToolbar = () => {
                   tooltipAlign="center"
                 />
                 <ToolbarButton
-                  className="rounded-none !min-w-[40px] !w-[40px] !h-[40px]"
+                  className="rounded-none"
+                  size="mini"
+                  tone="soft"
                   icon={
                     !isMeasureRealValueDefined ? (
                       <Ruler className="px-0" size={20} strokeWidth={1} />
@@ -414,7 +358,9 @@ export const NodeToolbar = () => {
                 />
                 {isMeasureRealValueDefined && (
                   <ToolbarButton
-                    className="rounded-none !min-w-[40px] !w-[40px] !h-[40px]"
+                    className="rounded-none"
+                    size="mini"
+                    tone="soft"
                     icon={
                       <CircleX className="px-0" size={20} strokeWidth={1} />
                     }
@@ -457,886 +403,14 @@ export const NodeToolbar = () => {
                   />
                 )}
               </>
-            )}
-            {canSetNodeStyling && (
-              <DropdownMenu
-                modal={false}
-                open={actualMenusOpen.includes("nodeStyle")}
-              >
-                <DropdownMenuTrigger
-                  disabled={
-                    weaveConnectionStatus !==
-                    WEAVE_STORE_CONNECTION_STATUS.CONNECTED
-                  }
-                  className={cn(
-                    "relative rounded-none cursor-pointer h-[40px] hover:text-[#666666] focus:outline-none",
-                    {
-                      ["disabled:cursor-default disabled:opacity-50"]:
-                        weaveConnectionStatus !==
-                        WEAVE_STORE_CONNECTION_STATUS.CONNECTED,
-                    },
-                  )}
-                  asChild
-                >
-                  <ToolbarButton
-                    className="rounded-none !min-w-[40px] !w-[40px] !h-[40px]"
-                    icon={
-                      <Paintbrush className="px-0" size={20} strokeWidth={1} />
-                    }
-                    disabled={
-                      weaveConnectionStatus !==
-                      WEAVE_STORE_CONNECTION_STATUS.CONNECTED
-                    }
-                    active={actualMenusOpen.includes("nodeStyle")}
-                    onClick={(e) => {
-                      e.preventDefault();
-                      setActualMenusOpen((prev) =>
-                        prev.length > 0 ? [] : ["nodeStyle"],
-                      );
-                    }}
-                    label={
-                      <div className="flex gap-3 justify-start items-center">
-                        <p>Styling</p>
-                      </div>
-                    }
-                    tooltipSide="bottom"
-                    tooltipAlign="center"
-                  />
-                </DropdownMenuTrigger>
-                <DropdownMenuContent
-                  onCloseAutoFocus={(e) => {
-                    e.preventDefault();
-                  }}
-                  align="center"
-                  side="bottom"
-                  alignOffset={0}
-                  sideOffset={4}
-                  className="min-w-auto ! font-inter rounded-none ! flex flex-row"
-                >
-                  <div className="grid grid-cols-[auto_auto] gap-1justify-start items-center py-1 px-1">
-                    {isTextNode && (
-                      <>
-                        <div className="w-full flex justify-end items-center py-1">
-                          <DropdownMenu
-                            modal={false}
-                            open={actualMenusOpen.includes("nodeTextColor")}
-                          >
-                            <DropdownMenuTrigger
-                              disabled={
-                                weaveConnectionStatus !==
-                                WEAVE_STORE_CONNECTION_STATUS.CONNECTED
-                              }
-                              className={cn(
-                                "relative rounded-full cursor-pointer h-[40px] hover:text-[#666666] focus:outline-none",
-                                {
-                                  ["disabled:cursor-default disabled:opacity-50"]:
-                                    weaveConnectionStatus !==
-                                    WEAVE_STORE_CONNECTION_STATUS.CONNECTED,
-                                },
-                              )}
-                              asChild
-                            >
-                              <ToolbarButton
-                                className="rounded-none !min-w-[40px] !w-[40px] !h-[40px]"
-                                icon={
-                                  <div
-                                    className="border border-[#c9c9c9c] w-[20px] h-[20px]"
-                                    style={{
-                                      background: actualNode?.props.fill,
-                                    }}
-                                  />
-                                }
-                                disabled={
-                                  weaveConnectionStatus !==
-                                  WEAVE_STORE_CONNECTION_STATUS.CONNECTED
-                                }
-                                active={actualMenusOpen.includes(
-                                  "nodeTextColor",
-                                )}
-                                onClick={(e) => {
-                                  e.preventDefault();
-                                  setActualMenusOpen((prev) => [
-                                    ...prev,
-                                    "nodeTextColor",
-                                  ]);
-                                }}
-                                label={
-                                  <div className="flex gap-3 justify-start items-center">
-                                    <p>Font color</p>
-                                  </div>
-                                }
-                                tooltipSide="left"
-                                tooltipAlign="center"
-                              />
-                            </DropdownMenuTrigger>
-                            <DropdownMenuContent
-                              align="start"
-                              side="left"
-                              alignOffset={0}
-                              sideOffset={4}
-                              className="min-w-auto font-inter rounded-none flex flex-row"
-                            >
-                              <div
-                                className="flex !flex-col gap-0 w-[300px] p-4"
-                                onClick={(e) => e.preventDefault()}
-                              >
-                                <ColorPickerInput
-                                  value={
-                                    actualNode?.props.colorToken ?? "#ffffff"
-                                  }
-                                  onChange={(color) => {
-                                    if (!actualNode) {
-                                      return;
-                                    }
-
-                                    const updatedNode: WeaveStateElement = {
-                                      ...actualNode,
-                                      props: {
-                                        ...actualNode.props,
-                                        fill: color,
-                                      },
-                                    };
-
-                                    updateElement(updatedNode);
-                                  }}
-                                />
-                                <Button
-                                  onClick={() => {
-                                    setActualMenusOpen([]);
-                                  }}
-                                  className="cursor-pointer font-inter font-light rounded-none w-full"
-                                >
-                                  Close
-                                </Button>
-                              </div>
-                            </DropdownMenuContent>
-                          </DropdownMenu>
-                        </div>
-                        <div className="text-[10px] font-inter px-3">
-                          Font color
-                        </div>
-                      </>
-                    )}
-                    {!["stroke-single", "text", "connector"].includes(
-                      actualNode?.type ?? "",
-                    ) && (
-                      <>
-                        <div className="w-full flex justify-end items-center py-1">
-                          <DropdownMenu
-                            modal={false}
-                            open={actualMenusOpen.includes("nodeFill")}
-                          >
-                            <DropdownMenuTrigger
-                              disabled={
-                                weaveConnectionStatus !==
-                                WEAVE_STORE_CONNECTION_STATUS.CONNECTED
-                              }
-                              className={cn(
-                                "relative rounded-full cursor-pointer h-[40px] hover:text-[#666666] focus:outline-none",
-                                {
-                                  ["disabled:cursor-default disabled:opacity-50"]:
-                                    weaveConnectionStatus !==
-                                    WEAVE_STORE_CONNECTION_STATUS.CONNECTED,
-                                },
-                              )}
-                              asChild
-                            >
-                              <ToolbarButton
-                                className="rounded-none !min-w-[40px] !w-[40px] !h-[40px]"
-                                icon={
-                                  <div
-                                    className="border border-[#c9c9c9c] w-[20px] h-[20px]"
-                                    style={{
-                                      background: actualNode?.props.fill,
-                                    }}
-                                  />
-                                }
-                                disabled={
-                                  weaveConnectionStatus !==
-                                  WEAVE_STORE_CONNECTION_STATUS.CONNECTED
-                                }
-                                active={actualMenusOpen.includes("nodeFill")}
-                                onClick={(e) => {
-                                  e.preventDefault();
-                                  setActualMenusOpen((prev) => [
-                                    ...prev.filter((m) => m === "nodeStyle"),
-                                    "nodeFill",
-                                  ]);
-                                }}
-                                label={
-                                  <div className="flex gap-3 justify-start items-center">
-                                    <p>Fill color</p>
-                                  </div>
-                                }
-                                tooltipSide="left"
-                                tooltipAlign="center"
-                              />
-                            </DropdownMenuTrigger>
-                            <DropdownMenuContent
-                              align="start"
-                              side="left"
-                              alignOffset={0}
-                              sideOffset={4}
-                              className="min-w-auto font-inter rounded-none flex flex-row"
-                            >
-                              <div
-                                className="flex !flex-col gap-0 w-[300px] p-4"
-                                onClick={(e) => e.preventDefault()}
-                              >
-                                <ColorPickerInput
-                                  value={actualNode?.props.fill ?? "#ffffff"}
-                                  onChange={(color: string) => {
-                                    if (!actualNode) {
-                                      return;
-                                    }
-
-                                    const updatedNode: WeaveStateElement = {
-                                      ...actualNode,
-                                      props: {
-                                        ...actualNode.props,
-                                        fill: color,
-                                      },
-                                    };
-
-                                    updateElement(updatedNode);
-                                  }}
-                                />
-                                <Button
-                                  onClick={() => {
-                                    setActualMenusOpen([]);
-                                  }}
-                                  className="cursor-pointer font-inter font-light rounded-none w-full"
-                                >
-                                  Close
-                                </Button>
-                              </div>
-                            </DropdownMenuContent>
-                          </DropdownMenu>
-                        </div>
-                        <div className="text-[10px] font-inter px-3">
-                          Fill color
-                        </div>
-                        <div className="col-span-2 w-full !h-[1px] bg-zinc-200"></div>
-                      </>
-                    )}
-                    {!["text", "connector"].includes(
-                      actualNode?.type ?? "",
-                    ) && (
-                      <>
-                        <div className="w-full flex justify-end items-center py-1">
-                          <DropdownMenu
-                            modal={false}
-                            open={actualMenusOpen.includes("nodeStroke")}
-                          >
-                            <DropdownMenuTrigger
-                              disabled={
-                                weaveConnectionStatus !==
-                                WEAVE_STORE_CONNECTION_STATUS.CONNECTED
-                              }
-                              className={cn(
-                                "relative rounded-full cursor-pointer h-[40px] hover:text-[#666666] focus:outline-none",
-                                {
-                                  ["disabled:cursor-default disabled:opacity-50"]:
-                                    weaveConnectionStatus !==
-                                    WEAVE_STORE_CONNECTION_STATUS.CONNECTED,
-                                },
-                              )}
-                              asChild
-                            >
-                              <ToolbarButton
-                                className="rounded-none !min-w-[40px] !w-[40px] !h-[40px]"
-                                icon={
-                                  <div
-                                    className="border border-[#c9c9c9c] w-[20px] h-[20px]"
-                                    style={{
-                                      background: actualNode?.props.stroke,
-                                    }}
-                                  />
-                                }
-                                disabled={
-                                  weaveConnectionStatus !==
-                                  WEAVE_STORE_CONNECTION_STATUS.CONNECTED
-                                }
-                                active={actualMenusOpen.includes("nodeStroke")}
-                                onClick={(e) => {
-                                  e.preventDefault();
-                                  setActualMenusOpen((prev) => [
-                                    ...prev.filter((m) => m === "nodeStyle"),
-                                    "nodeStroke",
-                                  ]);
-                                }}
-                                label={
-                                  <div className="flex gap-3 justify-start items-center">
-                                    <p>Stroke color</p>
-                                  </div>
-                                }
-                                tooltipSide="left"
-                                tooltipAlign="center"
-                              />
-                            </DropdownMenuTrigger>
-                            <DropdownMenuContent
-                              align="start"
-                              side="left"
-                              alignOffset={0}
-                              sideOffset={4}
-                              className="min-w-auto font-inter rounded-none flex flex-row"
-                            >
-                              <div
-                                className="flex !flex-col gap-0 w-[300px] p-4"
-                                onClick={(e) => e.preventDefault()}
-                              >
-                                <ColorPickerInput
-                                  value={actualNode?.props.stroke ?? "#ffffff"}
-                                  onChange={(color) => {
-                                    if (!actualNode) {
-                                      return;
-                                    }
-
-                                    const updatedNode: WeaveStateElement = {
-                                      ...actualNode,
-                                      props: {
-                                        ...actualNode.props,
-                                        stroke: color,
-                                      },
-                                    };
-
-                                    updateElement(updatedNode);
-                                  }}
-                                />
-                                <Button
-                                  onClick={() => {
-                                    setActualMenusOpen([]);
-                                  }}
-                                  className="cursor-pointer font-inter font-light rounded-none w-full"
-                                >
-                                  Close
-                                </Button>
-                              </div>
-                            </DropdownMenuContent>
-                          </DropdownMenu>
-                        </div>
-                        <div className="text-[10px] font-inter px-3">
-                          Stroke color
-                        </div>
-                        <div className="col-span-2 w-full !h-[1px] bg-zinc-200"></div>
-                        <div className="w-full flex justify-end items-center py-1">
-                          <DropdownMenu
-                            modal={false}
-                            open={actualMenusOpen.includes("nodeStrokeWidth")}
-                          >
-                            <DropdownMenuTrigger
-                              disabled={
-                                weaveConnectionStatus !==
-                                WEAVE_STORE_CONNECTION_STATUS.CONNECTED
-                              }
-                              className={cn(
-                                "relative rounded-full cursor-pointer h-[40px] hover:text-[#666666] focus:outline-none",
-                                {
-                                  ["disabled:cursor-default disabled:opacity-50"]:
-                                    weaveConnectionStatus !==
-                                    WEAVE_STORE_CONNECTION_STATUS.CONNECTED,
-                                },
-                              )}
-                              asChild
-                            >
-                              <ToolbarButton
-                                className="rounded-none !min-w-[40px] !w-[40px] !h-[40px]"
-                                icon={
-                                  actualNode?.props.strokeWidth === 0 ? (
-                                    <X
-                                      className="px-0"
-                                      size={20}
-                                      strokeWidth={1}
-                                    />
-                                  ) : (
-                                    <div
-                                      className="w-[20px] h-[20px] rounded-full"
-                                      style={{
-                                        height: actualNode?.props.strokeWidth,
-                                        background: actualNode?.props.stroke,
-                                      }}
-                                    />
-                                  )
-                                }
-                                disabled={
-                                  weaveConnectionStatus !==
-                                  WEAVE_STORE_CONNECTION_STATUS.CONNECTED
-                                }
-                                onClick={(e) => {
-                                  e.preventDefault();
-                                  setActualMenusOpen((prev) => [
-                                    ...prev.filter((m) => m === "nodeStyle"),
-                                    "nodeStrokeWidth",
-                                  ]);
-                                }}
-                                label={
-                                  <div className="flex gap-3 justify-start items-center">
-                                    <p>Stroke width</p>
-                                  </div>
-                                }
-                                tooltipSide="left"
-                                tooltipAlign="center"
-                              />
-                            </DropdownMenuTrigger>
-                            <DropdownMenuContent
-                              onCloseAutoFocus={(e) => {
-                                e.preventDefault();
-                              }}
-                              align="start"
-                              side="left"
-                              alignOffset={-4}
-                              sideOffset={4}
-                              className="min-w-auto font-inter flex flex-row rounded-x-none"
-                            >
-                              <div className="flex flex-row-reverse gap-1">
-                                <ToolbarButton
-                                  className="rounded-full !w-[40px] !h-[40px]"
-                                  icon={
-                                    <div
-                                      className="w-[24px] rounded-full"
-                                      style={{
-                                        height: 20,
-                                        background: actualNode?.props.stroke,
-                                      }}
-                                    />
-                                  }
-                                  disabled={
-                                    weaveConnectionStatus !==
-                                    WEAVE_STORE_CONNECTION_STATUS.CONNECTED
-                                  }
-                                  onClick={() => {
-                                    if (!actualNode) {
-                                      return;
-                                    }
-
-                                    const updatedNode: WeaveStateElement = {
-                                      ...actualNode,
-                                      props: {
-                                        ...actualNode.props,
-                                        strokeWidth: 20,
-                                      },
-                                    };
-
-                                    updateElement(updatedNode);
-                                  }}
-                                  label={
-                                    <div className="flex gap-3 justify-start items-center">
-                                      <p>20px</p>
-                                    </div>
-                                  }
-                                  tooltipSide="top"
-                                  tooltipAlign="end"
-                                />
-                                <ToolbarButton
-                                  className="rounded-full !w-[40px] !h-[40px]"
-                                  icon={
-                                    <div
-                                      className="w-[24px] rounded-full"
-                                      style={{
-                                        height: 10,
-                                        background: actualNode?.props.stroke,
-                                      }}
-                                    />
-                                  }
-                                  disabled={
-                                    weaveConnectionStatus !==
-                                    WEAVE_STORE_CONNECTION_STATUS.CONNECTED
-                                  }
-                                  onClick={() => {
-                                    if (!actualNode) {
-                                      return;
-                                    }
-
-                                    const updatedNode: WeaveStateElement = {
-                                      ...actualNode,
-                                      props: {
-                                        ...actualNode.props,
-                                        strokeWidth: 10,
-                                      },
-                                    };
-
-                                    updateElement(updatedNode);
-                                  }}
-                                  label={
-                                    <div className="flex gap-3 justify-start items-center">
-                                      <p>10px</p>
-                                    </div>
-                                  }
-                                  tooltipSide="top"
-                                  tooltipAlign="end"
-                                />
-                                <ToolbarButton
-                                  className="rounded-full !w-[40px] !h-[40px]"
-                                  icon={
-                                    <div
-                                      className="w-[24px] rounded-full"
-                                      style={{
-                                        height: 5,
-                                        background: actualNode?.props.stroke,
-                                      }}
-                                    />
-                                  }
-                                  disabled={
-                                    weaveConnectionStatus !==
-                                    WEAVE_STORE_CONNECTION_STATUS.CONNECTED
-                                  }
-                                  onClick={() => {
-                                    if (!actualNode) {
-                                      return;
-                                    }
-
-                                    const updatedNode: WeaveStateElement = {
-                                      ...actualNode,
-                                      props: {
-                                        ...actualNode.props,
-                                        strokeWidth: 5,
-                                      },
-                                    };
-
-                                    updateElement(updatedNode);
-                                  }}
-                                  label={
-                                    <div className="flex gap-3 justify-start items-center">
-                                      <p>5px</p>
-                                    </div>
-                                  }
-                                  tooltipSide="top"
-                                  tooltipAlign="end"
-                                />
-
-                                <ToolbarButton
-                                  className="rounded-full !w-[40px] !h-[40px]"
-                                  icon={
-                                    <div
-                                      className="w-[24px] rounded-full"
-                                      style={{
-                                        height: 2,
-                                        background: actualNode?.props.stroke,
-                                      }}
-                                    />
-                                  }
-                                  disabled={
-                                    weaveConnectionStatus !==
-                                    WEAVE_STORE_CONNECTION_STATUS.CONNECTED
-                                  }
-                                  onClick={() => {
-                                    if (!actualNode) {
-                                      return;
-                                    }
-
-                                    const updatedNode: WeaveStateElement = {
-                                      ...actualNode,
-                                      props: {
-                                        ...actualNode.props,
-                                        strokeWidth: 2,
-                                      },
-                                    };
-
-                                    updateElement(updatedNode);
-                                  }}
-                                  label={
-                                    <div className="flex gap-3 justify-start items-center">
-                                      <p>2px</p>
-                                    </div>
-                                  }
-                                  tooltipSide="top"
-                                  tooltipAlign="end"
-                                />
-                                <ToolbarButton
-                                  className="rounded-full !w-[40px] !h-[40px]"
-                                  icon={
-                                    <div
-                                      className="w-[24px] rounded-full"
-                                      style={{
-                                        height: 1,
-                                        background: actualNode?.props.stroke,
-                                      }}
-                                    />
-                                  }
-                                  disabled={
-                                    weaveConnectionStatus !==
-                                    WEAVE_STORE_CONNECTION_STATUS.CONNECTED
-                                  }
-                                  onClick={() => {
-                                    if (!actualNode) {
-                                      return;
-                                    }
-
-                                    const updatedNode: WeaveStateElement = {
-                                      ...actualNode,
-                                      props: {
-                                        ...actualNode.props,
-                                        strokeWidth: 1,
-                                      },
-                                    };
-
-                                    updateElement(updatedNode);
-                                  }}
-                                  label={
-                                    <div className="flex gap-3 justify-start items-center">
-                                      <p>1px</p>
-                                    </div>
-                                  }
-                                  tooltipSide="top"
-                                  tooltipAlign="end"
-                                />
-
-                                <ToolbarButton
-                                  className="rounded-full !w-[40px] !h-[40px]"
-                                  icon={
-                                    <X
-                                      className="px-0"
-                                      size={20}
-                                      strokeWidth={1}
-                                    />
-                                  }
-                                  disabled={
-                                    weaveConnectionStatus !==
-                                    WEAVE_STORE_CONNECTION_STATUS.CONNECTED
-                                  }
-                                  onClick={() => {
-                                    if (!actualNode) {
-                                      return;
-                                    }
-
-                                    const updatedNode: WeaveStateElement = {
-                                      ...actualNode,
-                                      props: {
-                                        ...actualNode.props,
-                                        strokeWidth: 0,
-                                      },
-                                    };
-
-                                    updateElement(updatedNode);
-                                  }}
-                                  label={
-                                    <div className="flex gap-3 justify-start items-center">
-                                      <p>None</p>
-                                    </div>
-                                  }
-                                  tooltipSide="top"
-                                  tooltipAlign="end"
-                                />
-                              </div>
-                            </DropdownMenuContent>
-                          </DropdownMenu>
-                        </div>
-                        <div className="text-[10px] font-inter px-3">
-                          Stroke width
-                        </div>
-                        <div className="col-span-2 w-full !h-[1px] bg-zinc-200"></div>
-                        <div className="w-full flex justify-end items-center py-1">
-                          <DropdownMenu
-                            modal={false}
-                            open={actualMenusOpen.includes("nodeStrokeStyle")}
-                          >
-                            <DropdownMenuTrigger
-                              disabled={
-                                weaveConnectionStatus !==
-                                WEAVE_STORE_CONNECTION_STATUS.CONNECTED
-                              }
-                              className={cn(
-                                "relative rounded-full cursor-pointer h-[40px] hover:text-[#666666] focus:outline-none",
-                                {
-                                  ["disabled:cursor-default disabled:opacity-50"]:
-                                    weaveConnectionStatus !==
-                                    WEAVE_STORE_CONNECTION_STATUS.CONNECTED,
-                                },
-                              )}
-                              asChild
-                            >
-                              <ToolbarButton
-                                className="rounded-none !min-w-[40px] !w-[40px] !h-[40px]"
-                                icon={
-                                  <div
-                                    className="w-[20px] rounded-full"
-                                    style={{
-                                      height:
-                                        (actualNode?.props.strokeWidth ?? 0) ===
-                                        0
-                                          ? 1
-                                          : (actualNode?.props.strokeWidth ??
-                                            0),
-                                      background: nodeDashBackground,
-                                    }}
-                                  />
-                                }
-                                disabled={
-                                  weaveConnectionStatus !==
-                                    WEAVE_STORE_CONNECTION_STATUS.CONNECTED ||
-                                  (actualNode?.props.strokeWidth ?? 0) === 0
-                                }
-                                onClick={(e) => {
-                                  e.preventDefault();
-                                  setActualMenusOpen((prev) => [
-                                    ...prev.filter((m) => m === "nodeStyle"),
-                                    "nodeStrokeStyle",
-                                  ]);
-                                }}
-                                label={
-                                  <div className="flex gap-3 justify-start items-center">
-                                    <p>Stroke style</p>
-                                  </div>
-                                }
-                                tooltipSide="left"
-                                tooltipAlign="end"
-                              />
-                            </DropdownMenuTrigger>
-                            <DropdownMenuContent
-                              onCloseAutoFocus={(e) => {
-                                e.preventDefault();
-                              }}
-                              align="start"
-                              side="left"
-                              alignOffset={0}
-                              sideOffset={4}
-                              className="min-w-auto font-inter flex flex-row rounded-x-none"
-                            >
-                              <div className="flex flex-row-reverse gap-1">
-                                <ToolbarButton
-                                  className="rounded-none !min-w-[40px] !w-[40px] !h-[40px]"
-                                  icon={
-                                    <div
-                                      className="w-[24px] rounded-full"
-                                      style={{
-                                        height:
-                                          (actualNode?.props.strokeWidth ??
-                                            0) === 0
-                                            ? 1
-                                            : (actualNode?.props.strokeWidth ??
-                                              0),
-                                        background: `repeating-linear-gradient(90deg, ${actualNode?.props.stroke} 0px, ${actualNode?.props.stroke} 4px, transparent 4px, transparent 8px)`,
-                                      }}
-                                    />
-                                  }
-                                  disabled={
-                                    weaveConnectionStatus !==
-                                    WEAVE_STORE_CONNECTION_STATUS.CONNECTED
-                                  }
-                                  onClick={() => {
-                                    if (!actualNode) {
-                                      return;
-                                    }
-
-                                    const updatedNode: WeaveStateElement = {
-                                      ...actualNode,
-                                      props: {
-                                        ...actualNode.props,
-                                        dash: [8, 4],
-                                      },
-                                    };
-
-                                    updateElement(updatedNode);
-                                  }}
-                                  label={
-                                    <div className="flex gap-3 justify-start items-center">
-                                      <p>Dashed (long)</p>
-                                    </div>
-                                  }
-                                  tooltipSide="top"
-                                  tooltipAlign="end"
-                                />
-                                <ToolbarButton
-                                  className="rounded-none !min-w-[40px] !w-[40px] !h-[40px]"
-                                  icon={
-                                    <div
-                                      className="w-[24px] rounded-full"
-                                      style={{
-                                        height:
-                                          (actualNode?.props.strokeWidth ??
-                                            0) === 0
-                                            ? 1
-                                            : (actualNode?.props.strokeWidth ??
-                                              0),
-                                        background: `repeating-linear-gradient(90deg, ${actualNode?.props.stroke} 0px, ${actualNode?.props.stroke} 2px, transparent 2px, transparent 4px)`,
-                                      }}
-                                    />
-                                  }
-                                  disabled={
-                                    weaveConnectionStatus !==
-                                    WEAVE_STORE_CONNECTION_STATUS.CONNECTED
-                                  }
-                                  onClick={() => {
-                                    if (!actualNode) {
-                                      return;
-                                    }
-
-                                    const updatedNode: WeaveStateElement = {
-                                      ...actualNode,
-                                      props: {
-                                        ...actualNode.props,
-                                        dash: [4, 2],
-                                      },
-                                    };
-
-                                    updateElement(updatedNode);
-                                  }}
-                                  label={
-                                    <div className="flex gap-3 justify-start items-center">
-                                      <p>Dashed (short)</p>
-                                    </div>
-                                  }
-                                  tooltipSide="top"
-                                  tooltipAlign="end"
-                                />
-
-                                <ToolbarButton
-                                  className="rounded-full !w-[40px] !h-[40px]"
-                                  icon={
-                                    <div
-                                      className="w-[24px] rounded-full"
-                                      style={{
-                                        height:
-                                          (actualNode?.props.strokeWidth ??
-                                            0) === 0
-                                            ? 1
-                                            : (actualNode?.props.strokeWidth ??
-                                              0),
-                                        background: actualNode?.props.stroke,
-                                      }}
-                                    />
-                                  }
-                                  disabled={
-                                    weaveConnectionStatus !==
-                                    WEAVE_STORE_CONNECTION_STATUS.CONNECTED
-                                  }
-                                  onClick={() => {
-                                    if (!actualNode) {
-                                      return;
-                                    }
-
-                                    const updatedNode: WeaveStateElement = {
-                                      ...actualNode,
-                                      props: {
-                                        ...actualNode.props,
-                                        dash: [],
-                                      },
-                                    };
-
-                                    updateElement(updatedNode);
-                                  }}
-                                  label={
-                                    <div className="flex gap-3 justify-start items-center">
-                                      <p>Normal</p>
-                                    </div>
-                                  }
-                                  tooltipSide="top"
-                                  tooltipAlign="end"
-                                />
-                              </div>
-                            </DropdownMenuContent>
-                          </DropdownMenu>
-                        </div>
-                        <div className="text-[10px] font-inter px-3">
-                          Stroke style
-                        </div>
-                      </>
-                    )}
-                  </div>
-                </DropdownMenuContent>
-              </DropdownMenu>
-            )}
-            {![MEASURE_NODE_TYPE].includes(actualNode?.type as string) && (
+            </div>
+          </div>
+        </SelectionBar>
+      )}
+      <SelectionBar shiftX={-8}>
+        <div className="pointer-events-auto flex items-center bg-white border rounded-none border-zinc-200 shadow-surface">
+          <div className="flex gap-[2px] h-[26px] justify-end items-center px-0.5 my-0.5">
+            {
               <DropdownMenu
                 modal={false}
                 open={actualMenusOpen.includes("layering")}
@@ -1347,7 +421,7 @@ export const NodeToolbar = () => {
                     WEAVE_STORE_CONNECTION_STATUS.CONNECTED
                   }
                   className={cn(
-                    "relative rounded-full cursor-pointer h-[40px] hover:text-[#666666] focus:outline-none",
+                    "relative rounded-none cursor-pointer h-[26px] hover:text-[#666666] focus:outline-none",
                     {
                       ["disabled:cursor-default disabled:opacity-50"]:
                         weaveConnectionStatus !==
@@ -1357,7 +431,9 @@ export const NodeToolbar = () => {
                   asChild
                 >
                   <ToolbarButton
-                    className="rounded-none !min-w-[40px] !w-[40px] !h-[40px]"
+                    className="rounded-none"
+                    size="mini"
+                    tone="soft"
                     icon={<Layers className="px-0" size={20} strokeWidth={1} />}
                     disabled={
                       weaveConnectionStatus !==
@@ -1375,7 +451,7 @@ export const NodeToolbar = () => {
                         <p>Layering</p>
                       </div>
                     }
-                    tooltipSide="bottom"
+                    tooltipSide="top"
                     tooltipAlign="center"
                   />
                 </DropdownMenuTrigger>
@@ -1383,172 +459,126 @@ export const NodeToolbar = () => {
                   onCloseAutoFocus={(e) => {
                     e.preventDefault();
                   }}
-                  align="center"
+                  align="start"
                   side="bottom"
                   alignOffset={-4}
                   sideOffset={4}
-                  className="min-w-auto ! font-inter rounded-none ! flex flex-row"
+                  className="min-w-[200px] font-inter"
                 >
-                  <div className="flex flex-col gap-0 justify-center items-center py-1 px-1">
-                    <ToolbarButton
-                      className="rounded-none !min-w-[40px] !w-[40px] !h-[40px]"
-                      icon={
-                        <BringToFront
-                          className="px-0"
-                          size={20}
-                          strokeWidth={1}
-                        />
+                  <ToolbarMenuItem
+                    icon={<BringToFront />}
+                    label="Bring to front"
+                    shortcut={formatForDisplay("]")}
+                    disabled={
+                      weaveConnectionStatus !==
+                      WEAVE_STORE_CONNECTION_STATUS.CONNECTED
+                    }
+                    onClick={() => {
+                      setActualMenusOpen([]);
+
+                      if (!instance) {
+                        return;
                       }
-                      disabled={
-                        weaveConnectionStatus !==
-                        WEAVE_STORE_CONNECTION_STATUS.CONNECTED
+
+                      const nodeInstance = instance
+                        .getStage()
+                        .findOne(`#${node?.key}`);
+
+                      if (!nodeInstance) {
+                        return;
                       }
-                      onClick={() => {
-                        setActualMenusOpen([]);
 
-                        if (!instance) {
-                          return;
-                        }
+                      instance.bringToFront(
+                        nodeInstance as WeaveElementInstance,
+                      );
+                    }}
+                  />
+                  <ToolbarMenuItem
+                    icon={<ArrowUp />}
+                    label="Move up"
+                    shortcut={formatForDisplay("Mod+]")}
+                    disabled={
+                      weaveConnectionStatus !==
+                      WEAVE_STORE_CONNECTION_STATUS.CONNECTED
+                    }
+                    onClick={() => {
+                      setActualMenusOpen([]);
 
-                        const nodeInstance = instance
-                          .getStage()
-                          .findOne(`#${node?.key}`);
-
-                        if (!nodeInstance) {
-                          return;
-                        }
-
-                        instance.bringToFront(
-                          nodeInstance as WeaveElementInstance,
-                        );
-                      }}
-                      label={
-                        <div className="flex gap-3 justify-start items-center">
-                          <p>Bring to front</p>
-                          {formatForDisplay("]")}
-                        </div>
+                      if (!instance) {
+                        return;
                       }
-                      tooltipSide="top"
-                      tooltipAlign="end"
-                    />
-                    <ToolbarButton
-                      className="rounded-full !w-[40px] !h-[40px]"
-                      icon={
-                        <ArrowUp className="px-0" size={20} strokeWidth={1} />
+
+                      const nodeInstance = instance
+                        .getStage()
+                        .findOne(`#${node?.key}`);
+
+                      if (!nodeInstance) {
+                        return;
                       }
-                      disabled={
-                        weaveConnectionStatus !==
-                        WEAVE_STORE_CONNECTION_STATUS.CONNECTED
+
+                      instance.moveUp(nodeInstance as WeaveElementInstance);
+                    }}
+                  />
+                  <ToolbarMenuItem
+                    icon={<ArrowDown />}
+                    label="Move down"
+                    shortcut={formatForDisplay("Mod+[")}
+                    disabled={
+                      weaveConnectionStatus !==
+                      WEAVE_STORE_CONNECTION_STATUS.CONNECTED
+                    }
+                    onClick={() => {
+                      setActualMenusOpen([]);
+
+                      if (!instance) {
+                        return;
                       }
-                      onClick={() => {
-                        setActualMenusOpen([]);
 
-                        if (!instance) {
-                          return;
-                        }
+                      const nodeInstance = instance
+                        .getStage()
+                        .findOne(`#${node?.key}`);
 
-                        const nodeInstance = instance
-                          .getStage()
-                          .findOne(`#${node?.key}`);
-
-                        if (!nodeInstance) {
-                          return;
-                        }
-
-                        instance.moveUp(nodeInstance as WeaveElementInstance);
-                      }}
-                      label={
-                        <div className="flex gap-3 justify-start items-center">
-                          <p>Move up</p>
-                          {formatForDisplay("Mod+]")}
-                        </div>
+                      if (!nodeInstance) {
+                        return;
                       }
-                      tooltipSide="top"
-                      tooltipAlign="end"
-                    />
-                    <ToolbarButton
-                      className="rounded-full !w-[40px] !h-[40px]"
-                      icon={
-                        <ArrowDown className="px-0" size={20} strokeWidth={1} />
+
+                      instance.moveDown(nodeInstance as WeaveElementInstance);
+                    }}
+                  />
+                  <ToolbarMenuItem
+                    icon={<SendToBack />}
+                    label="Send to back"
+                    shortcut={formatForDisplay("[")}
+                    disabled={
+                      weaveConnectionStatus !==
+                      WEAVE_STORE_CONNECTION_STATUS.CONNECTED
+                    }
+                    onClick={() => {
+                      setActualMenusOpen([]);
+
+                      if (!instance) {
+                        return;
                       }
-                      disabled={
-                        weaveConnectionStatus !==
-                        WEAVE_STORE_CONNECTION_STATUS.CONNECTED
+
+                      const nodeInstance = instance
+                        .getStage()
+                        .findOne(`#${node?.key}`);
+
+                      if (!nodeInstance) {
+                        return;
                       }
-                      onClick={() => {
-                        setActualMenusOpen([]);
 
-                        if (!instance) {
-                          return;
-                        }
-
-                        const nodeInstance = instance
-                          .getStage()
-                          .findOne(`#${node?.key}`);
-
-                        if (!nodeInstance) {
-                          return;
-                        }
-
-                        instance.moveDown(nodeInstance as WeaveElementInstance);
-                      }}
-                      label={
-                        <div className="flex gap-3 justify-start items-center">
-                          <p>Move down</p>
-                          {formatForDisplay("Mod+[")}
-                        </div>
-                      }
-                      tooltipSide="top"
-                      tooltipAlign="end"
-                    />
-                    <ToolbarButton
-                      className="rounded-full !w-[40px] !h-[40px]"
-                      icon={
-                        <SendToBack
-                          className="px-0"
-                          size={20}
-                          strokeWidth={1}
-                        />
-                      }
-                      disabled={
-                        weaveConnectionStatus !==
-                        WEAVE_STORE_CONNECTION_STATUS.CONNECTED
-                      }
-                      onClick={() => {
-                        setActualMenusOpen([]);
-
-                        if (!instance) {
-                          return;
-                        }
-
-                        const nodeInstance = instance
-                          .getStage()
-                          .findOne(`#${node?.key}`);
-
-                        if (!nodeInstance) {
-                          return;
-                        }
-
-                        instance.sendToBack(
-                          nodeInstance as WeaveElementInstance,
-                        );
-                      }}
-                      label={
-                        <div className="flex gap-3 justify-start items-center">
-                          <p>Move down</p>
-                          {formatForDisplay("[")}
-                        </div>
-                      }
-                      tooltipSide="top"
-                      tooltipAlign="end"
-                    />
-                  </div>
+                      instance.sendToBack(nodeInstance as WeaveElementInstance);
+                    }}
+                  />
                 </DropdownMenuContent>
               </DropdownMenu>
-            )}
-            <ToolbarDivider orientation="vertical" />
+            }
+            <ToolbarDivider orientation="vertical" compact />
             <ToolbarButton
-              className="rounded-none !min-w-[40px] !w-[40px] !h-[40px]"
+              className="rounded-none"
+              size="mini"
+              tone="soft"
               icon={<Lock className="px-0" size={20} strokeWidth={1} />}
               disabled={
                 weaveConnectionStatus !==
@@ -1578,11 +608,13 @@ export const NodeToolbar = () => {
                   <p>Lock</p>
                 </div>
               }
-              tooltipSide="bottom"
+              tooltipSide="top"
               tooltipAlign="center"
             />
             <ToolbarButton
-              className="rounded-none !min-w-[40px] !w-[40px] !h-[40px]"
+              className="rounded-none"
+              size="mini"
+              tone="soft"
               icon={<EyeOff className="px-0" size={20} strokeWidth={1} />}
               disabled={
                 weaveConnectionStatus !==
@@ -1612,11 +644,13 @@ export const NodeToolbar = () => {
                   <p>Hide</p>
                 </div>
               }
-              tooltipSide="bottom"
+              tooltipSide="top"
               tooltipAlign="center"
             />
             <ToolbarButton
-              className="rounded-none !min-w-[40px] !w-[40px] !h-[40px]"
+              className="rounded-none"
+              size="mini"
+              tone="soft"
               icon={<Copy className="px-0" size={20} strokeWidth={1} />}
               disabled={
                 weaveConnectionStatus !==
@@ -1640,13 +674,16 @@ export const NodeToolbar = () => {
               label={
                 <div className="flex gap-3 justify-start items-center">
                   <p>Copy</p>
+                  {formatForDisplay("Mod+C")}
                 </div>
               }
-              tooltipSide="bottom"
+              tooltipSide="top"
               tooltipAlign="center"
             />
             <ToolbarButton
-              className="rounded-none !min-w-[40px] !w-[40px] !h-[40px]"
+              className="rounded-none"
+              size="mini"
+              tone="soft"
               icon={<Trash className="px-0" size={20} strokeWidth={1} />}
               disabled={
                 weaveConnectionStatus !==
@@ -1674,14 +711,15 @@ export const NodeToolbar = () => {
               label={
                 <div className="flex gap-3 justify-start items-center">
                   <p>Remove</p>
+                  {formatForDisplay("Del")}
                 </div>
               }
-              tooltipSide="bottom"
+              tooltipSide="top"
               tooltipAlign="center"
             />
           </div>
         </div>
-      </div>
+      </SelectionBar>
     </>
   );
 };

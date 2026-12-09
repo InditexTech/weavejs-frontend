@@ -150,10 +150,10 @@ export const Comments = () => {
           role="alert"
           className="w-full py-[32px] px-[24px] font-light flex flex-col justify-center items-center text-center gap-2"
         >
-          <b className="font-normal text-[14px]">Couldn't load comments</b>
+          <b className="font-normal text-sm">Couldn't load comments</b>
           <button
             type="button"
-            className="text-[12px] text-[#1a1aff] hover:underline cursor-pointer"
+            className="text-xs text-[#1a1aff] hover:underline cursor-pointer"
             onClick={() => {
               refetch();
             }}
@@ -164,10 +164,8 @@ export const Comments = () => {
       )}
       {!isLoading && !error && (data?.items?.length ?? 0) === 0 && (
         <div className="w-full py-[32px] px-[24px] font-light flex flex-col justify-center items-center text-center">
-          <b className="font-normal text-[14px]">No comments yet</b>
-          <span className="text-[12px]">
-            Comments added to the page show here
-          </span>
+          <b className="font-normal text-sm">No comments yet</b>
+          <span className="text-xs">Comments added to the page show here</span>
         </div>
       )}
       {!isLoading && !error && (data?.items?.length ?? 0) > 0 && (

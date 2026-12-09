@@ -33,7 +33,7 @@ export function ToolbarMenuItem({
       onClick={() => {
         void onClick();
       }}
-      className="min-h-[30px] gap-2.5 px-2.5 text-[12px] cursor-pointer"
+      className="min-h-[30px] gap-2.5 px-2.5 text-xs cursor-pointer"
     >
       {icon ? (
         React.cloneElement(icon, { size: 16, strokeWidth: 1.5 })

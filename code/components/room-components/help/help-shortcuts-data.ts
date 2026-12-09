@@ -37,7 +37,7 @@ export const HELP_CATEGORIES: HelpCategory[] = [
       { label: "Image tool", hotkey: "I" },
       { label: "Images tool", hotkey: "O" },
       { label: "Comment tool", hotkey: "H", requires: "threads" },
-      { label: "Color Token tool", hotkey: "P" },
+      { label: "Color Token tool", hotkey: "K" },
     ],
   },
   {
@@ -45,7 +45,6 @@ export const HELP_CATEGORIES: HelpCategory[] = [
     label: "View",
     shortcuts: [
       { label: "Zen mode", hotkey: "Mod+\\" },
-      { label: "Show/Hide Minimap", hotkey: "N" },
       { label: "Users cursors", hotkey: "Alt+Mod+U" },
     ],
   },
@@ -73,12 +72,10 @@ export const HELP_CATEGORIES: HelpCategory[] = [
     label: "Edit",
     shortcuts: [
       { label: "Copy", hotkey: "Mod+C" },
-      { label: "Paste", hotkey: "Mod+P" },
-      { label: "Duplicate", hotkey: "Mod+D" },
+      { label: "Paste", hotkey: "Mod+V" },
       { label: "Undo", hotkey: "Shift+Mod+," },
       { label: "Redo", hotkey: "Shift+Mod+." },
       { label: "Export selection", hotkey: "Shift+Mod+E" },
-      { label: "Export viewport", hotkey: "Shift+Mod+V" },
     ],
   },
   {

@@ -275,8 +275,8 @@ export const VideosLibrary = () => {
 
       {videos.length === 0 && (
         <div className="w-full py-[32px] px-[24px] flex flex-col justify-center items-center text-sm text-center font-inter font-light">
-          <b className="font-normal text-[14px]">No videos</b>
-          <span className="text-[12px]">Add a video to the room.</span>
+          <b className="font-normal text-sm">No videos</b>
+          <span className="text-xs">Add a video to the room.</span>
         </div>
       )}
       {videos.length > 0 && (

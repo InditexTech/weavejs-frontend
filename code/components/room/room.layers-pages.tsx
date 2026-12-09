@@ -60,7 +60,7 @@ const Section = ({
         type="button"
         aria-expanded={open}
         onClick={onToggle}
-        className="min-w-0 h-[28px] pl-[8px] pr-[10px] flex items-center gap-[4px] font-inter text-[12px] font-medium text-[#1a1a1a] cursor-pointer outline-none transition-colors duration-100 motion-reduce:transition-none hover:bg-[#f2f2f2] focus-visible:ring-2 focus-visible:ring-[#0d99ff]"
+        className="min-w-0 h-[28px] pl-[8px] pr-[10px] flex items-center gap-[4px] font-inter text-xs font-medium text-[#1a1a1a] cursor-pointer outline-none transition-colors duration-100 motion-reduce:transition-none hover:bg-[#f2f2f2] focus-visible:ring-2 focus-visible:ring-[#0d99ff]"
       >
         <ChevronRight
           aria-hidden="true"
@@ -349,7 +349,7 @@ const PagesSection = ({
         )}
       >
         {query.isFetching && pages.length === 0 && (
-          <li className="px-[12px] py-[6px] font-inter text-[12px] text-[#757575]">
+          <li className="px-[12px] py-[6px] font-inter text-xs text-[#757575]">
             loading pages
           </li>
         )}

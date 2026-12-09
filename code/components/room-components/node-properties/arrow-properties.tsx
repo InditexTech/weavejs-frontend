@@ -287,7 +287,9 @@ export function ArrowProperties() {
 
   if (
     actualAction &&
-    !["selectionTool", "connectorTool"].includes(actualAction)
+    !["selectionTool", "connectorTool", "strokeTool", "arrowTool"].includes(
+      actualAction,
+    )
   ) {
     return null;
   }

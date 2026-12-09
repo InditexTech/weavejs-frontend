@@ -12,7 +12,11 @@ import {
 import { useCollaborationRoom } from "@/store/store";
 import { DRAWER_ELEMENTS } from "@/lib/constants";
 import { cn } from "@/lib/utils";
-import { HELP_CATEGORIES, hotkeyParts } from "./help-shortcuts-data";
+import {
+  HELP_CATEGORIES,
+  hotkeyParts,
+  type HelpCategory,
+} from "./help-shortcuts-data";
 
 type HelpDrawerTriggerProps = {
   onClick?: () => void;
@@ -86,7 +90,9 @@ const COLUMN_WIDTH = "max(180px, calc(100% / 5.35))";
  * for each category, side by side, that scrolls sideways when they do not fit.
  * A bar of chips jumps to a category.
  */
-export const HelpDrawer = () => {
+export const HelpDrawer = ({
+  categories: source = HELP_CATEGORIES,
+}: Readonly<{ categories?: HelpCategory[] }>) => {
   const visible = useCollaborationRoom(
     (state) => state.drawer.keyboardShortcuts.visible,
   );
@@ -107,13 +113,13 @@ export const HelpDrawer = () => {
 
   const categories = React.useMemo(
     () =>
-      HELP_CATEGORIES.map((category) => ({
+      source.map((category) => ({
         ...category,
         shortcuts: category.shortcuts.filter(
           (shortcut) => shortcut.requires !== "threads" || threadsEnabled,
         ),
       })),
-    [threadsEnabled],
+    [source, threadsEnabled],
   );
   const total = categories.reduce((sum, c) => sum + c.shortcuts.length, 0);
 

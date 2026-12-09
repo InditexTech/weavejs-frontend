@@ -10,7 +10,9 @@ type InputTextProps = {
   align?: "left" | "right";
   placeholder?: string;
   value: string;
-  onChange: (value: string) => void;
+  onChange?: (value: string) => void;
+  /** Shows the value, selectable and copyable, but it cannot be edited. */
+  readOnly?: boolean;
 };
 
 export const InputText = ({
@@ -18,7 +20,8 @@ export const InputText = ({
   align = "left",
   placeholder,
   value,
-  onChange,
+  onChange = () => {},
+  readOnly = false,
 }: Readonly<InputTextProps>) => {
   const editingRef = React.useRef<HTMLInputElement>(null);
   const [enterPressed, setEnterPressed] = React.useState<boolean>(false);
@@ -56,7 +59,7 @@ export const InputText = ({
 
   return (
     <div
-      className="w-full h-7 flex items-center rounded-none bg-[#f5f5f5] border border-transparent transition-colors hover:border-[#e0e0e0] focus-within:!border-[#0d99ff] focus-within:bg-white"
+      className={`w-full h-7 flex items-center rounded-none bg-[#f5f5f5] border border-transparent transition-colors ${readOnly ? "" : "hover:border-[#e0e0e0] focus-within:!border-[#0d99ff] focus-within:bg-white"}`}
       title={label}
     >
       {label && (
@@ -64,10 +67,20 @@ export const InputText = ({
           {label}
         </div>
       )}
-      {!editing && (
+      {readOnly && (
         <Input
           type="text"
-          className={`h-full flex-1 min-w-0 px-2 py-0 rounded-none !border-0 !ring-0 !text-[12px] font-normal text-[#1a1a1a] ${align === "right" ? "text-right" : "text-left"} placeholder:text-[#8c8c8c] focus:outline-none bg-transparent shadow-none`}
+          readOnly
+          aria-label={label}
+          title={value}
+          className={`h-full flex-1 min-w-0 px-2 py-0 rounded-none !border-0 !ring-0 !text-xs font-normal text-[#595959] truncate ${align === "right" ? "text-right" : "text-left"} focus:outline-none bg-transparent shadow-none cursor-default`}
+          value={value}
+        />
+      )}
+      {!readOnly && !editing && (
+        <Input
+          type="text"
+          className={`h-full flex-1 min-w-0 px-2 py-0 rounded-none !border-0 !ring-0 !text-xs font-normal text-[#1a1a1a] ${align === "right" ? "text-right" : "text-left"} placeholder:text-[#8c8c8c] focus:outline-none bg-transparent shadow-none`}
           placeholder={placeholder}
           value={value}
           onChange={(e) => {
@@ -83,11 +96,11 @@ export const InputText = ({
           }}
         />
       )}
-      {editing && (
+      {!readOnly && editing && (
         <Input
           ref={editingRef}
           type="text"
-          className={`h-full flex-1 min-w-0 px-2 py-0 rounded-none !border-0 !ring-0 !text-[12px] font-normal text-[#1a1a1a] ${align === "right" ? "text-right" : "text-left"} placeholder:text-[#8c8c8c] focus:outline-none bg-transparent shadow-none`}
+          className={`h-full flex-1 min-w-0 px-2 py-0 rounded-none !border-0 !ring-0 !text-xs font-normal text-[#1a1a1a] ${align === "right" ? "text-right" : "text-left"} placeholder:text-[#8c8c8c] focus:outline-none bg-transparent shadow-none`}
           placeholder={placeholder}
           value={editedValue}
           onChange={handleOnChange}

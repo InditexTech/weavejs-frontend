@@ -75,6 +75,17 @@ describe("ArrowProperties", () => {
     expect(screen.getByText("Start")).toBeTruthy();
   });
 
+  it.each(["strokeTool", "arrowTool"])(
+    "is shown while %s draws, as it is once drawn",
+    (tool) => {
+      propertiesAction = "create";
+      actualAction = tool;
+      render(<ArrowProperties />);
+      expect(screen.getByText("Start")).toBeTruthy();
+      expect(screen.getByText("End")).toBeTruthy();
+    },
+  );
+
   it("is not shown while any other tool creates a shape", () => {
     propertiesAction = "create";
     actualAction = "rectangleTool";

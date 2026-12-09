@@ -66,10 +66,17 @@ export function StrokeProperties() {
 
   if (!actualAction && !actualNode) return null;
 
+  // A line or an arrow, while drawn, has the fields it has once created:
+  // they are in the appearance section.
   if (
-    ["colorTokenTool", "frameTool", "textTool", "richTextTool"].includes(
-      actualAction,
-    )
+    [
+      "colorTokenTool",
+      "frameTool",
+      "textTool",
+      "richTextTool",
+      "strokeTool",
+      "arrowTool",
+    ].includes(actualAction)
   )
     return null;
 
@@ -264,7 +271,7 @@ export function StrokeProperties() {
               />
             </div>
             <div className="w-full flex justify-between items-center gap-4 col-span-2">
-              <div className="text-[12px] text-[#757575] font-inter font-light text-nowrap">
+              <div className="text-xs text-[#757575] font-inter font-light text-nowrap">
                 Line join
               </div>
               <div className="w-full flex justify-end items-center gap-1">
@@ -316,7 +323,7 @@ export function StrokeProperties() {
               </div>
             </div>
             <div className="w-full flex justify-between items-center gap-4 col-span-2">
-              <div className="text-[12px] text-[#757575] font-inter font-light text-nowrap">
+              <div className="text-xs text-[#757575] font-inter font-light text-nowrap">
                 Line cap
               </div>
               <div className="w-full flex justify-end items-center gap-1">
@@ -368,7 +375,7 @@ export function StrokeProperties() {
               </div>
             </div>
             <div className="w-full flex justify-between items-center gap-4 col-span-2">
-              <div className="text-[12px] text-[#757575] font-inter font-light text-nowrap">
+              <div className="text-xs text-[#757575] font-inter font-light text-nowrap">
                 Open / Closed
               </div>
               <div className="w-full flex justify-end items-center gap-1">
@@ -405,7 +412,7 @@ export function StrokeProperties() {
               </div>
             </div>
             <div className="w-full flex justify-between items-center gap-4 col-span-2">
-              <div className="text-[12px] text-[#757575] font-inter font-light text-nowrap">
+              <div className="text-xs text-[#757575] font-inter font-light text-nowrap">
                 Bezier
               </div>
               <div className="w-full flex justify-end items-center gap-1">

@@ -47,7 +47,7 @@ function ContextMenuButton({
   return (
     <button
       className={cn(
-        "!cursor-pointer w-full min-h-[28px] flex justify-between items-center gap-2 font-inter text-[12px] text-left whitespace-nowrap text-white px-2 py-1",
+        "!cursor-pointer w-full min-h-[28px] flex justify-between items-center gap-2 font-inter text-xs text-left whitespace-nowrap text-white px-2 py-1",
         {
           ["hover:bg-[#0d99ff] focus-visible:bg-[#0d99ff] focus-visible:outline-none"]:
             !disabled,

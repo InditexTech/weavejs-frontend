@@ -2,6 +2,7 @@
 //
 // SPDX-License-Identifier: Apache-2.0
 
+import { CardTitle } from "./card-title";
 import React from "react";
 import { useNavigate } from "@tanstack/react-router";
 import { Link, Pencil, Trash2 } from "lucide-react";
@@ -46,7 +47,11 @@ function useRoomActions(room: Room, kind: RoomKind = "showcase") {
   };
   return {
     owner,
-    open: () => navigate({ to: roomPath(kind, room.roomId) }),
+    open: () =>
+      navigate({
+        to: roomPath(kind, room.roomId),
+        viewTransition: { types: ["open-room"] },
+      }),
     share: via(setAccess),
     edit: via(setEdit),
     archive: via(setDelete),
@@ -132,7 +137,7 @@ export function RoomCaptionCard({
         <img
           src={thumb}
           alt=""
-          className="absolute inset-0 h-full w-full bg-white object-cover transition-transform duration-500 ease-out group-hover:scale-[1.03] motion-reduce:transition-none"
+          className="absolute inset-0 h-full w-full bg-white object-cover"
           onError={(e) => (e.currentTarget.style.display = "none")}
         />
         {room.status === "archived" && (
@@ -146,10 +151,8 @@ export function RoomCaptionCard({
       </div>
       <div className="flex items-start justify-between gap-2">
         <div className="min-w-0">
-          <div className="truncate font-inter text-base font-normal">
-            {room.name}
-          </div>
-          <div className="font-inter text-xs font-light text-[#757575]">
+          <CardTitle>{room.name}</CardTitle>
+          <div className="font-inter text-xs font-light text-[#757575] transition-colors duration-200 group-hover:text-[#1a1a1a] motion-reduce:transition-none">
             {pluralize(room.pages ?? 0, "page")}
             {created && ` · created ${created}`}
           </div>

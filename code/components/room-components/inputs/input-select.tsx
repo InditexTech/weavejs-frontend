@@ -87,7 +87,7 @@ function InputSelect({
               aria-label={label}
               aria-expanded={open}
               disabled={disabled}
-              className="h-full flex-1 min-w-0 px-2 flex items-center justify-end gap-1 bg-transparent font-inter text-[12px] font-normal text-[#1a1a1a] text-right outline-none cursor-pointer disabled:cursor-default"
+              className="h-full flex-1 min-w-0 px-2 flex items-center justify-end gap-1 bg-transparent font-inter text-xs font-normal text-[#1a1a1a] text-right outline-none cursor-pointer disabled:cursor-default"
             >
               <span className="flex min-w-0 flex-1 items-center justify-end gap-2">
                 {selected?.icon}
@@ -118,7 +118,7 @@ function InputSelect({
         >
           {!hideSearch && (
             <CommandInput
-              className="!h-8 !py-0 !text-[12px] text-white placeholder:text-white/60 font-normal bg-transparent shadow-none"
+              className="!h-8 !py-0 !text-xs text-white placeholder:text-white/60 font-normal bg-transparent shadow-none"
               onFocus={() => {
                 window.weaveOnFieldFocus = true;
               }}
@@ -130,7 +130,7 @@ function InputSelect({
           )}
           <CommandList className="p-0">
             <CommandEmpty className="py-4">
-              <span className="text-[12px] text-white/50">Nothing found.</span>
+              <span className="text-xs text-white/50">Nothing found.</span>
             </CommandEmpty>
             <CommandGroup className="!p-0">
               {options.map((option) => (
@@ -143,7 +143,7 @@ function InputSelect({
                     setOpen(false);
                   }}
                   className={cn(
-                    "min-h-[28px] rounded-none border-b border-white/5 px-2 py-1 text-[12px] text-white last:border-b-0 transition-colors [&_svg]:!text-current data-[selected=true]:bg-[#0d99ff] data-[selected=true]:text-white",
+                    "min-h-[28px] rounded-none border-b border-white/5 px-2 py-1 text-xs text-white last:border-b-0 transition-colors [&_svg]:!text-current data-[selected=true]:bg-[#0d99ff] data-[selected=true]:text-white",
                     selectedOption === option.value && "bg-white/15",
                   )}
                 >
@@ -151,7 +151,7 @@ function InputSelect({
                   <span
                     className={cn(
                       "truncate font-normal",
-                      option.fontFamily && "text-[14px]",
+                      option.fontFamily && "text-sm",
                       selectedOption === option.value && "font-medium",
                     )}
                     style={{ fontFamily: option.fontFamily }}

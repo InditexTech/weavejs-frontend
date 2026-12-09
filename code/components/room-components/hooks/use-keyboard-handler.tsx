@@ -23,6 +23,7 @@ import {
 import { SIDEBAR_ELEMENTS } from "@/lib/constants";
 import { useHandleGuides } from "./use-handle-guides";
 import Konva from "konva";
+import type { WeaveElementInstance } from "@inditextech/weave-types";
 import { STICKY_NOTE_ENABLED } from "@/lib/sticky-note";
 import { isZoomingAllowed as isZoomingAllowedFor } from "@/lib/pens-eraser/tool";
 import { useStrokeEraserHotkey } from "@/lib/pens-eraser/use-stroke-eraser-hotkey";
@@ -54,6 +55,10 @@ export function useKeyboardHandler() {
   );
   const setShowSelectFileImage = useCollaborationRoom(
     (state) => state.setShowSelectFileImage,
+  );
+  const setExportNodes = useCollaborationRoom((state) => state.setExportNodes);
+  const setExportConfigVisible = useCollaborationRoom(
+    (state) => state.setExportPageToImageConfigVisible,
   );
   const threadsEnabled = useCollaborationRoom(
     (state) => state.features.threads,
@@ -500,10 +505,34 @@ export function useKeyboardHandler() {
     },
   );
 
+  useHotkey(
+    { key: ",", mod: true, shift: true },
+    () => instance?.getStore().undoStateStep(),
+    { enabled: keysEnabled },
+  );
+
+  useHotkey(
+    { key: ".", mod: true, shift: true },
+    () => instance?.getStore().redoStateStep(),
+    { enabled: keysEnabled },
+  );
+
+  useHotkey(
+    { key: "E", mod: true, shift: true },
+    () => {
+      if (selectedNodes.length === 0) {
+        return;
+      }
+      setExportNodes(selectedNodes.map((n) => n.node?.key ?? ""));
+      setExportConfigVisible(true);
+    },
+    { enabled: keysEnabled },
+  );
+
   // VISIBILITY HOTKEYS
 
   useHotkey(
-    { key: "U", mod: true, shift: true },
+    { key: "U", mod: true, alt: true },
     () => {
       if (!instance) {
         return;
@@ -575,123 +604,80 @@ export function useKeyboardHandler() {
 
   // Z-INDEX HOTKEYS
 
+  const arrange = (action: (node: WeaveElementInstance) => void) => () => {
+    if (!instance || selectedNodes.length !== 1) {
+      return;
+    }
+    action(selectedNodes[0].instance);
+  };
+
   useHotkey(
-    { key: "BracketRight", mod: false, shift: false },
-    () => {
-      if (!instance) {
-        return;
-      }
-
-      if (selectedNodes.length !== 1) {
-        return;
-      }
-
-      instance.bringToFront(selectedNodes[0].instance);
-    },
-    {
-      enabled: keysEnabled,
-    },
+    { key: "]", mod: false, shift: false },
+    arrange((node) => instance?.bringToFront(node)),
+    { enabled: keysEnabled },
   );
 
   useHotkey(
-    { key: "BracketRight", mod: false, shift: true },
-    () => {
-      if (!instance) {
-        return;
-      }
-
-      if (selectedNodes.length !== 1) {
-        return;
-      }
-
-      instance.moveUp(selectedNodes[0].instance);
-    },
-    {
-      enabled: keysEnabled,
-    },
+    { key: "]", mod: true, shift: false },
+    arrange((node) => instance?.moveUp(node)),
+    { enabled: keysEnabled },
   );
 
   useHotkey(
-    { key: "BracketLeft", mod: false, shift: true },
-    () => {
-      if (!instance) {
-        return;
-      }
-
-      if (selectedNodes.length !== 1) {
-        return;
-      }
-
-      instance.moveDown(selectedNodes[0].instance);
-    },
-    {
-      enabled: keysEnabled,
-    },
+    { key: "[", mod: true, shift: false },
+    arrange((node) => instance?.moveDown(node)),
+    { enabled: keysEnabled },
   );
 
   useHotkey(
-    { key: "BracketLeft", mod: false, shift: false },
-    () => {
-      if (!instance) {
-        return;
-      }
-
-      if (selectedNodes.length !== 1) {
-        return;
-      }
-
-      instance.sendToBack(selectedNodes[0].instance);
-    },
-    {
-      enabled: keysEnabled,
-    },
+    { key: "[", mod: false, shift: false },
+    arrange((node) => instance?.sendToBack(node)),
+    { enabled: keysEnabled },
   );
 
   // GROUPING HOTKEYS
 
-  useHotkey(
-    { key: "G", mod: true, shift: false },
-    () => {
-      if (!instance) {
-        return;
-      }
+  const groupSelection = () => {
+    if (!instance || selectedNodes.length <= 1) {
+      return;
+    }
 
-      if (selectedNodes.length <= 1) {
-        return;
-      }
+    instance.group(
+      selectedNodes
+        .map((n) => n?.node)
+        .filter((node) => typeof node !== "undefined"),
+    );
+  };
 
-      instance.group(
-        selectedNodes
-          .map((n) => n?.node)
-          .filter((node) => typeof node !== "undefined"),
-      );
-    },
-    {
-      enabled: keysEnabled,
-      conflictBehavior: "allow",
-    },
-  );
+  const ungroupSelection = () => {
+    if (
+      !instance ||
+      selectedNodes.length !== 1 ||
+      selectedNodes[0].node?.type !== "group"
+    ) {
+      return;
+    }
 
-  useHotkey(
-    { key: "U", mod: true, shift: false },
-    () => {
-      if (!instance) {
-        return;
-      }
+    instance.unGroup(selectedNodes[0].node);
+  };
 
-      if (
-        selectedNodes.length !== 1 ||
-        selectedNodes[0].node?.type !== "group"
-      ) {
-        return;
-      }
+  useHotkey({ key: "G", mod: true, shift: false }, groupSelection, {
+    enabled: keysEnabled,
+    conflictBehavior: "allow",
+  });
 
-      instance.unGroup(selectedNodes[0].node);
-    },
-    {
-      enabled: keysEnabled,
-    },
-  );
+  useHotkey({ key: "G", mod: true, shift: true }, groupSelection, {
+    enabled: keysEnabled,
+    conflictBehavior: "allow",
+  });
+
+  useHotkey({ key: "U", mod: true, shift: false }, ungroupSelection, {
+    enabled: keysEnabled,
+  });
+
+  useHotkey({ key: "U", mod: true, shift: true }, ungroupSelection, {
+    enabled: keysEnabled,
+  });
 
   // SIDEBARS HOTKEYS
 
@@ -806,6 +792,31 @@ export function useKeyboardHandler() {
       enabled: keysEnabled,
     },
   );
+
+  const zoomIn = () => {
+    if (!isZoomingAllowed) {
+      return;
+    }
+    handleTriggerAction("zoomInTool", { previousAction: actualAction });
+  };
+
+  const zoomOut = () => {
+    if (!isZoomingAllowed) {
+      return;
+    }
+    handleTriggerAction("zoomOutTool", { previousAction: actualAction });
+  };
+
+  // Mod and plus is Mod, Shift and equals: the plus key shares its key with the equals sign.
+  useHotkey({ key: "=", mod: true, shift: false }, zoomIn, {
+    enabled: keysEnabled,
+  });
+  useHotkey({ key: "=", mod: true, shift: true }, zoomIn, {
+    enabled: keysEnabled,
+  });
+  useHotkey({ key: "-", mod: true, shift: false }, zoomOut, {
+    enabled: keysEnabled,
+  });
 
   useHotkey(
     { key: "1", mod: false, shift: true },

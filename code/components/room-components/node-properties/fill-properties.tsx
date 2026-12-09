@@ -93,8 +93,6 @@ export function FillProperties() {
     ![
       "brushTool",
       "selectionTool",
-      "strokeTool",
-      "arrowTool",
       "rectangleTool",
       "colorTokenTool",
       "ellipseTool",

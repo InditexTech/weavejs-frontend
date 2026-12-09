@@ -48,7 +48,7 @@ export function AlignProperties() {
         </div>
       </div>
       <div className="w-full grid grid-cols-2 gap-3 justify-center items-center">
-        <div className="text-[12px] text-[#757575] font-inter font-light text-nowrap">
+        <div className="text-xs text-[#757575] font-inter font-light text-nowrap">
           Horizontally
         </div>
         <div className="flex gap-1 justify-end items-center">
@@ -107,7 +107,7 @@ export function AlignProperties() {
             }}
           />
         </div>
-        <div className="text-[12px] text-[#757575] font-inter font-light text-nowrap">
+        <div className="text-xs text-[#757575] font-inter font-light text-nowrap">
           Vertically
         </div>
         <div className="flex gap-1 justify-end items-center">

@@ -348,7 +348,7 @@ export const ColorPickerAlpha = ({
 };
 
 const FIELD =
-  "h-7 rounded-none border border-transparent bg-white/10 px-2 !text-[12px] font-inter font-normal text-white shadow-none transition-colors hover:border-white/25 focus-visible:!border-[#0d99ff] focus-visible:bg-white/10 focus-visible:!ring-0";
+  "h-7 rounded-none border border-transparent bg-white/10 px-2 !text-xs font-inter font-normal text-white shadow-none transition-colors hover:border-white/25 focus-visible:!border-[#0d99ff] focus-visible:bg-white/10 focus-visible:!ring-0";
 
 export type ColorPickerEyeDropperProps = ComponentProps<typeof Button>;
 
@@ -411,7 +411,7 @@ export const ColorPickerOutput = ({
     <Select onValueChange={setMode} value={mode}>
       <SelectTrigger
         className={cn(
-          "w-[4.25rem] shrink-0 gap-1 rounded-none border border-transparent bg-white/10 px-2 py-0 !text-[12px] font-normal text-white font-inter shadow-none transition-colors hover:border-white/25 hover:bg-white/10 dark:bg-white/10 dark:hover:bg-white/10 data-[size=default]:h-7 data-[state=open]:border-[#0d99ff] [&_svg]:!size-3.5 [&_svg]:!text-white/60 focus-visible:!border-[#0d99ff] focus-visible:!ring-0",
+          "w-[4.25rem] shrink-0 gap-1 rounded-none border border-transparent bg-white/10 px-2 py-0 !text-xs font-normal text-white font-inter shadow-none transition-colors hover:border-white/25 hover:bg-white/10 dark:bg-white/10 dark:hover:bg-white/10 data-[size=default]:h-7 data-[state=open]:border-[#0d99ff] [&_svg]:!size-3.5 [&_svg]:!text-white/60 focus-visible:!border-[#0d99ff] focus-visible:!ring-0",
           className,
         )}
         {...props}
@@ -424,7 +424,7 @@ export const ColorPickerOutput = ({
       >
         {formats.map((format) => (
           <SelectItem
-            className="h-7 rounded-none px-2 font-inter text-[12px] text-white focus:bg-white/10 focus:text-white"
+            className="h-7 rounded-none px-2 font-inter text-xs text-white focus:bg-white/10 focus:text-white"
             key={format}
             value={format}
           >
@@ -492,7 +492,7 @@ const PercentageInput = ({
         }}
         className={cn(FIELD, "w-[3.5rem] pr-5 tabular-nums", className)}
       />
-      <span className="-translate-y-1/2 absolute top-1/2 right-2 text-white/50 text-[12px]">
+      <span className="-translate-y-1/2 absolute top-1/2 right-2 text-white/50 text-xs">
         %
       </span>
     </div>

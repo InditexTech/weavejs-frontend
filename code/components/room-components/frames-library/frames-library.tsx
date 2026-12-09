@@ -298,14 +298,14 @@ export const FramesLibrary = () => {
         </SidebarHeader>
         {!loadingFrames && framesAvailable.length === 0 && (
           <div className="w-full py-[32px] px-[24px] flex flex-col justify-center items-center text-sm text-center font-inter font-light">
-            <b className="font-normal text-[14px]">No frames created</b>
-            <span className="text-[12px]">Add a frame to the whiteboard</span>
+            <b className="font-normal text-sm">No frames created</b>
+            <span className="text-xs">Add a frame to the whiteboard</span>
           </div>
         )}
         {loadingFrames && (
           <div className="w-full py-[32px] px-[24px] flex flex-col justify-center items-center text-sm text-center font-inter font-light">
-            <b className="font-normal text-[14px]">Loading frames</b>
-            <span className="text-[12px]">Loading…</span>
+            <b className="font-normal text-sm">Loading frames</b>
+            <span className="text-xs">Loading…</span>
           </div>
         )}
         {!loadingFrames && framesAvailable.length > 0 && (

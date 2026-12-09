@@ -4,33 +4,35 @@
 
 import { createFileRoute } from "@tanstack/react-router";
 import { NoSsr } from "@/components/room-components/no-ssr";
-import { StandalonePage } from "@/components/use-cases/standalone/components/page/page";
+import { StandaloneImagePage } from "@/components/use-cases/standalone/components/image-page/image-page";
 import { ClientOnly } from "@tanstack/react-router";
 import { AppProviders } from "@/src/providers";
 import { RequireSession } from "@/components/session/require-session";
 import { DesktopOnly } from "@/components/utils/desktop-only";
 import { NotFound } from "@/components/not-found/not-found";
 
-export const Route = createFileRoute("/use-cases/standalone/$instanceId")({
-  component: RoomPage,
+export const Route = createFileRoute(
+  "/use-cases/standalone/$instanceId/{-$imageId}",
+)({
+  component: ImagePage,
   head: () => ({
     meta: [
       {
-        title: "Room | Standalone | Weave.js",
+        title: "Image | Standalone | Weave.js",
       },
     ],
   }),
   notFoundComponent: NotFound,
 });
 
-function RoomPage() {
+function ImagePage() {
   return (
     <RequireSession>
       <NoSsr>
         <DesktopOnly>
           <ClientOnly fallback={null}>
             <AppProviders>
-              <StandalonePage />
+              <StandaloneImagePage />
             </AppProviders>
           </ClientOnly>
         </DesktopOnly>

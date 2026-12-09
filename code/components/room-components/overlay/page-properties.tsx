@@ -37,7 +37,7 @@ const LABEL =
   "pl-2 shrink-0 whitespace-nowrap text-[11px] leading-none font-inter text-[#8c8c8c] select-none";
 
 const TRIGGER =
-  "h-full flex-1 min-w-0 px-2 py-0 rounded-none !h-full !border-0 !ring-0 !shadow-none bg-transparent font-inter !text-[12px] font-normal text-[#1a1a1a] justify-end text-right cursor-pointer disabled:cursor-default focus-visible:!ring-0 [&>span]:flex-1 [&>span]:!flex [&>span]:justify-end [&>span]:text-right";
+  "h-full flex-1 min-w-0 px-2 py-0 rounded-none !h-full !border-0 !ring-0 !shadow-none bg-transparent font-inter !text-xs font-normal text-[#1a1a1a] justify-end text-right cursor-pointer disabled:cursor-default focus-visible:!ring-0 [&>span]:flex-1 [&>span]:!flex [&>span]:justify-end [&>span]:text-right";
 
 const Swatch = ({ color }: Readonly<{ color: string }>) => (
   <span
@@ -59,7 +59,7 @@ const Toggle = ({
   className?: string;
 }>) => (
   <label
-    className={`${className} h-7 flex items-center min-w-0 gap-2 cursor-pointer select-none font-inter text-[12px] text-[#1a1a1a]`}
+    className={`${className} h-7 flex items-center min-w-0 gap-2 cursor-pointer select-none font-inter text-xs text-[#1a1a1a]`}
     title={label}
   >
     <Checkbox

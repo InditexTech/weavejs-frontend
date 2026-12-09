@@ -24,7 +24,10 @@ const MIN_ZOOM_PERCENT = 1;
 const MAX_ZOOM_PERCENT = 5000;
 const PRESET_ZOOM_PERCENTS = [50, 100, 200];
 
-export function ZoomToolbar() {
+export function ZoomToolbar({
+  alwaysVisible = false,
+  disabled = false,
+}: Readonly<{ alwaysVisible?: boolean; disabled?: boolean }>) {
   const instance = useWeave((state) => state.instance);
   const actualAction = useWeave((state) => state.actions.actual);
   const isRoomSwitching = useWeave((state) => state.room.switching);
@@ -74,7 +77,7 @@ export function ZoomToolbar() {
   const isRoomReady = useIsRoomReady();
 
   // while switching pages it stays in place, disabled, so the bar does not shift
-  if (!isRoomReady && !isRoomSwitching) {
+  if (!alwaysVisible && !isRoomReady && !isRoomSwitching) {
     return null;
   }
 
@@ -87,7 +90,12 @@ export function ZoomToolbar() {
   return (
     <ToolbarMenu
       label="Zoom"
-      disabled={!isZoomingAllowed || isRoomSwitching}
+      disabled={
+        !isZoomingAllowed ||
+        isRoomSwitching ||
+        disabled ||
+        (alwaysVisible && !isRoomReady)
+      }
       text={
         <span className="flex min-w-[56px] items-center justify-end gap-1 pl-2 pr-1 font-mono text-xs tabular-nums">
           {parseFloat(`${zoomValue * 100}`).toFixed(0)}%

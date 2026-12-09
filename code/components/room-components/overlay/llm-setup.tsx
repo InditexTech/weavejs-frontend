@@ -127,7 +127,7 @@ export function LlmSetupDialog() {
                   window.weaveOnFieldFocus = false;
                 }}
                 onChange={(e) => setPassword(e.target.value)}
-                className="w-full py-0 h-[40px] rounded-none !text-[14px] !border-white/30 font-normal text-black text-left focus:outline-none bg-transparent shadow-none"
+                className="w-full py-0 h-[40px] rounded-none !text-sm !border-white/30 font-normal text-black text-left focus:outline-none bg-transparent shadow-none"
               />
             </div>
           </div>

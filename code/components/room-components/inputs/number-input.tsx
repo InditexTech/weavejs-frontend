@@ -28,7 +28,7 @@ export interface NumberInputProps extends Omit<
 }
 
 const INPUT_CLASS =
-  "h-full flex-1 min-w-0 px-2 py-0 rounded-none !border-0 !ring-0 !text-[12px] font-normal tabular-nums text-right bg-transparent shadow-none focus:outline-none";
+  "h-full flex-1 min-w-0 px-2 py-0 rounded-none !border-0 !ring-0 !text-xs font-normal tabular-nums text-right bg-transparent shadow-none focus:outline-none";
 
 const TONES = {
   light: {

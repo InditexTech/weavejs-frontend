@@ -9,7 +9,6 @@ import { LEFT_TAB_LABELS, leftTabOf } from "@/lib/left-tabs";
 import { useWeave } from "@inditextech/weave-react";
 import { WEAVE_STORE_CONNECTION_STATUS } from "@inditextech/weave-types";
 import { cn } from "@/lib/utils";
-import { useDelayedFlag } from "../room-components/hooks/use-delayed-flag";
 import { useSidebarsLayout } from "../room-components/hooks/use-sidebars-layout";
 import { RoomName } from "./room.name";
 import { RoomConnectionNotice } from "./room.connection-notice";
@@ -52,7 +51,7 @@ export const RoomLeftSidebar = () => {
   const connected =
     WEAVE_STORE_CONNECTION_STATUS.CONNECTED === weaveConnectionStatus ||
     leaving;
-  // while the page changes the panel stays as it is, but nothing in it can be used
+  // while the page changes the rail and the panel stay as they are, but nothing in them can be used
   const busy = isRoomSwitching || !showContent || leaving;
   const contentSeen = React.useRef(false);
   if (connected && !busy) {
@@ -60,12 +59,12 @@ export const RoomLeftSidebar = () => {
   }
   const showPanel = connected && (!busy || contentSeen.current);
   const panelProps = busy ? ({ inert: "" } as object) : {};
-  // a quick change of page does not flash the panel: it only dims if it takes long
-  const slow = useDelayedFlag(busy && !leaving, 600);
-  const panelClass = busy
-    ? slow
-      ? "pointer-events-none select-none opacity-50 grayscale"
-      : "pointer-events-none select-none"
+  // the sidebar keeps its white background and only what is in it greys out, so
+  // the canvas never shows through while the page changes
+  const busyClass = busy
+    ? leaving
+      ? "pointer-events-none select-none"
+      : "pointer-events-none select-none *:opacity-50 *:grayscale"
     : "";
   const tab = leftTabOf(sidebarActive);
   const hidden = !leftOpen;
@@ -76,9 +75,12 @@ export const RoomLeftSidebar = () => {
         data-room-ui=""
         style={{ width: ROOM_RAIL_WIDTH }}
         className={cn(
-          "absolute z-[2] top-0 bottom-0 left-0 bg-white border-r-[0.5px] border-r-[#c9c9c9] pointer-events-auto",
+          "absolute z-[2] top-0 bottom-0 left-0 bg-white border-r-[0.5px] border-r-[#c9c9c9] pointer-events-auto *:transition-opacity *:duration-200",
           { ["hidden pointer-events-none"]: hidden },
+          busyClass,
         )}
+        aria-disabled={busy || undefined}
+        {...panelProps}
       >
         <RoomRail />
       </aside>
@@ -87,22 +89,19 @@ export const RoomLeftSidebar = () => {
         aria-label={tab === "room" ? "Layers" : "Library"}
         style={{ width: leftWidth, left: ROOM_RAIL_WIDTH }}
         className={cn(
-          "absolute z-[2] top-0 bottom-0 bg-white border-r-[0.5px] border-r-[#c9c9c9] flex flex-col pointer-events-auto",
+          "absolute z-[2] top-0 bottom-0 bg-white border-r-[0.5px] border-r-[#c9c9c9] flex flex-col pointer-events-auto *:transition-opacity *:duration-200",
           { ["hidden pointer-events-none"]: hidden },
+          busyClass,
         )}
+        aria-disabled={busy || undefined}
+        {...panelProps}
       >
         {tab === "room" && (
           <>
             <SidebarHeader actions={<RoomLayoutButton />}>
               <RoomName />
             </SidebarHeader>
-            <div
-              className={cn(
-                "flex-1 min-h-0 bg-white transition-opacity duration-200",
-                panelClass,
-              )}
-              {...panelProps}
-            >
+            <div className="flex-1 min-h-0 bg-white">
               {showPanel && <RoomLayersPages showLayers />}
               {!connected && <RoomConnectionNotice />}
             </div>
@@ -117,13 +116,7 @@ export const RoomLeftSidebar = () => {
                 </span>
               </SidebarHeader>
             )}
-            <div
-              className={cn(
-                "flex-1 min-h-0 bg-white transition-opacity duration-200",
-                panelClass,
-              )}
-              {...panelProps}
-            >
+            <div className="flex-1 min-h-0 bg-white">
               {showPanel && <LibraryPanels />}
               {!connected && <RoomConnectionNotice />}
             </div>

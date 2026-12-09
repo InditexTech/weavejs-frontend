@@ -8,7 +8,6 @@ import { useStandaloneUseCase } from "../../store/store";
 import { getStandaloneInstanceImageData } from "@/api/standalone/get-standalone-instance-image-data";
 import { ImageCanvasWeave } from "./image-canvas.weave";
 import { useCommentsHandler } from "../../hooks/use-comments-handler";
-import { LoaderCircle } from "lucide-react";
 
 export const ImageCanvas = () => {
   useCommentsHandler();
@@ -49,15 +48,9 @@ export const ImageCanvas = () => {
     return roomData.data;
   }, [roomData]);
 
+  // what is going on is on the card of the page of the image, not here
   if (isFetching) {
-    return (
-      <div className="w-full max-w-[400px] h-full flex flex-col gap-1 justify-center items-center">
-        <LoaderCircle strokeWidth={1} size={48} className="animate-spin" />
-        <div className="w-full flex flex-col font-light text-lg justify-center items-center text-[#757575]">
-          Loading image
-        </div>
-      </div>
-    );
+    return null;
   }
 
   return <ImageCanvasWeave data={data} />;

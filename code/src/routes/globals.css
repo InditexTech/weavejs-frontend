@@ -71,6 +71,9 @@
   --shadow-surface: 0 1px 2px rgb(0 0 0 / 0.1), 0 1px 1px rgb(0 0 0 / 0.06);
   --font-sans: "Inter", ui-sans-serif, system-ui;
   --font-mono: "Noto Sans Mono", ui-monospace, monospace;
+  /* Base type of the app: the text of the reading pages (docs/typography.md). */
+  --text-body: 0.875rem;
+  --text-body--line-height: 1.7143;
 }
 
 .custom-scrollbar {
@@ -250,6 +253,8 @@
   }
   body {
     @apply bg-background ring-0 text-foreground w-full h-full overflow-hidden;
+    font-size: var(--text-body);
+    line-height: var(--text-body--line-height);
   }
 }
 
@@ -694,6 +699,61 @@ html[data-navigating] .room-card-in,
   animation: none;
 }
 
+/* The length that turns from pixels into units flashes once, and the tick of the
+   reference draws itself, when the scale of the measures locks in. */
+@keyframes measureFlash {
+  0% {
+    background-color: #1a1a1a;
+    color: #fff;
+  }
+  100% {
+    background-color: transparent;
+  }
+}
+
+@keyframes measureTick {
+  from {
+    stroke-dashoffset: 24;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+.measure-flash {
+  animation: measureFlash 500ms ease-out;
+}
+
+.measure-tick path {
+  stroke-dasharray: 24;
+  animation: measureTick 400ms 100ms ease-out both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .measure-flash,
+  .measure-tick path {
+    animation: none;
+  }
+}
+
+/* The ring around the open image of the contact sheet snaps in from the picture. */
+@keyframes cropRing {
+  from {
+    inset: -1px;
+    opacity: 0;
+  }
+}
+
+.crop-ring {
+  animation: cropRing 320ms cubic-bezier(0.23, 1, 0.32, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .crop-ring {
+    animation: none;
+  }
+}
+
 /* Leaving a room for the list: the room goes down like a sheet that is put
    away, and the rooms list is already there underneath it. */
 @keyframes backToRoomsSheet {
@@ -705,12 +765,39 @@ html[data-navigating] .room-card-in,
 html:active-view-transition-type(back-to-rooms) {
   &::view-transition-old(root) {
     z-index: 2;
-    animation: backToRoomsSheet 340ms cubic-bezier(0.32, 0.72, 0, 1) both;
+    animation: backToRoomsSheet 560ms cubic-bezier(0.55, 0, 0.1, 1) both;
   }
 
   &::view-transition-new(root) {
     z-index: 1;
     animation: none;
+  }
+}
+
+/* Opening a room from the list, the mirror of leaving it: the room rises like a
+   sheet over the rooms list, which lifts away a little underneath. */
+@keyframes openRoomSheet {
+  from {
+    transform: translateY(100%);
+  }
+}
+
+@keyframes openRoomLift {
+  to {
+    transform: translateY(-24px);
+    opacity: 0.6;
+  }
+}
+
+html:active-view-transition-type(open-room) {
+  &::view-transition-old(root) {
+    z-index: 1;
+    animation: openRoomLift 420ms cubic-bezier(0.23, 1, 0.32, 1) both;
+  }
+
+  &::view-transition-new(root) {
+    z-index: 2;
+    animation: openRoomSheet 420ms cubic-bezier(0.23, 1, 0.32, 1) both;
   }
 }
 
@@ -1175,6 +1262,20 @@ html[data-sidebar-ready] .sidebar-root {
   animation: pageCardOut 200ms cubic-bezier(0.23, 1, 0.32, 1) both;
 }
 
+/* The same slide for an image of a standalone room; only its canvas moves, so the
+   toolbar stays where it is. */
+.image-switch-out #weave {
+  animation: pageSlideOut 140ms cubic-bezier(0.23, 1, 0.32, 1) both;
+}
+
+.image-switch-hold #weave {
+  opacity: 0;
+}
+
+.image-switch-in #weave {
+  animation: pageSlideIn 260ms cubic-bezier(0.23, 1, 0.32, 1) both;
+}
+
 .page-step-dot {
   animation: dimStep 1s ease-in-out infinite;
 }
@@ -1188,6 +1289,8 @@ html[data-sidebar-ready] .sidebar-root {
 @media (prefers-reduced-motion: reduce) {
   .page-slide-out,
   .page-slide-in,
+  .image-switch-out #weave,
+  .image-switch-in #weave,
   .page-card-in,
   .page-card-out,
   .page-step-dot {

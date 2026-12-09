@@ -28,18 +28,35 @@ const COPY: Record<Reason, { title: string; body: string }> = {
 export const reasonOf = (cause: unknown): Reason =>
   cause === 404 ? "missing" : cause === 403 ? "forbidden" : "failed";
 
-type Props = { reason: Reason; roomId?: string };
+type Props = {
+  reason: Reason;
+  roomId?: string;
+  /** Where the way out leads and what it says; the rooms, unless it is told. */
+  backTo?: string;
+  backLabel?: string;
+  /** What the screen says instead of the words for a room. */
+  title?: string;
+  body?: string;
+};
 
-const Actions = ({ reason }: { reason: Reason }) => {
+const Actions = ({
+  reason,
+  backTo = "/rooms",
+  backLabel = "Back to rooms",
+}: {
+  reason: Reason;
+  backTo?: string;
+  backLabel?: string;
+}) => {
   const navigate = useNavigate();
   return (
     <div className="flex flex-wrap items-center gap-3">
       <Button
         className="h-[40px] cursor-pointer gap-2 rounded-none px-5 font-light uppercase tracking-wider"
-        onClick={() => navigate({ to: "/rooms" })}
+        onClick={() => navigate({ to: backTo })}
       >
         <ArrowLeft aria-hidden="true" strokeWidth={1.5} className="size-4" />
-        Back to rooms
+        {backLabel}
       </Button>
       {reason === "failed" && (
         <Button
@@ -110,13 +127,13 @@ export const UnavailableScreen = ({
   </div>
 );
 
-const Layout = ({ reason, roomId }: Props) => (
+const Layout = ({ reason, roomId, backTo, backLabel, title, body }: Props) => (
   <UnavailableScreen
     eyebrow={<RoomId roomId={roomId} />}
-    title={COPY[reason].title}
-    body={COPY[reason].body}
+    title={title ?? COPY[reason].title}
+    body={body ?? COPY[reason].body}
   >
-    <Actions reason={reason} />
+    <Actions reason={reason} backTo={backTo} backLabel={backLabel} />
   </UnavailableScreen>
 );
 

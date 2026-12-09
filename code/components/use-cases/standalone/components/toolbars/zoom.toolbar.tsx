@@ -4,7 +4,7 @@
 
 import React from "react";
 import { useWeave } from "@inditextech/weave-react";
-import { Fullscreen, Maximize, ScanEye, ZoomIn, ZoomOut } from "lucide-react";
+import { Fullscreen, Maximize, ZoomIn, ZoomOut } from "lucide-react";
 import { ToolbarButton } from "@/components/room-components/toolbar/toolbar-button";
 import { WeaveStageZoomPlugin } from "@inditextech/weave-sdk";
 import { Badge } from "@/components/ui/badge";
@@ -94,25 +94,18 @@ export function ZoomToolbar() {
       />
       <ToolbarButton
         icon={<Maximize size={20} strokeWidth={1} />}
-        disabled={!isZoomingAllowed || instanceLoading}
+        disabled={!managingImageId || !isZoomingAllowed || instanceLoading}
         onClick={() => {
-          if (!instance) return;
+          if (!instance || !managingImageId) return;
 
-          handleTriggerActionWithParams("fitToScreenTool", {
-            previousAction: actualAction,
-            overrideZoom: false,
-          });
-
-          const weaveStageZoomPlugin =
+          const stageZoomPlugin =
             instance.getPlugin<WeaveStageZoomPlugin>("stageZoom");
 
-          if (weaveStageZoomPlugin) {
-            weaveStageZoomPlugin.setZoom(1);
-          }
+          stageZoomPlugin?.fitToNodes([managingImageId]);
         }}
         label={
           <div className="flex gap-3 justify-start items-center">
-            <p>Fit to screen</p>
+            <p>Fit to image</p>
           </div>
         }
         size="small"
@@ -138,32 +131,6 @@ export function ZoomToolbar() {
         variant="squared"
         tooltipSide="bottom"
         tooltipAlign="end"
-      />
-      <ToolbarButton
-        icon={<ScanEye size={20} strokeWidth={1} />}
-        disabled={!managingImageId || !isZoomingAllowed || instanceLoading}
-        onClick={() => {
-          if (!instance) return;
-
-          if (!managingImageId) return;
-
-          const stageZoomPlugin =
-            instance.getPlugin<WeaveStageZoomPlugin>("stageZoom");
-
-          if (stageZoomPlugin) {
-            stageZoomPlugin.fitToNodes([managingImageId]);
-          }
-        }}
-        label={
-          <div className="flex gap-3 justify-start items-center">
-            <p>Fit to content</p>
-          </div>
-        }
-        size="small"
-        variant="squared"
-        tooltipSideOffset={14}
-        tooltipSide="bottom"
-        tooltipAlign="center"
       />
       {/* <Divider className="h-[20px]" /> */}
     </>

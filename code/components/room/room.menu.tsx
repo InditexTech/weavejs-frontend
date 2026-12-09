@@ -87,6 +87,7 @@ export function RoomMenu() {
   const setTextToolPref = useTextToolPref((state) => state.setTool);
 
   const minimalUi = useCollaborationRoom((state) => state.minimalUi);
+  const docked = useCollaborationRoom((state) => state.layoutMode) === "docked";
   const chooseLayout = useChooseLayout();
 
   const [menuOpen, setMenuOpen] = React.useState(false);
@@ -235,16 +236,29 @@ export function RoomMenu() {
         aria-label="Room menu"
         className={cn(
           "group rounded-none cursor-pointer outline-none",
-          "[[data-room-ui]_&]:h-full [[data-room-ui]_&]:transition-colors [[data-room-ui]_&]:duration-100 [[data-room-ui]_&]:hover:bg-[#f2f2f2] [[data-room-ui]_&]:aria-expanded:bg-[#e5e5e5] motion-reduce:transition-none",
+          "transition-[background-color,transform] duration-100 motion-reduce:transition-none hover:bg-[#f2f2f2] aria-expanded:bg-[#e5e5e5] active:scale-[0.96]",
+          {
+            ["[[data-room-ui]_&]:h-full [[data-room-ui]_&]:active:scale-100"]:
+              !docked,
+          },
           "focus-visible:ring-2 focus-visible:ring-[#0d99ff] focus-visible:ring-offset-1",
         )}
       >
-        <div className="flex gap-[2px] justify-center items-center size-[40px] [[data-room-ui]_&]:h-full [[data-room-ui]_&]:w-[44px]">
+        <div
+          className={cn(
+            "flex gap-[2px] justify-center items-center size-[40px]",
+            {
+              ["[[data-room-ui]_&]:h-full [[data-room-ui]_&]:w-[44px]"]:
+                !docked,
+            },
+          )}
+        >
           <span
             className={cn(
-              "[&_img]:!w-[26px] [&_img]:!h-[19px] block origin-center transition-transform duration-150 ease-out motion-reduce:transition-none",
-              "group-hover:scale-110 group-active:scale-95",
-              { ["scale-110"]: menuOpen },
+              "[&_img]:!w-[26px] [&_img]:!h-[19px] block origin-center",
+              "[[data-room-ui]_&]:transition-transform [[data-room-ui]_&]:duration-150 [[data-room-ui]_&]:ease-out motion-reduce:transition-none",
+              "[[data-room-ui]_&]:group-hover:scale-110 [[data-room-ui]_&]:group-active:scale-95",
+              { ["[[data-room-ui]_&]:scale-110"]: menuOpen },
             )}
           >
             <Logo kind="only-logo" variant="no-text" />
