@@ -2,28 +2,11 @@
 //
 // SPDX-License-Identifier: Apache-2.0
 
-import { flushSync } from "react-dom";
 import { useCollaborationRoom, type LayoutMode } from "@/store/store";
 import {
   getSessionConfig,
   setSessionConfig,
 } from "@/components/utils/session-config";
-
-type TransitionDocument = Document & {
-  startViewTransition?: (update: () => void) => unknown;
-};
-
-/** Runs the change inside a cross-fade of the page, when the browser can and the user allows it. */
-const withTransition = (update: () => void) => {
-  const doc = document as TransitionDocument;
-  const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  if (!doc.startViewTransition || reduced) {
-    update();
-    return;
-  }
-
-  doc.startViewTransition(() => flushSync(update));
-};
 
 /**
  * Changes the layout of the room, and keeps the choice for the room. `minimal`
@@ -47,9 +30,9 @@ export function useChooseLayout() {
       sessionConfig.minimalUi = minimalUi;
       setSessionConfig(room, sessionConfig);
     }
-    withTransition(() => {
-      setLayoutMode(mode);
-      setMinimalUi(minimalUi);
-    });
+    // No view transition: the canvas resizes after the commit, so the "new" snapshot
+    // would hold it blank and the cross-fade reads as a flash to white.
+    setLayoutMode(mode);
+    setMinimalUi(minimalUi);
   };
 }

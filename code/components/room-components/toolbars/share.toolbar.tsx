@@ -2,10 +2,11 @@
 //
 // SPDX-License-Identifier: Apache-2.0
 
+import React from "react";
 import { useWeave } from "@inditextech/weave-react";
 import { Button } from "@/components/ui/button";
 import { useCollaborationRoom } from "@/store/store";
-import { useIsRoomReady } from "../hooks/use-is-room-ready";
+import { WEAVE_INSTANCE_STATUS } from "@inditextech/weave-types";
 
 /** Opens the link that gives access to the room, to share it. */
 export const ShareToolbar = () => {
@@ -15,9 +16,16 @@ export const ShareToolbar = () => {
   const setRoomsAccessVisible = useCollaborationRoom(
     (state) => state.setRoomsAccessVisible,
   );
-  const isRoomReady = useIsRoomReady();
+  // it is there once the room has run, also while the page changes or the connection is down: then it is greyed out
+  const running =
+    useWeave((state) => state.status) === WEAVE_INSTANCE_STATUS.RUNNING;
+  const hasRun = React.useRef(false);
+  if (running) {
+    hasRun.current = true;
+  }
+  const isRoomReady = hasRun.current;
 
-  if (!isRoomReady || isRoomSwitching) {
+  if (!isRoomReady) {
     return null;
   }
 
@@ -25,6 +33,7 @@ export const ShareToolbar = () => {
     <Button
       type="button"
       size="sm"
+      disabled={isRoomSwitching || !running}
       className="h-[28px] rounded-none px-3 font-inter text-xs cursor-pointer"
       onClick={() => {
         setRoomsRoomId(room ?? "");

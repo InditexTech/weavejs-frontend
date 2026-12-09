@@ -21,6 +21,7 @@ import { Input } from "@/components/ui/input";
 import { Field, FieldDescription, FieldLabel } from "@/components/ui/field";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { postRoom } from "@/api/rooms/post-room";
+import { PersonalDataNotice } from "./personal-data-notice";
 
 export type RoomKind = "showcase" | "standalone" | "templates";
 
@@ -34,6 +35,8 @@ export function CreateRoomDialog({ kind }: Readonly<CreateRoomDialogProps>) {
 
   const [creating, setCreating] = React.useState<boolean>(false);
   const [name, setName] = React.useState<string>("");
+  // the notice about personal data is accepted each time a room is created
+  const [accepted, setAccepted] = React.useState<boolean>(false);
 
   const createRoomVisible = useCollaborationRoom(
     (state) => state.rooms.create.visible,
@@ -46,6 +49,7 @@ export function CreateRoomDialog({ kind }: Readonly<CreateRoomDialogProps>) {
 
   React.useEffect(() => {
     if (createRoomVisible) {
+      setAccepted(false);
       setTimeout(() => {
         nameRef.current?.focus();
       }, 0);
@@ -98,11 +102,15 @@ export function CreateRoomDialog({ kind }: Readonly<CreateRoomDialogProps>) {
   });
 
   const handleCreateRoom = React.useCallback(() => {
+    if (!accepted) {
+      return;
+    }
+
     createRoom.mutate({
       name,
       kind,
     });
-  }, [name, kind, createRoom]);
+  }, [name, kind, createRoom, accepted]);
 
   const onKeyDown = React.useCallback(
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -131,15 +139,13 @@ export function CreateRoomDialog({ kind }: Readonly<CreateRoomDialogProps>) {
       onOpenChange={(open) => setRoomsCreateVisible(open)}
     >
       <form>
-        <DialogContent className="w-full rounded-none top-5 min-w-3/12 max-w-3/12 translate-y-0">
+        <DialogContent size="sm">
           <DialogHeader>
             <div className="w-full flex gap-5 justify-between items-center">
-              <DialogTitle className="font-inter text-2xl font-normal uppercase">
-                Create a room
-              </DialogTitle>
+              <DialogTitle>Create a room</DialogTitle>
               <DialogClose asChild>
                 <button
-                  className="cursor-pointer bg-transparent hover:bg-accent p-[2px]"
+                  className="cursor-pointer bg-transparent text-white/60 transition-colors hover:bg-[#0d99ff] hover:text-white p-[2px]"
                   onClick={() => {
                     setRoomsCreateVisible(false);
                   }}
@@ -154,7 +160,7 @@ export function CreateRoomDialog({ kind }: Readonly<CreateRoomDialogProps>) {
             of the room and you'll be able to invite other users to join the
             room once it's created.
           </DialogDescription>
-          <div className="w-full min-h-[0.5px] h-[0.5px] bg-[#c9c9c9] my-2"></div>
+          <div className="w-full min-h-[0.5px] h-[0.5px] bg-white/15"></div>
           <div className="grid grid-rows-1 gap-5 py-0">
             <Field>
               <FieldLabel
@@ -181,7 +187,11 @@ export function CreateRoomDialog({ kind }: Readonly<CreateRoomDialogProps>) {
               </FieldDescription>
             </Field>
           </div>
-          <div className="w-full min-h-[0.5px] h-[0.5px] bg-[#c9c9c9] my-2"></div>
+          <PersonalDataNotice
+            accepted={accepted}
+            onAcceptedChange={setAccepted}
+          />
+          <div className="w-full min-h-[0.5px] h-[0.5px] bg-white/15"></div>
           <DialogFooter className="w-full flex justify-between">
             <Button
               type="button"
@@ -196,7 +206,7 @@ export function CreateRoomDialog({ kind }: Readonly<CreateRoomDialogProps>) {
             </Button>
             <Button
               type="button"
-              disabled={creating}
+              disabled={creating || !accepted}
               className="cursor-pointer font-inter rounded-none"
               onClick={handleCreateRoom}
             >

@@ -18,11 +18,14 @@ import { X } from "lucide-react";
 import { useCollaborationRoom } from "@/store/store";
 import { Input } from "@/components/ui/input";
 import { Field, FieldLabel } from "@/components/ui/field";
+import { PersonalDataNotice } from "./personal-data-notice";
 
 export function JoinRoomDialog() {
   const accessCodeRef = React.useRef<HTMLInputElement>(null);
 
   const [accessCode, setAccessCode] = React.useState<string>("");
+  // the notice about personal data is accepted each time a room is joined
+  const [accepted, setAccepted] = React.useState<boolean>(false);
 
   const joinRoomVisible = useCollaborationRoom(
     (state) => state.rooms.join.visible,
@@ -35,6 +38,7 @@ export function JoinRoomDialog() {
 
   React.useEffect(() => {
     if (joinRoomVisible) {
+      setAccepted(false);
       setTimeout(() => {
         accessCodeRef.current?.focus();
       }, 0);
@@ -42,9 +46,13 @@ export function JoinRoomDialog() {
   }, [joinRoomVisible]);
 
   const handleJoinRoom = React.useCallback(() => {
+    if (!accepted) {
+      return;
+    }
+
     setRoomsJoinVisible(false);
     navigate({ to: `/rooms/access-link?p=${accessCode}` });
-  }, [accessCode, setRoomsJoinVisible, navigate]);
+  }, [accessCode, accepted, setRoomsJoinVisible, navigate]);
 
   const onKeyDown = React.useCallback(
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -73,15 +81,13 @@ export function JoinRoomDialog() {
       onOpenChange={(open) => setRoomsJoinVisible(open)}
     >
       <form>
-        <DialogContent className="w-full rounded-none top-5 min-w-3/12 max-w-3/12 translate-y-0">
+        <DialogContent size="sm">
           <DialogHeader>
             <div className="w-full flex gap-5 justify-between items-center">
-              <DialogTitle className="font-inter text-2xl font-normal uppercase">
-                Join a room
-              </DialogTitle>
+              <DialogTitle>Join a room</DialogTitle>
               <DialogClose asChild>
                 <button
-                  className="cursor-pointer bg-transparent hover:bg-accent p-[2px]"
+                  className="cursor-pointer bg-transparent text-white/60 transition-colors hover:bg-[#0d99ff] hover:text-white p-[2px]"
                   onClick={() => {
                     setRoomsJoinVisible(false);
                   }}
@@ -97,7 +103,7 @@ export function JoinRoomDialog() {
             code to the room. Ask them for it and input it here to join the room
             directly.
           </DialogDescription>
-          <div className="w-full min-h-[0.5px] h-[0.5px] bg-[#c9c9c9] my-2"></div>
+          <div className="w-full min-h-[0.5px] h-[0.5px] bg-white/15"></div>
           <div className="grid grid-rows-1 gap-5 py-0">
             <Field>
               <FieldLabel htmlFor="input-demo-api-key">
@@ -114,7 +120,11 @@ export function JoinRoomDialog() {
               />
             </Field>
           </div>
-          <div className="w-full min-h-[0.5px] h-[0.5px] bg-[#c9c9c9] my-2"></div>
+          <PersonalDataNotice
+            accepted={accepted}
+            onAcceptedChange={setAccepted}
+          />
+          <div className="w-full min-h-[0.5px] h-[0.5px] bg-white/15"></div>
           <DialogFooter className="w-full flex justify-between">
             <Button
               type="button"
@@ -128,6 +138,7 @@ export function JoinRoomDialog() {
             </Button>
             <Button
               type="button"
+              disabled={!accepted}
               className="cursor-pointer font-inter rounded-none"
               onClick={handleJoinRoom}
             >

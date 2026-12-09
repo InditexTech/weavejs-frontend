@@ -565,7 +565,7 @@ export const ChatBotConversation = ({
                             from={message.role}
                           >
                             <MessageContent>
-                              ❌ Image generation failed. Please try again.
+                              Couldn't generate the image. Try again.
                             </MessageContent>
                           </Message>
                         );
@@ -629,7 +629,7 @@ export const ChatBotConversation = ({
                             from={message.role}
                           >
                             <MessageContent>
-                              Failed to retrieve information. Please try again.
+                              Couldn't get a response. Try again.
                             </MessageContent>
                           </Message>
                         );

@@ -25,9 +25,9 @@ const Toaster = ({
       visibleToasts={3}
       style={
         {
-          "--normal-bg": "var(--popover)",
-          "--normal-text": "var(--popover-foreground)",
-          "--normal-border": "var(--border)",
+          "--normal-bg": "#1e1e1e",
+          "--normal-text": "#ffffff",
+          "--normal-border": "#1e1e1e",
           "--border-radius": "0px",
           ...style,
         } as React.CSSProperties
@@ -37,7 +37,7 @@ const Toaster = ({
         ...toastOptions,
         classNames: {
           toast: cn(
-            "!items-start !gap-2 !px-3 !py-2.5 !text-xs !font-light !shadow-[0_4px_12px_rgba(0,0,0,0.12)]",
+            "!items-start !gap-2 !px-3 !py-2.5 !text-xs !font-light !font-inter !shadow-surface",
             toastOptions?.classNames?.toast,
           ),
           content: cn("!gap-0.5", toastOptions?.classNames?.content),
@@ -46,13 +46,13 @@ const Toaster = ({
             toastOptions?.classNames?.title,
           ),
           description: cn(
-            "!text-xs !font-light !leading-snug !text-muted-foreground",
+            "!text-xs !font-light !leading-snug !text-white/60",
             toastOptions?.classNames?.description,
           ),
           icon: cn("!mt-px !mr-0", toastOptions?.classNames?.icon),
-          success: "[&_[data-icon]]:!text-emerald-600",
-          error: "[&_[data-icon]]:!text-destructive",
-          warning: "[&_[data-icon]]:!text-amber-600",
+          success: "[&_[data-icon]]:!text-emerald-400",
+          error: "[&_[data-icon]]:!text-[#ff6b6b]",
+          warning: "[&_[data-icon]]:!text-amber-400",
           ...(toastOptions?.classNames?.success && {
             success: toastOptions.classNames.success,
           }),

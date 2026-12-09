@@ -9,6 +9,7 @@ import { cn } from "@/lib/utils";
 import { leftTabOf } from "@/lib/left-tabs";
 import { useWeave } from "@inditextech/weave-react";
 import { PageProperties } from "../room-components/overlay/page-properties";
+import { useDelayedFlag } from "../room-components/hooks/use-delayed-flag";
 import { useSidebarsLayout } from "../room-components/hooks/use-sidebars-layout";
 import { RoomAccountBar, RoomViewControls } from "./room.controls";
 import { LibraryPanels, PropertiesPanel } from "./room.panels";
@@ -48,8 +49,18 @@ export const RoomRightSidebar = () => {
     );
   }, [afterLoadFit, roomPageFetching, roomPageAdding, roomPageRemoving]);
 
-  if (WEAVE_STORE_CONNECTION_STATUS.CONNECTED !== weaveConnectionStatus) {
-    return null;
+  // while disconnected, or while the page changes, it stays as it is, but nothing in it can be used
+  const leaving = useCollaborationRoom((state) => state.leavingRoom);
+  const disabled =
+    WEAVE_STORE_CONNECTION_STATUS.CONNECTED !== weaveConnectionStatus ||
+    isRoomSwitching ||
+    !showContent ||
+    leaving;
+  // a quick change of page does not flash the sidebar: it only dims if it takes long
+  const slow = useDelayedFlag(disabled && !leaving, 600);
+  const contentSeen = React.useRef(false);
+  if (!disabled) {
+    contentSeen.current = true;
   }
 
   const ofShape =
@@ -64,23 +75,35 @@ export const RoomRightSidebar = () => {
       style={{ width: rightWidth }}
       className={cn("absolute z-[2] bg-white flex flex-col", {
         ["top-0 bottom-0 right-0 border-l-[0.5px] border-l-[#c9c9c9]"]: docked,
-        ["top-[8px] right-[8px] border-[0.5px] border-[#c9c9c9] drop-shadow"]:
+        ["top-[8px] right-[8px] border-[0.5px] border-[#c9c9c9] shadow-surface"]:
           !docked,
         ["bottom-[8px]"]: !docked && !minimal,
-        ["pointer-events-auto"]: rightOpen,
+        ["pointer-events-auto"]: rightOpen && !disabled,
         ["hidden pointer-events-none"]: !rightOpen,
+        ["pointer-events-none select-none"]: disabled && rightOpen,
       })}
+      aria-disabled={disabled || undefined}
+      {...(disabled ? ({ inert: "" } as object) : {})}
     >
       <div
-        className={cn("shrink-0 flex flex-col gap-2 px-[12px] py-[8px]", {
-          ["border-b border-[#e5e5e5]"]: !minimal,
-        })}
+        className={cn(
+          "shrink-0 flex flex-col gap-2 px-[12px] py-[8px] transition-opacity duration-200",
+          {
+            ["border-b border-[#e5e5e5]"]: !minimal,
+            ["opacity-50 grayscale"]: slow && rightOpen,
+          },
+        )}
       >
         <RoomAccountBar />
         {!minimal && <RoomViewControls />}
       </div>
-      {!minimal && showContent && !isRoomSwitching && (
-        <div className="w-full flex-1 min-h-0 bg-white">
+      {!minimal && (!disabled || contentSeen.current) && (
+        <div
+          className={cn(
+            "w-full flex-1 min-h-0 bg-white transition-opacity duration-200",
+            { ["opacity-50 grayscale"]: slow && rightOpen },
+          )}
+        >
           {library && <LibraryPanels />}
           {!library && (ofShape ? <PropertiesPanel /> : <PageProperties />)}
         </div>

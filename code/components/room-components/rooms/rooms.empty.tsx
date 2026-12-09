@@ -85,7 +85,7 @@ export const EmptyCanvas = ({
             type="button"
             onClick={onCreate}
             className={cn(
-              "h-[44px] cursor-pointer bg-neutral-900 px-6 font-inter text-sm font-normal tracking-[0.04em] text-white transition-colors duration-150 hover:bg-black",
+              "h-[44px] cursor-pointer bg-neutral-900 px-6 font-normal tracking-[0.04em] text-white transition-colors duration-150 hover:bg-black",
               FOCUS,
             )}
           >
@@ -95,7 +95,7 @@ export const EmptyCanvas = ({
             type="button"
             onClick={onJoin}
             className={cn(
-              "h-[44px] cursor-pointer border border-input bg-white px-6 font-inter text-sm font-normal tracking-[0.04em] transition-colors duration-150 hover:bg-neutral-50",
+              "h-[44px] cursor-pointer border border-input bg-white px-6 font-normal tracking-[0.04em] transition-colors duration-150 hover:bg-neutral-50",
               FOCUS,
             )}
           >

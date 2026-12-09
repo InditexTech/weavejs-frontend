@@ -28,7 +28,7 @@ export const prose = {
   table: "w-full border-collapse text-sm",
   th: "border border-border px-3 py-2 text-left font-medium bg-muted/40",
   td: "border border-border px-3 py-2 font-light text-[#595959]",
-  note: "font-inter text-sm font-light leading-5 text-[#595959]",
+  note: "font-light leading-5 text-[#595959]",
   link: "text-foreground underline underline-offset-4 hover:no-underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground",
   code: "font-mono text-[13px]",
   kbd: "border border-border bg-muted/30 px-1.5 py-0.5 font-mono text-xs text-foreground/80",

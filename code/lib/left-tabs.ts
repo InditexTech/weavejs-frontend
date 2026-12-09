@@ -33,6 +33,19 @@ export function leftTabOf(panel: Panel | null | undefined): LeftTab {
   return (panel && PANEL_TAB[panel]) || "room";
 }
 
+/** What each tab is called, for its tooltip and for the header of its panel. */
+export const LEFT_TAB_LABELS: Record<LeftTab, string> = {
+  room: "Layers & Pages",
+  images: "Images",
+  videos: "Videos",
+  frames: "Frames",
+  guides: "Guides",
+  templates: "Templates",
+  colors: "Color Tokens",
+  comments: "Comments",
+  agent: "Agent",
+};
+
 /** The tabs in the order of the strip, with the panel each opens. */
 export const LEFT_TABS: Record<
   LeftTab,

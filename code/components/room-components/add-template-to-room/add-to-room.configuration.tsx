@@ -156,7 +156,7 @@ export function AddToRoomConfiguration() {
   return (
     <>
       <div className="grid grid-cols gir-rows-[auto_1fr_auto_auto] gap-5">
-        <DialogDescription className="font-inter text-sm my-0">
+        <DialogDescription className="my-0">
           Check the selection and confirm to add the images to the room.
         </DialogDescription>
         <div className="relative border-[0.5px] border-[#c9c9c9] bg-[#c9c9c9] flex flex-col justify-center items-center">

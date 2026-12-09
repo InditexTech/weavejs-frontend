@@ -73,7 +73,8 @@ export function ZoomToolbar() {
 
   const isRoomReady = useIsRoomReady();
 
-  if (!isRoomReady || isRoomSwitching) {
+  // while switching pages it stays in place, disabled, so the bar does not shift
+  if (!isRoomReady && !isRoomSwitching) {
     return null;
   }
 

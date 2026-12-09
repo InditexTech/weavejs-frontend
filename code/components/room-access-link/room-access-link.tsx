@@ -16,6 +16,7 @@ import { Ban, Shield } from "lucide-react";
 import { useMutation } from "@tanstack/react-query";
 import { putRoomAccessLink } from "@/api/rooms/put-room-access-link";
 import { Badge } from "../ui/badge";
+import { UnavailableScreen } from "../room-components/room-loader/room-unavailable";
 import { LegalConsentCheckbox } from "../legal/legal-consent-checkbox";
 
 export const RoomAccessLink = () => {
@@ -42,9 +43,18 @@ export const RoomAccessLink = () => {
       return null;
     }
 
-    const payload = atob(accessPayload);
+    let payload: string;
+    try {
+      payload = atob(accessPayload);
+    } catch {
+      return null;
+    }
     const tokens = payload.split(" | ");
-    const accessId = tokens[0];
+    const [accessId, accessRoomId, accessCode] = tokens;
+
+    if (!accessId || !accessRoomId || !accessCode) {
+      return null;
+    }
 
     // Reject accessId values containing path-traversal or URL-delimiter characters
     // to prevent a crafted payload from redirecting the request to a different endpoint.
@@ -52,11 +62,7 @@ export const RoomAccessLink = () => {
       return null;
     }
 
-    return {
-      accessId,
-      accessRoomId: tokens[1],
-      accessCode: tokens[2],
-    };
+    return { accessId, accessRoomId, accessCode };
   }, [accessPayload]);
 
   const processingAccess = useMutation({
@@ -97,11 +103,47 @@ export const RoomAccessLink = () => {
   }, [tokens, session, processingAccess]);
 
   if (sessionError) {
-    return <div>Error: {sessionError.message}</div>;
+    return (
+      <div role="alert" className="h-dvh w-full">
+        <UnavailableScreen
+          title="We couldn't check your session"
+          body="Something went wrong on our side. Try again in a moment."
+        >
+          <Button
+            className="h-[40px] cursor-pointer rounded-none px-5 font-light uppercase tracking-wider"
+            onClick={() => window.location.reload()}
+          >
+            Try again
+          </Button>
+        </UnavailableScreen>
+      </div>
+    );
   }
 
   if (isPending) {
-    return <div>loading...</div>;
+    return (
+      <div role="status" className="h-dvh w-full bg-neutral-100">
+        <span className="sr-only">Checking your access link…</span>
+      </div>
+    );
+  }
+
+  if (!tokens) {
+    return (
+      <div role="alert" className="h-dvh w-full">
+        <UnavailableScreen
+          title="This access link isn't valid"
+          body="It may be incomplete or damaged. Ask the owner of the room for a new link."
+        >
+          <Button
+            className="h-[40px] cursor-pointer rounded-none px-5 font-light uppercase tracking-wider"
+            onClick={() => navigate({ to: "/" })}
+          >
+            Back to home
+          </Button>
+        </UnavailableScreen>
+      </div>
+    );
   }
 
   return (
@@ -121,7 +163,7 @@ export const RoomAccessLink = () => {
                       <p className="font-light text-xl text-[#757575]">
                         PROCESSING ROOM ACCESS
                       </p>
-                      <p className="font-light text-base">Please wait...</p>
+                      <p className="font-light text-base">Loading…</p>
                     </div>
                   </div>
                   <div className="w-full flex flex-col gap-2 justify-center items-center">
@@ -132,7 +174,7 @@ export const RoomAccessLink = () => {
                       className="ml-2 text-base max-w-lg rounded-sm overflow-hidden text-ellipsis whitespace-nowrap"
                       variant="outline"
                     >
-                      {tokens?.accessRoomId}
+                      {tokens.accessRoomId}
                     </Badge>
                   </div>
                 </>
@@ -166,7 +208,7 @@ export const RoomAccessLink = () => {
                       className="ml-2 text-base max-w-lg rounded-sm overflow-hidden text-ellipsis whitespace-nowrap"
                       variant="outline"
                     >
-                      {tokens?.accessRoomId}
+                      {tokens.accessRoomId}
                     </Badge>
                   </div>
                   <Button

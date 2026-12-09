@@ -51,7 +51,7 @@ export const Measures = () => {
         </div>
       </div>
       {measures.length === 0 && (
-        <div className="w-full h-[calc(100%-65px)] font-inter text-sm flex justify-center items-center">
+        <div className="w-full h-[calc(100%-65px)] flex justify-center items-center">
           No measures defined.
         </div>
       )}

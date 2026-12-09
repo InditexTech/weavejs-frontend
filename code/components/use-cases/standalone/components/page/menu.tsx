@@ -60,7 +60,7 @@ export function Menu() {
     setUser,
   ]);
 
-  const handleArchiveRoom = React.useCallback(async () => {
+  const handleDeleteRoom = React.useCallback(async () => {
     setMenuOpen(false);
     setRoomsRoomId(room ?? "");
     setRoomsDeleteVisible(true);
@@ -117,9 +117,9 @@ export function Menu() {
                 <DropdownMenuItem
                   variant="destructive"
                   className="cursor-pointer"
-                  onPointerDown={handleArchiveRoom}
+                  onPointerDown={handleDeleteRoom}
                 >
-                  Archive
+                  Delete room
                 </DropdownMenuItem>
                 <DropdownMenuSeparator />
               </>

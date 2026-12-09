@@ -107,7 +107,7 @@ export const RoomLoadingScreen = ({
         <p
           role="status"
           aria-live="polite"
-          className="loader-note font-inter text-sm font-light text-neutral-500"
+          className="loader-note font-light text-neutral-500"
         >
           {sentence(step)}...
         </p>

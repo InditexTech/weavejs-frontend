@@ -292,7 +292,7 @@ export const TemplatesLibrary = () => {
             <p className="font-light text-xl text-[#757575]">
               Loading templates
             </p>
-            <p className="font-light text-base">Please wait...</p>
+            <p className="font-light text-base">Loading…</p>
           </div>
         </div>
       )}

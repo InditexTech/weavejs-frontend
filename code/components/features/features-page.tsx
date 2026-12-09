@@ -50,7 +50,7 @@ const Card = ({
             />
           )}
         </div>
-        <p className="font-inter text-sm font-light leading-[20px] text-[#595959] text-pretty">
+        <p className="font-light leading-[20px] text-[#595959] text-pretty">
           {feature.summary}
         </p>
       </div>
@@ -94,7 +94,7 @@ export function FeaturesPage() {
             <header className="flex items-start justify-between gap-4 pb-8">
               <div className="flex flex-col gap-1">
                 <h1 className={PAGE_TITLE}>Features</h1>
-                <p className="font-inter text-sm font-light text-[#757575]">
+                <p className="font-light text-[#757575]">
                   {FEATURES.length} things Weave.js brings, each one a demo we
                   propose to build.
                   {!signedIn && !isPending && " Sign in to open them."}
@@ -116,7 +116,7 @@ export function FeaturesPage() {
                   >
                     {category.title}
                   </h2>
-                  <p className="pb-3 font-inter text-sm font-light text-[#757575]">
+                  <p className="pb-3 font-light text-[#757575]">
                     {category.summary}
                   </p>
                   <ul className={GRID}>

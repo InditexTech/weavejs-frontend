@@ -8,7 +8,7 @@ import { useCollaborationRoom } from "@/store/store";
 import { useWeave } from "@inditextech/weave-react";
 import { WeaveStoreAzureWebPubsub } from "@inditextech/weave-store-azure-web-pubsub/client";
 import { useQueryClient } from "@tanstack/react-query";
-import { Archive } from "lucide-react";
+import { Trash2 } from "lucide-react";
 import { useHandlePageThumbnailChange } from "../hooks/use-handle-page-thumbnail-change";
 import { Badge } from "@/components/ui/badge";
 import { getRoomData } from "@/components/utils/data";
@@ -156,7 +156,7 @@ export const PageGrid = ({ page, index }: Readonly<PageGridProps>) => {
               setRoomsPageDeleteVisible(true);
             }}
           >
-            <Archive strokeWidth={1} size={20} />
+            <Trash2 strokeWidth={1} size={20} />
           </button>
         </div>
       </div>

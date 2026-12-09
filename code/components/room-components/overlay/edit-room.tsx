@@ -116,15 +116,13 @@ export function EditRoomDialog() {
       onOpenChange={(open) => setRoomsEditVisible(open)}
     >
       <form>
-        <DialogContent className="w-full rounded-none top-5 min-w-3/12 max-w-3/12 translate-y-0">
+        <DialogContent size="sm">
           <DialogHeader>
             <div className="w-full flex gap-5 justify-between items-center">
-              <DialogTitle className="font-inter text-2xl font-normal uppercase">
-                Edit room
-              </DialogTitle>
+              <DialogTitle>Edit room</DialogTitle>
               <DialogClose asChild>
                 <button
-                  className="cursor-pointer bg-transparent hover:bg-accent p-[2px]"
+                  className="cursor-pointer bg-transparent text-white/60 transition-colors hover:bg-[#0d99ff] hover:text-white p-[2px]"
                   onClick={() => {
                     setRoomsEditVisible(false);
                   }}
@@ -137,7 +135,7 @@ export function EditRoomDialog() {
           <DialogDescription>
             Edit the room metadata, which is composed of the room name.
           </DialogDescription>
-          <div className="w-full min-h-[0.5px] h-[0.5px] bg-[#c9c9c9] my-2"></div>
+          <div className="w-full min-h-[0.5px] h-[0.5px] bg-white/15"></div>
           <div className="grid grid-cols-2 gap-5">
             <Field className="col-span-2">
               <FieldLabel
@@ -164,7 +162,7 @@ export function EditRoomDialog() {
               </FieldDescription>
             </Field>
           </div>
-          <div className="w-full min-h-[0.5px] h-[0.5px] bg-[#c9c9c9] my-2"></div>
+          <div className="w-full min-h-[0.5px] h-[0.5px] bg-white/15"></div>
           <DialogFooter>
             <Button
               type="button"

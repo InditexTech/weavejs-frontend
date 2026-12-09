@@ -24,7 +24,7 @@ export function RoomTitle() {
       )}
     >
       <>
-        <div className="flex flex-1 min-w-0 justify-start items-center gap-2 whitespace-nowrap font-inter text-sm overflow-hidden">
+        <div className="flex flex-1 min-w-0 justify-start items-center gap-2 whitespace-nowrap overflow-hidden">
           <div className="font-light min-w-0 truncate">
             {roomInfo?.room?.name || room}
           </div>

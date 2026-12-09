@@ -81,16 +81,14 @@ export function AppConfigurationDialog() {
       onOpenChange={(open) => setConfigurationOpen(open)}
     >
       <form>
-        <DialogContent className="w-full rounded-none top-5 min-w-4/12 max-w-4/12 translate-y-0">
+        <DialogContent size="md">
           <div className="w-full h-full flex flex-col gap-5">
             <DialogHeader>
               <div className="w-full flex gap-5 justify-between items-center">
-                <DialogTitle className="font-inter text-2xl font-normal uppercase">
-                  Configuration
-                </DialogTitle>
+                <DialogTitle>Configuration</DialogTitle>
                 <DialogClose asChild>
                   <button
-                    className="cursor-pointer bg-transparent hover:bg-accent p-[2px]"
+                    className="cursor-pointer bg-transparent text-white/60 transition-colors hover:bg-[#0d99ff] hover:text-white p-[2px]"
                     onClick={() => {
                       setConfigurationOpen(false);
                     }}
@@ -108,9 +106,9 @@ export function AppConfigurationDialog() {
               <TabsList className="bg-transparent p-0 h-8 gap-3 my-3">
                 <TabsTrigger
                   className={cn(
-                    "hover:text-black font-inter text-lg cursor-pointer rounded-none uppercase !shadow-none",
+                    "hover:text-white font-inter text-lg cursor-pointer rounded-none uppercase !shadow-none",
                     {
-                      ["!bg-[#f0f0f0] "]: selectedTab === "performance",
+                      ["!bg-white/15 "]: selectedTab === "performance",
                     },
                   )}
                   value="performance"
@@ -119,9 +117,9 @@ export function AppConfigurationDialog() {
                 </TabsTrigger>
                 <TabsTrigger
                   className={cn(
-                    "hover:text-black font-inter text-lg cursor-pointer rounded-none uppercase !shadow-none",
+                    "hover:text-white font-inter text-lg cursor-pointer rounded-none uppercase !shadow-none",
                     {
-                      ["!bg-[#f0f0f0] "]: selectedTab === "measuring",
+                      ["!bg-white/15 "]: selectedTab === "measuring",
                     },
                   )}
                   value="measuring"
@@ -130,7 +128,7 @@ export function AppConfigurationDialog() {
                 </TabsTrigger>
               </TabsList>
               <TabsContent value="performance">
-                <DialogDescription className="font-inter text-sm my-5 mb-7">
+                <DialogDescription className="my-3">
                   Configuration that can help improve performance.
                 </DialogDescription>
                 <div className="grid gap-4">
@@ -161,7 +159,7 @@ export function AppConfigurationDialog() {
                         The downside is that the visual quality may be lower due
                         to the scaling.
                       </p>
-                      <p className="text-xs text-[#CC0000] font-bold">
+                      <p className="text-xs text-[#ff6b6b] font-bold">
                         To take effect, the application needs to be reloaded.
                       </p>
                       {upscale && (
@@ -171,7 +169,7 @@ export function AppConfigurationDialog() {
                             <Input
                               id="baseWidth"
                               type="text"
-                              className="w-full py-0 h-[40px] rounded-none !text-[14px] !border-black font-normal text-black text-left focus:outline-none bg-transparent shadow-none"
+                              className="w-full py-0 h-[40px] rounded-none !text-[14px] !border-white/30 font-normal text-black text-left focus:outline-none bg-transparent shadow-none"
                               value={baseWidthValue}
                               onChange={(e) => {
                                 setBaseWidthValue(e.target.value);
@@ -189,7 +187,7 @@ export function AppConfigurationDialog() {
                             <Input
                               id="baseHeight"
                               type="text"
-                              className="w-full py-0 h-[40px] rounded-none !text-[14px] !border-black font-normal text-black text-left focus:outline-none bg-transparent shadow-none"
+                              className="w-full py-0 h-[40px] rounded-none !text-[14px] !border-white/30 font-normal text-black text-left focus:outline-none bg-transparent shadow-none"
                               value={baseHeightValue}
                               onChange={(e) => {
                                 setBaseHeightValue(e.target.value);
@@ -207,7 +205,7 @@ export function AppConfigurationDialog() {
                             <Input
                               id="multiplier"
                               type="text"
-                              className="w-full py-0 h-[40px] rounded-none !text-[14px] !border-black font-normal text-black text-left focus:outline-none bg-transparent shadow-none"
+                              className="w-full py-0 h-[40px] rounded-none !text-[14px] !border-white/30 font-normal text-black text-left focus:outline-none bg-transparent shadow-none"
                               value={multiplierValue}
                               onChange={(e) => {
                                 setMultiplierValue(e.target.value);
@@ -227,7 +225,7 @@ export function AppConfigurationDialog() {
                 </div>
               </TabsContent>
               <TabsContent value="measuring">
-                <DialogDescription className="font-inter text-sm my-5">
+                <DialogDescription className="my-3">
                   Setup measuring tool configuration.
                 </DialogDescription>
                 <div className="grid grid-cols-2 gap-5">
@@ -235,7 +233,7 @@ export function AppConfigurationDialog() {
                     <Label className="mb-2">Units</Label>
                     <Input
                       type="text"
-                      className="w-full py-0 h-[40px] rounded-none !text-[14px] !border-black font-normal text-black text-left focus:outline-none bg-transparent shadow-none"
+                      className="w-full py-0 h-[40px] rounded-none !text-[14px] !border-white/30 font-normal text-black text-left focus:outline-none bg-transparent shadow-none"
                       value={units}
                       onChange={(e) => {
                         setUnits(e.target.value);
@@ -269,7 +267,7 @@ export function AppConfigurationDialog() {
                     <Label className="mb-2">Reference measure</Label>
                     <Input
                       type="text"
-                      className="w-full py-0 h-[40px] rounded-none !text-[14px] !border-black font-normal text-black text-left focus:outline-none bg-transparent shadow-none"
+                      className="w-full py-0 h-[40px] rounded-none !text-[14px] !border-white/30 font-normal text-black text-left focus:outline-none bg-transparent shadow-none"
                       value={referenceMeasureUnits}
                       onChange={(e) => {
                         setReferenceMeasureUnits(e.target.value);
@@ -305,7 +303,7 @@ export function AppConfigurationDialog() {
                 </div>
               </TabsContent>
             </Tabs>
-            <div className="w-full min-h-[1px] h-[1px] bg-[#c9c9c9] my-3"></div>
+            <div className="w-full min-h-[1px] h-[1px] bg-white/15 my-3"></div>
             <DialogFooter>
               <Button
                 type="button"

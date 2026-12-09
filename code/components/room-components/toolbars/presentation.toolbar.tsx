@@ -7,7 +7,7 @@ import { Presentation } from "lucide-react";
 import { ToolbarButton } from "../toolbar/toolbar-button";
 import { useCollaborationRoom } from "@/store/store";
 import { useWeave } from "@inditextech/weave-react";
-import { useIsRoomReady } from "../hooks/use-is-room-ready";
+import { WEAVE_INSTANCE_STATUS } from "@inditextech/weave-types";
 import { useBuildPresentation } from "../hooks/use-build-presentation";
 import { Progress } from "@/components/ui/progress";
 import { useQuery } from "@tanstack/react-query";
@@ -32,7 +32,14 @@ export const PresentationToolbar = () => {
 
   const { triggerPresentationBuild } = useBuildPresentation();
 
-  const isRoomReady = useIsRoomReady();
+  // it is there once the room has run, also while the page changes or the connection is down: then it is greyed out
+  const running =
+    useWeave((state) => state.status) === WEAVE_INSTANCE_STATUS.RUNNING;
+  const hasRun = React.useRef(false);
+  if (running) {
+    hasRun.current = true;
+  }
+  const isRoomReady = hasRun.current;
 
   React.useEffect(() => {
     if (typeof sessionStorage === "undefined") {
@@ -55,7 +62,7 @@ export const PresentationToolbar = () => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  if (!isRoomReady || isRoomSwitching) {
+  if (!isRoomReady) {
     return null;
   }
 
@@ -75,6 +82,7 @@ export const PresentationToolbar = () => {
       tooltipSide="bottom"
       tooltipSideOffset={14}
       className="hover:bg-[#f2f2f2] hover:text-black focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0d99ff]"
+      disabled={isRoomSwitching || !running}
       onClick={present}
     />
   );

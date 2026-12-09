@@ -33,6 +33,7 @@ export function useResetRoomOnLeave() {
   const setAfterLoadFit = useCollaborationRoom(
     (state) => state.setAfterLoadFit,
   );
+  const setLeavingRoom = useCollaborationRoom((state) => state.setLeavingRoom);
 
   React.useEffect(() => {
     return () => {
@@ -43,6 +44,7 @@ export function useResetRoomOnLeave() {
       setRoomInfoError(undefined);
       setRoomDataStatus("pending");
       setAfterLoadFit(false);
+      setLeavingRoom(false);
     };
   }, [
     setRoom,
@@ -52,5 +54,6 @@ export function useResetRoomOnLeave() {
     setRoomInfoError,
     setRoomDataStatus,
     setAfterLoadFit,
+    setLeavingRoom,
   ]);
 }

@@ -68,7 +68,7 @@ function Presence({
 export const ConnectedUsers = () => {
   const weaveConnectionStatus = useWeave((state) => state.connection.status);
   const isRoomSwitching = useWeave((state) => state.room.switching);
-  const connectedUsers = useWeave((state) => state.users);
+  const liveUsers = useWeave((state) => state.users);
 
   const clientId = useCollaborationRoom((state) => state.clientId);
 
@@ -83,6 +83,15 @@ export const ConnectedUsers = () => {
 
   const [menuOpen, setMenuOpen] = React.useState(false);
 
+  // while the connection is down the ones that were there are kept, greyed out with the bar
+  const lastUsers = React.useRef(liveUsers);
+  const connected =
+    weaveConnectionStatus === WEAVE_STORE_CONNECTION_STATUS.CONNECTED;
+  if (connected && Object.keys(liveUsers).length > 0) {
+    lastUsers.current = liveUsers;
+  }
+  const connectedUsers = connected ? liveUsers : lastUsers.current;
+
   // The others as they came, and you the last of them
   const { others, me } = React.useMemo(() => {
     const all = Object.values(connectedUsers) as PresenceUser[];
@@ -96,11 +105,7 @@ export const ConnectedUsers = () => {
     [others, me],
   );
 
-  if (
-    isRoomSwitching ||
-    weaveConnectionStatus !== WEAVE_STORE_CONNECTION_STATUS.CONNECTED ||
-    everyone.length === 0
-  ) {
+  if (everyone.length === 0) {
     return null;
   }
 
@@ -112,8 +117,9 @@ export const ConnectedUsers = () => {
   return (
     <DropdownMenu open={menuOpen} onOpenChange={setMenuOpen}>
       <DropdownMenuTrigger
+        disabled={isRoomSwitching}
         aria-label={`${everyone.length} in the room`}
-        className="group flex h-[28px] items-center gap-1 pl-[12px] pr-[6px] cursor-pointer transition-colors duration-100 motion-reduce:transition-none hover:bg-[#f2f2f2] aria-expanded:bg-[#e5e5e5] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0d99ff]"
+        className="group flex h-[28px] items-center gap-1 pl-[12px] pr-[6px] cursor-pointer transition-colors duration-100 motion-reduce:transition-none hover:bg-[#f2f2f2] aria-expanded:bg-[#e5e5e5] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0d99ff] disabled:pointer-events-none disabled:opacity-50"
       >
         <span className="flex items-center">
           {shown.map((user) => (

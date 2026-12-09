@@ -107,7 +107,7 @@ function MenuVariant({
       <PopoverContent
         align="start"
         sideOffset={4}
-        className="w-[var(--radix-popover-trigger-width)] min-w-[160px] rounded-none border-0 bg-[#1e1e1e] p-1 font-inter text-white shadow-[0_5px_17px_rgba(0,0,0,0.3),0_2px_7px_rgba(0,0,0,0.15)]"
+        className="w-[var(--radix-popover-trigger-width)] min-w-[160px] rounded-none border-0 bg-[#1e1e1e] p-1 font-inter text-white shadow-surface"
       >
         <ul role="listbox" aria-label="Note color">
           {STICKY_NOTE_COLORS.map((c) => {

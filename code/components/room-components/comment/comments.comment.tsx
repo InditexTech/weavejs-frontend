@@ -9,16 +9,8 @@ import { useQueryClient, useMutation } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
 import { CommentAvatar } from "./comment-avatar";
 import { useCollaborationRoom } from "@/store/store";
-import { Trash, CircleCheckBig, Check, X } from "lucide-react";
-import { DialogDescription } from "@radix-ui/react-dialog";
-import {
-  Dialog,
-  DialogClose,
-  DialogContent,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
+import { Trash, CircleCheckBig, Check } from "lucide-react";
+import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { useWeave } from "@inditextech/weave-react";
 import { ThreadEntity, ThreadStatus } from "../hooks/types";
 import { putThread } from "@/api/put-thread";
@@ -245,51 +237,19 @@ export const CommentsComment = ({
           )}
         </div>
       )}
-      <Dialog open={confirmDeleteOpen} onOpenChange={setConfirmDeleteOpen}>
-        <DialogContent className="w-full rounded-none top-5 min-w-3/12 max-w-3/12 translate-y-0">
-          <DialogHeader>
-            <div className="w-full flex gap-5 justify-between items-center">
-              <DialogTitle className="font-inter text-2xl font-normal uppercase">
-                Delete comment
-              </DialogTitle>
-              <DialogClose
-                aria-label="Close"
-                className="cursor-pointer bg-transparent hover:bg-accent p-[2px]"
-              >
-                <X size={16} strokeWidth={1} />
-              </DialogClose>
-            </div>
-          </DialogHeader>
-          <DialogDescription>
-            This deletes the comment
-            {thread.replies > 0 ? " and its replies" : ""}. This can&apos;t be
-            undone.
-          </DialogDescription>
-          <div className="w-full min-h-[0.5px] h-[0.5px] bg-[#c9c9c9] my-2"></div>
-          <DialogFooter>
-            <Button
-              type="button"
-              variant="secondary"
-              className="cursor-pointer font-inter rounded-none"
-              onClick={() => setConfirmDeleteOpen(false)}
-            >
-              CANCEL
-            </Button>
-            <Button
-              type="button"
-              autoFocus
-              className="cursor-pointer font-inter rounded-none"
-              disabled={mutateDeleteThread.isPending}
-              onClick={() => {
-                setConfirmDeleteOpen(false);
-                handleDeleteComment(thread.threadId);
-              }}
-            >
-              DELETE
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+      <ConfirmDialog
+        open={confirmDeleteOpen}
+        onOpenChange={setConfirmDeleteOpen}
+        tone="danger"
+        title="Delete comment"
+        description={`This deletes the comment${thread.replies > 0 ? " and its replies" : ""}. This can't be undone.`}
+        confirmLabel="DELETE"
+        pending={mutateDeleteThread.isPending}
+        onConfirm={() => {
+          setConfirmDeleteOpen(false);
+          handleDeleteComment(thread.threadId);
+        }}
+      />
     </div>
   );
 };

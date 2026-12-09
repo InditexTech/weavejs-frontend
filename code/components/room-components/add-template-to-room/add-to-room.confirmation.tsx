@@ -106,7 +106,7 @@ export function AddToRoomConfirmation() {
   return (
     <>
       <div className="grid grid-cols gir-rows-[auto_1fr_auto_auto] gap-5">
-        <DialogDescription className="font-inter text-sm my-0">
+        <DialogDescription className="my-0">
           Check the selection and confirm to add the template. The template will
           be added on the center of the page.
         </DialogDescription>

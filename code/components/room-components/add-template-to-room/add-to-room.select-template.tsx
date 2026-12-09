@@ -81,7 +81,7 @@ export function AddToRoomSelectTemplate() {
   return (
     <>
       <div className="grid grid-cols gir-rows-[auto_1fr_auto_auto] gap-5">
-        <DialogDescription className="font-inter text-sm my-0">
+        <DialogDescription className="my-0">
           Select the template to use.
         </DialogDescription>
         <div className="w-full h-[calc(100dvh-48px-32px-72px-20px-110px)] border-[0.5px] border-[#c9c9c9]">
@@ -108,7 +108,7 @@ export function AddToRoomSelectTemplate() {
                 <p className="font-light text-xl text-[#757575]">
                   LOADING IMAGE TEMPLATES
                 </p>
-                <p className="font-light text-base">Please wait...</p>
+                <p className="font-light text-base">Loading…</p>
               </div>
             </div>
           )}

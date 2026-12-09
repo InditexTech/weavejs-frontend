@@ -54,7 +54,7 @@ export function PageToc({ items }: Readonly<{ items: TocItem[] }>) {
 
   return (
     <nav aria-label="On this page" className="hidden xl:block">
-      <p className="mb-3 font-inter text-[11px] font-medium uppercase tracking-widest text-neutral-500">
+      <p className="mb-3 font-inter text-xs font-medium tracking-[0.02em] text-neutral-600">
         On this page
       </p>
       <ul className="flex flex-col">
@@ -64,8 +64,8 @@ export function PageToc({ items }: Readonly<{ items: TocItem[] }>) {
               href={`#${item.id}`}
               aria-current={active === item.id ? "location" : undefined}
               className={cn(
-                "block border-l border-[#e5e5e5] py-1.5 font-inter text-sm transition-colors duration-150 hover:text-black focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-black",
-                item.level === 3 ? "pl-6 text-[13px]" : "pl-3",
+                "block border-l border-[#e5e5e5] py-1.5 text-balance text-[13px] leading-[18px] transition-colors duration-150 hover:text-black focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-black",
+                item.level === 3 ? "pl-6 text-xs" : "pl-3",
                 active === item.id
                   ? "border-black font-normal text-black"
                   : "font-light text-neutral-500",

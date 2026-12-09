@@ -508,7 +508,7 @@ export const NodeToolbar = () => {
           ((actualNode?.props.smartFixedWidth ?? false) ||
             (actualNode?.props.smartFixedHeight ?? false)))) && (
         <SelectionBar placement="bottom" shiftX={-8}>
-          <div className="pointer-events-auto flex items-center bg-white border rounded-none border-zinc-200 shadow-[0_1px_4px_rgba(0,0,0,0.12)]">
+          <div className="pointer-events-auto flex items-center bg-white border rounded-none border-zinc-200 shadow-surface">
             <div className="flex gap-[2px] h-[26px] justify-end items-center px-0.5 my-0.5">
               {isVideoNode && (
                 <>
@@ -1944,7 +1944,7 @@ export const NodeToolbar = () => {
         </SelectionBar>
       )}
       <SelectionBar shiftX={-8}>
-        <div className="pointer-events-auto flex items-center bg-white border rounded-none border-zinc-200 shadow-[0_1px_4px_rgba(0,0,0,0.12)]">
+        <div className="pointer-events-auto flex items-center bg-white border rounded-none border-zinc-200 shadow-surface">
           <div className="flex gap-[2px] h-[26px] justify-end items-center px-0.5 my-0.5">
             {!["measure"].includes(actualNode?.type as string) && (
               <DropdownMenu

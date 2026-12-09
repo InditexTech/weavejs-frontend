@@ -35,7 +35,7 @@ const Actions = ({ reason }: { reason: Reason }) => {
   return (
     <div className="flex flex-wrap items-center gap-3">
       <Button
-        className="h-[40px] cursor-pointer gap-2 rounded-none px-5 font-inter text-sm font-light uppercase tracking-wider"
+        className="h-[40px] cursor-pointer gap-2 rounded-none px-5 font-light uppercase tracking-wider"
         onClick={() => navigate({ to: "/rooms" })}
       >
         <ArrowLeft aria-hidden="true" strokeWidth={1.5} className="size-4" />
@@ -44,7 +44,7 @@ const Actions = ({ reason }: { reason: Reason }) => {
       {reason === "failed" && (
         <Button
           variant="outline"
-          className="h-[40px] cursor-pointer rounded-none px-5 font-inter text-sm font-light uppercase tracking-wider"
+          className="h-[40px] cursor-pointer rounded-none px-5 font-light uppercase tracking-wider"
           onClick={() => window.location.reload()}
         >
           Try again

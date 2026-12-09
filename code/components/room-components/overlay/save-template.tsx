@@ -166,9 +166,7 @@ export function SaveTemplateDialog() {
       setSaving(false);
     },
     onSuccess: () => {
-      toast.success("Templates", {
-        description: "You have successfully save the template.",
-      });
+      toast.success("Template saved");
 
       setName("");
       setLinkedNodeType("none");
@@ -181,9 +179,7 @@ export function SaveTemplateDialog() {
       }
     },
     onError() {
-      toast.error("Templates", {
-        description: "Failed to save the template. Please check and try again.",
-      });
+      toast.error("Couldn't save the template. Try again.");
     },
   });
 
@@ -237,15 +233,13 @@ export function SaveTemplateDialog() {
         onOpenChange={(open) => setSaveDialogVisible(open)}
       >
         <form>
-          <DialogContent className="sm:max-w-[600px]">
+          <DialogContent size="lg">
             <DialogHeader>
               <div className="w-full flex gap-5 justify-between items-center">
-                <DialogTitle className="font-inter text-2xl font-normal uppercase">
-                  Save as Template
-                </DialogTitle>
+                <DialogTitle>Save as Template</DialogTitle>
                 <DialogClose asChild>
                   <button
-                    className="cursor-pointer bg-transparent hover:bg-accent p-[2px]"
+                    className="cursor-pointer bg-transparent text-white/60 transition-colors hover:bg-[#0d99ff] hover:text-white p-[2px]"
                     onClick={() => {
                       setSaveDialogVisible(false);
                     }}
@@ -254,28 +248,28 @@ export function SaveTemplateDialog() {
                   </button>
                 </DialogClose>
               </div>
-              <DialogDescription className="font-inter text-sm mt-5">
+              <DialogDescription className="mt-3">
                 Save the selection as a template for future use.
               </DialogDescription>
-              <div className="w-full h-[1px] bg-[#c9c9c9] my-3"></div>
+              <div className="w-full h-[1px] bg-white/15 my-3"></div>
             </DialogHeader>
             <div className="grid gap-4">
               <div className="grid gap-3">
                 <div>
                   {generatingImagePreview && (
-                    <div className="font-inter text-xs max-w-[550px] h-[550px] border-[#c9c9c9] bg-[#d6d6d6] flex justify-center items-center">
+                    <div className="font-inter text-xs max-w-[550px] h-[550px] border-white/15 bg-white/10 flex justify-center items-center">
                       generating selection thumbnail...
                     </div>
                   )}
                   {!generatingImagePreview && (
                     <img
                       alt="Template preview"
-                      className="aspect-video border max-w-[550px] h-[550px] border-[#c9c9c9] bg-[#d6d6d6] w-full object-contain"
+                      className="aspect-video border max-w-[550px] h-[550px] border-white/15 bg-white/10 w-full object-contain"
                       src={templateImage}
                     />
                   )}
                 </div>
-                <div className="w-full h-[1px] bg-[#c9c9c9] my-3"></div>
+                <div className="w-full h-[1px] bg-white/15 my-3"></div>
                 <Label htmlFor="templateName" className="font-medium">
                   Template name:
                 </Label>
@@ -293,11 +287,11 @@ export function SaveTemplateDialog() {
                     window.weaveOnFieldFocus = false;
                   }}
                   onChange={(e) => setName(e.target.value)}
-                  className="w-full py-0 h-[40px] rounded-none !text-[14px] !border-black font-normal text-black text-left focus:outline-none bg-transparent shadow-none"
+                  className="w-full py-0 h-[40px] rounded-none !text-[14px] !border-white/30 font-normal text-black text-left focus:outline-none bg-transparent shadow-none"
                 />
                 {saveDialogKind === "imageTemplate" && (
                   <>
-                    <div className="w-full h-[1px] bg-[#c9c9c9] my-3"></div>
+                    <div className="w-full h-[1px] bg-white/15 my-3"></div>
                     <div className="flex justify-between items-center">
                       <div className="font-medium text-sm">Editable nodes</div>
                       <div className="font-light text-sm">{editableNodes}</div>
@@ -306,7 +300,7 @@ export function SaveTemplateDialog() {
                 )}
               </div>
             </div>
-            <div className="w-full h-[1px] bg-[#c9c9c9] my-3"></div>
+            <div className="w-full h-[1px] bg-white/15 my-3"></div>
             <DialogFooter>
               <Button
                 type="button"

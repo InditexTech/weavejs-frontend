@@ -4,7 +4,7 @@
 
 import React from "react";
 import { useNavigate } from "@tanstack/react-router";
-import { Archive, Link, Pencil } from "lucide-react";
+import { Link, Pencil, Trash2 } from "lucide-react";
 import { useCollaborationRoom } from "@/store/store";
 import { Badge } from "@/components/ui/badge";
 import { pluralize, timeAgo } from "@/lib/room-format";
@@ -79,11 +79,11 @@ function RoomActions({ room, className }: { room: Room; className?: string }) {
           {room.status !== "archived" && (
             <button
               type="button"
-              aria-label="Archive"
+              aria-label="Delete room"
               className={btn}
               onClick={a.archive}
             >
-              <Archive strokeWidth={1} size={18} />
+              <Trash2 strokeWidth={1} size={18} />
             </button>
           )}
         </>
@@ -226,11 +226,11 @@ export function RoomRow({
         )}
       </div>
       {showcase && (
-        <div className="font-inter text-sm font-light text-[#757575]">
+        <div className="font-light text-[#757575]">
           {pluralize(room.pages ?? 0, "page")}
         </div>
       )}
-      <div className="font-inter text-sm font-light text-[#757575]">
+      <div className="font-light text-[#757575]">
         {created ? `Created ${created}` : ""}
       </div>
       <RoomActions

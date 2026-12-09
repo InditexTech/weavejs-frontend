@@ -407,7 +407,7 @@ export const useTasksEvents = () => {
                 setImageExporting(false);
                 toast.error("Export room to PDF", {
                   id: toastExportRoomToPdfRef.current,
-                  description: "Failed to download PDF, try again",
+                  description: "Couldn't download the PDF. Try again.",
                   duration: 4000,
                 });
                 toastExportRoomToPdfRef.current = null;
@@ -446,14 +446,14 @@ export const useTasksEvents = () => {
                 toastExportRoomToPdfRef.current = toast.error(
                   "Export room to PDF",
                   {
-                    description: "Failed to export room to PDF, try again",
+                    description: "Couldn't export the room to PDF. Try again.",
                     duration: 4000,
                   },
                 );
               } else {
                 toast.error("Export room to PDF", {
                   id: toastExportRoomToPdfRef.current,
-                  description: "Failed to export room to PDF, try again",
+                  description: "Couldn't export the room to PDF. Try again.",
                   duration: 4000,
                 });
               }
@@ -520,7 +520,7 @@ export const useTasksEvents = () => {
                 setFramesExporting(false);
                 toast.error("Export frames to PDF", {
                   id: toastExportFramesToPdfRef.current,
-                  description: "Failed to download PDF, try again",
+                  description: "Couldn't download the PDF. Try again.",
                   duration: 4000,
                 });
                 toastExportFramesToPdfRef.current = null;
@@ -559,14 +559,15 @@ export const useTasksEvents = () => {
                 toastExportFramesToPdfRef.current = toast.error(
                   "Export frames to PDF",
                   {
-                    description: "Failed to export frames to PDF, try again",
+                    description:
+                      "Couldn't export the frames to PDF. Try again.",
                     duration: 4000,
                   },
                 );
               } else {
                 toast.error("Export frames to PDF", {
                   id: toastExportFramesToPdfRef.current,
-                  description: "Failed to export frames to PDF, try again",
+                  description: "Couldn't export the frames to PDF. Try again.",
                   duration: 4000,
                 });
               }
@@ -613,6 +614,8 @@ export const useTasksEvents = () => {
               if (!useCollaborationRoom.getState().presentation.visible) {
                 toast.success("Presentation ready");
               }
+              // the last progress message can land short of the total; the build is done
+              setPresentationPagesStatus(Number.MAX_SAFE_INTEGER);
               setPresentationInstanceId(presentationInstance);
               setPresentationStatus("loaded");
               break;

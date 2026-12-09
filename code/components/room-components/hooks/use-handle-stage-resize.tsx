@@ -34,6 +34,9 @@ export const useHandleStageResize = () => {
       const previous = lastSize.current;
       lastSize.current = { width, height };
 
+      // resizing clears the canvas: draw it again now, not on the next frame
+      instance.getStage().draw();
+
       if (!(status === WEAVE_INSTANCE_STATUS.RUNNING && roomLoaded)) return;
 
       if (!useCollaborationRoom.getState().afterLoadFit || !previous) {

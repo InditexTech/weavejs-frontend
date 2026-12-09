@@ -224,7 +224,7 @@ export function HelpPage() {
         </P>
         <P>
           Each room card has an action to share an access link. If you own the
-          room, you can also edit it or archive it. Use the All, Active and
+          room, you can also edit it or delete it. Use the All, Active and
           Archived tabs to find a room, and switch between the grid and the list
           to see them the way you prefer.
         </P>
@@ -279,7 +279,7 @@ export function HelpPage() {
         </div>
         <Button
           variant="outline"
-          className="mt-1 cursor-pointer rounded-none font-inter text-sm font-light tracking-wide"
+          className="mt-1 cursor-pointer rounded-none font-light tracking-wide"
           onClick={() => void copyVersions()}
         >
           COPY VERSIONS

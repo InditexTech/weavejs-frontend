@@ -68,7 +68,11 @@ export const SidebarSelector = ({ title }: Readonly<SidebarSelectorProps>) => {
 
   // Docked, the strip has a tab for each panel
   if (docked) {
-    return <span className="font-inter text-[13px] font-normal">{title}</span>;
+    return (
+      <span className="ml-[4px] flex items-center font-inter text-[15px] font-normal leading-[22px]">
+        {title}
+      </span>
+    );
   }
 
   return (

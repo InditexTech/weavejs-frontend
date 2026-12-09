@@ -37,7 +37,7 @@ export const Error = () => {
       >
         <div className="flex flex-wrap items-center gap-3">
           <Button
-            className="h-[40px] cursor-pointer gap-2 rounded-none px-5 font-inter text-sm font-light uppercase tracking-wider"
+            className="h-[40px] cursor-pointer gap-2 rounded-none px-5 font-light uppercase tracking-wider"
             onClick={() => navigate({ to: href })}
           >
             <ArrowLeft
@@ -50,7 +50,7 @@ export const Error = () => {
           {canRetry && (
             <Button
               variant="outline"
-              className="h-[40px] cursor-pointer rounded-none px-5 font-inter text-sm font-light uppercase tracking-wider"
+              className="h-[40px] cursor-pointer rounded-none px-5 font-light uppercase tracking-wider"
               onClick={() =>
                 window.history.length > 1
                   ? window.history.back()

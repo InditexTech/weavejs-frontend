@@ -60,6 +60,8 @@ export const PresentationMode = () => {
   const activeThumb = React.useRef<HTMLButtonElement | null>(null);
 
   const { triggerPresentationBuild } = useBuildPresentation();
+  // slides that were built once and are gone from the server are built again, once per opening
+  const rebuiltStale = React.useRef(false);
 
   const roomInfo = useCollaborationRoom((state) => state.roomInfo.data);
   const pageInfo = useCollaborationRoom(
@@ -96,16 +98,22 @@ export const PresentationMode = () => {
   });
 
   const pages = React.useMemo(() => {
-    if (!data) {
-      return [];
-    }
-
-    return data.items;
+    // the list of pages comes as `{ items }`, or as the array itself
+    const items = Array.isArray(data) ? data : data?.items;
+    return Array.isArray(items) ? items : [];
   }, [data]);
 
   const totalPages = pages.length;
   const loaded = presentationModeStatus === "loaded";
-
+  const [settled, setSettled] = React.useState(loaded);
+  React.useEffect(() => {
+    if (!loaded) {
+      setSettled(false);
+      return;
+    }
+    const timeout = window.setTimeout(() => setSettled(true), 400);
+    return () => window.clearTimeout(timeout);
+  }, [loaded]);
   const pageURL = React.useCallback(
     (index: number) => {
       if (!presentationInstanceId) {
@@ -153,6 +161,7 @@ export const PresentationMode = () => {
 
   React.useEffect(() => {
     if (!presentationModeVisible && !rendered) {
+      rebuiltStale.current = false;
       setActualPage(0);
       setPresentationPagesStatus(0);
       setLoadPages(false);
@@ -336,10 +345,12 @@ export const PresentationMode = () => {
   const closing = !presentationModeVisible;
   const ROOT = closing ? "pres-exit" : "pres-enter";
 
-  if (!loaded) {
+  if (!settled) {
     const failed = presentationModeStatus === "error";
     const percent =
-      totalPages === 0 ? 0 : Math.round((loadedPages / totalPages) * 100);
+      totalPages === 0
+        ? 0
+        : Math.min(100, Math.round((loadedPages / totalPages) * 100));
     const finished = Math.min(loadedPages, totalPages);
     // the page that is rendering is always at the centre, and the track moves as pages finish
     const current = Math.min(finished, Math.max(totalPages - 1, 0));
@@ -371,9 +382,7 @@ export const PresentationMode = () => {
           </div>
           {failed ? (
             <>
-              <p className="font-inter text-sm text-white">
-                The slides could not be prepared.
-              </p>
+              <p className="text-white">The slides could not be prepared.</p>
               <button
                 className="cursor-pointer border border-white/60 px-4 py-2 font-inter text-xs text-white hover:bg-white/15"
                 onClick={() => triggerPresentationBuild()}
@@ -510,6 +519,14 @@ export const PresentationMode = () => {
             alt={pageName || "A slide"}
             className="object-contain w-auto h-full pres-fade [--pres-ms:300ms]"
             layout="fullWidth"
+            onError={() => {
+              if (rebuiltStale.current) {
+                return;
+              }
+
+              rebuiltStale.current = true;
+              triggerPresentationBuild();
+            }}
           />
         )}
       </div>

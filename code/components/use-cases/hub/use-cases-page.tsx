@@ -58,7 +58,7 @@ const BoxBody = ({
       <h3 className="font-inter text-[22px] font-light leading-[30px] tracking-tight text-foreground text-balance">
         {useCase.title}
       </h3>
-      <p className="font-inter text-sm font-light leading-[22px] text-[#595959] text-pretty">
+      <p className="font-light leading-[22px] text-[#595959] text-pretty">
         {useCase.summary}
       </p>
     </div>
@@ -128,7 +128,7 @@ export function UseCasesPage() {
           <header className="flex items-start justify-between gap-4 pb-8">
             <div className="flex flex-col gap-1">
               <h1 className={PAGE_TITLE}>Use cases</h1>
-              <p className="font-inter text-sm font-light text-[#757575]">
+              <p className="font-light text-[#757575]">
                 {USE_CASES.length} ways to put Weave.js to work,{" "}
                 {available.length} to open now and {proposed.length} proposed.
                 {!signedIn && !isPending && " Sign in to open them."}
@@ -143,7 +143,7 @@ export function UseCasesPage() {
             >
               Available
             </h2>
-            <p className="pb-3 font-inter text-sm font-light text-[#757575]">
+            <p className="pb-3 font-light text-[#757575]">
               Ready to open and try.
             </p>
             <ul className={GRID}>
@@ -164,7 +164,7 @@ export function UseCasesPage() {
             >
               Proposed
             </h2>
-            <p className="pb-3 font-inter text-sm font-light text-[#757575]">
+            <p className="pb-3 font-light text-[#757575]">
               Ideas for what could come next. They are not built yet.
             </p>
             <ul className={GRID}>

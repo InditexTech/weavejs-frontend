@@ -141,14 +141,14 @@ export const Comments = () => {
         <SidebarSelector title="Comments" />
       </SidebarHeader>
       {isLoading && (
-        <div className="w-full flex-1 min-h-0 font-inter text-sm flex justify-center items-center">
-          Loading...
+        <div className="w-full flex-1 min-h-0 flex justify-center items-center">
+          Loading comments…
         </div>
       )}
       {!isLoading && error && (
         <div
           role="alert"
-          className="w-full py-[32px] px-[24px] font-inter text-sm font-light flex flex-col justify-center items-center text-center gap-2"
+          className="w-full py-[32px] px-[24px] font-light flex flex-col justify-center items-center text-center gap-2"
         >
           <b className="font-normal text-[14px]">Couldn't load comments</b>
           <button
@@ -163,7 +163,7 @@ export const Comments = () => {
         </div>
       )}
       {!isLoading && !error && (data?.items?.length ?? 0) === 0 && (
-        <div className="w-full py-[32px] px-[24px] font-inter text-sm font-light flex flex-col justify-center items-center text-center">
+        <div className="w-full py-[32px] px-[24px] font-light flex flex-col justify-center items-center text-center">
           <b className="font-normal text-[14px]">No comments yet</b>
           <span className="text-[12px]">
             Comments added to the page show here

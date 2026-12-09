@@ -89,7 +89,7 @@ export function MeasureDefinitionDialog() {
     >
       <form>
         <DialogContent
-          className="w-full rounded-none min-w-2/12 max-w-2/12"
+          size="sm"
           onPointerDownOutside={(e) => {
             e.preventDefault();
             clickedOutsideRef.current = true;
@@ -103,13 +103,11 @@ export function MeasureDefinitionDialog() {
           <div className="w-full h-full flex flex-col gap-5">
             <DialogHeader>
               <div className="w-full flex gap-5 justify-between items-center">
-                <DialogTitle className="font-inter text-2xl font-normal uppercase">
-                  Explicit Measure
-                </DialogTitle>
+                <DialogTitle>Explicit Measure</DialogTitle>
                 {scale && !Number.isNaN(scale) && (
                   <DialogClose asChild>
                     <button
-                      className="cursor-pointer bg-transparent hover:bg-accent p-[2px]"
+                      className="cursor-pointer bg-transparent text-white/60 transition-colors hover:bg-[#0d99ff] hover:text-white p-[2px]"
                       onClick={() => {
                         setMeasurementDefinitionOpen(false);
                       }}
@@ -120,7 +118,7 @@ export function MeasureDefinitionDialog() {
                 )}
               </div>
             </DialogHeader>
-            <DialogDescription className="font-inter text-sm my-5">
+            <DialogDescription className="my-3">
               Define the explicit measurement for the selected measure.
             </DialogDescription>
             <div className="grid grid-cols-1 gap-5">
@@ -128,7 +126,7 @@ export function MeasureDefinitionDialog() {
                 <div className="w-full flex gap-2 justify-center items-center">
                   <Input
                     type="text"
-                    className="w-[200px] !text-right py-0 h-[40px] rounded-none !text-[14px] !border-black font-normal text-black text-left focus:outline-none bg-transparent shadow-none"
+                    className="w-[200px] !text-right py-0 h-[40px] rounded-none !text-[14px] !border-white/30 font-normal text-black text-left focus:outline-none bg-transparent shadow-none"
                     value={inputMeasure}
                     onChange={(e) => {
                       setInputMeasure(e.target.value);
@@ -144,7 +142,7 @@ export function MeasureDefinitionDialog() {
                 </div>
               </div>
             </div>
-            <div className="w-full min-h-[1px] h-[1px] bg-[#c9c9c9] my-3"></div>
+            <div className="w-full min-h-[1px] h-[1px] bg-white/15 my-3"></div>
             <DialogFooter>
               <Button
                 type="button"

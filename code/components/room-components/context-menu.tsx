@@ -142,7 +142,7 @@ export const ContextMenuRender = ({
   return (
     <div
       ref={ref}
-      className="fixed w-[300px] bg-[#1e1e1e] text-white p-2 flex flex-col shadow-[0_5px_17px_rgba(0,0,0,0.3),0_2px_7px_rgba(0,0,0,0.15)]"
+      className="fixed w-[300px] bg-[#1e1e1e] text-white p-2 flex flex-col shadow-surface"
       style={{
         pointerEvents: show && options.length > 0 ? "auto" : "none",
         display: show && options.length > 0 ? "block" : "none",

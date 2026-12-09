@@ -58,6 +58,7 @@ export const RoomLayout = React.memo(() => {
 
   const roomInfo = useCollaborationRoom((state) => state.roomInfo.data);
   const sidebars = useSidebarsLayout();
+  const minimalUi = useCollaborationRoom((state) => state.minimalUi);
   const addingImages = useCollaborationRoom((state) => state.images.adding);
   const uploadingVideo = useCollaborationRoom(
     (state) => state.videos.uploading,
@@ -104,7 +105,8 @@ export const RoomLayout = React.memo(() => {
             "--room-right-w": `${sidebars.docked ? sidebars.insets.right : 0}px`,
             // and what is kept clear of them in the middle, floating or not
             "--room-left-i": `${sidebars.insets.left}px`,
-            "--room-right-i": `${sidebars.insets.right}px`,
+            // minimal, the properties are a card at the top: the bottom is free
+            "--room-right-i": `${!sidebars.docked && minimalUi ? 0 : sidebars.insets.right}px`,
           } as React.CSSProperties
         }
         className="absolute top-0 left-0 right-0 bottom-0 w-full h-full flex flex-col relative overflow-hidden"

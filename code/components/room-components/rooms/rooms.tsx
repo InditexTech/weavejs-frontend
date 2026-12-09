@@ -64,7 +64,7 @@ const PageHeading = ({
   compact = false,
 }: Readonly<{ kind: RoomKind; title: string; compact?: boolean }>) => {
   const text = compact
-    ? "font-inter text-sm font-light leading-[20px] tracking-normal"
+    ? "font-light leading-[20px] tracking-normal"
     : PAGE_TITLE;
   if (kind === "showcase") return <h1 className={text}>{title}</h1>;
   return (
@@ -246,7 +246,7 @@ export const Rooms = ({ kind }: Readonly<RoomsProps>) => {
 
   const createButton = (
     <Button
-      className="cursor-pointer rounded-none font-inter text-sm font-light tracking-wide !h-[40px]"
+      className="cursor-pointer rounded-none font-light tracking-wide !h-[40px]"
       onClick={() => setRoomsCreateVisible(true)}
     >
       CREATE A ROOM
@@ -255,7 +255,7 @@ export const Rooms = ({ kind }: Readonly<RoomsProps>) => {
   const joinButton = (
     <Button
       variant="outline"
-      className="cursor-pointer rounded-none font-inter text-sm font-light tracking-wide !h-[40px]"
+      className="cursor-pointer rounded-none font-light tracking-wide !h-[40px]"
       onClick={() => setRoomsJoinVisible(true)}
     >
       JOIN A ROOM
@@ -287,7 +287,7 @@ export const Rooms = ({ kind }: Readonly<RoomsProps>) => {
               )}
               <p
                 aria-live="polite"
-                className="h-5 truncate font-inter text-sm font-light text-[#757575]"
+                className="h-5 truncate font-light text-[#757575]"
               >
                 {hasRooms && (
                   <span className="room-fade-in">{DESCRIPTIONS[kind]}</span>
@@ -330,7 +330,7 @@ export const Rooms = ({ kind }: Readonly<RoomsProps>) => {
                 disabled={loading}
                 onClick={() => setStatusFilter(id)}
                 className={cn(
-                  "cursor-pointer px-4 font-inter text-sm disabled:cursor-default disabled:opacity-50 transition-colors duration-150 focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-black",
+                  "cursor-pointer px-4 disabled:cursor-default disabled:opacity-50 transition-colors duration-150 focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-black",
                   statusFilter === id
                     ? "bg-[#1a1a1a] text-white"
                     : "font-light text-[#757575] hover:bg-neutral-100 hover:text-black",

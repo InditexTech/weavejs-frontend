@@ -39,7 +39,7 @@ const FOCUS =
 
 const rowClass = (active: boolean, collapsed: boolean) =>
   cn(
-    "flex min-h-[40px] w-full cursor-pointer items-center gap-3 px-3 py-2 text-left font-inter text-sm tracking-wide transition-colors duration-150 ease-out",
+    "flex min-h-[40px] w-full cursor-pointer items-center gap-3 px-3 py-2 text-left tracking-wide transition-colors duration-150 ease-out",
     collapsed ? "justify-center" : "justify-start",
     FOCUS,
     active

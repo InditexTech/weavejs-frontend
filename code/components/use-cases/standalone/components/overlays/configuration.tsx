@@ -53,16 +53,14 @@ export function ConfigurationDialog() {
       onOpenChange={(open) => setConfigurationOpen(open)}
     >
       <form>
-        <DialogContent className="w-full rounded-none top-5 min-w-2/12 max-w-2/12 translate-y-0">
+        <DialogContent size="sm">
           <div className="w-full h-full flex flex-col gap-5">
             <DialogHeader>
               <div className="w-full flex gap-5 justify-between items-center">
-                <DialogTitle className="font-inter text-2xl font-normal uppercase">
-                  Configuration
-                </DialogTitle>
+                <DialogTitle>Configuration</DialogTitle>
                 <DialogClose asChild>
                   <button
-                    className="cursor-pointer bg-transparent hover:bg-accent p-[2px]"
+                    className="cursor-pointer bg-transparent text-white/60 transition-colors hover:bg-[#0d99ff] hover:text-white p-[2px]"
                     onClick={() => {
                       setConfigurationOpen(false);
                     }}
@@ -82,7 +80,7 @@ export function ConfigurationDialog() {
                 <Label className="mb-2">Units</Label>
                 <Input
                   type="text"
-                  className="w-full py-0 h-[40px] rounded-none !text-[14px] !border-black font-normal text-black text-left focus:outline-none bg-transparent shadow-none"
+                  className="w-full py-0 h-[40px] rounded-none !text-[14px] !border-white/30 font-normal text-black text-left focus:outline-none bg-transparent shadow-none"
                   value={unit}
                   onChange={(e) => {
                     setUnit(e.target.value);
@@ -100,7 +98,7 @@ export function ConfigurationDialog() {
                 </p>
               </div>
             </div>
-            <div className="w-full min-h-[0.5px] h-[0.5px] bg-[#c9c9c9]"></div>
+            <div className="w-full min-h-[0.5px] h-[0.5px] bg-white/15"></div>
             <DialogFooter>
               <Button
                 type="button"

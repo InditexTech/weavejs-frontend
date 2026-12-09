@@ -4,19 +4,21 @@
 
 import React from "react";
 import {
-  Frame,
   Images,
   LayoutTemplate,
   MessageSquare,
   Layers,
-  Palette,
-  Ruler,
   Sparkles,
   Video,
 } from "lucide-react";
+import { ColorTokensIcon } from "@/components/icons/color-tokens-icon";
+import { FramesIcon } from "@/components/icons/frames-icon";
+import { GuidesIcon } from "@/components/icons/guides-icon";
 import { formatForDisplay } from "@tanstack/react-hotkeys";
 import { cn } from "@/lib/utils";
 import { useCollaborationRoom } from "@/store/store";
+import { useWeave } from "@inditextech/weave-react";
+import { WEAVE_STORE_CONNECTION_STATUS } from "@inditextech/weave-types";
 import { useIAChat } from "@/store/ia-chat";
 import {
   LEFT_TABS,
@@ -37,10 +39,10 @@ const TABS: Record<LeftTab, { label: string; icon: React.ReactNode }> = {
   room: { label: "Layers & Pages", icon: <Layers /> },
   images: { label: "Images", icon: <Images /> },
   videos: { label: "Videos", icon: <Video /> },
-  frames: { label: "Frames", icon: <Frame /> },
-  guides: { label: "Guides", icon: <Ruler /> },
+  frames: { label: "Frames", icon: <FramesIcon /> },
+  guides: { label: "Guides", icon: <GuidesIcon /> },
   templates: { label: "Templates", icon: <LayoutTemplate /> },
-  colors: { label: "Color Tokens", icon: <Palette /> },
+  colors: { label: "Color Tokens", icon: <ColorTokensIcon /> },
   comments: { label: "Comments", icon: <MessageSquare /> },
   agent: { label: "Agent", icon: <Sparkles /> },
 };
@@ -78,10 +80,19 @@ export const RoomRail = () => {
   );
   const aiChatEnabled = useIAChat((state) => state.enabled);
 
+  const isRoomSwitching = useWeave((state) => state.room.switching);
+  const leaving = useCollaborationRoom((state) => state.leavingRoom);
+  const connected =
+    (useWeave((state) => state.connection.status) ===
+      WEAVE_STORE_CONNECTION_STATUS.CONNECTED &&
+      !isRoomSwitching) ||
+    leaving;
+
+  // while disconnected the tab stays where it was, dimmed, with nothing to choose
   const current = leftTabOf(sidebarActive);
 
   const choose = (tab: LeftTab) => {
-    if (tab === current) return;
+    if (!connected || tab === current) return;
     setSidebarActive(LEFT_TABS[tab].open(sidebarActive));
   };
 
@@ -119,16 +130,20 @@ export const RoomRail = () => {
                           type="button"
                           aria-label={label}
                           aria-pressed={active}
+                          disabled={!connected}
                           onClick={() => choose(tab)}
                           className={cn(
-                            "relative size-[40px] shrink-0 rounded-none flex items-center justify-center cursor-pointer outline-none",
+                            "relative size-[40px] shrink-0 rounded-none flex items-center justify-center cursor-pointer outline-none disabled:cursor-not-allowed",
                             "transition-[background-color,color,transform] duration-100 motion-reduce:transition-none active:scale-[0.96]",
                             "focus-visible:ring-2 focus-visible:ring-[#0d99ff] focus-visible:ring-offset-1 [&_svg]:size-[20px] [&_svg]:stroke-[1.25]",
                             {
                               ["bg-[#2d2d2d] text-white hover:bg-black"]:
-                                active,
+                                active && connected,
+                              ["bg-[#e5e5e5] text-[#8f8f8f]"]:
+                                active && !connected,
                               ["text-[#595959] hover:bg-[#f2f2f2] hover:text-black"]:
-                                !active,
+                                !active && connected,
+                              ["text-[#b3b3b3]"]: !active && !connected,
                             },
                           )}
                         >

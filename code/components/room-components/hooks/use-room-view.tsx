@@ -9,6 +9,8 @@ import {
   WeaveStageGridPlugin,
   WeaveStageGridType,
   WeaveUsersPointersPlugin,
+  WEAVE_NODES_SNAPPING_PLUGIN_KEY,
+  WeaveNodesSnappingPlugin,
 } from "@inditextech/weave-sdk";
 import { BackgroundColor, useCollaborationRoom } from "@/store/store";
 import {
@@ -22,6 +24,8 @@ import { EXPORT_AREA_REFERENCE_PLUGIN_KEY } from "@/components/plugins/export-ar
  * comments, the area of the page, the background) and how to change it. Every
  * change is kept for the room, for the session.
  */
+import { toggleAllGuides } from "./toggle-all-guides";
+
 export function useRoomView() {
   const instance = useWeave((state) => state.instance);
 
@@ -60,7 +64,17 @@ export function useRoomView() {
     (state) => state.setUIReferenceAreaVisible,
   );
 
+  const [guidesVisible, setGuidesVisible] = React.useState(false);
+
   const roomId = roomInfo?.room.roomId;
+
+  const getGuidesManager = React.useCallback(
+    () =>
+      instance
+        ?.getPlugin<WeaveNodesSnappingPlugin>(WEAVE_NODES_SNAPPING_PLUGIN_KEY)
+        ?.getGuidesManager(),
+    [instance],
+  );
 
   const remember = React.useCallback(
     (change: (config: ReturnType<typeof getSessionConfig>) => void) => {
@@ -87,6 +101,34 @@ export function useRoomView() {
       setGridType(stageGridPlugin?.getType());
     }
   }, [instance, setGridType]);
+
+  // Guides count as visible while any container shows its own.
+  React.useEffect(() => {
+    if (!instance) return;
+    const sync = () => {
+      setGuidesVisible(
+        Object.values(
+          getGuidesManager()?.getAllCustomGuidesVisible() ?? {},
+        ).some(Boolean),
+      );
+    };
+    sync();
+    instance.addEventListener("snappingManager:onInitialized", sync);
+    instance.addEventListener("snappingManager:onCustomGuidesChange", sync);
+    return () => {
+      instance.removeEventListener("snappingManager:onInitialized", sync);
+      instance.removeEventListener(
+        "snappingManager:onCustomGuidesChange",
+        sync,
+      );
+    };
+  }, [instance, getGuidesManager]);
+
+  const toggleGuides = React.useCallback(() => {
+    const manager = getGuidesManager();
+    if (!manager) return;
+    if (instance) toggleAllGuides(instance, manager);
+  }, [instance, getGuidesManager]);
 
   const toggleUsersPointers = React.useCallback(() => {
     if (!instance || !roomId) return;
@@ -191,6 +233,8 @@ export function useRoomView() {
     usersPointersVisible,
     commentsVisible,
     referenceAreaVisible,
+    guidesVisible,
+    toggleGuides,
     toggleUsersPointers,
     toggleComments,
     toggleReferenceArea,

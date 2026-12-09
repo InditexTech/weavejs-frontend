@@ -168,6 +168,11 @@ export const PageProperties = () => {
               onChange={view.toggleReferenceArea}
             />
             <Toggle
+              label="Guides"
+              checked={view.guidesVisible}
+              onChange={view.toggleGuides}
+            />
+            <Toggle
               label="Show tool hints"
               checked={!hintsMuted}
               onChange={() => setHintsMuted(!hintsMuted)}

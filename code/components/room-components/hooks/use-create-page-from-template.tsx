@@ -51,6 +51,9 @@ export const useCreatePageFromTemplate = (
 
       const queryKey = ["getPagesInfinite", hookParams.roomId];
       queryClient.invalidateQueries({ queryKey });
+      await queryClient.invalidateQueries({
+        queryKey: ["getAllPages", hookParams.roomId],
+      });
 
       const store = instance.getStore() as WeaveStoreAzureWebPubsub;
 

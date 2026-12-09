@@ -10,7 +10,7 @@ import { Button } from "@/components/ui/button";
 export const SignInLink = ({ next }: Readonly<{ next: string }>) => (
   <Button
     asChild
-    className="h-[40px] w-fit shrink-0 cursor-pointer rounded-none font-inter text-sm font-light tracking-wide"
+    className="h-[40px] w-fit shrink-0 cursor-pointer rounded-none font-light tracking-wide"
   >
     <Link to="/" search={{ next }}>
       <CircleUserRound aria-hidden="true" strokeWidth={1} className="size-4" />

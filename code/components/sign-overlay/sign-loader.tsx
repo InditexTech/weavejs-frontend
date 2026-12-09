@@ -88,7 +88,7 @@ export const SignLoader = ({ label, leaving }: Readonly<SignLoaderProps>) => (
           </div>
         </Selected>
         <div className="loader-note font-inter font-light text-sm text-neutral-500">
-          Please wait...
+          Loading…
         </div>
       </div>
     </div>

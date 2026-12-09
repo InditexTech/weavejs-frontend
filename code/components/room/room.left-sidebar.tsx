@@ -5,12 +5,14 @@
 import React from "react";
 import { useCollaborationRoom } from "@/store/store";
 import { ROOM_RAIL_WIDTH } from "@/lib/room-layout";
-import { leftTabOf } from "@/lib/left-tabs";
+import { LEFT_TAB_LABELS, leftTabOf } from "@/lib/left-tabs";
 import { useWeave } from "@inditextech/weave-react";
 import { WEAVE_STORE_CONNECTION_STATUS } from "@inditextech/weave-types";
 import { cn } from "@/lib/utils";
+import { useDelayedFlag } from "../room-components/hooks/use-delayed-flag";
 import { useSidebarsLayout } from "../room-components/hooks/use-sidebars-layout";
 import { RoomName } from "./room.name";
+import { RoomConnectionNotice } from "./room.connection-notice";
 import { RoomLayersPages } from "./room.layers-pages";
 import { SidebarHeader } from "../room-components/sidebar-header";
 import { RoomRail } from "./room.rail";
@@ -45,8 +47,26 @@ export const RoomLeftSidebar = () => {
     );
   }, [afterLoadFit, roomPageFetching, roomPageAdding, roomPageRemoving]);
 
+  const leaving = useCollaborationRoom((state) => state.leavingRoom);
+  // while it is left on purpose the room still looks as it did
   const connected =
-    WEAVE_STORE_CONNECTION_STATUS.CONNECTED === weaveConnectionStatus;
+    WEAVE_STORE_CONNECTION_STATUS.CONNECTED === weaveConnectionStatus ||
+    leaving;
+  // while the page changes the panel stays as it is, but nothing in it can be used
+  const busy = isRoomSwitching || !showContent || leaving;
+  const contentSeen = React.useRef(false);
+  if (connected && !busy) {
+    contentSeen.current = true;
+  }
+  const showPanel = connected && (!busy || contentSeen.current);
+  const panelProps = busy ? ({ inert: "" } as object) : {};
+  // a quick change of page does not flash the panel: it only dims if it takes long
+  const slow = useDelayedFlag(busy && !leaving, 600);
+  const panelClass = busy
+    ? slow
+      ? "pointer-events-none select-none opacity-50 grayscale"
+      : "pointer-events-none select-none"
+    : "";
   const tab = leftTabOf(sidebarActive);
   const hidden = !leftOpen;
 
@@ -76,17 +96,38 @@ export const RoomLeftSidebar = () => {
             <SidebarHeader actions={<RoomLayoutButton />}>
               <RoomName />
             </SidebarHeader>
-            <div className="flex-1 min-h-0">
-              {connected && !isRoomSwitching && (
-                <RoomLayersPages showLayers={showContent} />
+            <div
+              className={cn(
+                "flex-1 min-h-0 bg-white transition-opacity duration-200",
+                panelClass,
               )}
+              {...panelProps}
+            >
+              {showPanel && <RoomLayersPages showLayers />}
+              {!connected && <RoomConnectionNotice />}
             </div>
           </>
         )}
         {tab !== "room" && (
-          <div className="flex-1 min-h-0">
-            {showContent && connected && !isRoomSwitching && <LibraryPanels />}
-          </div>
+          <>
+            {!connected && (
+              <SidebarHeader>
+                <span className="ml-[4px] text-[15px] leading-[22px]">
+                  {LEFT_TAB_LABELS[tab]}
+                </span>
+              </SidebarHeader>
+            )}
+            <div
+              className={cn(
+                "flex-1 min-h-0 bg-white transition-opacity duration-200",
+                panelClass,
+              )}
+              {...panelProps}
+            >
+              {showPanel && <LibraryPanels />}
+              {!connected && <RoomConnectionNotice />}
+            </div>
+          </>
         )}
         <SidebarResizeHandle side="left" />
       </aside>

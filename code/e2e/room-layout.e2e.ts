@@ -706,6 +706,7 @@ test("the diagnostics are off until they are asked for", async ({ room }) => {
   await room.getByRole("button", { name: "Room menu" }).click();
   await room.getByRole("menuitem", { name: "Extra" }).click();
   await room.getByRole("menuitem", { name: "Diagnostics" }).click();
+  await room.getByRole("menuitem", { name: "Memory usage" }).click();
 
   await expect(memory).toBeVisible();
 });
@@ -717,7 +718,7 @@ test("the menu of the room is small and square, with no account in it", async ({
   const menu = room.getByRole("menu");
   await expect(menu).toBeVisible();
 
-  for (const name of ["Archive", "Help", "Exit"]) {
+  for (const name of ["File", "Edit", "View", "Extra", "Back to rooms"]) {
     await expect(menu.getByRole("menuitem", { name })).toBeVisible();
   }
   await expect(menu.getByRole("menuitem", { name: "Access link" })).toHaveCount(

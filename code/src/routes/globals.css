@@ -67,6 +67,8 @@
 @custom-variant dark (&:is(.dark *));
 
 @theme {
+  /* The shadow of every surface that floats: the sidebars, the menus, the toasts, the dialogs. */
+  --shadow-surface: 0 1px 2px rgb(0 0 0 / 0.1), 0 1px 1px rgb(0 0 0 / 0.06);
   --font-sans: "Inter", ui-sans-serif, system-ui;
   --font-mono: "Noto Sans Mono", ui-monospace, monospace;
 }
@@ -244,7 +246,7 @@
     @apply border-border outline-ring/50;
   }
   html {
-    @apply w-full h-full overflow-hidden;
+    @apply bg-background w-full h-full overflow-hidden;
   }
   body {
     @apply bg-background ring-0 text-foreground w-full h-full overflow-hidden;
@@ -648,15 +650,68 @@ input[type="number"] {
   }
 }
 
-/* Moving between pages: the page cross-fades, the sidebar does not move. */
-::view-transition-old(root),
-::view-transition-new(root) {
-  animation-duration: 160ms;
-  animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+/*
+ * Moving between pages, a quiet swap: the new page rises a little and fades in
+ * over the one that is left, and the sidebar does not move.
+ */
+@keyframes pageSwapIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
 }
 
-::view-transition-group(app-sidebar) {
-  animation-duration: 0s;
+::view-transition-old(root),
+::view-transition-new(root) {
+  mix-blend-mode: normal;
+}
+
+/* The old page stays opaque underneath while the new one fades in over it; fading
+   both leaves a moment with neither, and the bare canvas shows through. */
+::view-transition-old(root) {
+  animation: none;
+}
+
+::view-transition-new(root) {
+  animation: pageSwapIn 240ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+::view-transition-group(app-sidebar),
+::view-transition-old(app-sidebar),
+::view-transition-new(app-sidebar) {
+  animation: none;
+}
+
+::view-transition-old(app-sidebar) {
+  display: none;
+}
+
+/* The transition is already the fade: a page's own mount fade on top of it
+   would start from transparent inside the new snapshot and read as a flash. */
+html[data-navigating] .room-fade-in,
+html[data-navigating] .room-card-in,
+.mount-played {
+  animation: none;
+}
+
+/* Leaving a room for the list: the room goes down like a sheet that is put
+   away, and the rooms list is already there underneath it. */
+@keyframes backToRoomsSheet {
+  to {
+    transform: translateY(100%);
+  }
+}
+
+html:active-view-transition-type(back-to-rooms) {
+  &::view-transition-old(root) {
+    z-index: 2;
+    animation: backToRoomsSheet 340ms cubic-bezier(0.32, 0.72, 0, 1) both;
+  }
+
+  &::view-transition-new(root) {
+    z-index: 1;
+    animation: none;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -702,6 +757,96 @@ html[data-sidebar-ready] .sidebar-root {
   html[data-sidebar-ready] .sidebar-cols,
   html[data-sidebar-ready] .sidebar-root {
     transition: none;
+  }
+}
+
+/*
+ * Dialogs: the overlay fades, the panel scales up from slightly smaller. Exit
+ * is quicker than entrance. Radix keeps the node mounted until the exit
+ * animation ends. Plain keyframes, as there is no `animate-in` plugin.
+ */
+@keyframes dialogPanelIn {
+  from {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes dialogPanelOut {
+  from {
+    opacity: 1;
+    transform: none;
+  }
+  to {
+    opacity: 0;
+    transform: scale(0.98);
+  }
+}
+
+@keyframes confirmIconIn {
+  from {
+    opacity: 0;
+    transform: scale(0.8);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes confirmDrain {
+  from {
+    transform: scaleX(1);
+  }
+  to {
+    transform: scaleX(0);
+  }
+}
+
+.dialog-panel[data-state="open"] .confirm-icon {
+  animation: confirmIconIn 280ms cubic-bezier(0.16, 1, 0.3, 1) 80ms both;
+}
+
+.confirm-drain {
+  transform-origin: left center;
+  animation: confirmDrain linear forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dialog-panel[data-state="open"] .confirm-icon {
+    animation: none;
+  }
+}
+
+.dialog-overlay[data-state="open"] {
+  animation: presFade 200ms ease-out both;
+}
+
+.dialog-overlay[data-state="closed"] {
+  animation: presFadeOut 140ms ease-in forwards;
+}
+
+.dialog-panel[data-state="open"] {
+  animation: dialogPanelIn 240ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.dialog-panel[data-state="closed"] {
+  animation: dialogPanelOut 140ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dialog-panel[data-state="open"] {
+    animation-name: presFade;
+    animation-duration: 120ms;
+  }
+
+  .dialog-panel[data-state="closed"] {
+    animation-name: presFadeOut;
+    animation-duration: 100ms;
   }
 }
 
@@ -792,42 +937,11 @@ html[data-sidebar-ready] .sidebar-root {
   }
 }
 
-/*
- * A change of layout is a cross-fade of the whole room, from the browser's own
- * snapshots: nothing is resized and redrawn while it plays, so the canvas
- * does not flicker.
- */
-::view-transition-old(root),
-::view-transition-new(root) {
-  animation-duration: 240ms;
-  animation-timing-function: cubic-bezier(0.23, 1, 0.32, 1);
-}
-
-/*
- * Changing the page of a room: a line of marching ants under the top edge and a
- * chip with the name while it takes a while, then the new page rises in.
- */
-@keyframes pageAnts {
-  to {
-    background-position: 14px 0;
-  }
-}
-
-@keyframes pageChipIn {
+/* A new line of the connection log rises into place. */
+@keyframes connLogIn {
   from {
     opacity: 0;
-    transform: translate(-50%, -6px);
-  }
-  to {
-    opacity: 1;
-    transform: translate(-50%, 0);
-  }
-}
-
-@keyframes pageReveal {
-  from {
-    opacity: 0.55;
-    transform: translateY(8px);
+    transform: translateY(6px);
   }
   to {
     opacity: 1;
@@ -835,23 +949,248 @@ html[data-sidebar-ready] .sidebar-root {
   }
 }
 
-.page-switch-ants {
-  background: repeating-linear-gradient(
-    90deg,
-    #1a1a1a 0 8px,
-    transparent 8px 14px
-  );
-  background-size: 28px 2px;
-  animation: pageAnts 500ms linear infinite;
-}
-
-.page-switch-reveal {
-  animation: pageReveal 240ms cubic-bezier(0.23, 1, 0.32, 1) both;
+.conn-log-in {
+  animation: connLogIn 250ms cubic-bezier(0.23, 1, 0.32, 1) both;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .page-switch-ants,
-  .page-switch-reveal {
+  .conn-log-in {
+    animation: none;
+  }
+}
+
+/*
+ * The plug of a connection that is lost: the halves are apart; while it tries
+ * they move together, with a spark at the touch.
+ */
+@keyframes connPlugLeft {
+  0%,
+  100% {
+    transform: translateX(-2.5px);
+  }
+  55% {
+    transform: translateX(0);
+  }
+}
+
+@keyframes connPlugRight {
+  0%,
+  100% {
+    transform: translateX(2.5px);
+  }
+  55% {
+    transform: translateX(0);
+  }
+}
+
+@keyframes connPlugSpark {
+  0%,
+  45% {
+    opacity: 0;
+  }
+  55% {
+    opacity: 1;
+  }
+  75%,
+  100% {
+    opacity: 0;
+  }
+}
+
+.conn-plug .pl,
+.conn-plug .pr {
+  transition: transform 500ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+.conn-plug .pl {
+  transform: translateX(-2.5px);
+}
+
+.conn-plug .pr {
+  transform: translateX(2.5px);
+}
+
+.conn-plug .sp {
+  opacity: 0;
+  stroke: #d98a00;
+}
+
+.conn-plug.is-trying .pl {
+  animation: connPlugLeft 1100ms cubic-bezier(0.23, 1, 0.32, 1) infinite;
+}
+
+.conn-plug.is-trying .pr {
+  animation: connPlugRight 1100ms cubic-bezier(0.23, 1, 0.32, 1) infinite;
+}
+
+.conn-plug.is-trying .sp {
+  animation: connPlugSpark 1100ms linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .conn-plug .pl,
+  .conn-plug .pr {
+    transition: none;
+  }
+
+  .conn-plug.is-trying .pl,
+  .conn-plug.is-trying .pr,
+  .conn-plug.is-trying .sp {
+    animation: none;
+  }
+
+  .conn-plug.is-trying .pl,
+  .conn-plug.is-trying .pr {
+    transform: translateX(0);
+  }
+}
+
+/* The bar of the lost connection drops in from the top edge. */
+@keyframes connRibbonIn {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -12px);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
+}
+
+.conn-ribbon-in {
+  transform: translateX(-50%);
+  animation: connRibbonIn 350ms cubic-bezier(0.23, 1, 0.32, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .conn-ribbon-in {
+    animation: none;
+  }
+}
+
+/* The panel of the keyboard shortcuts rises from the bottom edge. */
+@keyframes helpPanelIn {
+  from {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes helpPanelOut {
+  from {
+    opacity: 1;
+    transform: none;
+  }
+  to {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+}
+
+@keyframes helpPanelFadeIn {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes helpPanelFadeOut {
+  to {
+    opacity: 0;
+  }
+}
+
+.help-panel-in {
+  animation: helpPanelIn 400ms cubic-bezier(0.23, 1, 0.32, 1) both;
+}
+
+.help-panel-out {
+  pointer-events: none;
+  animation: helpPanelOut 180ms cubic-bezier(0.4, 0, 1, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .help-panel-in {
+    animation: helpPanelFadeIn 150ms ease-out both;
+  }
+
+  .help-panel-out {
+    animation: helpPanelFadeOut 120ms ease-in both;
+  }
+}
+
+/*
+ * Changing the page of a room: the page that is left slides out, the card of
+ * the page that comes shows what is going on, and the new page slides in. The
+ * direction follows the order of the pages (`--page-dir` is 1 or -1).
+ */
+@keyframes pageSlideOut {
+  to {
+    opacity: 0;
+    transform: translateX(calc(var(--page-dir, 1) * -28px));
+  }
+}
+
+@keyframes pageSlideIn {
+  from {
+    opacity: 0;
+    transform: translateX(calc(var(--page-dir, 1) * 28px));
+  }
+}
+
+@keyframes pageCardIn {
+  from {
+    opacity: 0;
+    transform: translateX(calc(var(--page-dir, 1) * 28px));
+  }
+}
+
+@keyframes pageCardOut {
+  to {
+    opacity: 0;
+    transform: translateX(calc(var(--page-dir, 1) * -28px));
+  }
+}
+
+.page-slide-out {
+  animation: pageSlideOut 140ms cubic-bezier(0.23, 1, 0.32, 1) both;
+}
+
+.page-hold {
+  opacity: 0;
+}
+
+.page-slide-in {
+  animation: pageSlideIn 260ms cubic-bezier(0.23, 1, 0.32, 1) both;
+}
+
+.page-card-in {
+  animation: pageCardIn 240ms cubic-bezier(0.23, 1, 0.32, 1) both;
+}
+
+.page-card-out {
+  animation: pageCardOut 200ms cubic-bezier(0.23, 1, 0.32, 1) both;
+}
+
+.page-step-dot {
+  animation: dimStep 1s ease-in-out infinite;
+}
+
+@keyframes dimStep {
+  50% {
+    opacity: 0.3;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .page-slide-out,
+  .page-slide-in,
+  .page-card-in,
+  .page-card-out,
+  .page-step-dot {
     animation: none;
   }
 }

@@ -4,18 +4,18 @@
 
 import { useCollaborationRoom } from "@/store/store";
 import { ROOM_FLOAT_GAP } from "@/lib/room-layout";
-import { RoomRailStatus } from "./room.rail-status";
 import { RoomMenu } from "./room.menu";
-import { RoomTitle } from "./room.title";
+import { RoomFloatingTitle } from "./room.floating-title";
 import { RoomLayoutButton } from "./room.layout-button";
+import { RoomConnectionRibbon } from "./room.connection-ribbon";
 
 const CARD =
-  "absolute z-[3] bg-white border-[0.5px] border-[#c9c9c9] drop-shadow";
+  "absolute z-[3] bg-white border-[0.5px] border-[#c9c9c9] shadow-surface";
 
 /**
  * What stays on the canvas when the interface is minimized, at its left: the
- * logo menu, the room name and the button that expands the interface back,
- * and what is going on in the room. The strip and the panel are gone. Who is in the room, the share, the zoom and the rest are in the
+ * logo menu, the room name and the button that expands the interface back.
+ * Room status (memory, build) is not shown here. The strip and the panel are gone. Who is in the room, the share, the zoom and the rest are in the
  * sidebar at the right, as they are when it is docked.
  */
 export const RoomFloatingChrome = () => {
@@ -30,6 +30,7 @@ export const RoomFloatingChrome = () => {
 
   return (
     <>
+      <RoomConnectionRibbon />
       <div
         data-room-ui=""
         aria-label="Room"
@@ -38,24 +39,17 @@ export const RoomFloatingChrome = () => {
           top: ROOM_FLOAT_GAP,
           left: ROOM_FLOAT_GAP,
           width: "max-content",
-          maxWidth: 280,
+          maxWidth: 320,
         }}
-        className={`${CARD} flex h-[44px] items-center overflow-hidden p-[2px]`}
+        className={`${CARD} flex h-[44px] items-center overflow-hidden`}
       >
         <RoomMenu />
-        <div className="min-w-0 flex-1 flex items-center px-[8px]">
-          <RoomTitle />
+        <div className="min-w-0 flex-1 flex items-stretch self-stretch px-[8px]">
+          <RoomFloatingTitle />
         </div>
         <div className="flex items-center">
           <RoomLayoutButton tooltipSide="right" />
         </div>
-      </div>
-      <div
-        data-room-ui=""
-        style={{ bottom: ROOM_FLOAT_GAP, left: ROOM_FLOAT_GAP }}
-        className="w-[40px] empty:hidden"
-      >
-        <RoomRailStatus showBuild={false} />
       </div>
     </>
   );

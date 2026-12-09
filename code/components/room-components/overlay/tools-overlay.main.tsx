@@ -4,7 +4,7 @@
 
 import React from "react";
 import { ToolbarButton } from "../toolbar/toolbar-button";
-import { MousePointer, Undo, Redo, Eraser } from "lucide-react";
+import { MousePointer, Eraser } from "lucide-react";
 import { useWeave } from "@inditextech/weave-react";
 import { Toolbar } from "../toolbar/toolbar";
 import { useCollaborationRoom } from "@/store/store";
@@ -22,7 +22,6 @@ import { useTextTools } from "./hooks/use-text-tools";
 import { ToolGroup, type ToolGroupItem } from "./tool-group";
 import { useTextToolPref } from "@/store/text-tool-pref";
 import { useIsRoomReady } from "../hooks/use-is-room-ready";
-import { formatForDisplay } from "@tanstack/react-hotkeys";
 import { STICKY_NOTE_ENABLED } from "@/lib/sticky-note";
 import { motion } from "framer-motion";
 import { PENS_AND_ERASER_AVAILABLE } from "@/lib/pens-eraser/availability";
@@ -38,8 +37,6 @@ export function ToolsOverlayMain() {
   const instance = useWeave((state) => state.instance);
   const actualAction = useWeave((state) => state.actions.actual);
   const penBarActive = PENS_AND_ERASER_AVAILABLE && isPenBarTool(actualAction);
-  const canUndo = useWeave((state) => state.undoRedo.canUndo);
-  const canRedo = useWeave((state) => state.undoRedo.canRedo);
 
   const imageCroppingEnabled = useCollaborationRoom(
     (state) => state.images.cropping.enabled,
@@ -179,6 +176,7 @@ export function ToolsOverlayMain() {
       )}
     >
       <motion.div
+        data-main-toolbar=""
         initial={false}
         animate={
           penBarActive
@@ -355,46 +353,6 @@ export function ToolsOverlayMain() {
             label={
               <div className="flex gap-3 justify-start items-center">
                 <p>Erase</p>
-              </div>
-            }
-            tooltipSide={barOrientation === "horizontal" ? "top" : "right"}
-            tooltipAlign="center"
-            size="compact"
-          />
-          <ToolbarButton
-            className="rounded-none !w-[44px]"
-            icon={<Undo className="px-2" size={44} strokeWidth={1} />}
-            disabled={!canUndo || !isRoomReady}
-            onClick={() => {
-              if (instance) {
-                const actualStore = instance.getStore();
-                actualStore.undoStateStep();
-              }
-            }}
-            label={
-              <div className="flex gap-3 justify-start items-center">
-                <p>Undo latest changes</p>
-                {formatForDisplay("Mod+Z")}
-              </div>
-            }
-            tooltipSide={barOrientation === "horizontal" ? "top" : "right"}
-            tooltipAlign="center"
-            size="compact"
-          />
-          <ToolbarButton
-            className="rounded-none !w-[44px]"
-            icon={<Redo className="px-2" size={44} strokeWidth={1} />}
-            disabled={!canRedo || !isRoomReady}
-            onClick={() => {
-              if (instance) {
-                const actualStore = instance.getStore();
-                actualStore.redoStateStep();
-              }
-            }}
-            label={
-              <div className="flex gap-3 justify-start items-center">
-                <p>Redo latest changes</p>
-                {formatForDisplay("Mod+Y")}
               </div>
             }
             tooltipSide={barOrientation === "horizontal" ? "top" : "right"}

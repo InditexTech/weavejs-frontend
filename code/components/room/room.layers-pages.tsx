@@ -5,7 +5,7 @@
 import React from "react";
 import { toast } from "sonner";
 import {
-  Archive,
+  Trash2,
   ChevronRight,
   FileText,
   GalleryVertical,
@@ -86,7 +86,7 @@ const PageThumb = ({
   disabled,
   onOpen,
   onRename,
-  onArchive,
+  onDelete,
   editing,
   onEditingChange,
   onPointerDownCapture,
@@ -98,7 +98,7 @@ const PageThumb = ({
   disabled: boolean;
   onOpen: () => void;
   onRename: (name: string) => void;
-  onArchive: () => void;
+  onDelete: () => void;
   editing: boolean;
   onEditingChange: (editing: boolean) => void;
   onPointerDownCapture: () => void;
@@ -126,7 +126,7 @@ const PageThumb = ({
             onKeyOpen();
           }
         }}
-        className="flex cursor-pointer flex-col gap-[4px] outline-none focus-visible:ring-2 focus-visible:ring-[#0d99ff] aria-disabled:cursor-default aria-disabled:opacity-50"
+        className="flex cursor-pointer flex-col gap-[4px] outline-none focus-visible:ring-2 focus-visible:ring-[#0d99ff] aria-disabled:cursor-default"
       >
         <div
           className={cn(
@@ -146,8 +146,8 @@ const PageThumb = ({
           )}
           <TileActions>
             {!editing && (
-              <TileAction label={`Archive ${page.name}`} onClick={onArchive}>
-                <Archive />
+              <TileAction label={`Delete ${page.name}`} onClick={onDelete}>
+                <Trash2 />
               </TileAction>
             )}
           </TileActions>
@@ -213,6 +213,9 @@ const PagesSection = ({
       queryClient.invalidateQueries({
         queryKey: ["getPagesInfiniteList", roomId ?? ""],
       });
+      queryClient.invalidateQueries({
+        queryKey: ["getAllPages", roomId ?? ""],
+      });
     },
     onError: () => {
       toast.error("Couldn't rename the page. Try again.");
@@ -239,6 +242,9 @@ const PagesSection = ({
       queryClient.invalidateQueries({ queryKey: ["getPages", roomId ?? ""] });
       queryClient.invalidateQueries({
         queryKey: ["getPagesInfiniteList", roomId ?? ""],
+      });
+      await queryClient.invalidateQueries({
+        queryKey: ["getAllPages", roomId ?? ""],
       });
       await switchPage(allPages.length + 1, page.pageId);
       setRoomPageAdding(false);
@@ -363,7 +369,7 @@ const PagesSection = ({
               onRename={(name) =>
                 renamePage.mutate({ pageId: page.pageId, name })
               }
-              onArchive={() => {
+              onDelete={() => {
                 setRoomsRoomId(roomId ?? "");
                 setRoomsPageId(page.pageId);
                 setRoomsPageDeleteVisible(true);
@@ -394,7 +400,7 @@ const PagesSection = ({
                     }
                   }}
                   className={cn(
-                    "w-full h-[28px] pl-[28px] flex items-center gap-2 text-left font-inter text-[11px] font-normal cursor-pointer outline-none transition-colors duration-100 motion-reduce:transition-none aria-disabled:cursor-default aria-disabled:opacity-50 focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#0d99ff]",
+                    "w-full h-[28px] pl-[28px] flex items-center gap-2 text-left font-inter text-[11px] font-normal cursor-pointer outline-none transition-colors duration-100 motion-reduce:transition-none aria-disabled:cursor-default focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#0d99ff]",
                     editingId === page.pageId ? "pr-[12px]" : "pr-[32px]",
                     {
                       ["bg-[#f2f2f2]"]: current,
@@ -424,9 +430,9 @@ const PagesSection = ({
                   <div className="absolute right-[14px] top-0 h-[28px] hidden group-hover:flex group-has-[:focus-visible]:flex items-center gap-[4px]">
                     <HeaderAction
                       className="!size-[24px] hover:!bg-black/10"
-                      icon={<Archive />}
-                      ariaLabel={`Archive ${page.name}`}
-                      label="Archive page"
+                      icon={<Trash2 />}
+                      ariaLabel={`Delete ${page.name}`}
+                      label="Delete page"
                       onClick={() => {
                         setRoomsRoomId(roomId ?? "");
                         setRoomsPageId(page.pageId);

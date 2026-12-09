@@ -107,7 +107,7 @@ function InputSelect({
       </PopoverAnchor>
       <PopoverContent
         align="start"
-        className="w-[var(--radix-popover-anchor-width)] min-w-[160px] rounded-none border-0 bg-[#1e1e1e] p-2 text-white shadow-[0_5px_17px_rgba(0,0,0,0.3),0_2px_7px_rgba(0,0,0,0.15)]"
+        className="w-[var(--radix-popover-anchor-width)] min-w-[160px] rounded-none border-0 bg-[#1e1e1e] p-2 text-white shadow-surface"
       >
         <Command
           className={cn(

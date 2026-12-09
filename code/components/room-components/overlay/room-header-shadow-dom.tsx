@@ -43,7 +43,6 @@ import {
   WeaveStageGridType,
   WeaveUsersPointersPlugin,
 } from "@inditextech/weave-sdk";
-import { ConnectionStatus } from "../connection-status";
 import { bottomElementVariants, topElementVariants } from "./variants";
 import { ConnectedUsers } from "../connected-users";
 import { Divider } from "./divider";
@@ -505,7 +504,6 @@ export function RoomHeaderShadowDom() {
         <div className="w-auto h-[48px] 2xl:h-[72px] bg-white flex justify-between items-center gap-0 p-[5px] px-[12px] 2xl:py-[5px] 2xl:px-[32px] border-[0.5px] border-[#c9c9c9]">
           <div className="flex justify-end items-center gap-[16px]">
             <div className="flex justify-end items-center gap-[16px]">
-              <ConnectionStatus />
               <div className="max-w-[320px]">
                 <ConnectedUsers />
               </div>

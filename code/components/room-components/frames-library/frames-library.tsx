@@ -305,7 +305,7 @@ export const FramesLibrary = () => {
         {loadingFrames && (
           <div className="w-full py-[32px] px-[24px] flex flex-col justify-center items-center text-sm text-center font-inter font-light">
             <b className="font-normal text-[14px]">Loading frames</b>
-            <span className="text-[12px]">Please wait...</span>
+            <span className="text-[12px]">Loading…</span>
           </div>
         )}
         {!loadingFrames && framesAvailable.length > 0 && (

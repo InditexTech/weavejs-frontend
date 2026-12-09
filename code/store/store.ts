@@ -64,6 +64,8 @@ interface CollaborationRoomState {
   minimalUi: boolean;
   /** Every bar and panel is out of the way, to leave the canvas alone. */
   uiHidden: boolean;
+  /** The user pressed "Back to rooms": the connection is closed on purpose, and the room must not look disconnected. */
+  leavingRoom: boolean;
   showLeftSidebar: boolean;
   showRightSidebar: boolean;
   grid: {
@@ -343,6 +345,7 @@ interface CollaborationRoomState {
   setLayoutMode: (layoutMode: LayoutMode) => void;
   setMinimalUi: (minimalUi: boolean) => void;
   setUiHidden: (uiHidden: boolean) => void;
+  setLeavingRoom: (leavingRoom: boolean) => void;
   setShowLeftSidebar: (newShowLeftSidebar: boolean) => void;
   setShowRightSidebar: (newShowRightSidebar: boolean) => void;
   setReferenceAreaSize: (newSize: string) => void;
@@ -430,6 +433,7 @@ export const useCollaborationRoom = create<CollaborationRoomState>()((set) => {
     layoutMode: "docked",
     minimalUi: false,
     uiHidden: false,
+    leavingRoom: false,
     showLeftSidebar: false,
     showRightSidebar: true,
     grid: {
@@ -1006,6 +1010,11 @@ export const useCollaborationRoom = create<CollaborationRoomState>()((set) => {
       set((state) => ({
         ...state,
         uiHidden: newUiHidden,
+      })),
+    setLeavingRoom: (newLeavingRoom) =>
+      set((state) => ({
+        ...state,
+        leavingRoom: newLeavingRoom,
       })),
     setLayoutMode: (newLayoutMode) =>
       set((state) => ({

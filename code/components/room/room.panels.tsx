@@ -2,6 +2,7 @@
 //
 // SPDX-License-Identifier: Apache-2.0
 
+import React from "react";
 import { AnimatePresence } from "framer-motion";
 import { SIDEBAR_ELEMENTS } from "@/lib/constants";
 import { useIAChat } from "@/store/ia-chat";
@@ -12,8 +13,20 @@ import { NodeProperties } from "../room-components/overlay/node-properties";
 import { Comments } from "../room-components/comment/comments";
 import { VideosLibrary } from "../room-components/videos-library/videos-library";
 import { TemplatesLibrary } from "../room-components/templates-library/templates-library";
-import { ChatBot } from "../room-components/ai-components/chatbot";
 import { GuidesLibrary } from "../room-components/guides-library/guides-library";
+
+// Loaded on demand: pulls in markdown, math and diagram renderers.
+const ChatBotLazy = React.lazy(() =>
+  import("../room-components/ai-components/chatbot").then((m) => ({
+    default: m.ChatBot,
+  })),
+);
+
+const ChatBot = () => (
+  <React.Suspense fallback={null}>
+    <ChatBotLazy />
+  </React.Suspense>
+);
 
 /** The libraries, the comments and the chat: one of them shows, the one that is active. */
 export const LibraryPanels = () => {

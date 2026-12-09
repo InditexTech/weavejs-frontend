@@ -109,11 +109,11 @@ const COUNTS = {
 };
 
 const primaryButton = cn(
-  "h-[44px] cursor-pointer bg-neutral-900 px-6 font-inter text-sm font-normal tracking-[0.04em] text-white transition-colors duration-150 hover:bg-black",
+  "h-[44px] cursor-pointer bg-neutral-900 px-6 font-normal tracking-[0.04em] text-white transition-colors duration-150 hover:bg-black",
   FOCUS,
 );
 const secondaryButton = cn(
-  "h-[44px] cursor-pointer border border-input bg-white px-6 font-inter text-sm font-normal tracking-[0.04em] transition-colors duration-150 hover:bg-neutral-50",
+  "h-[44px] cursor-pointer border border-input bg-white px-6 font-normal tracking-[0.04em] transition-colors duration-150 hover:bg-neutral-50",
   FOCUS,
 );
 
@@ -192,9 +192,7 @@ const MiniRoomCard = ({ room }: { room: RecentRoom }) => {
         />
       </div>
       <span className="flex flex-col">
-        <span className="truncate font-inter text-sm font-normal">
-          {room.name}
-        </span>
+        <span className="truncate font-normal">{room.name}</span>
         <span className="font-inter text-xs font-light text-[#757575]">
           {room.when}
         </span>
@@ -223,7 +221,7 @@ const HomeBolder = () => {
           <section aria-labelledby="home-back" className="flex flex-col gap-3">
             <h2
               id="home-back"
-              className="font-inter text-sm font-light uppercase tracking-wider text-[#595959]"
+              className="font-light uppercase tracking-wider text-[#595959]"
             >
               Back to
             </h2>
@@ -260,7 +258,7 @@ const HomeBolder = () => {
                     className="size-7 shrink-0 transition-transform duration-150 group-hover:translate-x-1"
                   />
                 </span>
-                <span className="min-h-[40px] font-inter text-sm font-light text-[#595959] text-pretty">
+                <span className="min-h-[40px] font-light text-[#595959] text-pretty">
                   {area.text}
                 </span>
               </span>

@@ -37,14 +37,12 @@ export function FeaturePage({ featureId }: Readonly<{ featureId: string }>) {
               </Link>
               <header className="flex flex-col gap-1">
                 <h1 className={PAGE_TITLE}>{feature.name}</h1>
-                <p className="font-inter text-sm font-light text-[#757575]">
-                  {category?.title}
-                </p>
+                <p className="font-light text-[#757575]">{category?.title}</p>
               </header>
               <p className="max-w-[60ch] font-inter text-base font-light leading-[26px] text-foreground text-pretty">
                 {feature.summary}
               </p>
-              <p className="max-w-[60ch] font-inter text-sm font-light text-[#595959]">
+              <p className="max-w-[60ch] font-light text-[#595959]">
                 A demo of this feature is proposed, and not built yet.
               </p>
             </div>
