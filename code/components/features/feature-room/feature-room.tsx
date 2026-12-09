@@ -7,6 +7,7 @@ import { ClientOnly, Link } from "@tanstack/react-router";
 import { ArrowLeft, ArrowRight, Check, Copy, RotateCcw } from "lucide-react";
 import { RailNav } from "@/components/room/rail-nav";
 import { ROOM_RAIL_WIDTH, ROOM_RIGHT_WIDTH } from "@/lib/room-layout";
+import { SidebarHeader } from "@/components/room-components/sidebar-header";
 import { ShowcaseUserMenu } from "@/components/showcase/showcase.user-menu";
 import { useGetSession } from "@/components/room-components/hooks/use-get-session";
 import { FeatureMenu } from "./feature-menu";
@@ -231,11 +232,11 @@ export function FeatureRoom({
           onChoose={() => {}}
         />
       </aside>
-      <div className="flex h-full min-h-0 min-w-0 flex-1 flex-col">
-        <header className="flex h-[48px] shrink-0 items-center gap-4 border-b-[0.5px] border-[#c9c9c9] px-4">
+      <div className="flex h-full min-h-0 w-[420px] shrink-0 flex-col border-r-[0.5px] border-r-[#c9c9c9] bg-white">
+        <SidebarHeader>
           <nav
             aria-label="Breadcrumb"
-            className="flex min-w-0 items-baseline gap-2 font-inter text-[15px] font-light"
+            className="flex min-w-0 items-baseline gap-2 font-inter font-light"
           >
             <Link
               to="/features"
@@ -251,116 +252,113 @@ export function FeatureRoom({
               <FeaturePalette currentId={feature.id} name={feature.name} />
             </h1>
           </nav>
-        </header>
+        </SidebarHeader>
+        <aside
+          aria-label="The use case"
+          className="flex min-h-0 flex-1 flex-col overflow-y-auto"
+        >
+          <section className="px-4 pb-4 pt-4">
+            <p className="mb-1.5 font-inter text-[11px] uppercase tracking-[0.05em] text-[#757575]">
+              Use case
+            </p>
+            <h2 className="font-inter text-lg font-normal leading-6">
+              {definition.useCase}
+            </h2>
+            <p className="mt-1 font-inter text-xs leading-[1.55] text-[#595959]">
+              {definition.brief}
+            </p>
+          </section>
 
-        <div className="flex min-h-0 flex-1">
-          <aside
-            aria-label="The use case"
-            className="flex w-[420px] shrink-0 flex-col overflow-y-auto border-r-[0.5px] border-r-[#c9c9c9] bg-white"
+          <div
+            role="progressbar"
+            aria-label="Steps done"
+            aria-valuemin={0}
+            aria-valuemax={definition.steps.length}
+            aria-valuenow={done.size}
+            className="h-[3px] shrink-0 bg-[#e5e5e5]"
           >
-            <section className="px-4 pb-4 pt-4">
-              <p className="mb-1.5 font-inter text-[11px] uppercase tracking-[0.05em] text-[#757575]">
-                Use case
-              </p>
-              <h2 className="font-inter text-lg font-normal leading-6">
-                {definition.useCase}
-              </h2>
-              <p className="mt-1 font-inter text-xs leading-[1.55] text-[#595959]">
-                {definition.brief}
-              </p>
-            </section>
+            <i
+              className="block h-full bg-[#1a1a1a] transition-[width] duration-300 motion-reduce:transition-none"
+              style={{
+                width: `${(done.size / definition.steps.length) * 100}%`,
+              }}
+            />
+          </div>
 
-            <div
-              role="progressbar"
-              aria-label="Steps done"
-              aria-valuemin={0}
-              aria-valuemax={definition.steps.length}
-              aria-valuenow={done.size}
-              className="h-[3px] shrink-0 bg-[#e5e5e5]"
-            >
-              <i
-                className="block h-full bg-[#1a1a1a] transition-[width] duration-300 motion-reduce:transition-none"
-                style={{
-                  width: `${(done.size / definition.steps.length) * 100}%`,
-                }}
-              />
-            </div>
-
-            <ol className="m-0 list-none p-0">
-              {definition.steps.map((step, index) => {
-                const isDone = done.has(step.id);
-                const isCurrent = index === current;
-                return (
-                  <li
-                    key={step.id}
-                    aria-current={isCurrent ? "step" : undefined}
+          <ol className="m-0 list-none p-0">
+            {definition.steps.map((step, index) => {
+              const isDone = done.has(step.id);
+              const isCurrent = index === current;
+              return (
+                <li
+                  key={step.id}
+                  aria-current={isCurrent ? "step" : undefined}
+                  className={cn(
+                    "grid grid-cols-[20px_1fr] items-start gap-3 border-b-[0.5px] border-[#e5e5e5] px-4 py-3 font-inter text-xs transition-colors duration-200 motion-reduce:transition-none",
+                    isCurrent && "bg-[#f5f5f5]",
+                    !isDone && !isCurrent && "text-[#9a9a9a]",
+                  )}
+                >
+                  <span
                     className={cn(
-                      "grid grid-cols-[20px_1fr] items-start gap-3 border-b-[0.5px] border-[#e5e5e5] px-4 py-3 font-inter text-xs transition-colors duration-200 motion-reduce:transition-none",
-                      isCurrent && "bg-[#f5f5f5]",
-                      !isDone && !isCurrent && "text-[#9a9a9a]",
+                      "grid size-[20px] place-items-center border text-[11px] transition-colors duration-200 motion-reduce:transition-none",
+                      isDone
+                        ? "border-[#1a1a1a] bg-[#1a1a1a] text-white"
+                        : isCurrent
+                          ? "border-[#1a1a1a]"
+                          : "border-[#c9c9c9]",
                     )}
                   >
-                    <span
+                    {isDone ? (
+                      <Check aria-hidden="true" size={12} strokeWidth={2} />
+                    ) : (
+                      index + 1
+                    )}
+                  </span>
+                  <span>
+                    <b
                       className={cn(
-                        "grid size-[20px] place-items-center border text-[11px] transition-colors duration-200 motion-reduce:transition-none",
-                        isDone
-                          ? "border-[#1a1a1a] bg-[#1a1a1a] text-white"
-                          : isCurrent
-                            ? "border-[#1a1a1a]"
-                            : "border-[#c9c9c9]",
+                        "block font-medium",
+                        isDone &&
+                          "text-[#757575] line-through decoration-[#bbb]",
                       )}
                     >
-                      {isDone ? (
-                        <Check aria-hidden="true" size={12} strokeWidth={2} />
-                      ) : (
-                        index + 1
-                      )}
-                    </span>
-                    <span>
-                      <b
-                        className={cn(
-                          "block font-medium",
-                          isDone &&
-                            "text-[#757575] line-through decoration-[#bbb]",
-                        )}
-                      >
-                        {step.title}
-                      </b>
-                      {(isDone || isCurrent) && (
-                        <span className="text-[#595959]">{step.hint}</span>
-                      )}
-                    </span>
-                  </li>
-                );
-              })}
-            </ol>
+                      {step.title}
+                    </b>
+                    {(isDone || isCurrent) && (
+                      <span className="text-[#595959]">{step.hint}</span>
+                    )}
+                  </span>
+                </li>
+              );
+            })}
+          </ol>
 
-            {finished && (
-              <p
-                role="status"
-                className="m-0 border-b-[0.5px] border-[#e5e5e5] px-4 py-3 font-inter text-xs text-[#1a1a1a]"
-              >
-                That is all the steps. Keep playing with the shapes
-                {next ? `, or go on to ${next.name}` : ""}.
-              </p>
-            )}
+          {finished && (
+            <p
+              role="status"
+              className="m-0 border-b-[0.5px] border-[#e5e5e5] px-4 py-3 font-inter text-xs text-[#1a1a1a]"
+            >
+              That is all the steps. Keep playing with the shapes
+              {next ? `, or go on to ${next.name}` : ""}.
+            </p>
+          )}
 
-            <InstanceHas instance={definition.instance} />
-          </aside>
-
-          <main className="relative min-w-0 flex-1 overflow-hidden bg-[#d6d6d6]">
-            <ClientOnly fallback={null}>
-              <FeatureCanvas
-                key={attempt}
-                definition={definition}
-                onStepDone={markDone}
-                onReady={handleReady}
-                zoomSlot={zoomSlot}
-              />
-            </ClientOnly>
-          </main>
-        </div>
+          <InstanceHas instance={definition.instance} />
+        </aside>
       </div>
+
+      <main className="relative h-full min-w-0 flex-1 overflow-hidden bg-[#d6d6d6]">
+        <ClientOnly fallback={null}>
+          <FeatureCanvas
+            key={attempt}
+            definition={definition}
+            onStepDone={markDone}
+            onReady={handleReady}
+            zoomSlot={zoomSlot}
+          />
+        </ClientOnly>
+      </main>
       <aside
         data-room-ui=""
         aria-label="Feature"
