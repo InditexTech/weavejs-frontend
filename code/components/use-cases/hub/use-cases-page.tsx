@@ -17,7 +17,7 @@ import { prose } from "@/components/legal/prose";
 const FOCUS =
   "focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-black";
 
-type BoxState = "open" | "locked" | "proposed";
+type BoxState = "open" | "locked";
 
 const boxBase =
   "group relative flex min-h-[220px] flex-col gap-4 border p-6 text-left transition-colors duration-150";
@@ -40,7 +40,6 @@ const StateLabel = ({ state }: Readonly<{ state: BoxState }>) => (
         Sign in to open
       </>
     )}
-    {state === "proposed" && "Proposed"}
   </span>
 );
 
@@ -49,11 +48,9 @@ const BoxBody = ({
   state,
 }: Readonly<{ useCase: UseCase; state: BoxState }>) => (
   <>
-    {state !== "proposed" && (
-      <div className="flex items-start justify-between gap-4 text-[#595959]">
-        <StateLabel state={state} />
-      </div>
-    )}
+    <div className="flex items-start justify-between gap-4 text-[#595959]">
+      <StateLabel state={state} />
+    </div>
     <div className="flex flex-col gap-2">
       <h3 className="font-inter text-[22px] font-light leading-[30px] tracking-tight text-foreground text-balance">
         {useCase.title}
@@ -73,20 +70,7 @@ const Box = ({
   signedIn,
   checking,
 }: Readonly<{ useCase: UseCase; signedIn: boolean; checking: boolean }>) => {
-  if (!useCase.path) {
-    return (
-      <li className="flex">
-        <div
-          className={cn(
-            boxBase,
-            "w-full border-dashed border-[#c9c9c9] bg-neutral-50/60",
-          )}
-        >
-          <BoxBody useCase={useCase} state="proposed" />
-        </div>
-      </li>
-    );
-  }
+  if (!useCase.path) return null;
   if (signedIn) {
     return (
       <li className="flex">
@@ -119,7 +103,6 @@ export function UseCasesPage() {
   const { session, isPending } = useGetSession();
   const signedIn = !!session;
   const available = USE_CASES.filter((u) => u.path);
-  const proposed = USE_CASES.filter((u) => !u.path);
 
   return (
     <>
@@ -129,8 +112,7 @@ export function UseCasesPage() {
             <div className="flex flex-col gap-1">
               <h1 className={PAGE_TITLE}>Use cases</h1>
               <p className="font-light text-[#757575]">
-                {USE_CASES.length} ways to put Weave.js to work,{" "}
-                {available.length} to open now and {proposed.length} proposed.
+                {available.length} ways to put Weave.js to work.
                 {!signedIn && !isPending && " Sign in to open them."}
               </p>
             </div>
@@ -157,29 +139,8 @@ export function UseCasesPage() {
               ))}
             </ul>
           </section>
-          <section aria-labelledby="uc-proposed" className="mb-10">
-            <h2
-              id="uc-proposed"
-              className="scroll-mt-8 font-inter text-xl font-light leading-[28px] tracking-tight text-foreground"
-            >
-              Proposed
-            </h2>
-            <p className="pb-3 font-light text-[#757575]">
-              Ideas for what could come next. They are not built yet.
-            </p>
-            <ul className={GRID}>
-              {proposed.map((u) => (
-                <Box
-                  key={u.id}
-                  useCase={u}
-                  signedIn={signedIn}
-                  checking={false}
-                />
-              ))}
-            </ul>
-          </section>
           <p className={prose.note}>
-            Missing one, or have a use case in mind?{" "}
+            Have a use case in mind?{" "}
             <a
               href={NEW_ISSUE_URL}
               target="_blank"
