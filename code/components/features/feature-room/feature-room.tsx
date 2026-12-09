@@ -44,7 +44,7 @@ const InstanceHas = ({
   instance,
 }: Readonly<{ instance: FeatureRoomDefinition["instance"] }>) => {
   const [open, setOpen] = React.useState<(typeof KINDS)[number]["id"] | null>(
-    null,
+    "nodes",
   );
   const kinds = KINDS.filter((kind) => instance[kind.id].length > 0);
 
@@ -84,7 +84,7 @@ const InstanceHas = ({
       </div>
       <div
         id="instance-has-names"
-        className="mt-2 flex flex-wrap gap-1 empty:hidden"
+        className="mt-2 flex h-[68px] flex-wrap content-start gap-1 overflow-y-auto"
       >
         {open && instance[open].map((name) => <Chip key={name}>{name}</Chip>)}
       </div>
