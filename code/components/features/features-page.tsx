@@ -62,6 +62,7 @@ const Card = ({
         <Link
           to="/features/$featureId"
           params={{ featureId: feature.id }}
+          viewTransition={{ types: ["open-room"] }}
           className={cn(
             cardBase,
             "border-[#c9c9c9] bg-white hover:border-black",
