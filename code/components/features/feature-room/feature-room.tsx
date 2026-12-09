@@ -6,6 +6,7 @@ import React from "react";
 import { ClientOnly, Link } from "@tanstack/react-router";
 import { ArrowRight, Check, Copy, RotateCcw } from "lucide-react";
 import {
+  ROOM_LOADER_LEAVE_MS,
   ROOM_LOADER_MIN_MS,
   RoomLoadingScreen,
 } from "@/components/room-components/room-loader/room-loading-screen";
@@ -74,6 +75,7 @@ export function FeatureRoom({
   const [attempt, setAttempt] = React.useState(0);
   const [ready, setReady] = React.useState(false);
   const [shown, setShown] = React.useState(true);
+  const [leaving, setLeaving] = React.useState(false);
   const enteredAt = React.useRef(Date.now());
 
   const markDone = React.useCallback((stepId: string) => {
@@ -87,8 +89,15 @@ export function FeatureRoom({
   React.useEffect(() => {
     if (!ready) return;
     const remaining = Math.max(0, LOADER_MS - (Date.now() - enteredAt.current));
-    const timeout = window.setTimeout(() => setShown(false), remaining);
-    return () => window.clearTimeout(timeout);
+    const leave = window.setTimeout(() => setLeaving(true), remaining);
+    const hide = window.setTimeout(
+      () => setShown(false),
+      remaining + ROOM_LOADER_LEAVE_MS,
+    );
+    return () => {
+      window.clearTimeout(leave);
+      window.clearTimeout(hide);
+    };
   }, [ready, attempt]);
 
   const reset = () => {
@@ -96,6 +105,7 @@ export function FeatureRoom({
     setReady(false);
     enteredAt.current = Date.now();
     setShown(true);
+    setLeaving(false);
     setAttempt((value) => value + 1);
   };
 
@@ -284,7 +294,7 @@ export function FeatureRoom({
           <RoomLoadingScreen
             name={feature.name}
             step="loading the feature"
-            leaving={ready}
+            leaving={leaving}
           />
         </div>
       )}
