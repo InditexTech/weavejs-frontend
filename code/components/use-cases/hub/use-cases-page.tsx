@@ -112,33 +112,23 @@ export function UseCasesPage() {
             <div className="flex flex-col gap-1">
               <h1 className={PAGE_TITLE}>Use cases</h1>
               <p className="font-light text-[#757575]">
-                {available.length} ways to put Weave.js to work.
+                {available.length} {available.length === 1 ? "way" : "ways"} to
+                put Weave.js to work.
                 {!signedIn && !isPending && " Sign in to open them."}
               </p>
             </div>
             {!signedIn && !isPending && <SignInLink next="/use-cases" />}
           </header>
-          <section aria-labelledby="uc-available" className="mb-10">
-            <h2
-              id="uc-available"
-              className="scroll-mt-8 font-inter text-xl font-light leading-[28px] tracking-tight text-foreground"
-            >
-              Available
-            </h2>
-            <p className="pb-3 font-light text-[#757575]">
-              Ready to open and try.
-            </p>
-            <ul className={GRID}>
-              {available.map((u) => (
-                <Box
-                  key={u.id}
-                  useCase={u}
-                  signedIn={signedIn}
-                  checking={isPending}
-                />
-              ))}
-            </ul>
-          </section>
+          <ul aria-label="Use cases" className={cn(GRID, "mb-10")}>
+            {available.map((u) => (
+              <Box
+                key={u.id}
+                useCase={u}
+                signedIn={signedIn}
+                checking={isPending}
+              />
+            ))}
+          </ul>
           <p className={prose.note}>
             Have a use case in mind?{" "}
             <a
