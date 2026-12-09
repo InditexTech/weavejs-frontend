@@ -17,6 +17,7 @@ import {
   RoomLoadingScreen,
 } from "@/components/room-components/room-loader/room-loading-screen";
 import { cn } from "@/lib/utils";
+import { DOCUMENTATION_URL } from "@/lib/constants";
 import type { Feature } from "@/lib/features";
 import type { FeatureRoomDefinition } from "@/lib/feature-rooms";
 import { FeatureCanvas } from "./feature-canvas";
@@ -24,17 +25,33 @@ import { FeatureCanvas } from "./feature-canvas";
 /** The loader of the rooms is seen at least this long, so its name and its animation can be read. */
 const LOADER_MS = ROOM_LOADER_MIN_MS;
 
-const Chip = ({ children }: Readonly<{ children: React.ReactNode }>) => (
-  <span className="border border-[#c9c9c9] px-1.5 py-px font-mono text-[10px] text-[#444]">
+const Chip = ({
+  children,
+  href,
+}: Readonly<{ children: React.ReactNode; href: string }>) => (
+  <a
+    href={href}
+    target="_blank"
+    rel="noopener noreferrer"
+    className="border border-[#c9c9c9] px-1.5 py-px font-mono text-[10px] text-[#444] transition-colors hover:border-[#1a1a1a] hover:text-black focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#0d99ff] motion-reduce:transition-none"
+  >
     {children}
-  </span>
+    <span className="sr-only"> (documentation, opens in a new tab)</span>
+  </a>
 );
 
 const KINDS = [
-  { id: "nodes", singular: "Node", plural: "Nodes" },
-  { id: "tools", singular: "Tool", plural: "Tools" },
-  { id: "plugins", singular: "Plugin", plural: "Plugins" },
+  { id: "nodes", singular: "Node", plural: "Nodes", docs: "nodes" },
+  { id: "tools", singular: "Tool", plural: "Tools", docs: "actions" },
+  { id: "plugins", singular: "Plugin", plural: "Plugins", docs: "plugins" },
 ] as const;
+
+const kebab = (name: string) =>
+  name.replace(/([a-z0-9])([A-Z])/g, "$1-$2").toLowerCase();
+
+/** The page of the documentation of a node, an action or a plugin; they are named after it, in kebab case. */
+const docsUrl = (section: string, name: string) =>
+  `${DOCUMENTATION_URL}/latest/main/build/${section}/${kebab(name)}/`;
 
 /**
  * What the instance of the room registers, as one tile for each kind with its count.
@@ -86,7 +103,18 @@ const InstanceHas = ({
         id="instance-has-names"
         className="mt-2 flex h-[68px] flex-wrap content-start gap-1 overflow-y-auto"
       >
-        {open && instance[open].map((name) => <Chip key={name}>{name}</Chip>)}
+        {open &&
+          instance[open].map((name) => (
+            <Chip
+              key={name}
+              href={docsUrl(
+                KINDS.find((kind) => kind.id === open)?.docs ?? "",
+                name,
+              )}
+            >
+              {name}
+            </Chip>
+          ))}
       </div>
     </section>
   );
