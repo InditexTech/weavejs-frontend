@@ -16,6 +16,7 @@ import { LEGAL_PAGES } from "@/lib/legal-pages";
 import { openCookieSettings } from "@/lib/onetrust";
 import { useCollaborationRoom } from "@/store/store";
 import { LegalConsentCheckbox } from "../legal/legal-consent-checkbox";
+import { useLegalConsent } from "../legal/use-legal-consent";
 import { SessionHeroDemo } from "./session.hero-demo";
 import { SessionHeroFrame } from "./session.hero-frame";
 
@@ -32,17 +33,21 @@ export const SessionLogin = ({
   redirectTo,
 }: Readonly<SessionLoginProps>) => {
   const setLoggingIn = useCollaborationRoom((state) => state.setSigningIn);
-  const [accepted, setAccepted] = React.useState(false);
+  const { accepted, setAccepted, error, guard, checkboxRef } =
+    useLegalConsent();
   const callbackURL = redirectTo
     ? window.location.origin + redirectTo
     : window.location.href;
   const destination = redirectTo ? destinationTitle(redirectTo) : undefined;
 
   const bold = !hideTitle;
-  const buttonClass = cn("cursor-pointer font-inter font-light rounded-none", {
-    ["h-10 min-w-0 flex-1 justify-center gap-3 px-4 text-sm uppercase tracking-wider border-black/10 bg-white text-neutral-800 shadow-none transition-colors duration-150 ease-out hover:bg-neutral-50 hover:border-black/30 focus-visible:outline focus-visible:outline-1 focus-visible:outline-offset-2 focus-visible:outline-black"]:
-      bold,
-  });
+  const buttonClass = cn(
+    "cursor-pointer font-inter font-light rounded-none aria-disabled:cursor-not-allowed aria-disabled:opacity-50",
+    {
+      ["h-10 min-w-0 flex-1 justify-center gap-3 px-4 text-sm uppercase tracking-wider border-black/10 bg-white text-neutral-800 shadow-none transition-colors duration-150 ease-out hover:bg-neutral-50 hover:border-black/30 focus-visible:outline focus-visible:outline-1 focus-visible:outline-offset-2 focus-visible:outline-black"]:
+        bold,
+    },
+  );
   const iconClass = "!w-[20px] !h-[20px]";
 
   return (
@@ -137,6 +142,8 @@ export const SessionLogin = ({
         <LegalConsentCheckbox
           checked={accepted}
           onCheckedChange={setAccepted}
+          error={error}
+          checkboxRef={checkboxRef}
           className={cn({ ["w-full max-w-none text-xs"]: bold })}
         />
         <div
@@ -147,12 +154,13 @@ export const SessionLogin = ({
         >
           <Button
             variant="outline"
-            disabled={!accepted}
+            aria-disabled={!accepted}
             className={buttonClass}
             aria-label="Sign in with Google"
             onClick={async () => {
-              if (!accepted) return;
-              await signInWith("google", callbackURL, setLoggingIn);
+              await guard(() =>
+                signInWith("google", callbackURL, setLoggingIn),
+              );
             }}
           >
             <Lineicons
@@ -164,12 +172,13 @@ export const SessionLogin = ({
           </Button>
           <Button
             variant="outline"
-            disabled={!accepted}
+            aria-disabled={!accepted}
             className={buttonClass}
             aria-label="Sign in with GitHub"
             onClick={async () => {
-              if (!accepted) return;
-              await signInWith("github", callbackURL, setLoggingIn);
+              await guard(() =>
+                signInWith("github", callbackURL, setLoggingIn),
+              );
             }}
           >
             <Lineicons

@@ -43,7 +43,7 @@ Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/bui
 
 ## Legal pages
 
-`/cookies-policy`, `/legal-notice` and `/privacy-policy` render the Markdown files in `content/legal/` (`cookies-policy.md`, `legal-notice.md`, `privacy-policy.md`). To publish the real texts, replace those three files and rebuild. GitHub-flavoured Markdown is supported; raw HTML is not rendered. The pages stay reachable in coming soon mode, and login requires accepting them via a checkbox.
+`/cookies-policy`, `/legal-notice` and `/privacy-policy` render the Markdown files in `content/legal/` (`cookies-policy.md`, `legal-notice.md`, `privacy-policy.md`). To publish the real texts, replace those three files and rebuild. GitHub-flavoured Markdown is supported; raw HTML is not rendered. The pages stay reachable in coming soon mode, and sign-in requires ticking one checkbox to accept the Terms and Conditions (`/legal-notice`); the Privacy Policy is shown as an information line next to it. The state and the error live in `components/legal/use-legal-consent.ts`, and the provider buttons use `aria-disabled` so they stay reachable by keyboard.
 
 ## Coming soon mode
 

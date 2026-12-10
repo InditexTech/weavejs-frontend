@@ -18,11 +18,13 @@ import { putRoomAccessLink } from "@/api/rooms/put-room-access-link";
 import { Badge } from "../ui/badge";
 import { UnavailableScreen } from "../room-components/room-loader/room-unavailable";
 import { LegalConsentCheckbox } from "../legal/legal-consent-checkbox";
+import { useLegalConsent } from "../legal/use-legal-consent";
 
 export const RoomAccessLink = () => {
   const sidebarColumns = useSidebarColumns();
   const navigate = useNavigate();
-  const [accepted, setAccepted] = React.useState(false);
+  const { accepted, setAccepted, error, guard, checkboxRef } =
+    useLegalConsent();
 
   const { session, isPending, error: sessionError } = useGetSession();
 
@@ -232,24 +234,27 @@ export const RoomAccessLink = () => {
                 <LegalConsentCheckbox
                   checked={accepted}
                   onCheckedChange={setAccepted}
+                  error={error}
+                  checkboxRef={checkboxRef}
                 />
                 <div className="flex flex-col gap-1">
                   <Button
                     variant="outline"
-                    disabled={!accepted}
-                    className="cursor-pointer font-inter font-light rounded-none"
+                    aria-disabled={!accepted}
+                    className="cursor-pointer font-inter font-light rounded-none aria-disabled:cursor-not-allowed aria-disabled:opacity-50"
                     onClick={async () => {
-                      if (!accepted) return;
-                      if (accessPayload) {
-                        sessionStorage.setItem(
-                          "weave_access_link_payload",
-                          accessPayload,
-                        );
-                      }
-                      await authClient.signIn.social({
-                        provider: "google",
-                        callbackURL:
-                          window.location.origin + window.location.pathname,
+                      await guard(async () => {
+                        if (accessPayload) {
+                          sessionStorage.setItem(
+                            "weave_access_link_payload",
+                            accessPayload,
+                          );
+                        }
+                        await authClient.signIn.social({
+                          provider: "google",
+                          callbackURL:
+                            window.location.origin + window.location.pathname,
+                        });
                       });
                     }}
                   >
@@ -262,20 +267,21 @@ export const RoomAccessLink = () => {
                   </Button>
                   <Button
                     variant="outline"
-                    disabled={!accepted}
-                    className="cursor-pointer font-inter font-light rounded-none"
+                    aria-disabled={!accepted}
+                    className="cursor-pointer font-inter font-light rounded-none aria-disabled:cursor-not-allowed aria-disabled:opacity-50"
                     onClick={async () => {
-                      if (!accepted) return;
-                      if (accessPayload) {
-                        sessionStorage.setItem(
-                          "weave_access_link_payload",
-                          accessPayload,
-                        );
-                      }
-                      await authClient.signIn.social({
-                        provider: "github",
-                        callbackURL:
-                          window.location.origin + window.location.pathname,
+                      await guard(async () => {
+                        if (accessPayload) {
+                          sessionStorage.setItem(
+                            "weave_access_link_payload",
+                            accessPayload,
+                          );
+                        }
+                        await authClient.signIn.social({
+                          provider: "github",
+                          callbackURL:
+                            window.location.origin + window.location.pathname,
+                        });
                       });
                     }}
                   >
