@@ -93,7 +93,7 @@ const Panel = ({
       </div>
       <Action useCase={useCase} signedIn={signedIn} checking={checking} />
     </div>
-    <div className="relative aspect-[16/10] border border-[#c9c9c9] bg-white bg-[radial-gradient(#d4d4d4_1px,transparent_1px)] bg-[length:16px_16px] p-[7%] text-[#171717] md:col-start-3">
+    <div className="relative aspect-[16/10] border border-[#c9c9c9] bg-white bg-[radial-gradient(#d4d4d4_1px,transparent_1px)] bg-[length:16px_16px] overflow-hidden text-[#171717] md:col-start-3">
       <UseCaseSketch id={useCase.id} />
     </div>
   </div>
@@ -130,7 +130,7 @@ export function UseCasesPage() {
   return (
     <>
       <ShowcaseShell contentClassName="overflow-y-auto">
-        <div className={`w-full px-8 pb-12 ${PAGE_TITLE_TOP}`}>
+        <div className={`w-full px-8 pb-12 ${PAGE_TITLE_TOP} lg:pt-0`}>
           <HeroBoard tag="use-cases" scene={<FlowScene />}>
             <h1 className={PAGE_TITLE}>Use cases</h1>
             <p className="font-light text-[#757575]">

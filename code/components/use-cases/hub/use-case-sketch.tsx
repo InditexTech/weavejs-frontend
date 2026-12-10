@@ -3,6 +3,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 import React from "react";
+import { useFitViewBox } from "../../use-fit-view-box";
 
 const PAPER = { fill: "#fff" };
 const SOFT = { fill: "rgba(0,0,0,.06)", stroke: "none" };
@@ -185,10 +186,12 @@ const FALLBACK: Sketch = {
 export function UseCaseSketch({ id }: Readonly<{ id: string }>) {
   const { art, cursor } = SKETCHES[id] ?? FALLBACK;
   const [who, x, y] = cursor;
+  const { ref, box } = useFitViewBox({ x: 0, y: 0, w: 160, h: 100 }, [id]);
   return (
     <>
       <svg
-        viewBox="0 0 160 100"
+        ref={ref}
+        viewBox={`${box.x} ${box.y} ${box.w} ${box.h}`}
         preserveAspectRatio="xMidYMid meet"
         fill="none"
         stroke="currentColor"
@@ -201,7 +204,10 @@ export function UseCaseSketch({ id }: Readonly<{ id: string }>) {
       <div
         aria-hidden="true"
         className="pointer-events-none absolute size-3.5 motion-safe:animate-[useCaseCursorDrift_6s_ease-in-out_infinite_alternate]"
-        style={{ left: `${(x / 160) * 100}%`, top: `${y}%` }}
+        style={{
+          left: `${((x - box.x) / box.w) * 100}%`,
+          top: `${((y - box.y) / box.h) * 100}%`,
+        }}
       >
         <svg viewBox="0 0 14 14" width="14" height="14">
           <path d="M1 1l4 11 2-5 5-2z" fill="#000" stroke="#fff" />

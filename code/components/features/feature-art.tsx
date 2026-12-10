@@ -3,6 +3,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 import React from "react";
+import { useFitViewBox } from "../use-fit-view-box";
 
 const INK = "#171717";
 const ACCENT = "#171717";
@@ -834,9 +835,11 @@ ART["undo-redo"] = (
 );
 
 export function FeatureArt({ id }: Readonly<{ id: string }>) {
+  const { ref, box } = useFitViewBox({ x: 0, y: 0, w: 240, h: 140 }, [id]);
   return (
     <svg
-      viewBox="0 0 240 140"
+      ref={ref}
+      viewBox={`${box.x} ${box.y} ${box.w} ${box.h}`}
       role="img"
       aria-hidden="true"
       className="block h-full w-full [&_*]:[vector-effect:non-scaling-stroke]"

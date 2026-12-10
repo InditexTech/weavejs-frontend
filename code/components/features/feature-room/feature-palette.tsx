@@ -80,7 +80,7 @@ export function FeaturePalette({
               />
               <Hotkey keys="Escape" className="ml-2" />
             </div>
-            <Command.List className="max-h-[320px] overflow-y-auto [scrollbar-color:#5a5a5a_transparent] [scrollbar-width:thin]">
+            <Command.List className="max-h-[320px] overflow-y-auto">
               <Command.Empty className="px-2 py-3 text-sm text-white/50">
                 No feature matches.
               </Command.Empty>

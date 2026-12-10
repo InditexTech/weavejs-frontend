@@ -534,7 +534,7 @@ export const PresentationMode = () => {
           role="listbox"
           aria-label="Slides"
           className={cn(
-            "absolute inset-0 z-[1] overflow-y-auto bg-black/90 px-6 pb-28 pt-24 backdrop-blur-md",
+            "absolute inset-0 z-[1] overflow-y-auto bg-black/90 text-white px-6 pb-28 pt-24 backdrop-blur-md",
             browse ? "pres-fade [--pres-ms:180ms]" : "pres-fade-out",
           )}
         >
