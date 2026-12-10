@@ -8,12 +8,9 @@ import {
   WeaveTextToolAction,
   WeaveTextV2Node,
 } from "@inditextech/weave-sdk";
-import { baseNodes, basePlugins, buildPrompt, nextOf } from "./common";
-import type { WeaveElementInstance } from "@inditextech/weave-types";
-import type { FeatureContext, FeatureRoomDefinition } from "./types";
-import { MOVE_TOOL, SELECT_TOOL, commandTool } from "./tools";
-
-const COLORS = ["#d32f2f", "#1565c0", "#2e7d32", "#ef6c00"];
+import { baseNodes, basePlugins, buildPrompt } from "./common";
+import type { FeatureRoomDefinition } from "./types";
+import { MOVE_TOOL, SELECT_TOOL } from "./tools";
 
 type Format = Record<
   string,
@@ -29,16 +26,6 @@ const hasMark = (name: string) => (payload: unknown) => {
   return state === "all" || state === "some";
 };
 
-/** The text that is being edited now, while there is one. */
-let editing: WeaveElementInstance | null = null;
-
-/** The text that is being edited, or else the one that is selected, and the handler that formats it. */
-const target = ({ instance, selected }: FeatureContext) => {
-  const node = editing ?? selected[0]?.instance;
-  const handler = instance.getNodeHandler<WeaveTextV2Node>("text");
-  return node && handler ? { node, handler } : undefined;
-};
-
 /** Rich text: bold, color and lists inside a single text node. */
 export const RICH_TEXT_ROOM: FeatureRoomDefinition = {
   id: "rich-text",
@@ -46,6 +33,7 @@ export const RICH_TEXT_ROOM: FeatureRoomDefinition = {
   brief:
     "A rich text node keeps its formatting in the words themselves: select some of them and make them bold, color them, or turn lines into a list. The whole text is still one node that moves and resizes as one.",
   fonts: true,
+  textBar: true,
   steps: [
     {
       id: "place",
@@ -56,14 +44,14 @@ export const RICH_TEXT_ROOM: FeatureRoomDefinition = {
     {
       id: "bold",
       title: "Make a word bold",
-      hint: "Select a word with the mouse and press Bold.",
+      hint: "Select a word with the mouse and press Bold in the bar at the top.",
       event: "onTextFormatChange",
       matches: hasMark("bold"),
     },
     {
       id: "color",
       title: "Color a word",
-      hint: "Select a word and press Color. Each press goes to the next color.",
+      hint: "Select a word, press the color swatch in the bar and pick one.",
       event: "onTextFormatChange",
       matches: (payload) => {
         const state = formatOf(payload)?.color?.state;
@@ -73,7 +61,7 @@ export const RICH_TEXT_ROOM: FeatureRoomDefinition = {
     {
       id: "list",
       title: "Make a list",
-      hint: "Select two lines and press List.",
+      hint: "Select two lines and press the bulleted list in the bar.",
       event: "onTextFormatChange",
       matches: (payload) => formatOf(payload)?.list?.kind === "ul",
     },
@@ -87,52 +75,14 @@ export const RICH_TEXT_ROOM: FeatureRoomDefinition = {
   tools: [
     SELECT_TOOL,
     MOVE_TOOL,
-    { action: "richTextTool", label: "Rich text", key: "R", icon: "Type" },
-    commandTool("bold", "Bold", "Bold"),
-    commandTool("italic", "Italic", "Italic"),
-    commandTool("underline", "Underline", "Underline"),
-    commandTool("color", "Color", "Palette"),
-    commandTool("list", "List", "List"),
+    {
+      action: "richTextTool",
+      label: "Rich text",
+      key: "R",
+      icon: "Type",
+      props: { richText: true },
+    },
   ],
-  commands: {
-    bold: (context) => {
-      const t = target(context);
-      if (t) t.handler.toggleMark(t.node, "bold");
-    },
-    italic: (context) => {
-      const t = target(context);
-      if (t) t.handler.toggleMark(t.node, "italic");
-    },
-    underline: (context) => {
-      const t = target(context);
-      if (t) t.handler.toggleMark(t.node, "underline");
-    },
-    color: (context) => {
-      const t = target(context);
-      if (!t) return;
-      const current = t.handler.getSelectionFormat(t.node).color.value;
-      t.handler.applyMark(t.node, "color", nextOf(COLORS, current));
-    },
-    list: (context) => {
-      const t = target(context);
-      if (t) t.handler.toggleList(t.node, "ul");
-    },
-  },
-  onInstance: (instance) => {
-    const onEnter = ({ node }: { node: WeaveElementInstance }) => {
-      editing = node;
-    };
-    const onExit = () => {
-      editing = null;
-    };
-    instance.addEventListener("onEnterTextNodeEditMode", onEnter);
-    instance.addEventListener("onExitTextNodeEditMode", onExit);
-    return () => {
-      editing = null;
-      instance.removeEventListener("onEnterTextNodeEditMode", onEnter);
-      instance.removeEventListener("onExitTextNodeEditMode", onExit);
-    };
-  },
   instance: {
     nodes: ["text"],
     tools: ["richTextTool", "selectionTool"],

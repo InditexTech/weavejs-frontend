@@ -2,7 +2,7 @@
 //
 // SPDX-License-Identifier: Apache-2.0
 
-import type { FeatureIcon, FeatureTool } from "./types";
+import type { FeatureControl, FeatureIcon, FeatureTool } from "./types";
 
 /** The two buttons almost every room starts its dock with. */
 export const SELECT_TOOL: FeatureTool = {
@@ -26,3 +26,19 @@ export const commandTool = (
   icon: FeatureIcon,
   extra: Partial<Pick<FeatureTool, "requires" | "pick" | "key">> = {},
 ): FeatureTool => ({ action: "", id, command: id, label, icon, ...extra });
+
+/** A button that opens a panel for one prop, and runs the command of the room with the same `id` on what is chosen. */
+export const controlTool = (
+  id: string,
+  label: string,
+  icon: FeatureIcon,
+  control: FeatureControl,
+): FeatureTool => ({
+  action: "",
+  id,
+  command: id,
+  label,
+  icon,
+  requires: "selection",
+  control,
+});

@@ -69,13 +69,19 @@ export const GRID_ROOM: FeatureRoomDefinition = {
       );
     },
   },
+  onInstance: (instance) => {
+    const grid = instance.getPlugin<WeaveStageGridPlugin>("stageGrid");
+    if (!grid) return;
+    grid.setType(WEAVE_GRID_TYPES.LINES);
+    grid.enable();
+  },
   instance: {
     nodes: ["rectangle"],
     tools: ["rectangleTool", "selectionTool"],
     plugins: ["stageGrid", "stageZoom", "stagePanning", "nodesSelection"],
   },
   prompt: buildPrompt(
-    "Grid",
+    "Stage Grid",
     [
       'Plugin: register WeaveStageGridPlugin, with a config such as { type: "lines", gridColor: "#b3b3b3", gridSize: 20 } (type can be "lines" or "dots"). The grid is drawn in its own layer, behind the nodes.',
       'A button that turns it on and off: const grid = instance.getPlugin<WeaveStageGridPlugin>("stageGrid"); then grid.isEnabled() ? grid.disable() : grid.enable().',
@@ -94,6 +100,7 @@ export const GRID_ROOM: FeatureRoomDefinition = {
       ...basePlugins(),
       new WeaveStageGridPlugin({
         config: {
+          type: WEAVE_GRID_TYPES.LINES,
           gridColor: "#b3b3b3",
           gridMajorColor: "#b3b3b3",
           gridOriginColor: "#ff746c",

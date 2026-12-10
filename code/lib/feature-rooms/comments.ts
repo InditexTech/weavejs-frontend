@@ -19,7 +19,6 @@ import {
   viewComment,
   type CommentThread,
 } from "@/components/features/feature-room/comment-popup";
-import { getContrastTextColor, stringToColor } from "@/lib/utils";
 import {
   baseNodes,
   basePlugins,
@@ -29,6 +28,11 @@ import {
 } from "./common";
 import type { FeatureRoomDefinition } from "./types";
 import { MOVE_TOOL, SELECT_TOOL } from "./tools";
+
+// the open pin keeps the colour of its surface, so the text is drawn for it
+const PIN_SURFACE = "#1e1e1e";
+const PIN_TEXT = "#ffffff";
+const PIN_MUTED = "#c9c9c9";
 
 const initials = (name: string) =>
   name
@@ -154,9 +158,9 @@ export const COMMENTS_ROOM: FeatureRoomDefinition = {
               userName: { fontFamily: "'Inter', sans-serif" },
             },
             expanded: {
-              userName: { fontFamily: "'Inter', sans-serif" },
-              date: { fontFamily: "'Inter', sans-serif" },
-              content: { fontFamily: "'Inter', sans-serif" },
+              userName: { fontFamily: "'Inter', sans-serif", color: PIN_TEXT },
+              date: { fontFamily: "'Inter', sans-serif", color: PIN_MUTED },
+              content: { fontFamily: "'Inter', sans-serif", color: PIN_TEXT },
             },
           },
           model: {
@@ -205,10 +209,8 @@ export const COMMENTS_ROOM: FeatureRoomDefinition = {
             },
           },
           getUser: () => user,
-          getUserBackgroundColor: (other: WeaveUser) =>
-            stringToColor(other?.name ?? "#000000"),
-          getUserForegroundColor: (other: WeaveUser) =>
-            getContrastTextColor(stringToColor(other?.name ?? "#ffffff")),
+          getUserBackgroundColor: () => PIN_SURFACE,
+          getUserForegroundColor: () => PIN_TEXT,
         },
       }),
     ],
@@ -224,10 +226,8 @@ export const COMMENTS_ROOM: FeatureRoomDefinition = {
               getStatus: (comment) => comment.status,
             },
             getUser: () => user,
-            getUserBackgroundColor: (other: WeaveUser) =>
-              stringToColor(other?.name ?? "#000000"),
-            getUserForegroundColor: (other: WeaveUser) =>
-              getContrastTextColor(stringToColor(other?.name ?? "#ffffff")),
+            getUserBackgroundColor: () => PIN_SURFACE,
+            getUserForegroundColor: () => PIN_TEXT,
           },
         },
       ),

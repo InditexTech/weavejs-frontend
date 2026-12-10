@@ -41,14 +41,18 @@ export const COPY_PASTE_ROOM: FeatureRoomDefinition = {
       title: "Copy it",
       hint: "Press Ctrl or ⌘ and C, or use the copy button.",
       event: "onCopy",
-      command: "copy",
+      matches: (payload) =>
+        !(payload as { error?: unknown } | undefined)?.error,
     },
     {
       id: "paste",
       title: "Paste it",
       hint: "Press Ctrl or ⌘ and V, or use the paste button.",
       event: "onPaste",
-      command: "paste",
+      matches: (payload) =>
+        !(payload as { error?: unknown } | undefined)?.error &&
+        ((payload as { pastedNodes?: string[] } | undefined)?.pastedNodes
+          ?.length ?? 0) > 0,
     },
   ],
   seed: [

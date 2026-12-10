@@ -83,25 +83,23 @@ export const ContextMenuRender = ({
 
   const instance = useWeave((state) => state.instance);
 
-  React.useEffect(() => {
-    if (ref.current && show) {
-      const boundingRect = ref.current.getBoundingClientRect();
-      let X = boundingRect.x;
-      let Y = boundingRect.y;
+  const [clamped, setClamped] = React.useState(position);
 
-      X = Math.max(
-        20,
-        Math.min(X, window.innerWidth - boundingRect.width - 20),
-      );
-      Y = Math.max(
-        20,
-        Math.min(Y, window.innerHeight - boundingRect.height - 20),
-      );
-
-      ref.current.style.top = `${Y}px`;
-      ref.current.style.left = `${X}px`;
-    }
-  }, [show]);
+  React.useLayoutEffect(() => {
+    if (!ref.current || !show) return;
+    const { width, height } = ref.current.getBoundingClientRect();
+    const margin = 8;
+    setClamped({
+      x: Math.max(
+        margin,
+        Math.min(position.x, window.innerWidth - width - margin),
+      ),
+      y: Math.max(
+        margin,
+        Math.min(position.y, window.innerHeight - height - margin),
+      ),
+    });
+  }, [show, position.x, position.y, options]);
 
   React.useEffect(() => {
     function checkIfClickedOutside(e: PointerEvent) {
@@ -146,8 +144,8 @@ export const ContextMenuRender = ({
       style={{
         pointerEvents: show && options.length > 0 ? "auto" : "none",
         display: show && options.length > 0 ? "block" : "none",
-        top: `${position.y}px`,
-        left: `${position.x}px`,
+        top: `${clamped.y}px`,
+        left: `${clamped.x}px`,
         zIndex: 10,
       }}
     >

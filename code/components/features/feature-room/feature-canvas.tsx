@@ -96,7 +96,14 @@ import {
   uint8ToBase64,
   weavejsToYDoc,
 } from "@/components/use-cases/standalone/utils/utils";
-import { hotkeyLabel } from "@/components/ui/hotkey";
+import { Hotkey } from "@/components/ui/hotkey";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
+import { useIsTouchDevice } from "@/components/room-components/hooks/use-is-touch-device";
 import { cn } from "@/lib/utils";
 import type {
   FeatureContext,
@@ -112,6 +119,13 @@ import {
   WeaveStoreLocalPeer,
 } from "@/lib/feature-rooms/collab-store";
 import { PeerPane, PeopleBadge } from "./feature-peer";
+import { FeatureControlPanel } from "./feature-control";
+import { FeatureInspector } from "./feature-inspector";
+import { FeatureLayers } from "./feature-layers";
+import { usePens } from "@/store/pens";
+import { useCollaborationRoom } from "@/store/store";
+import { PenBar } from "@/components/room-components/overlay/pen-bar";
+import { TextBar } from "./text-bar";
 
 const ICONS: Record<FeatureIcon, LucideIcon> = {
   MousePointer2,
@@ -187,6 +201,9 @@ const ICONS: Record<FeatureIcon, LucideIcon> = {
   X,
 };
 
+/** Space the dock takes from the bottom edge, so the pen bar sits above it. */
+const DOCK_CLEARANCE = 54;
+
 const VISITOR: WeaveUser = {
   id: "visitor",
   name: "You",
@@ -227,33 +244,35 @@ const initialScene = (seed: FeatureSeed[] = []) => {
 const noFonts = async (): Promise<WeaveFont[]> => [];
 
 /** One button of the dock, and the key that does the same. */
-const ToolButton = ({
-  tool,
-  active,
-  enabled,
-  onTrigger,
-}: Readonly<{
-  tool: FeatureTool;
-  active: boolean;
-  enabled: boolean;
-  onTrigger: () => void;
-}>) => {
+const ToolButton = React.forwardRef<
+  HTMLButtonElement,
+  Readonly<{
+    tool: FeatureTool;
+    active: boolean;
+    enabled: boolean;
+    onTrigger?: () => void;
+  }> &
+    React.ButtonHTMLAttributes<HTMLButtonElement>
+>(function ToolButton({ tool, active, enabled, onTrigger, ...rest }, ref) {
   const Icon = ICONS[tool.icon];
+  const isTouchDevice = useIsTouchDevice();
 
   useHotkey(
     { key: (tool.key ?? "").toUpperCase(), mod: false, shift: false },
-    onTrigger,
+    () => onTrigger?.(),
     { enabled: enabled && !!tool.key },
   );
 
-  return (
+  const button = (
     <button
+      {...rest}
+      ref={ref}
       type="button"
       aria-label={tool.label}
       aria-pressed={active}
-      title={tool.key ? `${tool.label} (${hotkeyLabel(tool.key)})` : tool.label}
+      aria-keyshortcuts={tool.key?.toUpperCase()}
       disabled={!enabled}
-      onClick={onTrigger}
+      onClick={onTrigger ?? rest.onClick}
       className={cn(
         "relative flex size-[42px] cursor-pointer items-center justify-center transition-colors duration-100 disabled:cursor-not-allowed disabled:opacity-40 motion-reduce:transition-none [&_svg]:size-[20px] [&_svg]:stroke-[1.25]",
         active
@@ -269,7 +288,23 @@ const ToolButton = ({
       )}
     </button>
   );
-};
+
+  if (isTouchDevice || !enabled) return button;
+
+  return (
+    <TooltipProvider delayDuration={300}>
+      <Tooltip disableHoverableContent>
+        <TooltipTrigger asChild>{button}</TooltipTrigger>
+        <TooltipContent side="top" sideOffset={12} className="rounded-none">
+          <div className="flex items-center justify-start gap-3 text-xs">
+            <p>{tool.label}</p>
+            {tool.key && <Hotkey keys={tool.key.toUpperCase()} />}
+          </div>
+        </TooltipContent>
+      </Tooltip>
+    </TooltipProvider>
+  );
+});
 
 /**
  * The zoom of the rooms, with the same menu: the plugin is used straight, not through a
@@ -381,6 +416,8 @@ const FeatureStage = ({
   const instance = useWeave((state) => state.instance);
   const status = useWeave((state) => state.status);
   const actualAction = useWeave((state) => state.actions.actual);
+  const canUndo = useWeave((state) => state.undoRedo.canUndo);
+  const canRedo = useWeave((state) => state.undoRedo.canRedo);
   const [selected, setSelected] = React.useState<FeatureContext["selected"]>(
     [],
   );
@@ -402,8 +439,23 @@ const FeatureStage = ({
           150,
         );
       }
+      // a lone canvas opens with its seed in the middle of the view, not at its coordinates
+      else if (definition.seed?.length) {
+        const stage = instance.getStage();
+        const layer = stage.findOne("#mainLayer");
+        const rect = layer?.getClientRect({ relativeTo: stage });
+        if (rect && rect.width > 0 && rect.height > 0) {
+          const scale = stage.scaleX();
+          stage.position({
+            x: stage.width() / 2 - (rect.x + rect.width / 2) * scale,
+            y: stage.height() / 2 - (rect.y + rect.height / 2) * scale,
+          });
+          stage.batchDraw();
+        }
+      }
       onReady();
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [instance, running, onReady, peer]);
 
   // the wiring that a room needs between its events and its own state
@@ -411,6 +463,18 @@ const FeatureStage = ({
     if (!instance || !running || !definition.onInstance) return;
     return definition.onInstance(instance) ?? undefined;
   }, [instance, running, definition]);
+
+  // the props a tool will create with, which the text bar edits before creation
+  const setCreateProps = useCollaborationRoom(
+    (state) => state.setNodePropertiesCreateProps,
+  );
+  React.useEffect(() => {
+    if (!instance) return;
+    const onProps = ({ props }: { props: Record<string, unknown> }) =>
+      setCreateProps(props as Parameters<typeof setCreateProps>[0]);
+    instance.addEventListener("onPropsChange", onProps);
+    return () => instance.removeEventListener("onPropsChange", onProps);
+  }, [instance, setCreateProps]);
 
   // what is selected, for the buttons that work on it
   React.useEffect(() => {
@@ -491,6 +555,33 @@ const FeatureStage = ({
     };
   }, [instance, listening, definition, onStepDone]);
 
+  // the step of choosing a pen is done by the pen bar
+  React.useEffect(() => {
+    const penSteps = definition.steps.filter((step) => step.pen);
+    if (!listening || penSteps.length === 0) return;
+    return usePens.subscribe((state, previous) => {
+      if (state.pen && state.pen !== previous.pen) {
+        for (const step of penSteps) onStepDone(step.id);
+      }
+    });
+  }, [listening, definition, onStepDone]);
+
+  const runCommand = (command: string, value?: unknown, file?: File) => {
+    if (!instance) return;
+    void definition.commands?.[command]?.({
+      instance,
+      selected,
+      peer: peer ?? undefined,
+      file,
+      value,
+    });
+    for (const step of definition.steps) {
+      if ([step.command ?? []].flat().includes(command)) {
+        onStepDone(step.id);
+      }
+    }
+  };
+
   return (
     <>
       <div
@@ -541,6 +632,31 @@ const FeatureStage = ({
           ))}
         </div>
       )}
+      {definition.inspector && (
+        <FeatureInspector
+          tools={definition.tools}
+          instance={instance ?? null}
+          selected={selected}
+          enabled={!!instance && running}
+          peer={!!peer}
+          onApply={runCommand}
+        />
+      )}
+      {definition.layers && (
+        <FeatureLayers
+          instance={instance ?? null}
+          enabled={!!instance && running}
+          onCommand={(command) => {
+            for (const step of definition.steps) {
+              if ([step.command ?? []].flat().includes(command)) {
+                onStepDone(step.id);
+              }
+            }
+          }}
+        />
+      )}
+      {definition.textBar && <TextBar />}
+      {definition.penBar && <PenBar enabled footerHeight={DOCK_CLEARANCE} />}
       <div
         role="toolbar"
         aria-label="Tools"
@@ -550,73 +666,81 @@ const FeatureStage = ({
           peer ? "left-1/4" : "left-1/2",
         )}
       >
-        {definition.tools.map((tool) => (
-          <ToolButton
-            key={tool.id ?? tool.command ?? tool.action}
-            tool={tool}
-            active={
-              !tool.command &&
-              actualAction === tool.action &&
-              (!tool.props || armed === (tool.id ?? tool.action))
-            }
-            enabled={
-              !!instance &&
-              running &&
-              (tool.requires !== "selection" || selected.length > 0) &&
-              (tool.requires !== "selection-many" || selected.length > 1)
-            }
-            onTrigger={() => {
-              if (!instance) return;
-              if (tool.command) {
-                const command = tool.command;
-                const run = (file?: File) => {
-                  void definition.commands?.[command]?.({
-                    instance,
-                    selected,
-                    peer: peer ?? undefined,
-                    file,
-                  });
-                  for (const step of definition.steps) {
-                    if ([step.command ?? []].flat().includes(command)) {
-                      onStepDone(step.id);
-                    }
+        {definition.tools.map((tool) => {
+          const enabled =
+            !!instance &&
+            running &&
+            (tool.requires !== "selection" || selected.length > 0) &&
+            (tool.requires !== "selection-many" || selected.length > 1) &&
+            (tool.requires !== "undo" || canUndo) &&
+            (tool.requires !== "redo" || canRedo);
+          if (tool.control && tool.command) {
+            if (definition.inspector) return null;
+            const command = tool.command;
+            return (
+              <FeatureControlPanel
+                key={tool.id ?? command}
+                control={tool.control}
+                instance={instance ?? null}
+                selected={selected}
+                enabled={enabled}
+                onApply={(value) => runCommand(command, value)}
+                trigger={
+                  <ToolButton tool={tool} active={false} enabled={enabled} />
+                }
+              />
+            );
+          }
+          return (
+            <ToolButton
+              key={tool.id ?? tool.command ?? tool.action}
+              tool={tool}
+              active={
+                !tool.command &&
+                actualAction === tool.action &&
+                (!tool.props || armed === (tool.id ?? tool.action))
+              }
+              enabled={enabled}
+              onTrigger={() => {
+                if (!instance) return;
+                if (tool.command) {
+                  const command = tool.command;
+                  if (tool.pick) {
+                    // the file is chosen from the computer of the visitor, and goes no further than the page
+                    const input = document.createElement("input");
+                    input.type = "file";
+                    input.accept = tool.pick.accept;
+                    input.onchange = () => {
+                      const file = input.files?.[0];
+                      if (file) runCommand(command, undefined, file);
+                    };
+                    input.click();
+                    return;
                   }
-                };
-                if (tool.pick) {
-                  // the file is chosen from the computer of the visitor, and goes no further than the page
-                  const input = document.createElement("input");
-                  input.type = "file";
-                  input.accept = tool.pick.accept;
-                  input.onchange = () => {
-                    const file = input.files?.[0];
-                    if (file) run(file);
-                  };
-                  input.click();
+                  runCommand(command);
                   return;
                 }
-                run();
-                return;
-              }
-              // the tool of the selection is where every other one returns: it is not toggled off
-              const id = tool.id ?? tool.action;
-              if (
-                actualAction === tool.action &&
-                tool.action !== "selectionTool" &&
-                (!tool.props || armed === id)
-              ) {
-                instance.cancelAction(tool.action);
-                instance.triggerAction("selectionTool");
-                return;
-              }
-              instance.triggerAction(tool.action, tool.params);
-              setArmed(id);
-              armedRef.current = id;
-              if (tool.props) {
-                instance.updatePropsAction(tool.action, tool.props);
-              }
-            }}
-          />
-        ))}
+                // the tool of the selection is where every other one returns: it is not toggled off
+                const id = tool.id ?? tool.action;
+                if (
+                  actualAction === tool.action &&
+                  tool.action !== "selectionTool" &&
+                  (!tool.props || armed === id)
+                ) {
+                  instance.cancelAction(tool.action);
+                  instance.triggerAction("selectionTool");
+                  return;
+                }
+                instance.triggerAction(tool.action, tool.params);
+                setArmed(id);
+                armedRef.current = id;
+                if (tool.props) {
+                  instance.updatePropsAction(tool.action, tool.props);
+                }
+              }}
+            />
+          );
+        })}
       </div>
     </>
   );

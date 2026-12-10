@@ -45,8 +45,8 @@ export const UNDO_REDO_ROOM: FeatureRoomDefinition = {
     MOVE_TOOL,
     { action: "rectangleTool", label: "Rectangle", key: "R", icon: "Square" },
     { action: "ellipseTool", label: "Ellipse", key: "E", icon: "Circle" },
-    commandTool("undo", "Undo", "Undo2"),
-    commandTool("redo", "Redo", "Redo2"),
+    commandTool("undo", "Undo", "Undo2", { requires: "undo" }),
+    commandTool("redo", "Redo", "Redo2", { requires: "redo" }),
   ],
   commands: {
     undo: ({ instance }) => instance.getStore().undoStateStep(),

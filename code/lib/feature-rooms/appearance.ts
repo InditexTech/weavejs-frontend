@@ -8,51 +8,34 @@ import {
   WeaveRectangleNode,
   WeaveSelectionToolAction,
 } from "@inditextech/weave-sdk";
-import type { Weave, WeaveNode } from "@inditextech/weave-sdk";
 import {
   baseNodes,
   basePlugins,
   buildPrompt,
   ellipseSeed,
-  nextOf,
   rectSeed,
+  setProps,
 } from "./common";
-import type { FeatureContext, FeatureRoomDefinition } from "./types";
-import { MOVE_TOOL, SELECT_TOOL, commandTool } from "./tools";
+import type { FeatureRoomDefinition } from "./types";
+import { MOVE_TOOL, SELECT_TOOL, controlTool } from "./tools";
 
-const FILLS = ["#f4a6a6", "#a8dcb0", "#a6c4f4", "#f4e2a0", "#ffffff"];
-const STROKES = ["#000000", "#1a4fd6", "#d61a1a"];
-const STROKE_WIDTHS = [1, 4, 8];
-const RADIUS = [0, 16, 40];
-const OPACITIES = [1, 0.5, 0.2];
-
-/** Changes one prop of every selected node, from the value it has now. */
-const change =
-  (prop: string, next: (current: unknown) => unknown) =>
-  ({ instance, selected }: FeatureContext) => {
-    for (const { instance: konva } of selected) {
-      const handler = instance.getNodeHandler<WeaveNode>(
-        konva.getAttrs().nodeType,
-      );
-      // read again from the canvas: the selection holds what the node was before the last change
-      const fresh = (instance as Weave)
-        .getStage()
-        .findOne(`#${konva.getAttrs().id}`);
-      if (!handler || !fresh) continue;
-      const node = handler.serialize(fresh as never);
-      instance.updateNode({
-        ...node,
-        props: { ...node.props, [prop]: next(node.props[prop]) },
-      });
-    }
-  };
+const FILLS = [
+  "#f4a6a6",
+  "#a8dcb0",
+  "#a6c4f4",
+  "#f4e2a0",
+  "#d9b8f0",
+  "#ffffff",
+];
+const set = (prop: string) => setProps((value) => ({ [prop]: value }));
+const STROKES = ["#000000", "#1a4fd6", "#d61a1a", "#1f8a4c", "#7a7a7a"];
 
 /** Appearance: the fill, the border, the corners and the opacity of a node. */
 export const APPEARANCE_ROOM: FeatureRoomDefinition = {
   id: "appearance",
   useCase: "Style the shapes of a mood board",
   brief:
-    "Every node has props that say how it looks. Pick a shape and change its fill, its border, its corners and its opacity: each button changes one prop.",
+    "Every node has props that say how it looks. Pick a shape and change its fill, its border, its corners and its opacity: each control changes one prop.",
   steps: [
     {
       id: "pick",
@@ -64,22 +47,23 @@ export const APPEARANCE_ROOM: FeatureRoomDefinition = {
     {
       id: "fill",
       title: "Change its fill",
-      hint: "Use the paint bucket. Each press goes to the next color.",
+      hint: "Pick a fill color in the bar at the top.",
       command: "fill",
     },
     {
       id: "border",
       title: "Change its border",
-      hint: "Use the border color or the border width.",
+      hint: "Pick a border color or a border width.",
       command: ["border", "width"],
     },
     {
       id: "corners",
       title: "Round its corners",
-      hint: "Use the corners button on the rectangle.",
+      hint: "Pick a corner radius for the rectangle.",
       command: "corners",
     },
   ],
+  inspector: true,
   seed: [
     rectSeed("shape-rect", 300, 240, 200, 140, "yellow"),
     ellipseSeed("shape-ellipse", 540, 260, 160, 160, "blue"),
@@ -87,22 +71,55 @@ export const APPEARANCE_ROOM: FeatureRoomDefinition = {
   tools: [
     SELECT_TOOL,
     MOVE_TOOL,
-    commandTool("fill", "Fill color", "PaintBucket", { requires: "selection" }),
-    commandTool("border", "Border color", "SquareDashed", {
-      requires: "selection",
+    controlTool("fill", "Fill color", "PaintBucket", {
+      kind: "color",
+      prop: "fill",
+      swatches: FILLS,
     }),
-    commandTool("width", "Border width", "Minus", { requires: "selection" }),
-    commandTool("corners", "Corner radius", "SquareRoundCorner", {
-      requires: "selection",
+    controlTool("border", "Border color", "SquareDashed", {
+      kind: "color",
+      prop: "stroke",
+      swatches: STROKES,
     }),
-    commandTool("opacity", "Opacity", "Contrast", { requires: "selection" }),
+    controlTool("width", "Border width", "Minus", {
+      kind: "choice",
+      prop: "strokeWidth",
+      preview: "line",
+      fallback: 1,
+      options: [
+        { label: "None", value: 0 },
+        { label: "Thin", value: 1 },
+        { label: "Medium", value: 4 },
+        { label: "Thick", value: 8 },
+      ],
+    }),
+    controlTool("corners", "Corner radius", "SquareRoundCorner", {
+      kind: "choice",
+      prop: "cornerRadius",
+      preview: "corner",
+      fallback: 0,
+      options: [
+        { label: "Square", value: 0 },
+        { label: "Soft", value: 16 },
+        { label: "Round", value: 40 },
+      ],
+    }),
+    controlTool("opacity", "Opacity", "Contrast", {
+      kind: "slider",
+      prop: "opacity",
+      min: 0,
+      max: 1,
+      step: 0.05,
+      fallback: 1,
+      unit: "percent",
+    }),
   ],
   commands: {
-    fill: change("fill", (current) => nextOf(FILLS, current)),
-    border: change("stroke", (current) => nextOf(STROKES, current)),
-    width: change("strokeWidth", (current) => nextOf(STROKE_WIDTHS, current)),
-    corners: change("cornerRadius", (current) => nextOf(RADIUS, current ?? 0)),
-    opacity: change("opacity", (current) => nextOf(OPACITIES, current ?? 1)),
+    fill: set("fill"),
+    border: set("stroke"),
+    width: set("strokeWidth"),
+    corners: set("cornerRadius"),
+    opacity: set("opacity"),
   },
   instance: {
     nodes: ["rectangle", "ellipse"],

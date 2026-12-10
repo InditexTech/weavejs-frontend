@@ -64,7 +64,7 @@ export const USE_CASES: UseCase[] = [
       "Boxes, arrows and labels that stay connected when you move them, for processes, architectures and user flows.",
     features: [
       "Shapes",
-      "Lines and arrows",
+      "Simple line",
       "Text",
       "Align and snap",
       "Undo and redo",

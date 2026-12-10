@@ -62,13 +62,13 @@ export const FEATURES: Feature[] = [
   f(
     "draw",
     "lines",
-    "Lines and arrows",
-    "Straight lines between two points, with or without a head.",
+    "Simple line",
+    "A straight line between two points, with a color, a width and a tip at either end to make an arrow.",
   ),
   f(
     "draw",
     "drawing",
-    "Pen and brush",
+    "Brush",
     "Paint free lines with the brush, move them like any node, and erase them.",
   ),
   f("draw", "text", "Text", "Words on the canvas, edited in place."),
@@ -119,7 +119,7 @@ export const FEATURES: Feature[] = [
     "Pan and move",
     "Drag the canvas around, with the mouse or the arrow keys.",
   ),
-  f("arrange", "eraser", "Eraser", "Take nodes off the canvas."),
+  f("arrange", "eraser", "Node Eraser", "Take nodes off the canvas."),
   f(
     "arrange",
     "align-snap",
@@ -147,13 +147,13 @@ export const FEATURES: Feature[] = [
   f(
     "arrange",
     "stage-grid",
-    "Grid",
+    "Stage Grid",
     "A grid behind the canvas to measure against.",
   ),
   f(
     "arrange",
     "stage-resize",
-    "Resize",
+    "Stage Resize",
     "The canvas follows the size of its window.",
   ),
   f(

@@ -228,7 +228,7 @@ const HomeBolder = () => {
           </li>
         ))}
       </ul>
-      <div className="flex flex-wrap items-center gap-2">
+      <div className="flex flex-wrap items-center justify-end gap-2">
         <button type="button" onClick={create} className={primaryButton}>
           CREATE A ROOM
         </button>
@@ -244,7 +244,7 @@ const HomeBolder = () => {
       </div>
       <div
         aria-hidden="true"
-        className="absolute bottom-[12%] right-[4%] hidden lg:block"
+        className="absolute bottom-[24%] right-[4%] hidden lg:block"
       >
         <Cursor name="Sam" color="#c2410c" />
       </div>

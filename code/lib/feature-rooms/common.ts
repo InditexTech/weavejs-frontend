@@ -18,7 +18,7 @@ import {
 import type { Weave, WeaveNode, WeavePlugin } from "@inditextech/weave-sdk";
 import type { WeaveUser } from "@inditextech/weave-types";
 import { getContrastTextColor, stringToColor } from "@/lib/utils";
-import type { FeatureSeed } from "./types";
+import type { FeatureContext, FeatureSeed } from "./types";
 
 /** The nodes every instance needs: the stage and its layers. */
 export const baseNodes = (): WeaveNode[] => [
@@ -264,3 +264,29 @@ export const addVideo = async (instance: Weave, file: File) => {
     },
   });
 };
+
+/** A command that sets props on every selected node, from the value a control was set to. */
+export const setProps =
+  (
+    props: (
+      value: unknown,
+      node: { props: Record<string, unknown> },
+    ) => Record<string, unknown>,
+  ) =>
+  ({ instance, selected, value }: FeatureContext) => {
+    for (const { instance: konva } of selected) {
+      const handler = instance.getNodeHandler<WeaveNode>(
+        konva.getAttrs().nodeType,
+      );
+      // read again from the canvas: the selection holds what the node was before the last change
+      const fresh = (instance as Weave)
+        .getStage()
+        .findOne(`#${konva.getAttrs().id}`);
+      if (!handler || !fresh) continue;
+      const node = handler.serialize(fresh as never);
+      instance.updateNode({
+        ...node,
+        props: { ...node.props, ...props(value, node) },
+      });
+    }
+  };

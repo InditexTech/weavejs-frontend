@@ -13,9 +13,6 @@ import { addPicture, baseNodes, basePlugins, buildPrompt } from "./common";
 import type { FeatureRoomDefinition } from "./types";
 import { MOVE_TOOL, SELECT_TOOL, commandTool } from "./tools";
 
-/** The picture the room offers, when the visitor has none to hand: one that the app already serves. */
-const SAMPLE = "/coming-soon-bg.webp";
-
 /** What an image on the canvas can do about its crop. */
 type Croppable = {
   triggerCrop(): void;
@@ -38,7 +35,7 @@ export const IMAGE_CROPPING_ROOM: FeatureRoomDefinition = {
     {
       id: "add",
       title: "Add the picture",
-      hint: "Choose one from your computer with the first button, or use the sample with the second.",
+      hint: "Press U to choose a picture from your computer.",
       event: "onAddedImage",
     },
     {
@@ -72,14 +69,12 @@ export const IMAGE_CROPPING_ROOM: FeatureRoomDefinition = {
       key: "U",
       icon: "Upload",
     },
-    commandTool("sample", "Add a sample picture", "Image", { key: "I" }),
     commandTool("crop", "Crop", "Crop", { requires: "selection" }),
     commandTool("apply", "Apply the crop", "Check"),
     commandTool("cancel", "Cancel the crop", "X"),
     commandTool("reset", "Reset crop", "RotateCcw", { requires: "selection" }),
   ],
   commands: {
-    sample: ({ instance }) => addPicture(instance, SAMPLE),
     upload: ({ instance, file }) => {
       if (file) return addPicture(instance, file);
     },

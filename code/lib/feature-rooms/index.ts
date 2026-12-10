@@ -52,6 +52,7 @@ export const loadFeatureRoom = (featureId: string) => ROOMS[featureId]?.();
 
 export type {
   FeatureContext,
+  FeatureControl,
   FeatureIcon,
   FeatureRoomDefinition,
   FeatureSeed,

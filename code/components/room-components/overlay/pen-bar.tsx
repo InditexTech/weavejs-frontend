@@ -89,6 +89,7 @@ export function PenBar({
 
   // The eraser has no colour to pick.
   const panel = eraserActive && storedPanel === "ink" ? "tools" : storedPanel;
+  const needsPen = !eraserActive && controls.pen === null && !collapsed;
   const ink = toInk(controls.color);
   const eraserInk = "#c9c7c2";
   const size = eraserActive ? controls.eraserSize : controls.size;
@@ -244,7 +245,7 @@ export function PenBar({
   return (
     <div
       className={cn(
-        "pointer-events-none absolute z-10 flex justify-center",
+        "pointer-events-none absolute z-10 flex flex-col items-center gap-2",
         className,
       )}
       style={{
@@ -253,6 +254,14 @@ export function PenBar({
         bottom: footerHeight + PEN_BAR_MARGIN + insetBottom,
       }}
     >
+      {needsPen && (
+        <p
+          role="status"
+          className="rounded-none border-[0.5px] border-[#c9c9c9] bg-white px-3 py-1.5 text-xs text-zinc-700 shadow-surface"
+        >
+          Choose a pen to start drawing
+        </p>
+      )}
       <motion.div
         role="toolbar"
         aria-label="Pen bar"

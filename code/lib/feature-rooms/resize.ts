@@ -43,7 +43,7 @@ export const RESIZE_ROOM: FeatureRoomDefinition = {
     plugins: ["stageResize", "stageZoom", "stagePanning", "nodesSelection"],
   },
   prompt: buildPrompt(
-    "Resize",
+    "Stage Resize",
     [
       "Plugin: register WeaveStageResizePlugin. It watches the element the canvas is mounted in, and resizes the stage when that element changes size.",
       "Give the container of the canvas (the one getContainer returns) a size that comes from the layout, such as flex: 1 or 100% of its parent, and position: relative, so it changes when the window or a sidebar does.",

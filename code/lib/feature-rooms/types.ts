@@ -20,6 +20,8 @@ export type FeatureContext = {
   selected: { instance: WeaveElementInstance; node?: WeaveStateElement }[];
   /** The file the visitor chose, for the buttons that ask for one. */
   file?: File;
+  /** What a control of the dock (a picker or a slider) was set to. */
+  value?: unknown;
   /** The other person of a room that has one: whether she is there, and the way to let her in or out. */
   peer?: { present: boolean; join: () => void; leave: () => void };
 };
@@ -51,6 +53,8 @@ export type FeatureStep = {
   tool?: string;
   /** Whose instance says it: the visitor's, or the other person's. */
   from?: "you" | "peer";
+  /** Done when the visitor chooses a pen on the pen bar. */
+  pen?: boolean;
   /** The `id` of the command of the dock that does this step, when it is not an event of the instance. */
   command?: string | string[];
 };
@@ -128,6 +132,42 @@ export type FeatureIcon =
   | "Check"
   | "X";
 
+/** A button of the dock that opens a small panel to set one prop of the selection, instead of cycling through values. */
+export type FeatureControl =
+  | {
+      kind: "color";
+      prop: string;
+      swatches: string[];
+      /** Reads the current value when it is not a prop of the node: the color of the selected words, for one. */
+      read?: (
+        context: Pick<FeatureContext, "instance" | "selected">,
+      ) => unknown;
+    }
+  | {
+      kind: "choice";
+      prop: string;
+      /** What each option looks like: a line of that thickness, or a corner of that radius. */
+      preview: "line" | "corner";
+      fallback: number;
+      options: { label: string; value: number }[];
+    }
+  | {
+      kind: "tip";
+      prop: string;
+      /** Which end of a line the tip is for. */
+      end: "Start" | "End";
+    }
+  | {
+      kind: "slider";
+      prop: string;
+      min: number;
+      max: number;
+      step: number;
+      fallback: number;
+      /** The value as the visitor reads it, e.g. 0.5 as "50%". */
+      unit: "percent";
+    };
+
 /** A button of the dock: the action it triggers and the key that triggers it. */
 export type FeatureTool = {
   /** The action the button triggers; a command has none. */
@@ -145,10 +185,12 @@ export type FeatureTool = {
   icon: FeatureIcon;
   /** Runs this instead of an action, when the button does something to what is on the canvas. */
   command?: string;
+  /** Opens a panel for one prop; its command gets the chosen value. */
+  control?: FeatureControl;
   /** The button opens the file chooser of the browser, and its command gets the file that is chosen. */
   pick?: { accept: string };
   /** What has to be selected for a command to be available. */
-  requires?: "selection" | "selection-many";
+  requires?: "selection" | "selection-many" | "undo" | "redo";
 };
 
 /**
@@ -177,6 +219,14 @@ export type FeatureRoomDefinition = {
   /** The entries of the menu that opens when a node is right-clicked: each runs a command of the room. */
   contextMenu?: { label: string; command: string }[];
   tools: FeatureTool[];
+  /** Shows the pen bar (pens, size, colour) while the brush or the stroke eraser is active. */
+  penBar?: boolean;
+  /** Shows the text formatting bar at the top-center of the canvas. */
+  textBar?: boolean;
+  /** Shows a bar at the top with the controls of the dock, and what the selection has now. */
+  inspector?: boolean;
+  /** Shows a list of the nodes with a lock and an eye each, to reach the ones that cannot be picked. */
+  layers?: boolean;
   /** What the instance registers, listed so the visitor sees it is only what the feature needs. */
   instance: { nodes: string[]; tools: string[]; plugins: string[] };
   /** A prompt for an AI coding assistant that adds the feature to the visitor's own project. */

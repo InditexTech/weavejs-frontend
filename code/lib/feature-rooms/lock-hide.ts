@@ -42,7 +42,7 @@ export const LOCK_HIDE_ROOM: FeatureRoomDefinition = {
     {
       id: "restore",
       title: "Bring them all back",
-      hint: "Use the unlock and the show buttons.",
+      hint: "A locked or hidden card cannot be picked. Use its lock and eye in the Layers list, or the unlock and show buttons.",
       command: "show",
     },
   ],
@@ -51,6 +51,7 @@ export const LOCK_HIDE_ROOM: FeatureRoomDefinition = {
     rectSeed("note-a", 280, 220, 160, 110, "yellow"),
     rectSeed("note-b", 480, 300, 160, 110, "blue"),
   ],
+  layers: true,
   tools: [
     SELECT_TOOL,
     MOVE_TOOL,

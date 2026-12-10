@@ -2,6 +2,7 @@
 //
 // SPDX-License-Identifier: Apache-2.0
 
+import { createStrokeNode } from "@/lib/pens-eraser/stroke-node";
 import Konva from "konva";
 import { STICKY_NOTE_ENABLED } from "@/lib/sticky-note";
 import { formatDistanceToNow } from "date-fns";
@@ -18,7 +19,6 @@ import {
   WeaveLineNode,
   WeaveRegularPolygonNode,
   WeaveFrameNode,
-  WeaveStrokeNode,
   WeaveStrokeSingleNode,
   WeaveCommentNode,
   WeaveVideoNode,
@@ -63,7 +63,7 @@ export const NODES = (
     ? [new WeaveStickyNoteNode({ config: { label: { engine: "native" } } })]
     : []),
   new WeaveLineNode(),
-  new WeaveStrokeNode(),
+  createStrokeNode(),
   new WeaveStrokeSingleNode(),
   new WeaveTextV2Node({
     config: {

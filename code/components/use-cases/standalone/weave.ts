@@ -2,6 +2,7 @@
 //
 // SPDX-License-Identifier: Apache-2.0
 
+import { createStrokeNode } from "@/lib/pens-eraser/stroke-node";
 import Konva from "konva";
 import { formatDistanceToNow } from "date-fns";
 import {
@@ -33,7 +34,6 @@ import {
   WeaveArrowNode,
   WeaveRegularPolygonNode,
   WeaveFrameNode,
-  WeaveStrokeNode,
   WeaveCommentNode,
   WeaveVideoNode,
   WeaveNodesSelectionPlugin,
@@ -222,7 +222,7 @@ const NODES = () => [
   new WeaveRectangleNode({ config: { label: { engine: "native" } } }),
   new WeaveEllipseNode({ config: { label: { engine: "native" } } }),
   new WeaveLineNode(),
-  new WeaveStrokeNode(),
+  createStrokeNode(),
   new WeaveStrokeSingleNode(),
   new WeaveTextV2Node({
     config: { richText: { enabled: false, indentStep: 1.5 } },

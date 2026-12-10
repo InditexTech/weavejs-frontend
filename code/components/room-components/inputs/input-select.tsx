@@ -34,6 +34,7 @@ function InputSelect({
   value,
   onChange,
   disabled,
+  keepEditorFocus = false,
 }: {
   hideSearch?: boolean;
   label?: string;
@@ -47,12 +48,16 @@ function InputSelect({
   value: string;
   onChange: (value: string) => void;
   disabled?: boolean;
+  /** Opening and using it leaves a text being edited focused and in edit mode. */
+  keepEditorFocus?: boolean;
 }) {
   const [selectedOption, setSelectedOption] = useState<string>(value);
   const [open, setOpen] = useState(false);
   const lastSelectedOption = useRef<string>(value);
 
   useEffect(() => {
+    // A value that comes from the props is not a choice of the user.
+    lastSelectedOption.current = value;
     setSelectedOption(value);
   }, [value]);
 
@@ -87,6 +92,9 @@ function InputSelect({
               aria-label={label}
               aria-expanded={open}
               disabled={disabled}
+              onMouseDown={
+                keepEditorFocus ? (event) => event.preventDefault() : undefined
+              }
               className="h-full flex-1 min-w-0 px-2 flex items-center justify-end gap-1 bg-transparent font-inter text-xs font-normal text-[#1a1a1a] text-right outline-none cursor-pointer disabled:cursor-default"
             >
               <span className="flex min-w-0 flex-1 items-center justify-end gap-2">
@@ -107,6 +115,13 @@ function InputSelect({
       </PopoverAnchor>
       <PopoverContent
         align="start"
+        {...(keepEditorFocus ? { "data-weave-text-edit-keep": "" } : undefined)}
+        onOpenAutoFocus={
+          keepEditorFocus ? (event) => event.preventDefault() : undefined
+        }
+        onCloseAutoFocus={
+          keepEditorFocus ? (event) => event.preventDefault() : undefined
+        }
         className="w-[var(--radix-popover-anchor-width)] min-w-[160px] rounded-none border-0 bg-[#1e1e1e] p-2 text-white shadow-surface"
       >
         <Command

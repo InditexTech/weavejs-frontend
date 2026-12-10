@@ -7,8 +7,10 @@ import { PENS_AND_ERASER_AVAILABLE } from "./availability";
 import { createStrokeEraser } from "./sdk";
 
 /** The stroke eraser action, registered only when the feature is available. */
-export function strokeEraserActions(): WeaveAction[] {
-  if (!PENS_AND_ERASER_AVAILABLE) return [];
+export function strokeEraserActions(
+  enabled: boolean = PENS_AND_ERASER_AVAILABLE,
+): WeaveAction[] {
+  if (!enabled) return [];
   const action = createStrokeEraser();
   return action ? [action] : [];
 }
