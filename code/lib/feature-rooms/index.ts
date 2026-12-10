@@ -11,10 +11,21 @@ import type { FeatureRoomDefinition } from "./types";
 const ROOMS: Record<string, () => Promise<FeatureRoomDefinition>> = {
   shapes: async () => (await import("./shapes")).SHAPES_ROOM,
   lines: async () => (await import("./lines")).LINES_ROOM,
+  layering: async () => (await import("./layering")).LAYERING_ROOM,
+  "lock-hide": async () => (await import("./lock-hide")).LOCK_HIDE_ROOM,
+  "undo-redo": async () => (await import("./undo-redo")).UNDO_REDO_ROOM,
+  group: async () => (await import("./group")).GROUP_ROOM,
 };
 
 export const hasFeatureRoom = (featureId: string) => featureId in ROOMS;
 
 export const loadFeatureRoom = (featureId: string) => ROOMS[featureId]?.();
 
-export type { FeatureRoomDefinition, FeatureStep, FeatureTool } from "./types";
+export type {
+  FeatureContext,
+  FeatureIcon,
+  FeatureRoomDefinition,
+  FeatureSeed,
+  FeatureStep,
+  FeatureTool,
+} from "./types";

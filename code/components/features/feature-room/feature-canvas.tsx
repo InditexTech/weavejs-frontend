@@ -9,14 +9,44 @@ import { WeaveStoreStandalone } from "@inditextech/weave-store-standalone/client
 import { WEAVE_INSTANCE_STATUS } from "@inditextech/weave-types";
 import type { WeaveFont, WeaveUser } from "@inditextech/weave-types";
 import {
+  AlignHorizontalJustifyCenter,
+  ArrowDown,
+  ArrowUp,
+  BringToFront,
+  Brush,
   Circle,
+  ClipboardPaste,
+  Copy,
+  Download,
+  Eraser,
+  Eye,
+  EyeOff,
+  Frame,
+  Group,
   Hand,
-  Minus,
   Hexagon,
-  MoveUpRight,
+  Layers,
+  Lock,
+  LockOpen,
+  Maximize,
+  Minus,
   MousePointer2,
+  MoveUpRight,
+  Palette,
+  Redo2,
+  Ruler,
+  SendToBack,
+  Sparkles,
   Square,
   Star,
+  StickyNote,
+  Trash2,
+  Type,
+  Ungroup,
+  Undo2,
+  ZoomIn,
+  ZoomOut,
+  type LucideIcon,
 } from "lucide-react";
 import { Check, ChevronDown } from "lucide-react";
 import { ToolbarMenu } from "@/components/room-components/toolbar/toolbar-menu";
@@ -35,9 +65,16 @@ import {
 } from "@/components/use-cases/standalone/utils/utils";
 import { hotkeyLabel } from "@/components/ui/hotkey";
 import { cn } from "@/lib/utils";
-import type { FeatureRoomDefinition, FeatureTool } from "@/lib/feature-rooms";
+import type {
+  FeatureContext,
+  FeatureIcon,
+  FeatureRoomDefinition,
+  FeatureSeed,
+  FeatureTool,
+} from "@/lib/feature-rooms";
+import { FONTS } from "@/components/utils/weave/fonts";
 
-const ICONS = {
+const ICONS: Record<FeatureIcon, LucideIcon> = {
   MousePointer2,
   Hand,
   Square,
@@ -46,7 +83,36 @@ const ICONS = {
   Hexagon,
   Minus,
   MoveUpRight,
-} as const;
+  Type,
+  StickyNote,
+  Frame,
+  Ruler,
+  Brush,
+  Eraser,
+  Group,
+  Ungroup,
+  Lock,
+  LockOpen,
+  EyeOff,
+  Eye,
+  Undo2,
+  Redo2,
+  BringToFront,
+  SendToBack,
+  ArrowUp,
+  ArrowDown,
+  Copy,
+  ClipboardPaste,
+  Palette,
+  Download,
+  ZoomIn,
+  ZoomOut,
+  Maximize,
+  Layers,
+  Trash2,
+  AlignHorizontalJustifyCenter,
+  Sparkles,
+};
 
 const VISITOR: WeaveUser = {
   id: "visitor",
@@ -54,11 +120,16 @@ const VISITOR: WeaveUser = {
 } as WeaveUser;
 
 /** The scene a feature room starts from, and starts over from: an empty canvas on its grid. */
-const initialScene = () => {
-  const layer = (id: string) => ({
+const initialScene = (seed: FeatureSeed[] = []) => {
+  const layer = (id: string, children: unknown[] = []) => ({
     key: id,
     type: "layer",
-    props: { id, nodeType: "layer", children: [] },
+    props: { id, nodeType: "layer", children },
+  });
+  const node = ({ id, type, props }: FeatureSeed) => ({
+    key: id,
+    type,
+    props: { id, nodeType: type, children: [], ...props },
   });
   return uint8ToBase64(
     weavejsToYDoc({
@@ -69,7 +140,7 @@ const initialScene = () => {
           id: "stage",
           children: [
             layer("gridLayer"),
-            layer("mainLayer"),
+            layer("mainLayer", seed.map(node)),
             layer("selectionLayer"),
             layer("usersPointersLayer"),
             layer("utilityLayer"),
@@ -232,6 +303,9 @@ const FeatureStage = ({
   const instance = useWeave((state) => state.instance);
   const status = useWeave((state) => state.status);
   const actualAction = useWeave((state) => state.actions.actual);
+  const [selected, setSelected] = React.useState<FeatureContext["selected"]>(
+    [],
+  );
   const [armed, setArmed] = React.useState<string>();
   const armedRef = React.useRef<string>();
   armedRef.current = armed;
@@ -244,16 +318,26 @@ const FeatureStage = ({
     }
   }, [instance, running, onReady]);
 
+  // what is selected, for the buttons that work on it
+  React.useEffect(() => {
+    if (!instance) return;
+    const onNodes = (nodes: FeatureContext["selected"]) =>
+      setSelected(Array.isArray(nodes) ? nodes : []);
+    instance.addEventListener("onNodesChange", onNodes);
+    return () => instance.removeEventListener("onNodesChange", onNodes);
+  }, [instance]);
+
   // each step is done by the event that says so
   React.useEffect(() => {
     if (!instance) return;
-    const listeners = definition.steps.map((step) => {
+    const listeners = definition.steps.flatMap((step) => {
+      if (!step.event) return [];
       const listener = (payload: unknown) => {
         if (step.tool && step.tool !== armedRef.current) return;
         if (!step.matches || step.matches(payload)) onStepDone(step.id);
       };
       instance.addEventListener(step.event, listener);
-      return [step.event, listener] as const;
+      return [[step.event, listener] as const];
     });
     return () => {
       for (const [event, listener] of listeners) {
@@ -282,15 +366,28 @@ const FeatureStage = ({
       >
         {definition.tools.map((tool) => (
           <ToolButton
-            key={tool.id ?? tool.action}
+            key={tool.id ?? tool.command ?? tool.action}
             tool={tool}
             active={
+              !tool.command &&
               actualAction === tool.action &&
               (!tool.props || armed === (tool.id ?? tool.action))
             }
-            enabled={!!instance && running}
+            enabled={
+              !!instance &&
+              running &&
+              (tool.requires !== "selection" || selected.length > 0) &&
+              (tool.requires !== "selection-many" || selected.length > 1)
+            }
             onTrigger={() => {
               if (!instance) return;
+              if (tool.command) {
+                definition.commands?.[tool.command]?.({ instance, selected });
+                for (const step of definition.steps) {
+                  if (step.command === tool.command) onStepDone(step.id);
+                }
+                return;
+              }
               // the tool of the selection is where every other one returns: it is not toggled off
               const id = tool.id ?? tool.action;
               if (
@@ -334,7 +431,7 @@ export const FeatureCanvas = ({
   const store = React.useMemo(
     () =>
       new WeaveStoreStandalone(
-        { roomData: initialScene() },
+        { roomData: initialScene(definition.seed) },
         {
           getUser: () => VISITOR,
           undoManagerOptions: { captureTimeout: 500 },
@@ -353,7 +450,7 @@ export const FeatureCanvas = ({
       }
       store={store}
       renderer={renderer}
-      fonts={noFonts}
+      fonts={definition.fonts ? FONTS : noFonts}
       nodes={parts.nodes}
       plugins={parts.plugins}
       actions={parts.actions}

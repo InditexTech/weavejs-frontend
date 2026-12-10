@@ -3,10 +3,28 @@
 // SPDX-License-Identifier: Apache-2.0
 
 import type {
+  Weave,
   WeaveAction,
   WeaveNode,
   WeavePlugin,
 } from "@inditextech/weave-sdk";
+import type {
+  WeaveElementInstance,
+  WeaveStateElement,
+} from "@inditextech/weave-types";
+
+/** What a command of the dock works with: the instance, and what is selected on it. */
+export type FeatureContext = {
+  instance: Weave;
+  selected: { instance: WeaveElementInstance; node?: WeaveStateElement }[];
+};
+
+/** A node the scene starts with: its type, and the props that differ from the defaults of the type. */
+export type FeatureSeed = {
+  id: string;
+  type: string;
+  props: Record<string, unknown>;
+};
 
 /** One thing to do in a feature room, and the event of Weave that says it was done. */
 export type FeatureStep = {
@@ -14,15 +32,57 @@ export type FeatureStep = {
   title: string;
   hint: string;
   /** The event the instance emits when the step is done. */
-  event: string;
+  event?: string;
   /** Narrows the event, for the ones that say more than one thing. */
   matches?: (payload: unknown) => boolean;
   /** The `id` of the tool that has to be armed for the event to count, when two tools share an action. */
   tool?: string;
+  /** The `id` of the command of the dock that does this step, when it is not an event of the instance. */
+  command?: string;
 };
+
+export type FeatureIcon =
+  | "MousePointer2"
+  | "Hand"
+  | "Square"
+  | "Circle"
+  | "Star"
+  | "Hexagon"
+  | "Minus"
+  | "MoveUpRight"
+  | "Type"
+  | "StickyNote"
+  | "Frame"
+  | "Ruler"
+  | "Brush"
+  | "Eraser"
+  | "Group"
+  | "Ungroup"
+  | "Lock"
+  | "LockOpen"
+  | "EyeOff"
+  | "Eye"
+  | "Undo2"
+  | "Redo2"
+  | "BringToFront"
+  | "SendToBack"
+  | "ArrowUp"
+  | "ArrowDown"
+  | "Copy"
+  | "ClipboardPaste"
+  | "Palette"
+  | "Download"
+  | "ZoomIn"
+  | "ZoomOut"
+  | "Maximize"
+  | "Layers"
+  | "Trash2"
+  | "AlignHorizontalJustifyCenter"
+  | "Sparkles";
 
 /** A button of the dock: the action it triggers and the key that triggers it. */
 export type FeatureTool = {
+  /** The action the button triggers; a command has none. */
   action: string;
   /** Tells apart two buttons of the same action; the action itself when missing. */
   id?: string;
@@ -32,15 +92,11 @@ export type FeatureTool = {
   /** Key of the hotkeys library, without modifiers. */
   key?: string;
   /** The name of the icon in `lucide-react`. */
-  icon:
-    | "MousePointer2"
-    | "Hand"
-    | "Square"
-    | "Circle"
-    | "Star"
-    | "Hexagon"
-    | "Minus"
-    | "MoveUpRight";
+  icon: FeatureIcon;
+  /** Runs this instead of an action, when the button does something to what is on the canvas. */
+  command?: string;
+  /** What has to be selected for a command to be available. */
+  requires?: "selection" | "selection-many";
 };
 
 /**
@@ -54,6 +110,12 @@ export type FeatureRoomDefinition = {
   /** Why this feature, in two lines. */
   brief: string;
   steps: FeatureStep[];
+  /** The nodes the scene starts with, when it does not start empty. */
+  seed?: FeatureSeed[];
+  /** The text of the feature needs fonts: they are loaded only then. */
+  fonts?: boolean;
+  /** What the buttons of the dock that are commands do, by their `id`. */
+  commands?: Record<string, (context: FeatureContext) => void>;
   tools: FeatureTool[];
   /** What the instance registers, listed so the visitor sees it is only what the feature needs. */
   instance: { nodes: string[]; tools: string[]; plugins: string[] };
