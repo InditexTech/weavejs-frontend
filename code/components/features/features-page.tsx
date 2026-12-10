@@ -11,9 +11,17 @@ import { ShowcaseShell } from "@/components/showcase/showcase-shell";
 import { NEW_ISSUE_URL } from "@/lib/constants";
 import { FEATURES, FEATURE_CATEGORIES, type Feature } from "@/lib/features";
 import { FeatureArt } from "./feature-art";
+import { HeroBand } from "@/components/hero-canvas/hero-band";
+
 import { PAGE_TITLE, PAGE_TITLE_TOP } from "@/lib/page-title";
 import { cn } from "@/lib/utils";
 import { prose } from "@/components/legal/prose";
+
+const ArrangeScene = React.lazy(() =>
+  import("@/components/hero-canvas/arrange-scene").then((m) => ({
+    default: m.ArrangeScene,
+  })),
+);
 
 const FOCUS =
   "focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-black";
@@ -78,12 +86,17 @@ export function FeaturesPage() {
     <>
       <ShowcaseShell contentClassName="overflow-y-auto">
         <div className={`w-full px-8 pb-12 ${PAGE_TITLE_TOP}`}>
-          <header className="flex flex-col gap-1 pb-8">
-            <h1 className={PAGE_TITLE}>Features</h1>
-            <p className="font-light text-[#757575]">
-              {FEATURES.length} things Weave.js brings, each one a demo we
-              propose to build.
-            </p>
+          <header className="grid items-center gap-8 pb-10 lg:grid-cols-[minmax(0,320px)_minmax(0,1fr)]">
+            <div className="flex flex-col gap-1">
+              <h1 className={PAGE_TITLE}>Features</h1>
+              <p className="font-light text-[#757575]">
+                {FEATURES.length} things Weave.js brings, each one a demo we
+                propose to build.
+              </p>
+            </div>
+            <HeroBand>
+              <ArrangeScene />
+            </HeroBand>
           </header>
           {FEATURE_CATEGORIES.map((category) => (
             <section
