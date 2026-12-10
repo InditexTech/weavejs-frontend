@@ -47,6 +47,7 @@ import {
   UserMinus,
   UserPlus,
   Users,
+  Upload,
   ZoomIn,
   ZoomOut,
   PaintBucket,
@@ -146,6 +147,7 @@ const ICONS: Record<FeatureIcon, LucideIcon> = {
   UserPlus,
   UserMinus,
   Users,
+  Upload,
   PaintBucket,
   Grid3x3,
   CircleDot,
@@ -389,6 +391,12 @@ const FeatureStage = ({
     }
   }, [instance, running, onReady, peer]);
 
+  // the wiring that a room needs between its events and its own state
+  React.useEffect(() => {
+    if (!instance || !running || !definition.onInstance) return;
+    return definition.onInstance(instance) ?? undefined;
+  }, [instance, running, definition]);
+
   // what is selected, for the buttons that work on it
   React.useEffect(() => {
     if (!instance) return;
@@ -544,16 +552,33 @@ const FeatureStage = ({
             onTrigger={() => {
               if (!instance) return;
               if (tool.command) {
-                definition.commands?.[tool.command]?.({
-                  instance,
-                  selected,
-                  peer: peer ?? undefined,
-                });
-                for (const step of definition.steps) {
-                  if ([step.command ?? []].flat().includes(tool.command)) {
-                    onStepDone(step.id);
+                const command = tool.command;
+                const run = (file?: File) => {
+                  definition.commands?.[command]?.({
+                    instance,
+                    selected,
+                    peer: peer ?? undefined,
+                    file,
+                  });
+                  for (const step of definition.steps) {
+                    if ([step.command ?? []].flat().includes(command)) {
+                      onStepDone(step.id);
+                    }
                   }
+                };
+                if (tool.pick) {
+                  // the file is chosen from the computer of the visitor, and goes no further than the page
+                  const input = document.createElement("input");
+                  input.type = "file";
+                  input.accept = tool.pick.accept;
+                  input.onchange = () => {
+                    const file = input.files?.[0];
+                    if (file) run(file);
+                  };
+                  input.click();
+                  return;
                 }
+                run();
                 return;
               }
               // the tool of the selection is where every other one returns: it is not toggled off

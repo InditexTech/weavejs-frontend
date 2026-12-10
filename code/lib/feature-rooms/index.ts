@@ -32,6 +32,9 @@ const ROOMS: Record<string, () => Promise<FeatureRoomDefinition>> = {
   frame: async () => (await import("./frame")).FRAME_ROOM,
   measure: async () => (await import("./measure")).MEASURE_ROOM,
   images: async () => (await import("./images")).IMAGES_ROOM,
+  video: async () => (await import("./video")).VIDEO_ROOM,
+  comment: async () => (await import("./comments")).COMMENTS_ROOM,
+  "sticky-note": async () => (await import("./sticky-note")).STICKY_NOTE_ROOM,
   "stage-drop-area": async () => (await import("./drop-area")).DROP_AREA_ROOM,
   "connected-users": async () =>
     (await import("./connected-users")).CONNECTED_USERS_ROOM,

@@ -3,17 +3,16 @@
 // SPDX-License-Identifier: Apache-2.0
 
 import {
-  WEAVE_IMAGE_TOOL_UPLOAD_TYPE,
   WeaveImageNode,
   WeaveImageToolAction,
   WeaveMoveToolAction,
   WeaveSelectionToolAction,
 } from "@inditextech/weave-sdk";
-import { baseNodes, basePlugins, buildPrompt } from "./common";
+import { addPicture, baseNodes, basePlugins, buildPrompt } from "./common";
 import type { FeatureRoomDefinition } from "./types";
 
-/** The picture the room offers: one that the app already serves, at the size it is shown. */
-const PICTURE = { url: "/coming-soon-bg.webp", width: 480, height: 270 };
+/** The picture the room offers, when the visitor has none to hand: one that the app already serves. */
+const SAMPLE = "/coming-soon-bg.webp";
 
 /** Images: one picture, moved and resized like any other node. */
 export const IMAGES_ROOM: FeatureRoomDefinition = {
@@ -25,7 +24,7 @@ export const IMAGES_ROOM: FeatureRoomDefinition = {
     {
       id: "add",
       title: "Add the picture",
-      hint: "Use the picture button of the dock, or press I.",
+      hint: "Choose one from your computer with the first button, or use the sample with the second.",
       event: "onAddedImage",
     },
     {
@@ -53,30 +52,26 @@ export const IMAGES_ROOM: FeatureRoomDefinition = {
     { action: "moveTool", label: "Move the canvas", key: "M", icon: "Hand" },
     {
       action: "",
-      id: "add",
-      command: "add",
-      label: "Add the picture",
+      id: "upload",
+      command: "upload",
+      pick: { accept: "image/*" },
+      label: "Add a picture from your computer",
+      key: "U",
+      icon: "Upload",
+    },
+    {
+      action: "",
+      id: "sample",
+      command: "sample",
+      label: "Add a sample picture",
       key: "I",
       icon: "Image",
     },
   ],
   commands: {
-    // the picture is put in the middle of what is in view, as no click is needed
-    add: ({ instance }) => {
-      const stage = instance.getStage();
-      const position = stage
-        .getAbsoluteTransform()
-        .copy()
-        .invert()
-        .point({ x: stage.width() / 2, y: stage.height() / 2 });
-      instance.triggerAction("imageTool", {
-        type: WEAVE_IMAGE_TOOL_UPLOAD_TYPE.IMAGE_URL,
-        image: PICTURE,
-        position: {
-          x: position.x - PICTURE.width / 2,
-          y: position.y - PICTURE.height / 2,
-        },
-      });
+    sample: ({ instance }) => addPicture(instance, SAMPLE),
+    upload: ({ instance, file }) => {
+      if (file) return addPicture(instance, file);
     },
   },
   instance: {

@@ -3,25 +3,14 @@
 // SPDX-License-Identifier: Apache-2.0
 
 import {
-  WEAVE_IMAGE_TOOL_UPLOAD_TYPE,
   WeaveImageNode,
   WeaveImageToolAction,
   WeaveMoveToolAction,
   WeaveSelectionToolAction,
   WeaveStageDropAreaPlugin,
 } from "@inditextech/weave-sdk";
-import { baseNodes, basePlugins, buildPrompt } from "./common";
+import { addPicture, baseNodes, basePlugins, buildPrompt } from "./common";
 import type { FeatureContext, FeatureRoomDefinition } from "./types";
-
-/** Reads the size of a picture, so it can be put on the canvas at the size it has. */
-const sizeOf = (url: string) =>
-  new Promise<{ width: number; height: number }>((resolve, reject) => {
-    const picture = new window.Image();
-    picture.onload = () =>
-      resolve({ width: picture.naturalWidth, height: picture.naturalHeight });
-    picture.onerror = reject;
-    picture.src = url;
-  });
 
 /** What is done with the pictures that are dropped: each one goes where it was dropped. */
 const dropPictures = async ({ instance }: FeatureContext, event: DragEvent) => {
@@ -30,19 +19,9 @@ const dropPictures = async ({ instance }: FeatureContext, event: DragEvent) => {
   );
   const stage = instance.getStage();
   stage.setPointersPositions(event);
-  const at = stage.getRelativePointerPosition();
+  const at = stage.getRelativePointerPosition() ?? undefined;
   for (const [index, file] of files.entries()) {
-    const url = URL.createObjectURL(file);
-    const { width, height } = await sizeOf(url);
-    const scale = Math.min(1, 360 / width);
-    instance.triggerAction("imageTool", {
-      type: WEAVE_IMAGE_TOOL_UPLOAD_TYPE.IMAGE_URL,
-      image: { url, width: width * scale, height: height * scale },
-      position: {
-        x: (at?.x ?? 0) - (width * scale) / 2 + index * 24,
-        y: (at?.y ?? 0) - (height * scale) / 2 + index * 24,
-      },
-    });
+    await addPicture(instance, file, at, index * 24);
   }
 };
 

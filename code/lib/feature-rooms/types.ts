@@ -18,6 +18,8 @@ import type {
 export type FeatureContext = {
   instance: Weave;
   selected: { instance: WeaveElementInstance; node?: WeaveStateElement }[];
+  /** The file the visitor chose, for the buttons that ask for one. */
+  file?: File;
   /** The other person of a room that has one: whether she is there, and the way to let her in or out. */
   peer?: { present: boolean; join: () => void; leave: () => void };
 };
@@ -94,6 +96,7 @@ export type FeatureIcon =
   | "UserPlus"
   | "UserMinus"
   | "Users"
+  | "Upload"
   | "PaintBucket"
   | "Grid3x3"
   | "CircleDot"
@@ -134,6 +137,8 @@ export type FeatureTool = {
   icon: FeatureIcon;
   /** Runs this instead of an action, when the button does something to what is on the canvas. */
   command?: string;
+  /** The button opens the file chooser of the browser, and its command gets the file that is chosen. */
+  pick?: { accept: string };
   /** What has to be selected for a command to be available. */
   requires?: "selection" | "selection-many";
 };
@@ -157,6 +162,8 @@ export type FeatureRoomDefinition = {
   fonts?: boolean;
   /** What the buttons of the dock that are commands do, by their `id`. */
   commands?: Record<string, (context: FeatureContext) => void | Promise<void>>;
+  /** Wiring the room needs once its instance is running; what it returns is called when the instance is gone. */
+  onInstance?: (instance: Weave) => void | (() => void);
   /** What to do with a file that is dropped on the canvas, when the room takes drops. */
   onDrop?: (context: FeatureContext, event: DragEvent) => void | Promise<void>;
   /** The entries of the menu that opens when a node is right-clicked: each runs a command of the room. */
