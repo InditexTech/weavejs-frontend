@@ -16,6 +16,40 @@ export type HelpCategory = {
   shortcuts: HelpShortcut[];
 };
 
+/** The zoom shortcuts; the last one fits what the page is about ("page", "image"). */
+export const zoomCategory = (whole: string): HelpCategory => ({
+  id: "zoom",
+  label: "Zoom",
+  shortcuts: [
+    { label: "Zoom in", hotkey: "Mod++" },
+    { label: "Zoom out", hotkey: "Mod+-" },
+    { label: "Fit to screen", hotkey: "Shift+1" },
+    { label: "Fit to selection", hotkey: "Shift+2" },
+    { label: `Fit to ${whole}`, hotkey: "Shift+3" },
+  ],
+});
+
+export const SELECTION_CATEGORY: HelpCategory = {
+  id: "selection",
+  label: "Selection",
+  shortcuts: [
+    { label: "Select all", hotkey: "Shift+Mod+A" },
+    { label: "Select none", hotkey: "Shift+Esc" },
+  ],
+};
+
+export const UNDO_REDO_SHORTCUTS: HelpShortcut[] = [
+  { label: "Undo", hotkey: "Shift+Mod+," },
+  { label: "Redo", hotkey: "Shift+Mod+." },
+];
+
+export const ORDER_SHORTCUTS: HelpShortcut[] = [
+  { label: "Bring to front", hotkey: "]" },
+  { label: "Move up", hotkey: "Mod+]" },
+  { label: "Move down", hotkey: "Mod+[" },
+  { label: "Send to back", hotkey: "[" },
+];
+
 /** Every shortcut of the app that the panel lists, by category: the one source of the panel. */
 export const HELP_CATEGORIES: HelpCategory[] = [
   {
@@ -48,33 +82,15 @@ export const HELP_CATEGORIES: HelpCategory[] = [
       { label: "Users cursors", hotkey: "Alt+Mod+U" },
     ],
   },
-  {
-    id: "zoom",
-    label: "Zoom",
-    shortcuts: [
-      { label: "Zoom in", hotkey: "Mod++" },
-      { label: "Zoom out", hotkey: "Mod+-" },
-      { label: "Fit to screen", hotkey: "Shift+1" },
-      { label: "Fit to selection", hotkey: "Shift+2" },
-      { label: "Fit to page", hotkey: "Shift+3" },
-    ],
-  },
-  {
-    id: "selection",
-    label: "Selection",
-    shortcuts: [
-      { label: "Select all", hotkey: "Shift+Mod+A" },
-      { label: "Select none", hotkey: "Shift+Esc" },
-    ],
-  },
+  zoomCategory("page"),
+  SELECTION_CATEGORY,
   {
     id: "edit",
     label: "Edit",
     shortcuts: [
       { label: "Copy", hotkey: "Mod+C" },
       { label: "Paste", hotkey: "Mod+V" },
-      { label: "Undo", hotkey: "Shift+Mod+," },
-      { label: "Redo", hotkey: "Shift+Mod+." },
+      ...UNDO_REDO_SHORTCUTS,
       { label: "Export selection", hotkey: "Shift+Mod+E" },
     ],
   },
@@ -82,10 +98,7 @@ export const HELP_CATEGORIES: HelpCategory[] = [
     id: "arrange",
     label: "Arrange",
     shortcuts: [
-      { label: "Bring to front", hotkey: "]" },
-      { label: "Move up", hotkey: "Mod+]" },
-      { label: "Move down", hotkey: "Mod+[" },
-      { label: "Send to back", hotkey: "[" },
+      ...ORDER_SHORTCUTS,
       { label: "Group", hotkey: "Shift+Mod+G" },
       { label: "Un-group", hotkey: "Shift+Mod+U" },
     ],
