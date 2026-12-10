@@ -2,43 +2,15 @@
 //
 // SPDX-License-Identifier: Apache-2.0
 
-export const LEGAL_SLUGS = [
-  "cookies-policy",
-  "legal-notice",
-  "privacy-policy",
-] as const;
+import {
+  LEGAL_SLUGS,
+  parseLegalDocument,
+  type LegalDocument,
+  type LegalSlug,
+} from "./legal-document-parse";
 
-export type LegalSlug = (typeof LEGAL_SLUGS)[number];
-
-export type LegalDocument = {
-  slug: LegalSlug;
-  version: string;
-  /** ISO date (YYYY-MM-DD) from which this version applies. */
-  effective: string;
-  body: string;
-};
-
-const FRONT_MATTER = /^---\r?\n([\s\S]*?)\r?\n---\r?\n?/;
-
-export function parseLegalDocument(
-  slug: LegalSlug,
-  raw: string,
-): LegalDocument {
-  const match = FRONT_MATTER.exec(raw);
-  if (!match) throw new Error(`Legal document ${slug} has no front matter`);
-  const fields: Record<string, string> = {};
-  for (const line of match[1].split(/\r?\n/)) {
-    const i = line.indexOf(":");
-    if (i > 0) fields[line.slice(0, i).trim()] = line.slice(i + 1).trim();
-  }
-  const { version, effective } = fields;
-  if (!version || !/^\d{4}-\d{2}-\d{2}$/.test(effective ?? "")) {
-    throw new Error(
-      `Legal document ${slug} needs "version" and an ISO "effective" date`,
-    );
-  }
-  return { slug, version, effective, body: raw.slice(match[0].length) };
-}
+export { LEGAL_SLUGS, parseLegalDocument };
+export type { LegalDocument, LegalSlug };
 
 const currentRaw = import.meta.glob("../content/legal/*.md", {
   query: "?raw",

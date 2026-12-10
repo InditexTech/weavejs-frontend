@@ -45,6 +45,8 @@ Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/bui
 
 `/cookies-policy`, `/legal-notice` and `/privacy-policy` render the Markdown files in `content/legal/` (`cookies-policy.md`, `legal-notice.md`, `privacy-policy.md`). To publish the real texts, replace those three files and rebuild. GitHub-flavoured Markdown is supported; raw HTML is not rendered. The pages stay reachable in coming soon mode, and sign-in requires ticking one checkbox to accept the Terms and Conditions (`/legal-notice`); the Privacy Policy is shown as an information line next to it. The state and the error live in `components/legal/use-legal-consent.ts`, and the provider buttons use `aria-disabled` so they stay reachable by keyboard.
 
+Each legal document declares `version`, `effective` and `material` in its front matter. `material: true` means that users who accepted an earlier version have to accept the new one; it defaults to `false`. When you publish a new version, move the replaced text to `content/legal/archive/<document>/` and run `npm run legal:config`: it prints the `LEGAL_DOCUMENTS` JSON for the backend (weavejs-backend), with the versions oldest first. Set that value in the backend before the frontend goes out, so both agree on the current versions.
+
 ## Coming soon mode
 
 Set `VITE_COMING_SOON=true` (build-time) to show the "Coming soon" page on every route. The requested URL is kept (no redirect), so deep links like `/rooms/abc` render the page in place.

@@ -10,12 +10,13 @@ import { useSidebarColumns } from "@/store/sidebar";
 import { useGetSession } from "../room-components/hooks/use-get-session";
 import { Divider } from "../room-components/overlay/divider";
 import { Button } from "../ui/button";
-import { authClient } from "@/lib/auth.client";
+import { reportSignInError, startSocialSignIn } from "@/lib/sign-in";
 import { useNavigate, useRouterState } from "@tanstack/react-router";
 import { Ban, Shield } from "lucide-react";
 import { useMutation } from "@tanstack/react-query";
 import { putRoomAccessLink } from "@/api/rooms/put-room-access-link";
 import { Badge } from "../ui/badge";
+import { Toaster } from "../ui/sonner";
 import { UnavailableScreen } from "../room-components/room-loader/room-unavailable";
 import { LegalConsentCheckbox } from "../legal/legal-consent-checkbox";
 import { useLegalConsent } from "../legal/use-legal-consent";
@@ -23,7 +24,7 @@ import { useLegalConsent } from "../legal/use-legal-consent";
 export const RoomAccessLink = () => {
   const sidebarColumns = useSidebarColumns();
   const navigate = useNavigate();
-  const { accepted, setAccepted, error, guard, checkboxRef } =
+  const { accepted, setAccepted, error, guard, checkboxRef, documents } =
     useLegalConsent();
 
   const { session, isPending, error: sessionError } = useGetSession();
@@ -250,11 +251,16 @@ export const RoomAccessLink = () => {
                             accessPayload,
                           );
                         }
-                        await authClient.signIn.social({
-                          provider: "google",
-                          callbackURL:
-                            window.location.origin + window.location.pathname,
-                        });
+                        try {
+                          await startSocialSignIn({
+                            provider: "google",
+                            callbackURL:
+                              window.location.origin + window.location.pathname,
+                            accepted: documents,
+                          });
+                        } catch (error) {
+                          if (!reportSignInError(error)) throw error;
+                        }
                       });
                     }}
                   >
@@ -277,11 +283,16 @@ export const RoomAccessLink = () => {
                             accessPayload,
                           );
                         }
-                        await authClient.signIn.social({
-                          provider: "github",
-                          callbackURL:
-                            window.location.origin + window.location.pathname,
-                        });
+                        try {
+                          await startSocialSignIn({
+                            provider: "github",
+                            callbackURL:
+                              window.location.origin + window.location.pathname,
+                            accepted: documents,
+                          });
+                        } catch (error) {
+                          if (!reportSignInError(error)) throw error;
+                        }
                       });
                     }}
                   >
@@ -298,6 +309,7 @@ export const RoomAccessLink = () => {
           </div>
         </div>
       </main>
+      <Toaster />
     </>
   );
 };

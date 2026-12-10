@@ -71,3 +71,30 @@ test("rejecting optional cookies does not affect the gate", async ({
   await google(page).click();
   await signIn;
 });
+
+test("the sign-in carries the accepted documents", async ({ page }) => {
+  await page.getByRole("checkbox").check();
+  const signIn = page.waitForRequest("**/auth/sign-in/social");
+  await google(page).click();
+  const body = (await signIn).postDataJSON();
+  expect(body.additionalData.accepted).toEqual([
+    { slug: "legal-notice", version: expect.any(String) },
+    { slug: "privacy-policy", version: expect.any(String) },
+  ]);
+});
+
+test("a sign-in refused for its acceptance says what to do", async ({
+  page,
+}) => {
+  await page.route("**/auth/sign-in/social", (route) =>
+    route.fulfill({
+      status: 400,
+      json: { code: "LEGAL_VERSION_NOT_CURRENT", message: "not current" },
+    }),
+  );
+  await page.getByRole("checkbox").check();
+  await google(page).click();
+  await expect(page.getByText(/Reload the page and try again/)).toBeVisible({
+    timeout: 8000,
+  });
+});

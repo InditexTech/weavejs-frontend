@@ -16,7 +16,7 @@ type LegalConsentCheckboxProps = {
 
 const LINK_CLASS = "underline underline-offset-2";
 
-function NewTabLink({
+export function NewTabLink({
   href,
   children,
 }: Readonly<{ href: string; children: React.ReactNode }>) {

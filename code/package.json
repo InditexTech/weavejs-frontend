@@ -17,6 +17,7 @@
     "git:commit-msg": "commitlint -e",
     "git:pre-commit": "npm run lint",
     "git:pre-push": "npm run build",
+    "legal:config": "tsx ./scripts/legal-documents-config.ts",
     "lint": "eslint .",
     "prepare": "cd ../ && node code/.husky/install.mjs",
     "publish:snapshot": "nx run-many -t publish:snapshot -- --verbose --tag next --registry $NPM_PUBLISHING_REGISTRY --unsafe-perm",

@@ -23,8 +23,31 @@ describe("parseLegalDocument", () => {
       slug: "legal-notice",
       version: "2.1",
       effective: "2027-01-15",
+      material: false,
       body: "Body text\n",
     });
+  });
+
+  it("reads material as true, and as false when it is absent", () => {
+    const withFlag = parseLegalDocument(
+      "legal-notice",
+      "---\nversion: 2.0\neffective: 2027-01-15\nmaterial: true\n---\nx",
+    );
+    expect(withFlag.material).toBe(true);
+    const without = parseLegalDocument(
+      "legal-notice",
+      "---\nversion: 2.0\neffective: 2027-01-15\n---\nx",
+    );
+    expect(without.material).toBe(false);
+  });
+
+  it("rejects a material that is neither true nor false", () => {
+    expect(() =>
+      parseLegalDocument(
+        "privacy-policy",
+        "---\nversion: 2.0\neffective: 2027-01-15\nmaterial: maybe\n---\nx",
+      ),
+    ).toThrow(/privacy-policy.*material/);
   });
 
   it("rejects a text without front matter", () => {

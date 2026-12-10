@@ -6,12 +6,17 @@ import React from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 
-const signInSocial = vi.hoisted(() => vi.fn(() => Promise.resolve()));
+const signInSocial = vi.hoisted(() =>
+  vi.fn<(options: unknown) => Promise<unknown>>(() => Promise.resolve()),
+);
+const toastError = vi.hoisted(() => vi.fn());
 const payload = vi.hoisted(() => btoa("access-id | room-id | code"));
 
 vi.mock("@/lib/auth.client", () => ({
   authClient: { signIn: { social: signInSocial } },
 }));
+vi.mock("sonner", () => ({ toast: { error: toastError } }));
+vi.mock("../ui/sonner", () => ({ Toaster: () => null }));
 vi.mock("@/store/sidebar", () => ({ useSidebarColumns: () => 0 }));
 vi.mock("../room-components/hooks/use-get-session", () => ({
   useGetSession: () => ({ session: null, isPending: false, error: null }),
@@ -48,7 +53,8 @@ vi.mock("@tanstack/react-router", () => ({
 import { RoomAccessLink } from "./room-access-link";
 
 beforeEach(() => {
-  signInSocial.mockClear();
+  signInSocial.mockReset();
+  toastError.mockClear();
   sessionStorage.clear();
 });
 afterEach(cleanup);
@@ -68,8 +74,30 @@ describe("RoomAccessLink acceptance gate", () => {
     fireEvent.click(button(/sign in with github/i));
 
     expect(signInSocial).toHaveBeenCalledWith(
-      expect.objectContaining({ provider: "github" }),
+      expect.objectContaining({
+        provider: "github",
+        additionalData: {
+          accepted: [
+            { slug: "legal-notice", version: expect.any(String) },
+            { slug: "privacy-policy", version: expect.any(String) },
+          ],
+        },
+      }),
     );
     expect(sessionStorage.getItem("weave_access_link_payload")).toBe(payload);
+  });
+
+  it("says what to do when the sign-in is refused for its acceptance", async () => {
+    signInSocial.mockResolvedValueOnce({
+      error: { status: 400, message: "x", code: "LEGAL_VERSION_NOT_CURRENT" },
+    });
+    render(<RoomAccessLink />);
+    fireEvent.click(screen.getByRole("checkbox"));
+    fireEvent.click(button(/sign in with google/i));
+    await vi.waitFor(() =>
+      expect(toastError).toHaveBeenCalledWith(
+        expect.stringContaining("Reload the page"),
+      ),
+    );
   });
 });

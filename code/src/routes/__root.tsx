@@ -22,6 +22,7 @@ import { OneTrustScripts } from "@/components/consent/onetrust-scripts";
 import { ComingSoonPage } from "@/components/coming-soon/coming-soon-page";
 import { NotFound } from "@/components/not-found/not-found";
 import { SignOverlay } from "@/components/sign-overlay/sign-overlay";
+import { LegalGate } from "@/components/legal/legal-gate";
 import { SIDEBAR_BOOT_SCRIPT } from "@/store/sidebar";
 
 export const Route = createRootRoute({
@@ -80,7 +81,9 @@ function RootLayout() {
   // another, instead of being rebuilt, and flashing, with each of them.
   let content: React.ReactNode = (
     <>
-      <Outlet />
+      <LegalGate>
+        <Outlet />
+      </LegalGate>
       <SignOverlay />
     </>
   );
