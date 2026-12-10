@@ -7,9 +7,7 @@
 /* the canvas the scenes are drawn on: Weave.js's dotted board */
 .hc .ss-stage {
   overflow: hidden;
-  background-color: #fff;
-  background-image: radial-gradient(circle, #d4d4d4 1px, transparent 1.5px);
-  background-size: 20px 20px;
+  background: transparent;
 }
 .hc-fade {
   transition: opacity 0.5s;

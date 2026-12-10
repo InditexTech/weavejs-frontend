@@ -17,7 +17,7 @@ import { USE_CASES, type UseCase } from "@/lib/use-cases";
 import { cn } from "@/lib/utils";
 import { prose } from "@/components/legal/prose";
 import { UseCaseSketch } from "./use-case-sketch";
-import { HeroBand } from "@/components/hero-canvas/hero-band";
+import { HeroBoard } from "@/components/hero-canvas/hero-board";
 
 const FlowScene = React.lazy(() =>
   import("@/components/hero-canvas/flow-scene").then((m) => ({
@@ -131,18 +131,13 @@ export function UseCasesPage() {
     <>
       <ShowcaseShell contentClassName="overflow-y-auto">
         <div className={`w-full px-8 pb-12 ${PAGE_TITLE_TOP}`}>
-          <header className="grid items-center gap-8 pb-10 lg:grid-cols-[minmax(0,320px)_minmax(0,1fr)]">
-            <div className="flex flex-col gap-1">
-              <h1 className={PAGE_TITLE}>Use cases</h1>
-              <p className="font-light text-[#757575]">
-                {USE_CASES.length} ways to put Weave.js to work, {available}{" "}
-                {available === 1 ? "is" : "are"} available now.
-              </p>
-            </div>
-            <HeroBand>
-              <FlowScene />
-            </HeroBand>
-          </header>
+          <HeroBoard tag="use-cases" scene={<FlowScene />}>
+            <h1 className={PAGE_TITLE}>Use cases</h1>
+            <p className="font-light text-[#757575]">
+              {USE_CASES.length} ways to put Weave.js to work, {available}{" "}
+              {available === 1 ? "is" : "are"} available now.
+            </p>
+          </HeroBoard>
           <ul aria-label="Use cases" className="border-b border-[#c9c9c9]">
             {USE_CASES.map((u, i) => {
               const open = u.id === openId;
