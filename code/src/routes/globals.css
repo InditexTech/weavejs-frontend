@@ -76,37 +76,53 @@
   --text-body--line-height: 1.7143;
 }
 
+/*
+ * Every scroll container in the app. The thumb is the container's own text
+ * colour at low alpha, so it reads on the white pages and on the #1e1e1e
+ * menus without per-surface overrides. Utilities such as
+ * [scrollbar-width:none] sit in a later layer and still win.
+ */
+@layer base {
+  /* A scrollbar is not seen until it is wanted: it shows while the pointer is over what scrolls, or the focus is in it, and it fades away after. */
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: transparent transparent;
+    transition: scrollbar-color 0.2s ease;
+  }
+
+  *:hover,
+  *:focus-within {
+    scrollbar-color: color-mix(in srgb, currentColor 28%, transparent)
+      transparent;
+  }
+
+  @supports selector(::-webkit-scrollbar) and (not (scrollbar-width: thin)) {
+    *::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    *::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    *::-webkit-scrollbar-thumb {
+      background-color: transparent;
+      border: 2px solid transparent;
+      background-clip: padding-box;
+      border-radius: 9999px;
+    }
+    *:hover::-webkit-scrollbar-thumb,
+    *:focus-within::-webkit-scrollbar-thumb {
+      background-color: color-mix(in srgb, currentColor 28%, transparent);
+    }
+    *::-webkit-scrollbar-thumb:hover {
+      background-color: color-mix(in srgb, currentColor 45%, transparent);
+    }
+  }
+}
+
 .custom-scrollbar {
-  scrollbar-width: thin;
-  scrollbar-color: rgba(156, 163, 175, 0.5) transparent;
   padding-right: 6px;
   padding-left: 6px;
-}
-
-.custom-scrollbar::-webkit-scrollbar {
-  width: 6px;
-}
-
-.custom-scrollbar::-webkit-scrollbar-track {
-  background: transparent;
-  border-radius: 10px;
-}
-
-.custom-scrollbar::-webkit-scrollbar-thumb {
-  background-color: rgba(156, 163, 175, 0.5);
-  border-radius: 10px;
-  transition: background-color 0.5s ease;
-  border: 1px solid transparent;
-  background-clip: padding-box;
-}
-
-.custom-scrollbar::-webkit-scrollbar-thumb:hover {
-  background-color: rgba(107, 114, 128, 0.7);
-}
-
-.custom-scrollbar {
-  scrollbar-width: thin;
-  scrollbar-color: rgba(156, 163, 175, 0.5) transparent;
 }
 
 .scrollbar-gutter {
