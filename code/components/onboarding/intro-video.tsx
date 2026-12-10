@@ -94,6 +94,19 @@ export function IntroVideo() {
     return () => window.removeEventListener("keydown", onKey);
   }, [phase, canSkip, leave]);
 
+  // the bar follows the frame on screen, not the ~4Hz timeupdate event
+  React.useEffect(() => {
+    if (phase !== "playing") return;
+    let raf = 0;
+    const tick = () => {
+      const video = videoRef.current;
+      if (video?.duration) setProgress(video.currentTime / video.duration);
+      raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, [phase]);
+
   if (phase === "idle") return null;
 
   const shown = phase !== "loading";
@@ -114,7 +127,7 @@ export function IntroVideo() {
         muted
         playsInline
         preload="auto"
-        className="size-full object-cover"
+        className="size-full object-cover [@media(min-aspect-ratio:2/1)]:object-contain"
         onCanPlay={() => setPhase((p) => (p === "loading" ? "playing" : p))}
         onTimeUpdate={(e) => {
           const { currentTime, duration } = e.currentTarget;
@@ -123,30 +136,24 @@ export function IntroVideo() {
         onEnded={leave}
         onError={() => setPhase("idle")}
       />
-      <span className="absolute left-6 top-6 z-[3] font-inter text-xs font-light uppercase tracking-[0.14em] text-white/80">
-        Weave.js · Welcome
-      </span>
-      <span className="absolute bottom-6 left-6 z-[3] font-mono text-xs text-white/70">
-        Opening {window.location.pathname}
-      </span>
       <button
         type="button"
         onClick={leave}
         autoFocus
         tabIndex={canSkip ? 0 : -1}
         aria-hidden={!canSkip}
-        className="absolute right-6 top-6 z-[3] flex h-8 cursor-pointer items-center gap-3 border border-white/40 bg-black/40 px-3 font-inter text-xs font-light text-white transition-[opacity,background-color] duration-200 hover:bg-white hover:text-black focus-visible:outline focus-visible:outline-1 focus-visible:outline-offset-2 focus-visible:outline-white"
+        className="absolute right-[clamp(24px,2vw,64px)] top-[clamp(24px,2vw,64px)] z-[3] flex h-[clamp(32px,2.4vw,56px)] cursor-pointer items-center gap-[clamp(12px,0.9vw,24px)] border border-white/40 bg-black/40 px-[clamp(12px,1vw,28px)] font-inter text-[clamp(12px,0.9vw,22px)] font-light text-white transition-[opacity,background-color] duration-200 hover:bg-white hover:text-black focus-visible:outline focus-visible:outline-1 focus-visible:outline-offset-2 focus-visible:outline-white"
         style={{
           opacity: canSkip ? 1 : 0,
           pointerEvents: canSkip ? "auto" : "none",
         }}
       >
         Skip intro
-        <Hotkey keys="Escape" />
+        <Hotkey keys="Escape" className="!text-[0.85em]" />
       </button>
       <div
         aria-hidden="true"
-        className="absolute inset-x-0 bottom-0 z-[3] h-[3px] bg-white/20"
+        className="absolute inset-x-0 bottom-0 z-[3] h-[clamp(3px,0.25vw,6px)] bg-white/20"
       >
         <i
           className="block h-full origin-left bg-white"
