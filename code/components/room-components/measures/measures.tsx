@@ -142,6 +142,7 @@ export const Measures = () => {
                   "group -mx-[12px] cursor-pointer px-[12px] py-2 shadow-[inset_2px_0_transparent] transition-[background-color,box-shadow] duration-150 hover:bg-[#262626] hover:shadow-[inset_2px_0_#fff] focus-within:bg-[#262626] motion-reduce:transition-none",
                   { ["border-t border-[#333]"]: index > 0 },
                 )}
+                role="presentation"
                 onClick={() => select(measure)}
               >
                 <div className="flex items-center justify-between gap-2 font-inter text-[11px] text-[#a8a8a8]">
@@ -156,6 +157,7 @@ export const Measures = () => {
                   </span>
                   <div
                     className="flex shrink-0 items-center"
+                    role="presentation"
                     onClick={(e) => e.stopPropagation()}
                   >
                     <HeaderAction

@@ -482,6 +482,7 @@ export const PresentationMode = () => {
     >
       <div
         key="slides"
+        role="presentation"
         className="relative flex-1 min-h-0 flex justify-center items-center select-none pres-fade [--pres-ms:300ms]"
         onClick={(event) => {
           const rect = event.currentTarget.getBoundingClientRect();

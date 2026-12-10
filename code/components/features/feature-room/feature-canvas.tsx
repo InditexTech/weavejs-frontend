@@ -507,7 +507,7 @@ const FeatureStage = ({
               type="button"
               role="menuitem"
               onClick={() => {
-                definition.commands?.[entry.command]?.({
+                void definition.commands?.[entry.command]?.({
                   instance,
                   selected: menu.selection,
                   peer: peer ?? undefined,
@@ -554,7 +554,7 @@ const FeatureStage = ({
               if (tool.command) {
                 const command = tool.command;
                 const run = (file?: File) => {
-                  definition.commands?.[command]?.({
+                  void definition.commands?.[command]?.({
                     instance,
                     selected,
                     peer: peer ?? undefined,

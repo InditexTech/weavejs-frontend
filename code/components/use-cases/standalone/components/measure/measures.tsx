@@ -248,6 +248,7 @@ export const Measures = () => {
                   </span>
                   <div
                     className="flex shrink-0 items-center"
+                    role="presentation"
                     onClick={(e) => e.stopPropagation()}
                   >
                     <HeaderAction

@@ -212,7 +212,10 @@ export function RoomAccessLinkDialog() {
                   >
                     {accessCode}
                   </Badge>
-                  <button className="cursor-pointer hover:text-white/60">
+                  <button
+                    type="button"
+                    className="cursor-pointer hover:text-white/60"
+                  >
                     <Copy
                       size={16}
                       strokeWidth={1}

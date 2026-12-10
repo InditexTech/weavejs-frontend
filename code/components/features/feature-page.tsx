@@ -32,9 +32,11 @@ export function FeaturePage({ featureId }: Readonly<{ featureId: string }>) {
     setDefinition(null);
     if (!hasFeatureRoom(featureId)) return;
     let cancelled = false;
-    loadFeatureRoom(featureId)?.then((loaded) => {
-      if (!cancelled) setDefinition(loaded);
-    });
+    loadFeatureRoom(featureId)
+      ?.then((loaded) => {
+        if (!cancelled) setDefinition(loaded);
+      })
+      .catch((error) => console.error(error));
     return () => {
       cancelled = true;
     };
