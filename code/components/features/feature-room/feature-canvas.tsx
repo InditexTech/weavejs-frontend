@@ -44,6 +44,9 @@ import {
   Type,
   Ungroup,
   Undo2,
+  UserMinus,
+  UserPlus,
+  Users,
   ZoomIn,
   ZoomOut,
   PaintBucket,
@@ -95,6 +98,12 @@ import type {
   FeatureTool,
 } from "@/lib/feature-rooms";
 import { FONTS } from "@/components/utils/weave/fonts";
+import type { Weave } from "@inditextech/weave-sdk";
+import {
+  PeerGroup,
+  WeaveStoreLocalPeer,
+} from "@/lib/feature-rooms/collab-store";
+import { PeerPane, PeopleBadge } from "./feature-peer";
 
 const ICONS: Record<FeatureIcon, LucideIcon> = {
   MousePointer2,
@@ -134,6 +143,9 @@ const ICONS: Record<FeatureIcon, LucideIcon> = {
   Trash2,
   AlignHorizontalJustifyCenter,
   Sparkles,
+  UserPlus,
+  UserMinus,
+  Users,
   PaintBucket,
   Grid3x3,
   CircleDot,
@@ -339,12 +351,15 @@ const FeatureStage = ({
   onReady,
   zoomSlot,
   listening,
+  peer,
 }: Readonly<{
   definition: FeatureRoomDefinition;
   onStepDone: (stepId: string) => void;
   onReady: () => void;
   zoomSlot: HTMLElement | null;
   listening: boolean;
+  /** The other person, when the room has one: the canvas is then half of the space. */
+  peer: FeatureContext["peer"] | null;
 }>) => {
   const instance = useWeave((state) => state.instance);
   const status = useWeave((state) => state.status);
@@ -360,9 +375,19 @@ const FeatureStage = ({
   React.useEffect(() => {
     if (instance && running) {
       instance.triggerAction("selectionTool");
+      // two canvases share the space: each one shows all of the scene
+      if (peer) {
+        window.setTimeout(
+          () =>
+            instance
+              .getPlugin<WeaveStageZoomPlugin>("stageZoom")
+              ?.fitToScreen({ overrideZoom: true }),
+          150,
+        );
+      }
       onReady();
     }
-  }, [instance, running, onReady]);
+  }, [instance, running, onReady, peer]);
 
   // what is selected, for the buttons that work on it
   React.useEffect(() => {
@@ -417,7 +442,7 @@ const FeatureStage = ({
   React.useEffect(() => {
     if (!instance || !listening) return;
     const listeners = definition.steps.flatMap((step) => {
-      if (!step.event) return [];
+      if (!step.event || step.from === "peer") return [];
       const listener = (payload: unknown) => {
         if (step.tool && step.tool !== armedRef.current) return;
         if (!step.matches || step.matches(payload)) onStepDone(step.id);
@@ -438,8 +463,12 @@ const FeatureStage = ({
         id="feature-weave"
         tabIndex={0}
         style={{ background: "#d6d6d6" }}
-        className="absolute inset-0 overflow-hidden"
+        className={cn(
+          "absolute inset-y-0 left-0 overflow-hidden",
+          peer ? "w-1/2" : "right-0",
+        )}
       />
+      {peer && <PeopleBadge instance={instance} user={VISITOR} />}
       {zoomSlot &&
         createPortal(
           <ViewControls enabled={!!instance && running} />,
@@ -462,6 +491,7 @@ const FeatureStage = ({
                 definition.commands?.[entry.command]?.({
                   instance,
                   selected: menu.selection,
+                  peer: peer ?? undefined,
                 });
                 for (const step of definition.steps) {
                   if ([step.command ?? []].flat().includes("menu")) {
@@ -480,7 +510,10 @@ const FeatureStage = ({
       <div
         role="toolbar"
         aria-label="Tools"
-        className="absolute bottom-3 left-1/2 z-10 flex -translate-x-1/2 border-[0.5px] border-[#c9c9c9] bg-white shadow-surface"
+        className={cn(
+          "absolute bottom-3 z-10 flex -translate-x-1/2 border-[0.5px] border-[#c9c9c9] bg-white shadow-surface",
+          peer ? "left-1/4" : "left-1/2",
+        )}
       >
         {definition.tools.map((tool) => (
           <ToolButton
@@ -500,7 +533,11 @@ const FeatureStage = ({
             onTrigger={() => {
               if (!instance) return;
               if (tool.command) {
-                definition.commands?.[tool.command]?.({ instance, selected });
+                definition.commands?.[tool.command]?.({
+                  instance,
+                  selected,
+                  peer: peer ?? undefined,
+                });
                 for (const step of definition.steps) {
                   if ([step.command ?? []].flat().includes(tool.command)) {
                     onStepDone(step.id);
@@ -551,18 +588,68 @@ export const FeatureCanvas = ({
 }>) => {
   const renderer = useGetRendererKonvaBase();
 
+  // a room about people has a second canvas, and the two share one document and who is where
+  const group = React.useMemo(() => new PeerGroup(), []);
+  const [youReady, setYouReady] = React.useState(false);
+  const [peerHere, setPeerHere] = React.useState(true);
+  const handleReady = React.useCallback(() => {
+    setYouReady(true);
+    onReady();
+  }, [onReady]);
+  const peerContext = React.useMemo<FeatureContext["peer"] | null>(
+    () =>
+      definition.peer
+        ? {
+            present: peerHere,
+            join: () => setPeerHere(true),
+            leave: () => setPeerHere(false),
+          }
+        : null,
+    [definition.peer, peerHere],
+  );
+
   const store = React.useMemo(
     () =>
-      new WeaveStoreStandalone(
-        { roomData: initialScene(definition.seed) },
-        {
-          getUser: () => VISITOR,
-          undoManagerOptions: { captureTimeout: 500 },
-        },
-      ),
+      definition.peer
+        ? new WeaveStoreLocalPeer(group, initialScene(definition.seed), {
+            getUser: () => VISITOR,
+            undoManagerOptions: { captureTimeout: 500 },
+          })
+        : new WeaveStoreStandalone(
+            { roomData: initialScene(definition.seed) },
+            {
+              getUser: () => VISITOR,
+              undoManagerOptions: { captureTimeout: 500 },
+            },
+          ),
     [],
   );
-  const parts = React.useMemo(() => definition.create(), [definition]);
+
+  // the steps that are about what the other canvas receives
+  const [, setPeerInstance] = React.useState<Weave | null>(null);
+  const watchPeer = React.useCallback(
+    (weave: Weave) => {
+      if (!listening) return () => {};
+      const listeners = definition.steps.flatMap((step) => {
+        if (!step.event || step.from !== "peer") return [];
+        const listener = (payload: unknown) => {
+          if (!step.matches || step.matches(payload)) onStepDone(step.id);
+        };
+        weave.addEventListener(step.event, listener);
+        return [[step.event, listener] as const];
+      });
+      return () => {
+        for (const [event, listener] of listeners) {
+          weave.removeEventListener(event, listener);
+        }
+      };
+    },
+    [listening, definition, onStepDone],
+  );
+  const parts = React.useMemo(
+    () => definition.create({ user: VISITOR }),
+    [definition],
+  );
 
   if (!renderer) return null;
 
@@ -581,10 +668,24 @@ export const FeatureCanvas = ({
       <FeatureStage
         definition={definition}
         onStepDone={onStepDone}
-        onReady={onReady}
+        onReady={handleReady}
         zoomSlot={zoomSlot}
         listening={listening}
+        peer={peerContext}
       />
+      {definition.peer && youReady && peerHere && (
+        <PeerPane
+          definition={definition}
+          group={group}
+          onInstance={setPeerInstance}
+          onStepEvent={watchPeer}
+        />
+      )}
+      {definition.peer && !peerHere && (
+        <div className="absolute inset-y-0 right-0 flex w-1/2 items-center justify-center border-l border-[#9a9a9a] bg-[#e5e5e5] font-inter text-sm font-light text-[#757575]">
+          {definition.peer.user.name} is not here
+        </div>
+      )}
     </WeaveProvider>
   );
 };

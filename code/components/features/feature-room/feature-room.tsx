@@ -18,6 +18,7 @@ import {
   RoomLoadingScreen,
 } from "@/components/room-components/room-loader/room-loading-screen";
 import { cn } from "@/lib/utils";
+import { DocsChip } from "@/components/docs-chip";
 import { DOCUMENTATION_URL } from "@/lib/constants";
 import type { Feature } from "@/lib/features";
 import type { FeatureRoomDefinition } from "@/lib/feature-rooms";
@@ -25,21 +26,6 @@ import { FeatureCanvas } from "./feature-canvas";
 
 /** The loader of the rooms is seen at least this long, so its name and its animation can be read. */
 const LOADER_MS = ROOM_LOADER_MIN_MS;
-
-const Chip = ({
-  children,
-  href,
-}: Readonly<{ children: React.ReactNode; href: string }>) => (
-  <a
-    href={href}
-    target="_blank"
-    rel="noopener noreferrer"
-    className="border border-[#c9c9c9] px-1.5 py-px font-mono text-[10px] text-[#444] transition-colors hover:border-[#1a1a1a] hover:text-black focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#0d99ff] motion-reduce:transition-none"
-  >
-    {children}
-    <span className="sr-only"> (documentation, opens in a new tab)</span>
-  </a>
-);
 
 const KINDS = [
   { id: "nodes", singular: "Node", plural: "Nodes", docs: "nodes" },
@@ -106,7 +92,7 @@ const InstanceHas = ({
       >
         {open &&
           instance[open].map((name) => (
-            <Chip
+            <DocsChip
               key={name}
               href={docsUrl(
                 KINDS.find((kind) => kind.id === open)?.docs ?? "",
@@ -114,7 +100,7 @@ const InstanceHas = ({
               )}
             >
               {name}
-            </Chip>
+            </DocsChip>
           ))}
       </div>
     </section>

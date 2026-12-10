@@ -5,8 +5,8 @@
 import React from "react";
 
 const INK = "#171717";
-const ACCENT = "#3d3fa5";
-const TINT = "#e3e4f6";
+const ACCENT = "#171717";
+const TINT = "#efefef";
 const PAPER = "#ffffff";
 const SOFT = "#d4d4d4";
 
@@ -591,20 +591,20 @@ const ART: Record<string, React.ReactNode> = {
   ),
   "connected-users": (
     <>
-      <Avatar cx={84} cy={70} color="#3d3fa5" letter="A" />
-      <Avatar cx={120} cy={70} color="#c2410c" letter="S" />
-      <Avatar cx={156} cy={70} color="#0f766e" letter="M" />
+      <Avatar cx={84} cy={70} color="#171717" letter="A" />
+      <Avatar cx={120} cy={70} color="#595959" letter="S" />
+      <Avatar cx={156} cy={70} color="#8a8a8a" letter="M" />
     </>
   ),
   "users-presence": (
     <>
-      <Avatar cx={72} cy={56} color="#3d3fa5" letter="A" />
-      <Avatar cx={72} cy={100} color="#c2410c" letter="S" />
+      <Avatar cx={72} cy={56} color="#171717" letter="A" />
+      <Avatar cx={72} cy={100} color="#595959" letter="S" />
       <circle
         cx="88"
         cy="68"
         r="5"
-        fill="#16a34a"
+        fill="#171717"
         stroke={PAPER}
         strokeWidth="2"
       />
@@ -630,10 +630,10 @@ const ART: Record<string, React.ReactNode> = {
   ),
   "users-pointers": (
     <>
-      <Cursor x={72} y={42} color="#3d3fa5" />
-      <Tag x={92} y={64} label="Alex" color="#3d3fa5" />
-      <Cursor x={140} y={72} color="#c2410c" />
-      <Tag x={160} y={94} label="Sam" color="#c2410c" />
+      <Cursor x={72} y={42} color="#171717" />
+      <Tag x={92} y={64} label="Alex" color="#171717" />
+      <Cursor x={140} y={72} color="#595959" />
+      <Tag x={160} y={94} label="Sam" color="#595959" />
     </>
   ),
   "users-selection": (
@@ -644,20 +644,20 @@ const ART: Record<string, React.ReactNode> = {
         width="62"
         height="44"
         fill={TINT}
-        stroke="#3d3fa5"
+        stroke="#171717"
         strokeWidth="2"
       />
-      <Tag x={54} y={30} label="Alex" color="#3d3fa5" />
+      <Tag x={54} y={30} label="Alex" color="#171717" />
       <rect
         x="132"
         y="62"
         width="54"
         height="44"
         fill={TINT}
-        stroke="#c2410c"
+        stroke="#595959"
         strokeWidth="2"
       />
-      <Tag x={132} y={44} label="Sam" color="#c2410c" />
+      <Tag x={132} y={44} label="Sam" color="#595959" />
     </>
   ),
 };
@@ -736,12 +736,12 @@ ART["users-pointers"] = (
       width="62"
       height="44"
       fill={TINT}
-      stroke="#3d3fa5"
+      stroke="#171717"
       strokeWidth="2"
     />
-    <Tag x={62} y={38} label="Alex" color="#3d3fa5" />
-    <Cursor x={140} y={50} color="#c2410c" />
-    <Tag x={160} y={72} label="Sam" color="#c2410c" />
+    <Tag x={62} y={38} label="Alex" color="#171717" />
+    <Cursor x={140} y={50} color="#595959" />
+    <Tag x={160} y={72} label="Sam" color="#595959" />
   </>
 );
 
@@ -788,10 +788,10 @@ export function FeatureArt({ id }: Readonly<{ id: string }>) {
       viewBox="0 0 240 140"
       role="img"
       aria-hidden="true"
-      className="block h-full w-full"
+      className="block h-full w-full [&_*]:[vector-effect:non-scaling-stroke]"
       fill="none"
       stroke={INK}
-      strokeWidth="1.25"
+      strokeWidth="1"
       strokeLinejoin="round"
     >
       {ART[id] ?? null}

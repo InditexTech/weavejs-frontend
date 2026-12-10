@@ -31,6 +31,10 @@ const ROOMS: Record<string, () => Promise<FeatureRoomDefinition>> = {
   text: async () => (await import("./text")).TEXT_ROOM,
   frame: async () => (await import("./frame")).FRAME_ROOM,
   measure: async () => (await import("./measure")).MEASURE_ROOM,
+  "connected-users": async () =>
+    (await import("./connected-users")).CONNECTED_USERS_ROOM,
+  "users-pointers": async () =>
+    (await import("./users-pointers")).USERS_POINTERS_ROOM,
   "stage-resize": async () => (await import("./resize")).RESIZE_ROOM,
 };
 

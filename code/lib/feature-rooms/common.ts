@@ -4,14 +4,19 @@
 
 import {
   WEAVE_SHAPE_LABEL_DEFAULTS,
+  WeaveConnectedUsersPlugin,
   WeaveLayerNode,
   WeaveNodesSelectionPlugin,
   WeaveStageNode,
   WeaveStagePanningPlugin,
   WeaveStageResizePlugin,
   WeaveStageZoomPlugin,
+  WeaveUsersPointersPlugin,
+  WeaveUsersSelectionPlugin,
 } from "@inditextech/weave-sdk";
 import type { WeaveNode, WeavePlugin } from "@inditextech/weave-sdk";
+import type { WeaveUser } from "@inditextech/weave-types";
+import { getContrastTextColor, stringToColor } from "@/lib/utils";
 import type { FeatureSeed } from "./types";
 
 /** The nodes every instance needs: the stage and its layers. */
@@ -140,3 +145,27 @@ export const downloadImage = (image: HTMLImageElement, name: string) => {
   link.download = `${name}.png`;
   link.click();
 };
+
+/** The plugins of the rooms about people: who is there, where their pointers are, what they picked. */
+export const peoplePlugins = (user: WeaveUser): WeavePlugin[] => [
+  new WeaveConnectedUsersPlugin({ config: { getUser: () => user } }),
+  new WeaveUsersPointersPlugin({
+    config: {
+      getUser: () => user,
+      getUserBackgroundColor: (other: WeaveUser) =>
+        stringToColor(other?.name ?? "#000000"),
+      getUserForegroundColor: (other: WeaveUser) =>
+        getContrastTextColor(stringToColor(other?.name ?? "#000000")),
+    },
+  }),
+  new WeaveUsersSelectionPlugin({
+    config: {
+      getUser: () => user,
+      getUserColor: (other: WeaveUser) =>
+        stringToColor(other?.name ?? "#000000"),
+    },
+  }),
+];
+
+/** The other person of the rooms about people. */
+export const ANA: WeaveUser = { id: "ana", name: "Ana" } as WeaveUser;

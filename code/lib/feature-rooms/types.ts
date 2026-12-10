@@ -11,12 +11,22 @@ import type {
 import type {
   WeaveElementInstance,
   WeaveStateElement,
+  WeaveUser,
 } from "@inditextech/weave-types";
 
 /** What a command of the dock works with: the instance, and what is selected on it. */
 export type FeatureContext = {
   instance: Weave;
   selected: { instance: WeaveElementInstance; node?: WeaveStateElement }[];
+  /** The other person of a room that has one: whether she is there, and the way to let her in or out. */
+  peer?: { present: boolean; join: () => void; leave: () => void };
+};
+
+/** The other person in a room of a feature that is about people: a simulated one, in a canvas of her own. */
+export type FeaturePeer = {
+  user: WeaveUser;
+  /** What she does when nobody else is using her canvas. */
+  bot: { pointer?: boolean; selection?: boolean };
 };
 
 /** A node the scene starts with: its type, and the props that differ from the defaults of the type. */
@@ -37,6 +47,8 @@ export type FeatureStep = {
   matches?: (payload: unknown) => boolean;
   /** The `id` of the tool that has to be armed for the event to count, when two tools share an action. */
   tool?: string;
+  /** Whose instance says it: the visitor's, or the other person's. */
+  from?: "you" | "peer";
   /** The `id` of the command of the dock that does this step, when it is not an event of the instance. */
   command?: string | string[];
 };
@@ -79,6 +91,9 @@ export type FeatureIcon =
   | "Trash2"
   | "AlignHorizontalJustifyCenter"
   | "Sparkles"
+  | "UserPlus"
+  | "UserMinus"
+  | "Users"
   | "PaintBucket"
   | "Grid3x3"
   | "CircleDot"
@@ -134,6 +149,8 @@ export type FeatureRoomDefinition = {
   /** Why this feature, in two lines. */
   brief: string;
   steps: FeatureStep[];
+  /** The room is about people: it has a second canvas, for a person that is simulated. */
+  peer?: FeaturePeer;
   /** The nodes the scene starts with, when it does not start empty. */
   seed?: FeatureSeed[];
   /** The text of the feature needs fonts: they are loaded only then. */
@@ -148,7 +165,7 @@ export type FeatureRoomDefinition = {
   /** A prompt for an AI coding assistant that adds the feature to the visitor's own project. */
   prompt: string;
   /** The nodes, the actions and the plugins of the instance. */
-  create: () => {
+  create: (context: { user: WeaveUser }) => {
     nodes: WeaveNode[];
     actions: WeaveAction[];
     plugins: WeavePlugin[];
