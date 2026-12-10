@@ -9,10 +9,6 @@ import { GoogleOutlined, GithubOutlined } from "@lineiconshq/free-icons";
 import { signInWith } from "@/lib/sign-in";
 import { cn } from "@/lib/utils";
 import { Logo } from "@/components/utils/logo";
-import auroraSrc from "@/assets/images/aurora.webp";
-import auroraLargeSrc from "@/assets/images/aurora-large.webp";
-import bauhausSrc from "@/assets/images/bauhaus.webp";
-import rectsSrc from "@/assets/images/rects.webp";
 import { Link } from "@tanstack/react-router";
 import { Lock } from "lucide-react";
 import { destinationTitle } from "@/lib/use-cases";
@@ -21,7 +17,8 @@ import { openCookieSettings } from "@/lib/onetrust";
 import { useCollaborationRoom } from "@/store/store";
 import { LegalConsentCheckbox } from "../legal/legal-consent-checkbox";
 import { useLegalConsent } from "../legal/use-legal-consent";
-import { CANVAS_DOTS, Cursor, Handles } from "@/components/home/canvas-bits";
+import { CANVAS_DOTS, Handles } from "@/components/home/canvas-bits";
+import { HomeDemo } from "@/components/home/demo/home-demo";
 
 type SessionLoginProps = {
   hideTitle?: boolean;
@@ -123,8 +120,7 @@ export const SessionLogin = ({
       className="relative flex h-full min-h-0 w-full items-center justify-center overflow-hidden bg-background"
       style={showIntro ? CANVAS_DOTS : undefined}
     >
-      {showIntro && <EdgeImages />}
-      {showIntro && <CanvasDecor />}
+      {showIntro && <HomeDemo />}
       <div className="relative z-[1] flex w-[min(520px,calc(100%-3rem))] flex-col gap-[18px] border border-dashed border-neutral-900 bg-white p-9 [@media(max-height:46rem)]:gap-3 [@media(max-height:46rem)]:p-6">
         <Handles />
         <span
@@ -227,92 +223,3 @@ export const SessionLogin = ({
     </div>
   );
 };
-
-/** A picture of the board that goes on past the edge of the screen, so a big screen is not left empty. */
-const EdgeNode = ({
-  src,
-  tag,
-  className,
-}: Readonly<{ src: string; tag: string; className: string }>) => (
-  <div
-    className={cn(
-      "absolute border border-dashed border-neutral-900 bg-white",
-      className,
-    )}
-  >
-    <Handles />
-    <span className="absolute -left-px -top-[22px] bg-neutral-900 px-1.5 font-mono text-[10px] leading-[18px] text-white">
-      {tag}
-    </span>
-    <img
-      src={src}
-      alt=""
-      loading="lazy"
-      className="block size-full object-cover"
-    />
-  </div>
-);
-
-const EdgeImages = () => (
-  <div
-    aria-hidden="true"
-    className="pointer-events-none absolute inset-0 hidden select-none overflow-hidden min-[1900px]:block [@media(max-height:44rem)]:hidden"
-  >
-    <EdgeNode
-      src={auroraLargeSrc}
-      tag="aurora.webp · 1100 × 700"
-      className="-right-[1.5%] top-[12.5%] aspect-[1100/700] w-[43%]"
-    />
-    <EdgeNode
-      src={bauhausSrc}
-      tag="bauhaus.webp · 1600 × 1000"
-      className="-left-[4.7%] top-[62.5%] aspect-[1000/640] w-[39%]"
-    />
-    <EdgeNode
-      src={rectsSrc}
-      tag="rects.webp · 1600 × 1000"
-      className="left-[66.4%] top-[69.4%] aspect-[760/480] w-[29.7%]"
-    />
-  </div>
-);
-
-/** What is on the board around the sign-in: a note, a picture, two shapes and a person moving about. It says nothing, and nothing can be touched. */
-const CanvasDecor = () => (
-  <div
-    aria-hidden="true"
-    className="pointer-events-none absolute inset-0 hidden select-none lg:block [@media(max-height:44rem)]:hidden"
-  >
-    {/* on a very large screen the things stay around the card and grow a little, the card does not */}
-    <div className="absolute left-1/2 top-1/2 h-[min(100%,820px)] w-[min(100%,1500px)] -translate-x-1/2 -translate-y-1/2 min-[2200px]:[zoom:1.35]">
-      <div className="absolute left-[5%] top-[11%] w-[150px] -rotate-3 bg-[#fff3b0] p-3 font-inter text-xs font-light shadow-[0_1px_0_rgba(0,0,0,0.08),0_6px_14px_-8px_rgba(0,0,0,0.25)]">
-        Ideas
-        <br />— sketch it
-        <br />— share it
-        <br />— build it together
-      </div>
-      <div className="absolute bottom-[12%] left-[10%] size-[90px] rounded-full border border-neutral-900 bg-white" />
-      <div className="absolute right-[6%] top-[10%] aspect-[380/250] w-[25%] max-w-[380px] border border-dashed border-neutral-900 bg-white min-[1900px]:hidden">
-        <Handles />
-        <span className="absolute -left-px -top-[22px] bg-neutral-900 px-1.5 font-mono text-[10px] leading-[18px] text-white">
-          aurora.webp · 760 × 475
-        </span>
-        <img
-          src={auroraSrc}
-          alt=""
-          loading="lazy"
-          className="block size-full object-cover"
-        />
-      </div>
-      <svg
-        className="absolute bottom-[11%] right-[8%] h-[96px] w-[120px]"
-        viewBox="0 0 120 96"
-      >
-        <path d="M8 84 L96 24" fill="none" stroke="#171717" strokeWidth="1.6" />
-        <polygon points="108,16 90,20 100,36" fill="#171717" />
-      </svg>
-      <div className="absolute left-[70%] top-[46%] motion-safe:animate-[signInDriftA_11s_ease-in-out_infinite]">
-        <Cursor name="Alex" color="#3d3fa5" />
-      </div>
-    </div>
-  </div>
-);

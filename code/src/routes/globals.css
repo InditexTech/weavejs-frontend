@@ -466,20 +466,6 @@ input[type="number"] {
   -moz-appearance: textfield;
 }
 
-/* The person that moves about the board behind the sign-in. */
-@keyframes signInDriftA {
-  0%,
-  100% {
-    transform: translate(0, 0);
-  }
-  30% {
-    transform: translate(90px, 40px);
-  }
-  60% {
-    transform: translate(30px, 90px);
-  }
-}
-
 /* Rooms list: cards settle in once when the list shows up. */
 @keyframes useCaseCursorDrift {
   from {
