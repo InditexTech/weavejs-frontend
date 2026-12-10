@@ -74,9 +74,21 @@ export const FEATURES: Feature[] = [
   f("draw", "text", "Text", "Words on the canvas, edited in place."),
   f(
     "draw",
+    "rich-text",
+    "Rich text",
+    "Bold, italic, lists and colors inside a single text node.",
+  ),
+  f(
+    "draw",
     "images",
     "Images",
     "One picture or a whole set, moved and resized like any other node.",
+  ),
+  f(
+    "draw",
+    "image-cropping",
+    "Image cropping",
+    "Trim an image to the part you want, and change the crop again later.",
   ),
   f("draw", "video", "Video", "A video that plays on the canvas."),
   f("draw", "frame", "Frame", "A named area that holds other nodes."),

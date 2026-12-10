@@ -118,7 +118,15 @@ export type FeatureIcon =
   | "Crosshair"
   | "MessageSquare"
   | "Scissors"
-  | "Clipboard";
+  | "Clipboard"
+  | "Bold"
+  | "Italic"
+  | "Underline"
+  | "List"
+  | "Crop"
+  | "RotateCcw"
+  | "Check"
+  | "X";
 
 /** A button of the dock: the action it triggers and the key that triggers it. */
 export type FeatureTool = {

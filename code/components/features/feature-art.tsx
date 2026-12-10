@@ -173,6 +173,57 @@ const ART: Record<string, React.ReactNode> = {
       <line x1="176" y1="50" x2="176" y2="96" stroke={ACCENT} strokeWidth="2" />
     </>
   ),
+  "rich-text": (
+    <>
+      <rect x="56" y="30" width="128" height="80" fill={PAPER} />
+      <text
+        x="70"
+        y="56"
+        fontSize="18"
+        fontWeight="700"
+        fill={INK}
+        stroke="none"
+        fontFamily="Inter, sans-serif"
+      >
+        Bold
+      </text>
+      <text
+        x="114"
+        y="56"
+        fontSize="18"
+        fontStyle="italic"
+        fontWeight="300"
+        fill={INK}
+        stroke="none"
+        fontFamily="Inter, sans-serif"
+      >
+        italic
+      </text>
+      <line x1="70" y1="62" x2="104" y2="62" stroke={ACCENT} strokeWidth="2" />
+      <circle cx="74" cy="78" r="2" fill={INK} stroke="none" />
+      <line x1="84" y1="78" x2="166" y2="78" />
+      <circle cx="74" cy="94" r="2" fill={INK} stroke="none" />
+      <line x1="84" y1="94" x2="144" y2="94" />
+    </>
+  ),
+  "image-cropping": (
+    <>
+      <rect x="52" y="26" width="136" height="88" fill={TINT} />
+      <polygon points="52,114 96,64 124,94 148,72 188,114" fill={PAPER} />
+      <circle cx="160" cy="46" r="8" fill={PAPER} stroke="none" />
+      <rect
+        x="76"
+        y="42"
+        width="88"
+        height="56"
+        fill={PAPER}
+        fillOpacity="0.4"
+        stroke={ACCENT}
+        strokeWidth="1.5"
+      />
+      <Handles x={76} y={42} w={88} h={56} />
+    </>
+  ),
   image: (
     <>
       <rect x="62" y="34" width="116" height="76" fill={PAPER} />

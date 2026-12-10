@@ -72,6 +72,13 @@ import {
   MessageSquare,
   Scissors,
   Clipboard,
+  Bold,
+  Italic,
+  Underline,
+  List,
+  Crop,
+  RotateCcw,
+  X,
   type LucideIcon,
 } from "lucide-react";
 import { Check, ChevronDown } from "lucide-react";
@@ -170,6 +177,14 @@ const ICONS: Record<FeatureIcon, LucideIcon> = {
   MessageSquare,
   Scissors,
   Clipboard,
+  Bold,
+  Italic,
+  Underline,
+  List,
+  Crop,
+  RotateCcw,
+  Check,
+  X,
 };
 
 const VISITOR: WeaveUser = {
@@ -529,6 +544,7 @@ const FeatureStage = ({
       <div
         role="toolbar"
         aria-label="Tools"
+        data-weave-text-edit-keep=""
         className={cn(
           "absolute bottom-3 z-10 flex -translate-x-1/2 border-[0.5px] border-[#c9c9c9] bg-white shadow-surface",
           peer ? "left-1/4" : "left-1/2",
