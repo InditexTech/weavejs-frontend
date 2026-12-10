@@ -24,7 +24,7 @@ type Room = {
 const roomPath = (kind: RoomKind, roomId: string) => {
   switch (kind) {
     case "standalone":
-      return `/use-cases/standalone/${roomId}`;
+      return `/use-cases/design-review/${roomId}`;
     case "templates":
       return `/use-cases/templates/${roomId}`;
     default:

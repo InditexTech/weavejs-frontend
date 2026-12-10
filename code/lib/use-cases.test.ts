@@ -7,9 +7,11 @@ import { safeNextPath, findUseCaseByPath, USE_CASES } from "./use-cases";
 
 describe("safeNextPath", () => {
   it("lets the pages of the use cases through", () => {
-    expect(safeNextPath("/use-cases/standalone")).toBe("/use-cases/standalone");
-    expect(safeNextPath("/use-cases/standalone/abc-123")).toBe(
-      "/use-cases/standalone/abc-123",
+    expect(safeNextPath("/use-cases/design-review")).toBe(
+      "/use-cases/design-review",
+    );
+    expect(safeNextPath("/use-cases/design-review/abc-123")).toBe(
+      "/use-cases/design-review/abc-123",
     );
     expect(safeNextPath("/features/stage-grid")).toBe("/features/stage-grid");
     expect(safeNextPath("/features")).toBe("/features");
@@ -31,16 +33,22 @@ describe("safeNextPath", () => {
 
 describe("findUseCaseByPath", () => {
   it("finds the use case of a page, or of one of its rooms", () => {
-    expect(findUseCaseByPath("/use-cases/standalone")?.id).toBe("standalone");
-    expect(findUseCaseByPath("/use-cases/standalone/abc")?.id).toBe(
-      "standalone",
+    expect(findUseCaseByPath("/use-cases/design-review")?.id).toBe(
+      "design-review",
+    );
+    expect(findUseCaseByPath("/use-cases/design-review/abc")?.id).toBe(
+      "design-review",
     );
     expect(findUseCaseByPath("/use-cases/nope")).toBeUndefined();
   });
 
+  it("sends the old address of Design review to the new one", () => {
+    expect(findUseCaseByPath("/use-cases/standalone")).toBeUndefined();
+  });
+
   it("has a page only for the use cases that exist", () => {
     expect(USE_CASES.filter((u) => u.path).map((u) => u.id)).toEqual([
-      "standalone",
+      "design-review",
     ]);
   });
 });

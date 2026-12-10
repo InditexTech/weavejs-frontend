@@ -86,7 +86,7 @@ export function CreateRoomDialog({ kind }: Readonly<CreateRoomDialogProps>) {
           navigate({ to: `/rooms/${roomId}` });
           break;
         case "standalone":
-          navigate({ to: `/use-cases/standalone/${roomId}` });
+          navigate({ to: `/use-cases/design-review/${roomId}` });
           break;
         case "templates":
           navigate({ to: `/use-cases/templates/${roomId}` });

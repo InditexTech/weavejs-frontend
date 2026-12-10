@@ -54,7 +54,7 @@ const DESCRIPTIONS: Record<RoomKind, string> = {
   showcase:
     "Rooms where you and others draw, design and build on the same canvas, in real time.",
   standalone:
-    "Image-focused rooms that run on their own, with no collaboration server. Your work stays in this browser.",
+    "Rooms to review images: upload them, comment on details and take measurements.",
   templates: "Rooms to start from a template.",
 };
 
@@ -219,7 +219,7 @@ export const Rooms = ({ kind }: Readonly<RoomsProps>) => {
   // Known only once the count of rooms is: nothing is promised before that.
   const showControls = hasRooms;
   const empty = !hasRooms && !loading && !availableRoomsFetching;
-  const title = kind === "showcase" ? "Collaborate" : "Standalone (offline)";
+  const title = kind === "showcase" ? "Collaborate" : "Design review";
   const lastCreated = roomsToRender[0]
     ? timeAgo(roomsToRender[0].createdAt)
     : "";

@@ -16,10 +16,10 @@ export type UseCase = {
 
 export const USE_CASES: UseCase[] = [
   {
-    id: "standalone",
-    title: "Standalone (offline)",
+    id: "design-review",
+    title: "Design review",
     summary:
-      "An image-focused canvas that runs on its own, with no collaboration server: your work stays in this browser.",
+      "Put images side by side, mark what to change and export the areas that are ready. It runs on its own, with no collaboration server: your work stays in this browser.",
     features: [
       "Images",
       "Masks",
@@ -27,28 +27,48 @@ export const USE_CASES: UseCase[] = [
       "Image templates",
       "Undo/redo",
     ],
-    path: "/use-cases/standalone",
+    path: "/use-cases/design-review",
   },
   {
-    id: "design-review",
-    title: "Design review",
+    id: "ai-image-generation",
+    title: "AI image generation",
     summary:
-      "Put images and frames side by side, mark what to change and export the areas that are ready.",
-    features: ["Images", "Frames", "Export areas", "Fit to page"],
+      "Describe an image, get a few options on the canvas, and keep the ones you like next to your own work.",
+    features: ["AI assistant", "Images", "Frame", "Export"],
   },
   {
-    id: "ai-canvas",
-    title: "AI canvas",
+    id: "ai-storyboard",
+    title: "AI storyboard",
     summary:
-      "Ask for what you want in a chat and watch it appear on the canvas, then keep editing it by hand.",
-    features: ["AI assistant", "Shapes and text", "Images", "Undo/redo"],
+      "Turn a script into a row of frames, one scene each, then reorder, redraw and annotate them.",
+    features: ["AI assistant", "Frame", "Images", "Text", "Sticky note"],
   },
   {
-    id: "presentation",
-    title: "Presentation",
+    id: "ai-moodboard",
+    title: "AI moodboard",
     summary:
-      "Lay out a story on frames and move through them one at a time, on a canvas that has no edges.",
-    features: ["Frames", "Zoom and pan", "Fit to page", "Real-time rooms"],
+      "Gather references and generated images on one canvas, and let the assistant group them by look and feel.",
+    features: ["AI assistant", "Images", "Group", "Sticky note", "Comments"],
+  },
+  {
+    id: "ai-website-generation",
+    title: "AI website generation",
+    summary:
+      "Describe a site and see its screens appear as frames on the canvas, ready to refine by hand, in the way of Google Stitch.",
+    features: ["AI assistant", "Frame", "Text", "Images", "Export"],
+  },
+  {
+    id: "flow-diagram",
+    title: "Flow diagram",
+    summary:
+      "Boxes, arrows and labels that stay connected when you move them, for processes, architectures and user flows.",
+    features: [
+      "Shapes",
+      "Lines and arrows",
+      "Text",
+      "Align and snap",
+      "Undo and redo",
+    ],
   },
 ];
 

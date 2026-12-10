@@ -3,6 +3,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 import React from "react";
+import { toast } from "sonner";
 import { useNavigate, useParams } from "@tanstack/react-router";
 import {
   ImageUp,
@@ -183,7 +184,7 @@ export const StandaloneImagePage = () => {
   React.useEffect(() => {
     if (imageId || !roomId || !isFetched || images.length === 0) return;
     navigate({
-      to: "/use-cases/standalone/$instanceId/{-$imageId}",
+      to: "/use-cases/design-review/$instanceId/{-$imageId}",
       params: { instanceId: roomId, imageId: images[0] },
       replace: true,
     });
@@ -393,7 +394,7 @@ export const StandaloneImagePage = () => {
       <RoomUnavailable
         reason={reasonOf(roomInfoError.cause)}
         roomId={roomId}
-        backTo="/use-cases/standalone"
+        backTo="/use-cases/design-review"
         backLabel="Back to rooms"
       />
     );
@@ -406,7 +407,7 @@ export const StandaloneImagePage = () => {
         roomId={imageId}
         title="This image doesn't exist"
         body="It may have been deleted, or the address may be wrong."
-        backTo="/use-cases/standalone"
+        backTo="/use-cases/design-review"
         backLabel="Back to rooms"
       />
     );
@@ -542,7 +543,16 @@ export const StandaloneImagePage = () => {
                 e.preventDefault();
                 setDragging(false);
                 const file = e.dataTransfer.files?.[0];
-                if (file && file.type.startsWith("image/")) uploadFile(file);
+                if (!file) return;
+                if (
+                  ["image/png", "image/jpeg", "image/webp"].includes(file.type)
+                ) {
+                  uploadFile(file);
+                } else {
+                  toast.error(
+                    "That file isn't supported. Use PNG, JPEG or WebP.",
+                  );
+                }
               }}
               className={cn(
                 "room-fade-in m-8 flex h-[calc(100%-4rem)] flex-col items-center justify-center gap-6 border border-dashed transition-colors duration-150",
@@ -554,7 +564,7 @@ export const StandaloneImagePage = () => {
               <div className="flex flex-col items-center gap-2 text-[#757575]">
                 <ImageUp size={48} strokeWidth={1} />
                 <p className="font-light text-lg">
-                  Drop an image here, or choose one
+                  Drop an image here, or choose one to start the review
                 </p>
                 <p className="text-xs">PNG, JPEG or WebP</p>
               </div>
@@ -633,9 +643,9 @@ export const StandaloneImagePage = () => {
                       disabled
                     />
                   </div>
-                  <InputText label="Id" value={imageId ?? ""} readOnly />
+                  <InputText label="Image ID" value={imageId ?? ""} readOnly />
                 </div>
-                <div className="flex-1 min-h-0 overflow-y-auto [scrollbar-gutter:stable] border-t border-[#e5e5e5] divide-y divide-[#e5e5e5]">
+                <div className="flex-1 min-h-0 overflow-y-auto border-t border-[#e5e5e5] divide-y divide-[#e5e5e5]">
                   <UnitsSection unit={unit} onChange={setUnit} />
                   <RoomExportSection
                     pdf={false}

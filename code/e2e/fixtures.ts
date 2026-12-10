@@ -71,7 +71,7 @@ async function mockBackend(page: Page) {
 }
 
 async function openImage(page: Page) {
-  await page.goto(`/use-cases/standalone/${ROOM_ID}`);
+  await page.goto(`/use-cases/design-review/${ROOM_ID}`);
   await page.getByAltText(`image ${IMAGE_ID} thumbnail`).click();
   await expect(
     page.locator("button:has(svg.lucide-brush)").first(),

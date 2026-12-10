@@ -45,7 +45,7 @@ export const ImagesPanel = ({ current }: Readonly<{ current?: string }>) => {
                   onClick={() => {
                     if (!active) {
                       navigate({
-                        to: "/use-cases/standalone/$instanceId/{-$imageId}",
+                        to: "/use-cases/design-review/$instanceId/{-$imageId}",
                         params: { instanceId: roomId ?? "", imageId: image },
                       });
                     }
