@@ -438,6 +438,17 @@ const FeatureStage = ({
     };
   }, [menu]);
 
+  // a file dropped on the canvas, in the rooms that take them
+  React.useEffect(() => {
+    const onDrop = definition.onDrop;
+    if (!instance || !onDrop) return;
+    const handler = (event: DragEvent) => {
+      void onDrop({ instance, selected, peer: peer ?? undefined }, event);
+    };
+    instance.addEventListener("onStageDrop", handler);
+    return () => instance.removeEventListener("onStageDrop", handler);
+  }, [instance, definition.onDrop, selected, peer]);
+
   // each step is done by the event that says so
   React.useEffect(() => {
     if (!instance || !listening) return;

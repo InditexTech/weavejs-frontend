@@ -157,6 +157,8 @@ export type FeatureRoomDefinition = {
   fonts?: boolean;
   /** What the buttons of the dock that are commands do, by their `id`. */
   commands?: Record<string, (context: FeatureContext) => void | Promise<void>>;
+  /** What to do with a file that is dropped on the canvas, when the room takes drops. */
+  onDrop?: (context: FeatureContext, event: DragEvent) => void | Promise<void>;
   /** The entries of the menu that opens when a node is right-clicked: each runs a command of the room. */
   contextMenu?: { label: string; command: string }[];
   tools: FeatureTool[];
