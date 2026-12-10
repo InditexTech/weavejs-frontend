@@ -92,8 +92,10 @@ export function ZoomToolbar({
       ?.fitToNodes([fitImageId]);
   }, [instance, fitImageId]);
 
+  // The room has the same key for "fit to page": only one of the two is on, since this one needs an image to fit.
   useHotkey({ key: "3", mod: false, shift: true }, fitToImage, {
     enabled: !!fitImageId && isRoomReady && isZoomingAllowed && !disabled,
+    conflictBehavior: "allow",
   });
 
   // while switching pages it stays in place, disabled, so the bar does not shift
