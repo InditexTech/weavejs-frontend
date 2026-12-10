@@ -70,7 +70,7 @@ export function Menu() {
     setInstanceId("undefined");
     setManagingImageId(null);
     navigate({
-      to: "/use-cases/standalone",
+      to: "/use-cases/design-review",
       viewTransition: { types: ["back-to-rooms"] },
     });
   }, [
