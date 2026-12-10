@@ -11,6 +11,7 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as ComingSoonRouteImport } from './routes/coming-soon'
+import { Route as DownRouteImport } from './routes/down'
 import { Route as HelpRouteImport } from './routes/help'
 import { Route as CookiesPolicyIndexRouteImport } from './routes/cookies-policy/index'
 import { Route as CookiesPolicyVersionRouteImport } from './routes/cookies-policy/$version'
@@ -43,6 +44,11 @@ const IndexRoute = IndexRouteImport.update({
 const ComingSoonRoute = ComingSoonRouteImport.update({
   id: '/coming-soon',
   path: '/coming-soon',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DownRoute = DownRouteImport.update({
+  id: '/down',
+  path: '/down',
   getParentRoute: () => rootRouteImport,
 } as any)
 const HelpRoute = HelpRouteImport.update({
@@ -167,6 +173,7 @@ const UseCasesStandaloneInstanceIdChar123ImageIdChar125Route =
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/coming-soon': typeof ComingSoonRoute
+  '/down': typeof DownRoute
   '/help': typeof HelpRoute
   '/cookies-policy/$version': typeof CookiesPolicyVersionRoute
   '/features/$featureId': typeof FeaturesFeatureIdRoute
@@ -194,6 +201,7 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/coming-soon': typeof ComingSoonRoute
+  '/down': typeof DownRoute
   '/help': typeof HelpRoute
   '/cookies-policy/$version': typeof CookiesPolicyVersionRoute
   '/features/$featureId': typeof FeaturesFeatureIdRoute
@@ -222,6 +230,7 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/coming-soon': typeof ComingSoonRoute
+  '/down': typeof DownRoute
   '/help': typeof HelpRoute
   '/cookies-policy/$version': typeof CookiesPolicyVersionRoute
   '/features/$featureId': typeof FeaturesFeatureIdRoute
@@ -251,6 +260,7 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/coming-soon'
+    | '/down'
     | '/help'
     | '/cookies-policy/$version'
     | '/features/$featureId'
@@ -278,6 +288,7 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/coming-soon'
+    | '/down'
     | '/help'
     | '/cookies-policy/$version'
     | '/features/$featureId'
@@ -305,6 +316,7 @@ export interface FileRouteTypes {
     | '__root__'
     | '/'
     | '/coming-soon'
+    | '/down'
     | '/help'
     | '/cookies-policy/$version'
     | '/features/$featureId'
@@ -333,6 +345,7 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   ComingSoonRoute: typeof ComingSoonRoute
+  DownRoute: typeof DownRoute
   HelpRoute: typeof HelpRoute
   CookiesPolicyVersionRoute: typeof CookiesPolicyVersionRoute
   FeaturesFeatureIdRoute: typeof FeaturesFeatureIdRoute
@@ -372,6 +385,13 @@ declare module '@tanstack/react-router' {
       path: '/coming-soon'
       fullPath: '/coming-soon'
       preLoaderRoute: typeof ComingSoonRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/down': {
+      id: '/down'
+      path: '/down'
+      fullPath: '/down'
+      preLoaderRoute: typeof DownRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/help': {
@@ -541,6 +561,7 @@ declare module '@tanstack/react-router' {
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   ComingSoonRoute: ComingSoonRoute,
+  DownRoute: DownRoute,
   HelpRoute: HelpRoute,
   CookiesPolicyVersionRoute: CookiesPolicyVersionRoute,
   FeaturesFeatureIdRoute: FeaturesFeatureIdRoute,

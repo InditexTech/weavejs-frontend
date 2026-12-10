@@ -56,6 +56,15 @@ Set `VITE_COMING_SOON=true` (build-time) to show the "Coming soon" page on every
 - No third-party requests (fonts and background image are self-hosted).
 - Set to `false` (default) to restore normal routing.
 
+### Down mode
+
+Set `VITE_DOWN=true` (build-time) to show the "Down" page on every route, exactly as coming soon does. It is for a site that is up and has to be closed for a while. If both are on, the down page is the one shown.
+
+- The same allowlist, the same headers (`X-Robots-Tag: noindex, nofollow`, `Cache-Control: no-store`) and the same preview bypass apply: `/v1/*` health probes keep answering and `?preview=<key>` opens the app.
+- The page is `/down` (`components/down/down-page.tsx`); it and the coming soon page share the board in `components/site-gate/gate-board.tsx`.
+- The intro video is not played while either page is on.
+- In the deploy workflow it is the repository variable `VITE_DOWN`. Set it to `true` and deploy to close the site, and back to `false` to open it. A deploy is needed, since the value is read at build time.
+
 ### Preview bypass
 
 Set a runtime secret `COMING_SOON_BYPASS_KEY` (plain env var, **not** `VITE_`, so it never reaches the bundle). Open any URL with `?preview=<key>`:

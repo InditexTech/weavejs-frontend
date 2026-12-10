@@ -2,7 +2,7 @@
 //
 // SPDX-License-Identifier: Apache-2.0
 
-import { isComingSoonEnabled } from "./coming-soon";
+import { activeGate } from "./coming-soon";
 
 /** The showcase video that opens the app on a first visit. */
 export const INTRO_VIDEO_URL = "/onboarding/intro.mp4";
@@ -13,8 +13,8 @@ export const INTRO_SEEN_KEY = "weavejs.intro-seen";
 /** Asks the intro to play again, from anywhere in the app. */
 export const INTRO_REPLAY_EVENT = "weave:replay-intro";
 
-/** The intro is for a site that is open: while the coming soon page is on, nothing of it is shown. */
-export const introAvailable = () => !isComingSoonEnabled();
+/** The intro is for a site that is open: while the coming soon or the down page is on, nothing of it is shown. */
+export const introAvailable = () => activeGate() === null;
 
 export const introSeen = () => {
   try {
