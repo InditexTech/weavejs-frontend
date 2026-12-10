@@ -866,6 +866,8 @@ export function useKeyboardHandler() {
     },
     {
       enabled: keysEnabled,
+      // the zoom bar has the same key to fit an image, and is on only when there is one
+      conflictBehavior: "allow",
     },
   );
 
