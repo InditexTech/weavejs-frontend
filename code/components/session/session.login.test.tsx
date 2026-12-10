@@ -22,10 +22,6 @@ vi.mock("@lineiconshq/free-icons", () => ({
 vi.mock("@tanstack/react-router", () => ({
   Link: ({ children }: { children: React.ReactNode }) => <a>{children}</a>,
 }));
-vi.mock("./session.hero-demo", () => ({ SessionHeroDemo: () => null }));
-vi.mock("./session.hero-frame", () => ({
-  SessionHeroFrame: ({ children }: { children: React.ReactNode }) => children,
-}));
 vi.mock("@/components/utils/logo", () => ({ Logo: () => null }));
 
 import { SessionLogin } from "./session.login";
@@ -61,9 +57,13 @@ describe("SessionLogin acceptance gate", () => {
     fireEvent.click(button("Sign in with Google"));
     fireEvent.click(button("Sign in with GitHub"));
 
-    expect(signInWith.mock.calls.map((c) => (c as unknown[])[0])).toEqual([
-      "google",
-      "github",
-    ]);
+    const calls = signInWith.mock.calls as unknown as unknown[][];
+    expect(calls.map((c) => c[0])).toEqual(["google", "github"]);
+    for (const call of calls) {
+      expect(call[3]).toEqual([
+        { slug: "legal-notice", version: expect.any(String) },
+        { slug: "privacy-policy", version: expect.any(String) },
+      ]);
+    }
   });
 });

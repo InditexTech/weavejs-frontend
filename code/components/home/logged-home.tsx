@@ -17,13 +17,10 @@ import { timeAgo } from "@/lib/room-format";
 import { cn } from "@/lib/utils";
 import { useCollaborationRoom } from "@/store/store";
 
+import { CANVAS_DOTS as DOTS, Cursor, Handles } from "./canvas-bits";
+
 const FOCUS =
   "focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-black";
-
-const DOTS = {
-  backgroundImage: "radial-gradient(circle, #d4d4d4 1px, transparent 1.5px)",
-  backgroundSize: "20px 20px",
-};
 
 type RecentRoom = {
   roomId: string;
@@ -137,41 +134,6 @@ const AREAS = [
     meta: () => `${COUNTS.features} demos proposed`,
   },
 ] as const;
-
-const Handles = () => (
-  <>
-    {[
-      "-left-[4px] -top-[4px]",
-      "-right-[4px] -top-[4px]",
-      "-bottom-[4px] -left-[4px]",
-      "-bottom-[4px] -right-[4px]",
-    ].map((pos) => (
-      <span
-        key={pos}
-        aria-hidden="true"
-        className={`absolute size-[8px] border border-neutral-900 bg-white ${pos}`}
-      />
-    ))}
-  </>
-);
-
-const Cursor = ({ name, color }: { name: string; color: string }) => (
-  <span aria-hidden="true" className="pointer-events-none flex items-start">
-    <svg width="16" height="20" viewBox="0 0 16 20">
-      <path
-        d="M1 1l0 16 4.5-4.5 3.5 7 3-1.5-3.5-7 6.5 0z"
-        fill={color}
-        stroke="#fff"
-      />
-    </svg>
-    <span
-      className="ml-1 mt-4 px-1.5 py-0.5 font-inter text-[11px] font-light leading-[14px] text-white"
-      style={{ background: color }}
-    >
-      {name}
-    </span>
-  </span>
-);
 
 /** A room to go back to: its picture, its name and when it was made. */
 const MiniRoomCard = ({ room }: { room: RecentRoom }) => {
