@@ -19,6 +19,7 @@ import {
   rectSeed,
 } from "./common";
 import type { FeatureRoomDefinition } from "./types";
+import { MOVE_TOOL, SELECT_TOOL, commandTool } from "./tools";
 
 /** Export: save the selected nodes, or the whole canvas, as an image. */
 export const EXPORT_ROOM: FeatureRoomDefinition = {
@@ -53,28 +54,12 @@ export const EXPORT_ROOM: FeatureRoomDefinition = {
     rectSeed("slide-c", 340, 400, 240, 90, "green"),
   ],
   tools: [
-    {
-      action: "selectionTool",
-      label: "Select",
-      key: "S",
-      icon: "MousePointer2",
-    },
-    { action: "moveTool", label: "Move the canvas", key: "M", icon: "Hand" },
-    {
-      action: "",
-      id: "nodes",
-      command: "nodes",
+    SELECT_TOOL,
+    MOVE_TOOL,
+    commandTool("nodes", "Export the selection", "Download", {
       requires: "selection",
-      label: "Export the selection",
-      icon: "Download",
-    },
-    {
-      action: "",
-      id: "stage",
-      command: "stage",
-      label: "Export the whole canvas",
-      icon: "FileDown",
-    },
+    }),
+    commandTool("stage", "Export the whole canvas", "FileDown"),
   ],
   commands: {
     nodes: async ({ instance, selected }) => {

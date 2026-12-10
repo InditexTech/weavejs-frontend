@@ -10,6 +10,7 @@ import {
 } from "@inditextech/weave-sdk";
 import { baseNodes, basePlugins, buildPrompt } from "./common";
 import type { FeatureRoomDefinition } from "./types";
+import { MOVE_TOOL, SELECT_TOOL } from "./tools";
 
 /** Text: words on the canvas, edited in place. */
 export const TEXT_ROOM: FeatureRoomDefinition = {
@@ -39,13 +40,8 @@ export const TEXT_ROOM: FeatureRoomDefinition = {
     },
   ],
   tools: [
-    {
-      action: "selectionTool",
-      label: "Select",
-      key: "S",
-      icon: "MousePointer2",
-    },
-    { action: "moveTool", label: "Move the canvas", key: "M", icon: "Hand" },
+    SELECT_TOOL,
+    MOVE_TOOL,
     { action: "textTool", label: "Text", key: "T", icon: "Type" },
   ],
   instance: {

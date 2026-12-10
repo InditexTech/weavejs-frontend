@@ -16,6 +16,7 @@ import {
   rectSeed,
 } from "./common";
 import type { FeatureRoomDefinition } from "./types";
+import { MOVE_TOOL, SELECT_TOOL } from "./tools";
 
 /** Selection: pick one node or many, and transform them. */
 export const SELECTION_ROOM: FeatureRoomDefinition = {
@@ -52,15 +53,7 @@ export const SELECTION_ROOM: FeatureRoomDefinition = {
     rectSeed("piece-c", 320, 400, 200, 90, "blue"),
     ellipseSeed("piece-d", 580, 420, 150, 90, "yellow"),
   ],
-  tools: [
-    {
-      action: "selectionTool",
-      label: "Select",
-      key: "S",
-      icon: "MousePointer2",
-    },
-    { action: "moveTool", label: "Move the canvas", key: "M", icon: "Hand" },
-  ],
+  tools: [SELECT_TOOL, MOVE_TOOL],
   instance: {
     nodes: ["rectangle", "ellipse"],
     tools: ["selectionTool"],

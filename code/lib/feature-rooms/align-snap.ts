@@ -19,6 +19,7 @@ import {
   rectSeed,
 } from "./common";
 import type { FeatureContext, FeatureRoomDefinition } from "./types";
+import { MOVE_TOOL, SELECT_TOOL, commandTool } from "./tools";
 
 const alignTo =
   (to: (typeof ALIGN_NODES_ALIGN_TO)[keyof typeof ALIGN_NODES_ALIGN_TO]) =>
@@ -64,61 +65,26 @@ export const ALIGN_SNAP_ROOM: FeatureRoomDefinition = {
     rectSeed("card-d", 300, 420, 140, 100, "yellow"),
   ],
   tools: [
-    {
-      action: "selectionTool",
-      label: "Select",
-      key: "S",
-      icon: "MousePointer2",
-    },
-    { action: "moveTool", label: "Move the canvas", key: "M", icon: "Hand" },
-    {
-      action: "",
-      id: "left",
-      command: "left",
+    SELECT_TOOL,
+    MOVE_TOOL,
+    commandTool("left", "Align left", "AlignStartVertical", {
       requires: "selection-many",
-      label: "Align left",
-      icon: "AlignStartVertical",
-    },
-    {
-      action: "",
-      id: "center",
-      command: "center",
+    }),
+    commandTool("center", "Align centers", "AlignCenterVertical", {
       requires: "selection-many",
-      label: "Align centers",
-      icon: "AlignCenterVertical",
-    },
-    {
-      action: "",
-      id: "right",
-      command: "right",
+    }),
+    commandTool("right", "Align right", "AlignEndVertical", {
       requires: "selection-many",
-      label: "Align right",
-      icon: "AlignEndVertical",
-    },
-    {
-      action: "",
-      id: "top",
-      command: "top",
+    }),
+    commandTool("top", "Align top", "AlignStartHorizontal", {
       requires: "selection-many",
-      label: "Align top",
-      icon: "AlignStartHorizontal",
-    },
-    {
-      action: "",
-      id: "middle",
-      command: "middle",
+    }),
+    commandTool("middle", "Align middles", "AlignCenterHorizontal", {
       requires: "selection-many",
-      label: "Align middles",
-      icon: "AlignCenterHorizontal",
-    },
-    {
-      action: "",
-      id: "bottom",
-      command: "bottom",
+    }),
+    commandTool("bottom", "Align bottom", "AlignEndHorizontal", {
       requires: "selection-many",
-      label: "Align bottom",
-      icon: "AlignEndHorizontal",
-    },
+    }),
   ],
   commands: {
     left: alignTo(ALIGN_NODES_ALIGN_TO.LEFT_HORIZONTAL),

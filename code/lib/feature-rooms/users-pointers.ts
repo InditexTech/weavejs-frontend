@@ -18,6 +18,7 @@ import {
   rectSeed,
 } from "./common";
 import type { FeatureRoomDefinition } from "./types";
+import { MOVE_TOOL, SELECT_TOOL } from "./tools";
 
 type Awareness = {
   userPointer?: { user: string };
@@ -83,15 +84,7 @@ export const USERS_POINTERS_ROOM: FeatureRoomDefinition = {
     ellipseSeed("card-b", 480, 240, 130, 130, "green"),
     rectSeed("card-c", 320, 400, 200, 90, "blue"),
   ],
-  tools: [
-    {
-      action: "selectionTool",
-      label: "Select",
-      key: "S",
-      icon: "MousePointer2",
-    },
-    { action: "moveTool", label: "Move the canvas", key: "M", icon: "Hand" },
-  ],
+  tools: [SELECT_TOOL, MOVE_TOOL],
   instance: {
     nodes: ["rectangle", "ellipse"],
     tools: ["selectionTool"],

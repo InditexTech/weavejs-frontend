@@ -16,6 +16,7 @@ import {
   rectSeed,
 } from "./common";
 import type { FeatureRoomDefinition } from "./types";
+import { MOVE_TOOL, SELECT_TOOL } from "./tools";
 
 /** Pan and move: drag the canvas around. */
 export const PAN_ROOM: FeatureRoomDefinition = {
@@ -47,15 +48,7 @@ export const PAN_ROOM: FeatureRoomDefinition = {
     rectSeed("room-f", 720, 340, 260, 180, "red"),
     rectSeed("room-g", 1020, 120, 260, 400, "green"),
   ],
-  tools: [
-    {
-      action: "selectionTool",
-      label: "Select",
-      key: "S",
-      icon: "MousePointer2",
-    },
-    { action: "moveTool", label: "Move the canvas", key: "M", icon: "Hand" },
-  ],
+  tools: [SELECT_TOOL, MOVE_TOOL],
   instance: {
     nodes: ["rectangle", "ellipse"],
     tools: ["moveTool", "selectionTool"],

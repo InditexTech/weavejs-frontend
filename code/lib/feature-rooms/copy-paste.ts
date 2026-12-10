@@ -17,6 +17,7 @@ import {
   rectSeed,
 } from "./common";
 import type { FeatureContext, FeatureRoomDefinition } from "./types";
+import { MOVE_TOOL, SELECT_TOOL, commandTool } from "./tools";
 
 const copyPasteOf = ({ instance }: FeatureContext) =>
   instance.getPlugin<WeaveCopyPasteNodesPlugin>("copyPasteNodes");
@@ -55,28 +56,10 @@ export const COPY_PASTE_ROOM: FeatureRoomDefinition = {
     ellipseSeed("original-b", 540, 250, 120, 120, "green"),
   ],
   tools: [
-    {
-      action: "selectionTool",
-      label: "Select",
-      key: "S",
-      icon: "MousePointer2",
-    },
-    { action: "moveTool", label: "Move the canvas", key: "M", icon: "Hand" },
-    {
-      action: "",
-      id: "copy",
-      command: "copy",
-      requires: "selection",
-      label: "Copy",
-      icon: "Copy",
-    },
-    {
-      action: "",
-      id: "paste",
-      command: "paste",
-      label: "Paste",
-      icon: "ClipboardPaste",
-    },
+    SELECT_TOOL,
+    MOVE_TOOL,
+    commandTool("copy", "Copy", "Copy", { requires: "selection" }),
+    commandTool("paste", "Paste", "ClipboardPaste"),
   ],
   commands: {
     copy: async (context) => {

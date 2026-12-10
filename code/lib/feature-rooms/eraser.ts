@@ -17,6 +17,7 @@ import {
   rectSeed,
 } from "./common";
 import type { FeatureRoomDefinition } from "./types";
+import { MOVE_TOOL, SELECT_TOOL } from "./tools";
 
 /** Eraser: take nodes off the canvas. */
 export const ERASER_ROOM: FeatureRoomDefinition = {
@@ -46,13 +47,8 @@ export const ERASER_ROOM: FeatureRoomDefinition = {
     ellipseSeed("scrap-d", 580, 420, 150, 90, "yellow"),
   ],
   tools: [
-    {
-      action: "selectionTool",
-      label: "Select",
-      key: "S",
-      icon: "MousePointer2",
-    },
-    { action: "moveTool", label: "Move the canvas", key: "M", icon: "Hand" },
+    SELECT_TOOL,
+    MOVE_TOOL,
     { action: "eraserTool", label: "Eraser", key: "X", icon: "Eraser" },
   ],
   instance: {

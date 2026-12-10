@@ -10,6 +10,7 @@ import {
 } from "@inditextech/weave-sdk";
 import { baseNodes, basePlugins, buildPrompt } from "./common";
 import type { FeatureRoomDefinition } from "./types";
+import { MOVE_TOOL, SELECT_TOOL } from "./tools";
 
 /** Sticky note: a short note with a color. */
 export const STICKY_NOTE_ROOM: FeatureRoomDefinition = {
@@ -40,13 +41,8 @@ export const STICKY_NOTE_ROOM: FeatureRoomDefinition = {
     },
   ],
   tools: [
-    {
-      action: "selectionTool",
-      label: "Select",
-      key: "S",
-      icon: "MousePointer2",
-    },
-    { action: "moveTool", label: "Move the canvas", key: "M", icon: "Hand" },
+    SELECT_TOOL,
+    MOVE_TOOL,
     {
       action: "stickyNoteTool",
       label: "Sticky note",

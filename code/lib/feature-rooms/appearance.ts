@@ -18,6 +18,7 @@ import {
   rectSeed,
 } from "./common";
 import type { FeatureContext, FeatureRoomDefinition } from "./types";
+import { MOVE_TOOL, SELECT_TOOL, commandTool } from "./tools";
 
 const FILLS = ["#f4a6a6", "#a8dcb0", "#a6c4f4", "#f4e2a0", "#ffffff"];
 const STROKES = ["#000000", "#1a4fd6", "#d61a1a"];
@@ -84,53 +85,17 @@ export const APPEARANCE_ROOM: FeatureRoomDefinition = {
     ellipseSeed("shape-ellipse", 540, 260, 160, 160, "blue"),
   ],
   tools: [
-    {
-      action: "selectionTool",
-      label: "Select",
-      key: "S",
-      icon: "MousePointer2",
-    },
-    { action: "moveTool", label: "Move the canvas", key: "M", icon: "Hand" },
-    {
-      action: "",
-      id: "fill",
-      command: "fill",
+    SELECT_TOOL,
+    MOVE_TOOL,
+    commandTool("fill", "Fill color", "PaintBucket", { requires: "selection" }),
+    commandTool("border", "Border color", "SquareDashed", {
       requires: "selection",
-      label: "Fill color",
-      icon: "PaintBucket",
-    },
-    {
-      action: "",
-      id: "border",
-      command: "border",
+    }),
+    commandTool("width", "Border width", "Minus", { requires: "selection" }),
+    commandTool("corners", "Corner radius", "SquareRoundCorner", {
       requires: "selection",
-      label: "Border color",
-      icon: "SquareDashed",
-    },
-    {
-      action: "",
-      id: "width",
-      command: "width",
-      requires: "selection",
-      label: "Border width",
-      icon: "Minus",
-    },
-    {
-      action: "",
-      id: "corners",
-      command: "corners",
-      requires: "selection",
-      label: "Corner radius",
-      icon: "SquareRoundCorner",
-    },
-    {
-      action: "",
-      id: "opacity",
-      command: "opacity",
-      requires: "selection",
-      label: "Opacity",
-      icon: "Contrast",
-    },
+    }),
+    commandTool("opacity", "Opacity", "Contrast", { requires: "selection" }),
   ],
   commands: {
     fill: change("fill", (current) => nextOf(FILLS, current)),

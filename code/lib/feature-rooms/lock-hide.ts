@@ -11,6 +11,7 @@ import type { Weave, WeaveNode } from "@inditextech/weave-sdk";
 import type Konva from "konva";
 import { baseNodes, basePlugins, buildPrompt, rectSeed } from "./common";
 import type { FeatureRoomDefinition } from "./types";
+import { MOVE_TOOL, SELECT_TOOL, commandTool } from "./tools";
 
 /** The nodes of the main layer, as Konva instances. */
 const nodesOf = (instance: Weave): Konva.Node[] =>
@@ -51,43 +52,12 @@ export const LOCK_HIDE_ROOM: FeatureRoomDefinition = {
     rectSeed("note-b", 480, 300, 160, 110, "blue"),
   ],
   tools: [
-    {
-      action: "selectionTool",
-      label: "Select",
-      key: "S",
-      icon: "MousePointer2",
-    },
-    { action: "moveTool", label: "Move the canvas", key: "M", icon: "Hand" },
-    {
-      action: "",
-      id: "lock",
-      command: "lock",
-      requires: "selection",
-      label: "Lock",
-      icon: "Lock",
-    },
-    {
-      action: "",
-      id: "unlock",
-      command: "unlock",
-      label: "Unlock all",
-      icon: "LockOpen",
-    },
-    {
-      action: "",
-      id: "hide",
-      command: "hide",
-      requires: "selection",
-      label: "Hide",
-      icon: "EyeOff",
-    },
-    {
-      action: "",
-      id: "show",
-      command: "show",
-      label: "Show all",
-      icon: "Eye",
-    },
+    SELECT_TOOL,
+    MOVE_TOOL,
+    commandTool("lock", "Lock", "Lock", { requires: "selection" }),
+    commandTool("unlock", "Unlock all", "LockOpen"),
+    commandTool("hide", "Hide", "EyeOff", { requires: "selection" }),
+    commandTool("show", "Show all", "Eye"),
   ],
   commands: {
     lock: ({ instance, selected }) => {

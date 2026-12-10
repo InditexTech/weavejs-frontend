@@ -28,6 +28,7 @@ import {
   rectSeed,
 } from "./common";
 import type { FeatureRoomDefinition } from "./types";
+import { MOVE_TOOL, SELECT_TOOL } from "./tools";
 
 const initials = (name: string) =>
   name
@@ -70,13 +71,8 @@ export const COMMENTS_ROOM: FeatureRoomDefinition = {
     ellipseSeed("work-b", 540, 240, 150, 150, "yellow"),
   ],
   tools: [
-    {
-      action: "selectionTool",
-      label: "Select",
-      key: "S",
-      icon: "MousePointer2",
-    },
-    { action: "moveTool", label: "Move the canvas", key: "M", icon: "Hand" },
+    SELECT_TOOL,
+    MOVE_TOOL,
     {
       action: "commentTool",
       label: "Comment",

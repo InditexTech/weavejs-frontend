@@ -21,6 +21,7 @@ import {
   WeaveStarToolAction,
 } from "@inditextech/weave-sdk";
 import type { FeatureRoomDefinition } from "./types";
+import { MOVE_TOOL, SELECT_TOOL } from "./tools";
 
 /** Shapes: a rectangle, an ellipse, a star and a regular polygon, with a fill and a border. */
 export const SHAPES_ROOM: FeatureRoomDefinition = {
@@ -62,13 +63,8 @@ export const SHAPES_ROOM: FeatureRoomDefinition = {
     },
   ],
   tools: [
-    {
-      action: "selectionTool",
-      label: "Select",
-      key: "S",
-      icon: "MousePointer2",
-    },
-    { action: "moveTool", label: "Move the canvas", key: "M", icon: "Hand" },
+    SELECT_TOOL,
+    MOVE_TOOL,
     { action: "rectangleTool", label: "Rectangle", key: "R", icon: "Square" },
     { action: "ellipseTool", label: "Ellipse", key: "E", icon: "Circle" },
     { action: "starTool", label: "Star", key: "J", icon: "Star" },

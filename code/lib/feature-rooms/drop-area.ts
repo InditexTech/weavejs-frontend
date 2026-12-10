@@ -11,6 +11,7 @@ import {
 } from "@inditextech/weave-sdk";
 import { addPicture, baseNodes, basePlugins, buildPrompt } from "./common";
 import type { FeatureContext, FeatureRoomDefinition } from "./types";
+import { MOVE_TOOL, SELECT_TOOL } from "./tools";
 
 /** What is done with the pictures that are dropped: each one goes where it was dropped. */
 const dropPictures = async ({ instance }: FeatureContext, event: DragEvent) => {
@@ -45,15 +46,7 @@ export const DROP_AREA_ROOM: FeatureRoomDefinition = {
       event: "onAddedImage",
     },
   ],
-  tools: [
-    {
-      action: "selectionTool",
-      label: "Select",
-      key: "S",
-      icon: "MousePointer2",
-    },
-    { action: "moveTool", label: "Move the canvas", key: "M", icon: "Hand" },
-  ],
+  tools: [SELECT_TOOL, MOVE_TOOL],
   onDrop: dropPictures,
   instance: {
     nodes: ["image"],

@@ -17,6 +17,7 @@ import {
   rectSeed,
 } from "./common";
 import type { FeatureRoomDefinition } from "./types";
+import { MOVE_TOOL, SELECT_TOOL } from "./tools";
 
 /** Context menu: the actions of the node under the cursor. */
 export const CONTEXT_MENU_ROOM: FeatureRoomDefinition = {
@@ -47,15 +48,7 @@ export const CONTEXT_MENU_ROOM: FeatureRoomDefinition = {
     ellipseSeed("target-b", 540, 250, 130, 130, "blue"),
     rectSeed("target-c", 360, 410, 200, 90, "green"),
   ],
-  tools: [
-    {
-      action: "selectionTool",
-      label: "Select",
-      key: "S",
-      icon: "MousePointer2",
-    },
-    { action: "moveTool", label: "Move the canvas", key: "M", icon: "Hand" },
-  ],
+  tools: [SELECT_TOOL, MOVE_TOOL],
   contextMenu: [
     { label: "Bring to front", command: "front" },
     { label: "Send to back", command: "back" },

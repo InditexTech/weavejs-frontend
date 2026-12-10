@@ -11,6 +11,7 @@ import {
 } from "@inditextech/weave-sdk";
 import { baseNodes, basePlugins, buildPrompt } from "./common";
 import type { FeatureRoomDefinition } from "./types";
+import { MOVE_TOOL, SELECT_TOOL } from "./tools";
 
 /** Pen and brush: draw free lines. */
 export const DRAWING_ROOM: FeatureRoomDefinition = {
@@ -37,13 +38,8 @@ export const DRAWING_ROOM: FeatureRoomDefinition = {
     },
   ],
   tools: [
-    {
-      action: "selectionTool",
-      label: "Select",
-      key: "S",
-      icon: "MousePointer2",
-    },
-    { action: "moveTool", label: "Move the canvas", key: "M", icon: "Hand" },
+    SELECT_TOOL,
+    MOVE_TOOL,
     { action: "brushTool", label: "Brush", key: "B", icon: "Brush" },
     { action: "eraserTool", label: "Eraser", key: "X", icon: "Eraser" },
   ],

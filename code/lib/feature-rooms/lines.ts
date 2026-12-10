@@ -15,6 +15,7 @@ import {
   WeaveStageZoomPlugin,
 } from "@inditextech/weave-sdk";
 import type { FeatureRoomDefinition } from "./types";
+import { MOVE_TOOL, SELECT_TOOL } from "./tools";
 
 /** Lines and arrows: straight lines between two points, with or without a head. */
 export const LINES_ROOM: FeatureRoomDefinition = {
@@ -46,13 +47,8 @@ export const LINES_ROOM: FeatureRoomDefinition = {
     },
   ],
   tools: [
-    {
-      action: "selectionTool",
-      label: "Select",
-      key: "S",
-      icon: "MousePointer2",
-    },
-    { action: "moveTool", label: "Move the canvas", key: "M", icon: "Hand" },
+    SELECT_TOOL,
+    MOVE_TOOL,
     {
       action: "strokeTool",
       id: "line",

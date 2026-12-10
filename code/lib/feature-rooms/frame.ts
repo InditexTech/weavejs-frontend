@@ -18,6 +18,7 @@ import {
   rectSeed,
 } from "./common";
 import type { FeatureRoomDefinition } from "./types";
+import { MOVE_TOOL, SELECT_TOOL } from "./tools";
 
 /** Frame: a named area that holds other nodes. */
 export const FRAME_ROOM: FeatureRoomDefinition = {
@@ -45,13 +46,8 @@ export const FRAME_ROOM: FeatureRoomDefinition = {
     ellipseSeed("item-b", 220, 320, 100, 100, "green"),
   ],
   tools: [
-    {
-      action: "selectionTool",
-      label: "Select",
-      key: "S",
-      icon: "MousePointer2",
-    },
-    { action: "moveTool", label: "Move the canvas", key: "M", icon: "Hand" },
+    SELECT_TOOL,
+    MOVE_TOOL,
     {
       action: "frameTool",
       label: "Frame",

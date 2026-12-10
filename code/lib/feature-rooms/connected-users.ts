@@ -16,6 +16,7 @@ import {
   rectSeed,
 } from "./common";
 import type { FeatureRoomDefinition } from "./types";
+import { MOVE_TOOL, SELECT_TOOL, commandTool } from "./tools";
 
 /** Connected users: who is in the room. */
 export const CONNECTED_USERS_ROOM: FeatureRoomDefinition = {
@@ -43,27 +44,10 @@ export const CONNECTED_USERS_ROOM: FeatureRoomDefinition = {
     rectSeed("note-b", 480, 300, 160, 110, "blue"),
   ],
   tools: [
-    {
-      action: "selectionTool",
-      label: "Select",
-      key: "S",
-      icon: "MousePointer2",
-    },
-    { action: "moveTool", label: "Move the canvas", key: "M", icon: "Hand" },
-    {
-      action: "",
-      id: "leave",
-      command: "leave",
-      label: "Send Ana away",
-      icon: "UserMinus",
-    },
-    {
-      action: "",
-      id: "join",
-      command: "join",
-      label: "Let Ana in",
-      icon: "UserPlus",
-    },
+    SELECT_TOOL,
+    MOVE_TOOL,
+    commandTool("leave", "Send Ana away", "UserMinus"),
+    commandTool("join", "Let Ana in", "UserPlus"),
   ],
   commands: {
     leave: ({ peer }) => peer?.leave(),

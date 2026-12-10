@@ -17,6 +17,7 @@ import {
   rectSeed,
 } from "./common";
 import type { FeatureRoomDefinition } from "./types";
+import { MOVE_TOOL, SELECT_TOOL, commandTool } from "./tools";
 
 /** Group: several nodes that move and scale as one. */
 export const GROUP_ROOM: FeatureRoomDefinition = {
@@ -51,29 +52,10 @@ export const GROUP_ROOM: FeatureRoomDefinition = {
     rectSeed("piece-c", 380, 380, 180, 60, "red"),
   ],
   tools: [
-    {
-      action: "selectionTool",
-      label: "Select",
-      key: "S",
-      icon: "MousePointer2",
-    },
-    { action: "moveTool", label: "Move the canvas", key: "M", icon: "Hand" },
-    {
-      action: "",
-      id: "group",
-      command: "group",
-      requires: "selection-many",
-      label: "Group",
-      icon: "Group",
-    },
-    {
-      action: "",
-      id: "ungroup",
-      command: "ungroup",
-      requires: "selection",
-      label: "Ungroup",
-      icon: "Ungroup",
-    },
+    SELECT_TOOL,
+    MOVE_TOOL,
+    commandTool("group", "Group", "Group", { requires: "selection-many" }),
+    commandTool("ungroup", "Ungroup", "Ungroup", { requires: "selection" }),
   ],
   commands: {
     group: ({ instance, selected }) => {

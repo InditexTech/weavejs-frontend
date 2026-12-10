@@ -17,6 +17,7 @@ import {
   rectSeed,
 } from "./common";
 import type { FeatureContext, FeatureRoomDefinition } from "./types";
+import { MOVE_TOOL, SELECT_TOOL, commandTool } from "./tools";
 
 const zoomOf = ({ instance }: FeatureContext) =>
   instance.getPlugin<WeaveStageZoomPlugin>("stageZoom");
@@ -60,36 +61,14 @@ export const ZOOM_ROOM: FeatureRoomDefinition = {
     rectSeed("plan-d", 640, 400, 240, 160, "red"),
   ],
   tools: [
-    {
-      action: "selectionTool",
-      label: "Select",
-      key: "S",
-      icon: "MousePointer2",
-    },
-    { action: "moveTool", label: "Move the canvas", key: "M", icon: "Hand" },
-    { action: "", id: "in", command: "in", label: "Zoom in", icon: "ZoomIn" },
-    {
-      action: "",
-      id: "out",
-      command: "out",
-      label: "Zoom out",
-      icon: "ZoomOut",
-    },
-    {
-      action: "",
-      id: "fit",
-      command: "fit",
-      label: "Fit to the screen",
-      icon: "Maximize",
-    },
-    {
-      action: "",
-      id: "fit-selection",
-      command: "fit-selection",
+    SELECT_TOOL,
+    MOVE_TOOL,
+    commandTool("in", "Zoom in", "ZoomIn"),
+    commandTool("out", "Zoom out", "ZoomOut"),
+    commandTool("fit", "Fit to the screen", "Maximize"),
+    commandTool("fit-selection", "Fit to the selection", "Crosshair", {
       requires: "selection",
-      label: "Fit to the selection",
-      icon: "Crosshair",
-    },
+    }),
   ],
   commands: {
     in: (context) => zoomOf(context)?.zoomIn(),

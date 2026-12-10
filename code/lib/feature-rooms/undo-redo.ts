@@ -12,6 +12,7 @@ import {
 } from "@inditextech/weave-sdk";
 import { baseNodes, basePlugins, buildPrompt } from "./common";
 import type { FeatureRoomDefinition } from "./types";
+import { MOVE_TOOL, SELECT_TOOL, commandTool } from "./tools";
 
 /** Undo and redo: step back through what was done, and forward again. */
 export const UNDO_REDO_ROOM: FeatureRoomDefinition = {
@@ -40,29 +41,12 @@ export const UNDO_REDO_ROOM: FeatureRoomDefinition = {
     },
   ],
   tools: [
-    {
-      action: "selectionTool",
-      label: "Select",
-      key: "S",
-      icon: "MousePointer2",
-    },
-    { action: "moveTool", label: "Move the canvas", key: "M", icon: "Hand" },
+    SELECT_TOOL,
+    MOVE_TOOL,
     { action: "rectangleTool", label: "Rectangle", key: "R", icon: "Square" },
     { action: "ellipseTool", label: "Ellipse", key: "E", icon: "Circle" },
-    {
-      action: "",
-      id: "undo",
-      command: "undo",
-      label: "Undo",
-      icon: "Undo2",
-    },
-    {
-      action: "",
-      id: "redo",
-      command: "redo",
-      label: "Redo",
-      icon: "Redo2",
-    },
+    commandTool("undo", "Undo", "Undo2"),
+    commandTool("redo", "Redo", "Redo2"),
   ],
   commands: {
     undo: ({ instance }) => instance.getStore().undoStateStep(),

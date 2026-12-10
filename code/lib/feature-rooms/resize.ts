@@ -16,6 +16,7 @@ import {
   rectSeed,
 } from "./common";
 import type { FeatureRoomDefinition } from "./types";
+import { MOVE_TOOL, SELECT_TOOL } from "./tools";
 
 /** Resize: the canvas follows the size of its window. */
 export const RESIZE_ROOM: FeatureRoomDefinition = {
@@ -35,15 +36,7 @@ export const RESIZE_ROOM: FeatureRoomDefinition = {
     rectSeed("block-a", 300, 240, 220, 140, "blue"),
     ellipseSeed("block-b", 560, 260, 140, 140, "yellow"),
   ],
-  tools: [
-    {
-      action: "selectionTool",
-      label: "Select",
-      key: "S",
-      icon: "MousePointer2",
-    },
-    { action: "moveTool", label: "Move the canvas", key: "M", icon: "Hand" },
-  ],
+  tools: [SELECT_TOOL, MOVE_TOOL],
   instance: {
     nodes: ["rectangle", "ellipse"],
     tools: ["selectionTool"],

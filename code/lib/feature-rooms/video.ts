@@ -10,6 +10,7 @@ import {
 } from "@inditextech/weave-sdk";
 import { addVideo, baseNodes, basePlugins, buildPrompt } from "./common";
 import type { FeatureRoomDefinition } from "./types";
+import { MOVE_TOOL, SELECT_TOOL } from "./tools";
 
 /** Video: a video that plays on the canvas. */
 export const VIDEO_ROOM: FeatureRoomDefinition = {
@@ -39,13 +40,8 @@ export const VIDEO_ROOM: FeatureRoomDefinition = {
     },
   ],
   tools: [
-    {
-      action: "selectionTool",
-      label: "Select",
-      key: "S",
-      icon: "MousePointer2",
-    },
-    { action: "moveTool", label: "Move the canvas", key: "M", icon: "Hand" },
+    SELECT_TOOL,
+    MOVE_TOOL,
     {
       action: "",
       id: "upload",

@@ -12,6 +12,7 @@ import {
 } from "@inditextech/weave-sdk";
 import { baseNodes, basePlugins, buildPrompt, rectSeed } from "./common";
 import type { FeatureContext, FeatureRoomDefinition } from "./types";
+import { MOVE_TOOL, SELECT_TOOL, commandTool } from "./tools";
 
 const gridOf = ({ instance }: FeatureContext) =>
   instance.getPlugin<WeaveStageGridPlugin>("stageGrid");
@@ -44,28 +45,11 @@ export const GRID_ROOM: FeatureRoomDefinition = {
   ],
   seed: [rectSeed("block", 300, 240, 160, 120, "blue")],
   tools: [
-    {
-      action: "selectionTool",
-      label: "Select",
-      key: "S",
-      icon: "MousePointer2",
-    },
-    { action: "moveTool", label: "Move the canvas", key: "M", icon: "Hand" },
+    SELECT_TOOL,
+    MOVE_TOOL,
     { action: "rectangleTool", label: "Rectangle", key: "R", icon: "Square" },
-    {
-      action: "",
-      id: "toggle",
-      command: "toggle",
-      label: "Show or hide the grid",
-      icon: "Grid3x3",
-    },
-    {
-      action: "",
-      id: "type",
-      command: "type",
-      label: "Lines or dots",
-      icon: "CircleDot",
-    },
+    commandTool("toggle", "Show or hide the grid", "Grid3x3"),
+    commandTool("type", "Lines or dots", "CircleDot"),
   ],
   commands: {
     toggle: (context) => {

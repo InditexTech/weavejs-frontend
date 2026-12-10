@@ -9,6 +9,7 @@ import {
 } from "@inditextech/weave-sdk";
 import { baseNodes, basePlugins, buildPrompt, rectSeed } from "./common";
 import type { FeatureRoomDefinition } from "./types";
+import { MOVE_TOOL, SELECT_TOOL, commandTool } from "./tools";
 
 /** Layering: which node is in front of which, and how to change it. */
 export const LAYERING_ROOM: FeatureRoomDefinition = {
@@ -49,45 +50,18 @@ export const LAYERING_ROOM: FeatureRoomDefinition = {
     rectSeed("card-front", 420, 300, 220, 150, "blue"),
   ],
   tools: [
-    {
-      action: "selectionTool",
-      label: "Select",
-      key: "S",
-      icon: "MousePointer2",
-    },
-    { action: "moveTool", label: "Move the canvas", key: "M", icon: "Hand" },
-    {
-      action: "",
-      id: "front",
-      command: "front",
+    SELECT_TOOL,
+    MOVE_TOOL,
+    commandTool("front", "Bring to front", "BringToFront", {
       requires: "selection",
-      label: "Bring to front",
-      icon: "BringToFront",
-    },
-    {
-      action: "",
-      id: "up",
-      command: "up",
+    }),
+    commandTool("up", "Move up one step", "ArrowUp", { requires: "selection" }),
+    commandTool("down", "Move down one step", "ArrowDown", {
       requires: "selection",
-      label: "Move up one step",
-      icon: "ArrowUp",
-    },
-    {
-      action: "",
-      id: "down",
-      command: "down",
+    }),
+    commandTool("back", "Send to back", "SendToBack", {
       requires: "selection",
-      label: "Move down one step",
-      icon: "ArrowDown",
-    },
-    {
-      action: "",
-      id: "back",
-      command: "back",
-      requires: "selection",
-      label: "Send to back",
-      icon: "SendToBack",
-    },
+    }),
   ],
   commands: {
     front: ({ instance, selected }) =>

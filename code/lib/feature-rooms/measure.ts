@@ -18,6 +18,7 @@ import {
   rectSeed,
 } from "./common";
 import type { FeatureRoomDefinition } from "./types";
+import { MOVE_TOOL, SELECT_TOOL } from "./tools";
 
 /** Measure: a ruler between two points. */
 export const MEASURE_ROOM: FeatureRoomDefinition = {
@@ -50,13 +51,8 @@ export const MEASURE_ROOM: FeatureRoomDefinition = {
     ellipseSeed("point-b", 620, 280, 120, 120, "yellow"),
   ],
   tools: [
-    {
-      action: "selectionTool",
-      label: "Select",
-      key: "S",
-      icon: "MousePointer2",
-    },
-    { action: "moveTool", label: "Move the canvas", key: "M", icon: "Hand" },
+    SELECT_TOOL,
+    MOVE_TOOL,
     { action: "measureTool", label: "Measure", key: "K", icon: "Ruler" },
   ],
   instance: {

@@ -10,6 +10,7 @@ import {
 } from "@inditextech/weave-sdk";
 import { addPicture, baseNodes, basePlugins, buildPrompt } from "./common";
 import type { FeatureRoomDefinition } from "./types";
+import { MOVE_TOOL, SELECT_TOOL, commandTool } from "./tools";
 
 /** The picture the room offers, when the visitor has none to hand: one that the app already serves. */
 const SAMPLE = "/coming-soon-bg.webp";
@@ -43,13 +44,8 @@ export const IMAGES_ROOM: FeatureRoomDefinition = {
     },
   ],
   tools: [
-    {
-      action: "selectionTool",
-      label: "Select",
-      key: "S",
-      icon: "MousePointer2",
-    },
-    { action: "moveTool", label: "Move the canvas", key: "M", icon: "Hand" },
+    SELECT_TOOL,
+    MOVE_TOOL,
     {
       action: "",
       id: "upload",
@@ -59,14 +55,7 @@ export const IMAGES_ROOM: FeatureRoomDefinition = {
       key: "U",
       icon: "Upload",
     },
-    {
-      action: "",
-      id: "sample",
-      command: "sample",
-      label: "Add a sample picture",
-      key: "I",
-      icon: "Image",
-    },
+    commandTool("sample", "Add a sample picture", "Image", { key: "I" }),
   ],
   commands: {
     sample: ({ instance }) => addPicture(instance, SAMPLE),
