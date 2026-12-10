@@ -5,19 +5,16 @@
 import React from "react";
 import { Logo } from "@/components/utils/logo";
 import {
-  Blocks,
   BookOpen,
   CircleHelp,
   ExternalLink,
   FolderGit2,
-  LayoutGrid,
   CircleUserRound,
   Cookie,
   SlidersHorizontal,
   House,
   Scale,
   ShieldCheck,
-  Shapes,
 } from "lucide-react";
 import { DOCUMENTATION_URL, GITHUB_URL } from "@/lib/constants";
 import { useGetSession } from "../room-components/hooks/use-get-session";
@@ -27,6 +24,8 @@ import { SidebarTrigger } from "./sidebar-trigger";
 import { Link, useRouterState } from "@tanstack/react-router";
 import { LEGAL_PAGES } from "@/lib/legal-pages";
 import { openCookieSettings } from "@/lib/onetrust";
+import { UseCasesIcon, FeaturesIcon } from "../utils/nav-icons";
+import { CollaborateIcon } from "../icons/collaborate-icon";
 import { SectionTitle } from "../utils/section-title";
 import { BuildInfo } from "../utils/build-info";
 import { cn } from "@/lib/utils";
@@ -224,23 +223,27 @@ export const ShowcaseLeftSidebar = () => {
                     label="Collaborate"
                     active={isRooms}
                     collapsed={collapsed}
-                    icon={<LayoutGrid strokeWidth={1} className="size-5" />}
+                    icon={
+                      <CollaborateIcon strokeWidth={1} className="size-5" />
+                    }
                   />
                 </>
               )}
-              <NavLink
-                to="/use-cases"
-                label="Use cases"
-                active={isUseCases}
-                collapsed={collapsed}
-                icon={<Shapes strokeWidth={1} className="size-5" />}
-              />
+              {(!!session || isPending) && (
+                <NavLink
+                  to="/use-cases"
+                  label="Use cases"
+                  active={isUseCases}
+                  collapsed={collapsed}
+                  icon={<UseCasesIcon strokeWidth={1} className="size-5" />}
+                />
+              )}
               <NavLink
                 to="/features"
                 label="Features"
                 active={isFeatures}
                 collapsed={collapsed}
-                icon={<Blocks strokeWidth={1} className="size-5" />}
+                icon={<FeaturesIcon strokeWidth={1} className="size-5" />}
               />
             </div>
             <NavGroup title="Resources" collapsed={collapsed}>
@@ -264,13 +267,6 @@ export const ShowcaseLeftSidebar = () => {
               <div className="flex flex-col items-center gap-1">
                 {LEGAL_PAGES.map((page) => (
                   <React.Fragment key={page.to}>
-                    <NavLink
-                      to={page.to}
-                      label={page.title}
-                      active={location.pathname === page.to}
-                      collapsed
-                      icon={LEGAL_ICONS[page.to]}
-                    />
                     {page.to === "/cookies-policy" && (
                       <SidebarTip label="Cookie settings">
                         <button
@@ -286,6 +282,13 @@ export const ShowcaseLeftSidebar = () => {
                         </button>
                       </SidebarTip>
                     )}
+                    <NavLink
+                      to={page.to}
+                      label={page.title}
+                      active={location.pathname === page.to}
+                      collapsed
+                      icon={LEGAL_ICONS[page.to]}
+                    />
                   </React.Fragment>
                 ))}
                 <SidebarTip label="Help">
@@ -306,6 +309,15 @@ export const ShowcaseLeftSidebar = () => {
                     const current = location.pathname === page.to;
                     return (
                       <React.Fragment key={page.to}>
+                        {page.to === "/cookies-policy" && (
+                          <button
+                            type="button"
+                            onClick={openCookieSettings}
+                            className={cn(footerLink, "cursor-pointer")}
+                          >
+                            Cookie settings
+                          </button>
+                        )}
                         <Link
                           to={page.to}
                           aria-current={current ? "page" : undefined}
@@ -316,15 +328,6 @@ export const ShowcaseLeftSidebar = () => {
                         >
                           {page.title}
                         </Link>
-                        {page.to === "/cookies-policy" && (
-                          <button
-                            type="button"
-                            onClick={openCookieSettings}
-                            className={cn(footerLink, "cursor-pointer")}
-                          >
-                            Cookie settings
-                          </button>
-                        )}
                       </React.Fragment>
                     );
                   })}
