@@ -8,72 +8,61 @@ import { createPortal } from "react-dom";
 import { Rooms } from "../room-components/rooms/rooms";
 import { CreateRoomDialog } from "../room-components/overlay/create-room";
 import { useGetSession } from "../room-components/hooks/use-get-session";
-import { ShowcaseDependencies } from "../showcase/showcase.dependencies";
-import { ShowcaseLeftSidebar } from "../showcase/showcase.left-sidebar";
+import { ShowcaseShell } from "../showcase/showcase-shell";
 import { EditRoomDialog } from "../room-components/overlay/edit-room";
 import { DeleteRoomDialog } from "../room-components/overlay/delete-room";
 import { RoomAccessLinkDialog } from "../room-components/overlay/room-acces-link";
 import { JoinRoomDialog } from "../room-components/overlay/join-room";
 import { useGlobalEvents } from "../room-components/hooks/use-global-events";
 import { useHandleGlobalEvents } from "../room-components/hooks/use-handle-global-events";
+import { useSearch } from "@tanstack/react-router";
+import { LoggedHome } from "./logged-home";
 import { SessionLogin } from "../session/session.login";
-import { SignOverlay } from "../sign-overlay/sign-overlay";
 
-export const Home = () => {
+type HomeProps = {
+  /** "home" is the page of the signed in, or the sign in; "rooms" is the list of rooms. */
+  view?: "home" | "rooms";
+};
+
+export const Home = ({ view = "home" }: Readonly<HomeProps>) => {
   return (
     <>
-      <HomeInternal />
+      <HomeInternal view={view} />
       <Toasts />
     </>
   );
 };
 
-const HomeInternal = () => {
+const HomeInternal = ({ view }: Readonly<Required<HomeProps>>) => {
   const { session } = useGetSession();
+  const { next } = useSearch({ strict: false }) as { next?: string };
 
   useGlobalEvents();
   useHandleGlobalEvents();
 
   return (
     <>
-      <main className="w-full h-full grid grid-cols-[400px_1fr] 2xl:grid-cols-[400px_1fr] flex justify-center items-center relative">
-        <ShowcaseLeftSidebar />
-        <div className="w-full h-dvh flex flex-col items-center justify-center">
-          {!session && <SessionLogin showIntro />}
-          {session && <Rooms kind="showcase" />}
+      <ShowcaseShell contentClassName="items-center justify-center">
+        <div
+          key={session ? "in" : "out"}
+          className="room-fade-in flex min-h-0 w-full flex-1 flex-col items-center justify-center"
+        >
+          {!session && <SessionLogin showIntro redirectTo={next} />}
+          {session && view === "rooms" && <Rooms kind="showcase" />}
+          {session && view === "home" && <LoggedHome />}
         </div>
-        <ShowcaseDependencies />
-      </main>
+      </ShowcaseShell>
       <CreateRoomDialog kind="showcase" />
       <JoinRoomDialog />
       <EditRoomDialog />
       <DeleteRoomDialog />
       <RoomAccessLinkDialog />
-      <SignOverlay />
     </>
   );
 };
 
 const Toasts = () => {
-  const toasterContent = (
-    <Toaster
-      offset={16}
-      mobileOffset={16}
-      position="bottom-right"
-      toastOptions={{
-        classNames: {
-          toast: "w-full !font-light text-xs",
-          content: "w-full",
-          title: "w-full !font-light text-sm",
-          description: "w-full !font-light text-xs !text-black",
-        },
-        style: {
-          borderRadius: "0px",
-          boxShadow: "none",
-        },
-      }}
-    />
-  );
+  const toasterContent = <Toaster />;
 
   // Only render in the browser
   if (typeof window === "undefined") return null;

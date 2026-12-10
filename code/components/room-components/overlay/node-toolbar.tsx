@@ -2,6 +2,7 @@
 //
 // SPDX-License-Identifier: Apache-2.0
 
+import { Hotkey } from "@/components/ui/hotkey";
 import { v4 as uuidv4 } from "uuid";
 import { toast } from "sonner";
 import { useWeave } from "@inditextech/weave-react";
@@ -22,6 +23,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { ToolbarButton } from "../toolbar/toolbar-button";
+import { ToolbarMenuItem } from "../toolbar/toolbar-menu-item";
 import { SidebarActive, useCollaborationRoom } from "@/store/store";
 import {
   Group,
@@ -60,11 +62,9 @@ import {
   FlipVertical2,
   Ruler,
   Settings,
-  Triangle,
-  Diamond,
-  Pentagon,
-  Hexagon,
-  Octagon,
+  Maximize,
+  Minimize,
+  Move,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import {
@@ -75,7 +75,6 @@ import {
   WeaveMeasureNode,
   WeaveTextV2Node,
   TEXT_LAYOUT,
-  WeavePolygonToolAction,
 } from "@inditextech/weave-sdk";
 import { ToolbarDivider } from "../toolbar/toolbar-divider";
 import { SIDEBAR_ELEMENTS } from "@/lib/constants";
@@ -83,14 +82,13 @@ import { fileToDataURL } from "@/components/utils/images";
 import { postNegateImage } from "@/api/post-negate-image";
 import { postFlipImage } from "@/api/post-flip-image";
 import { postGrayscaleImage } from "@/api/post-grayscale-image";
-import merge from "lodash/merge";
+import { useReferenceMeasure } from "../measures/use-reference-measure";
 import { ImageTemplateNode } from "@/components/nodes/image-template/image-template";
 import { IMAGE_TEMPLATE_FIT } from "@/components/nodes/image-template/constants";
 import { usePromptInputAttachments } from "@/components/ai-elements/prompt-input";
 import { useIAChat } from "@/store/ia-chat";
-import { useBreakpoint } from "./hooks/use-breakpoint";
+import { SelectionBar } from "../context-bar/selection-bar";
 import { useGetSession } from "../hooks/use-get-session";
-import { formatForDisplay } from "@tanstack/react-hotkeys";
 
 export const NodeToolbar = () => {
   const actualNodeRef = React.useRef<WeaveStateElement | undefined>(undefined);
@@ -99,8 +97,6 @@ export const NodeToolbar = () => {
   const [movingImageTemplate, setMovingImageTemplate] =
     React.useState<Konva.Group | null>(null);
 
-  const [actualPolygonPreset, setActualPolygonPreset] =
-    React.useState<string>("pentagon");
   const [actualMenusOpen, setActualMenusOpen] = React.useState<string[]>([]);
 
   const [isSelecting] = React.useState(false);
@@ -114,12 +110,8 @@ export const NodeToolbar = () => {
   const node = useWeave((state) => state.selection.node);
   const nodes = useWeave((state) => state.selection.nodes);
 
-  const viewType = useCollaborationRoom((state) => state.viewType);
-  const showRightSidebarFloating = useCollaborationRoom(
-    (state) => state.showRightSidebarFloating,
-  );
-  const setShowRightSidebarFloating = useCollaborationRoom(
-    (state) => state.setShowRightSidebarFloating,
+  const setShowRightSidebar = useCollaborationRoom(
+    (state) => state.setShowRightSidebar,
   );
 
   const { session } = useGetSession();
@@ -140,9 +132,7 @@ export const NodeToolbar = () => {
   const imageCroppingEnabled = useCollaborationRoom(
     (state) => state.images.cropping.enabled,
   );
-  const setReferenceMeasurePixels = useCollaborationRoom(
-    (state) => state.setReferenceMeasurePixels,
-  );
+  const { set: setAsReferenceMeasure } = useReferenceMeasure();
 
   const linkedNode = useCollaborationRoom((state) => state.linkedNode);
   const setLinkedNode = useCollaborationRoom((state) => state.setLinkedNode);
@@ -156,8 +146,6 @@ export const NodeToolbar = () => {
   const setAiView = useIAChat((state) => state.setView);
 
   const promptInputAttachmentsController = usePromptInputAttachments();
-
-  const breakpoint = useBreakpoint();
 
   // Handle drag & transform
   React.useEffect(() => {
@@ -491,198 +479,6 @@ export const NodeToolbar = () => {
     return actualNode.props.fit;
   }, [isImageTemplate, actualNode]);
 
-  React.useEffect(() => {
-    if (["polygonTool"].includes(actualAction ?? "")) {
-      if (!instance) return;
-
-      const polygonTool =
-        instance.getActionHandler<WeavePolygonToolAction>("polygonTool");
-
-      if (!polygonTool) return;
-
-      setActualPolygonPreset(polygonTool.getPolygonPreset());
-    }
-  }, [instance, actualAction]);
-
-  if (["polygonTool"].includes(actualAction ?? "")) {
-    return (
-      <div
-        className={cn("pointer-events-none", {
-          ["absolute top-[8px] left-[8px] right-[8px] flex gap-2 justify-center items-center"]:
-            breakpoint === "2xl",
-          ["absolute top-0 left-0 right-0 bottom-0"]: breakpoint !== "2xl",
-          ["!top-[62px]"]: viewType === "floating",
-          ["!top-[8px]"]: viewType === "fixed",
-        })}
-      >
-        <div
-          className={cn(
-            "pointer-events-none flex gap-[16px] justify-center items-center  pointer-events-auto",
-            {
-              ["relative flex"]: breakpoint === "2xl",
-            },
-          )}
-        >
-          <div className="flex gap-0 justify-center items-center bg-white border rounded-none border-zinc-200 drop-shadow">
-            <div className="flex gap-[2px] h-[40px] justify-end items-center px-1 my-1">
-              <ToolbarButton
-                className="rounded-none !min-w-[40px] !w-[40px] !h-[40px]"
-                icon={<Triangle className="px-0" size={20} strokeWidth={1} />}
-                disabled={
-                  weaveConnectionStatus !==
-                  WEAVE_STORE_CONNECTION_STATUS.CONNECTED
-                }
-                active={actualPolygonPreset === "triangle"}
-                onClick={(e) => {
-                  e.preventDefault();
-                  if (!instance) return;
-
-                  const polygonTool =
-                    instance.getActionHandler<WeavePolygonToolAction>(
-                      "polygonTool",
-                    );
-
-                  if (!polygonTool) return;
-
-                  setActualPolygonPreset("triangle");
-                  polygonTool.setPolygonPreset("triangle");
-                }}
-                label={
-                  <div className="flex gap-3 justify-start items-center">
-                    <p>Triangle</p>
-                  </div>
-                }
-                tooltipSide="top"
-                tooltipAlign="center"
-              />
-              <ToolbarButton
-                className="rounded-none !min-w-[40px] !w-[40px] !h-[40px]"
-                icon={<Diamond className="px-0" size={20} strokeWidth={1} />}
-                disabled={
-                  weaveConnectionStatus !==
-                  WEAVE_STORE_CONNECTION_STATUS.CONNECTED
-                }
-                active={actualPolygonPreset === "diamond"}
-                onClick={(e) => {
-                  e.preventDefault();
-                  if (!instance) return;
-
-                  const polygonTool =
-                    instance.getActionHandler<WeavePolygonToolAction>(
-                      "polygonTool",
-                    );
-
-                  if (!polygonTool) return;
-
-                  setActualPolygonPreset("diamond");
-                  polygonTool.setPolygonPreset("diamond");
-                }}
-                label={
-                  <div className="flex gap-3 justify-start items-center">
-                    <p>Rhombus</p>
-                  </div>
-                }
-                tooltipSide="top"
-                tooltipAlign="center"
-              />
-              <ToolbarButton
-                className="rounded-none !min-w-[40px] !w-[40px] !h-[40px]"
-                icon={<Pentagon className="px-0" size={20} strokeWidth={1} />}
-                disabled={
-                  weaveConnectionStatus !==
-                  WEAVE_STORE_CONNECTION_STATUS.CONNECTED
-                }
-                active={actualPolygonPreset === "pentagon"}
-                onClick={(e) => {
-                  e.preventDefault();
-                  if (!instance) return;
-
-                  const polygonTool =
-                    instance.getActionHandler<WeavePolygonToolAction>(
-                      "polygonTool",
-                    );
-
-                  if (!polygonTool) return;
-
-                  setActualPolygonPreset("pentagon");
-                  polygonTool.setPolygonPreset("pentagon");
-                }}
-                label={
-                  <div className="flex gap-3 justify-start items-center">
-                    <p>Pentagon</p>
-                  </div>
-                }
-                tooltipSide="top"
-                tooltipAlign="center"
-              />
-              <ToolbarButton
-                className="rounded-none !min-w-[40px] !w-[40px] !h-[40px]"
-                icon={<Hexagon className="px-0" size={20} strokeWidth={1} />}
-                disabled={
-                  weaveConnectionStatus !==
-                  WEAVE_STORE_CONNECTION_STATUS.CONNECTED
-                }
-                active={actualPolygonPreset === "hexagon"}
-                onClick={(e) => {
-                  e.preventDefault();
-                  if (!instance) return;
-
-                  const polygonTool =
-                    instance.getActionHandler<WeavePolygonToolAction>(
-                      "polygonTool",
-                    );
-
-                  if (!polygonTool) return;
-
-                  setActualPolygonPreset("hexagon");
-                  polygonTool.setPolygonPreset("hexagon");
-                }}
-                label={
-                  <div className="flex gap-3 justify-start items-center">
-                    <p>Hexagon</p>
-                  </div>
-                }
-                tooltipSide="top"
-                tooltipAlign="center"
-              />
-
-              <ToolbarButton
-                className="rounded-none !min-w-[40px] !w-[40px] !h-[40px]"
-                icon={<Octagon className="px-0" size={20} strokeWidth={1} />}
-                disabled={
-                  weaveConnectionStatus !==
-                  WEAVE_STORE_CONNECTION_STATUS.CONNECTED
-                }
-                active={actualPolygonPreset === "octagon"}
-                onClick={(e) => {
-                  e.preventDefault();
-                  if (!instance) return;
-
-                  const polygonTool =
-                    instance.getActionHandler<WeavePolygonToolAction>(
-                      "polygonTool",
-                    );
-
-                  if (!polygonTool) return;
-
-                  setActualPolygonPreset("octagon");
-                  polygonTool.setPolygonPreset("octagon");
-                }}
-                label={
-                  <div className="flex gap-3 justify-start items-center">
-                    <p>Octagon</p>
-                  </div>
-                }
-                tooltipSide="top"
-                tooltipAlign="center"
-              />
-            </div>
-          </div>
-        </div>
-      </div>
-    );
-  }
-
   if (dontRender) {
     return null;
   }
@@ -700,39 +496,25 @@ export const NodeToolbar = () => {
   }
 
   return (
-    <div
-      data-node-toolbar=""
-      className={cn("pointer-events-none", {
-        ["absolute top-[8px] left-[8px] right-[8px] flex gap-2 justify-center items-center"]:
-          breakpoint === "2xl",
-        ["absolute top-0 left-0 right-0 bottom-0"]: breakpoint !== "2xl",
-        ["!top-[62px]"]: viewType === "floating",
-        ["!top-[8px]"]: viewType === "fixed",
-      })}
-    >
-      <div
-        className={cn(
-          "pointer-events-none flex gap-[16px] justify-center items-center  pointer-events-auto",
-          {
-            ["relative flex"]: breakpoint === "2xl",
-          },
-        )}
-      >
-        {(isImage ||
-          isVideoNode ||
-          isMeasureNode ||
-          isImageTemplate ||
-          (isTextNode &&
-            actualNode?.props.layout === TEXT_LAYOUT.SMART &&
-            ((actualNode?.props.smartFixedWidth ?? false) ||
-              (actualNode?.props.smartFixedHeight ?? false)))) && (
-          <div className="flex gap-0 justify-center items-center bg-white border rounded-none border-zinc-200 drop-shadow">
-            <div className="flex gap-[2px] h-[40px] justify-end items-center px-1 my-1">
+    <>
+      {(isImage ||
+        isVideoNode ||
+        isMeasureNode ||
+        isImageTemplate ||
+        (isTextNode &&
+          actualNode?.props.layout === TEXT_LAYOUT.SMART &&
+          ((actualNode?.props.smartFixedWidth ?? false) ||
+            (actualNode?.props.smartFixedHeight ?? false)))) && (
+        <SelectionBar placement="bottom" shiftX={-8}>
+          <div className="pointer-events-auto flex items-center bg-white border rounded-none border-zinc-200 shadow-surface">
+            <div className="flex gap-[2px] h-[26px] justify-end items-center px-0.5 my-0.5">
               {isVideoNode && (
                 <>
                   {!isVideoPlaying && (
                     <ToolbarButton
-                      className="rounded-none !min-w-[40px] !w-[40px] !h-[40px]"
+                      className="rounded-none"
+                      size="mini"
+                      tone="soft"
                       icon={<Play className="px-0" size={20} strokeWidth={1} />}
                       disabled={
                         weaveConnectionStatus !==
@@ -759,13 +541,15 @@ export const NodeToolbar = () => {
                           <p>Play video</p>
                         </div>
                       }
-                      tooltipSide="top"
+                      tooltipSide="bottom"
                       tooltipAlign="center"
                     />
                   )}
                   {isVideoPlaying && (
                     <ToolbarButton
-                      className="rounded-none !min-w-[40px] !w-[40px] !h-[40px]"
+                      className="rounded-none"
+                      size="mini"
+                      tone="soft"
                       icon={
                         <Pause className="px-0" size={20} strokeWidth={1} />
                       }
@@ -794,12 +578,14 @@ export const NodeToolbar = () => {
                           <p>Pause video</p>
                         </div>
                       }
-                      tooltipSide="top"
+                      tooltipSide="bottom"
                       tooltipAlign="center"
                     />
                   )}
                   <ToolbarButton
-                    className="rounded-none !min-w-[40px] !w-[40px] !h-[40px]"
+                    className="rounded-none"
+                    size="mini"
+                    tone="soft"
                     icon={
                       <RotateCcw className="px-0" size={20} strokeWidth={1} />
                     }
@@ -827,7 +613,7 @@ export const NodeToolbar = () => {
                         <p>Reset video</p>
                       </div>
                     }
-                    tooltipSide="top"
+                    tooltipSide="bottom"
                     tooltipAlign="center"
                   />
                 </>
@@ -835,7 +621,9 @@ export const NodeToolbar = () => {
               {isMeasureNode && (
                 <>
                   <ToolbarButton
-                    className="rounded-none !min-w-[40px] !w-[40px] !h-[40px]"
+                    className="rounded-none"
+                    size="mini"
+                    tone="soft"
                     icon={
                       <FlipVertical2
                         className="px-0"
@@ -869,11 +657,13 @@ export const NodeToolbar = () => {
                         <p>Flip</p>
                       </div>
                     }
-                    tooltipSide="top"
+                    tooltipSide="bottom"
                     tooltipAlign="center"
                   />
                   <ToolbarButton
-                    className="rounded-none !min-w-[40px] !w-[40px] !h-[40px]"
+                    className="rounded-none"
+                    size="mini"
+                    tone="soft"
                     icon={<Ruler className="px-0" size={20} strokeWidth={1} />}
                     disabled={
                       weaveConnectionStatus !==
@@ -888,44 +678,8 @@ export const NodeToolbar = () => {
                         .getStage()
                         .findOne(`#${node?.key}`);
 
-                      const measureHandler =
-                        instance.getNodeHandler<WeaveMeasureNode>("measure");
-                      if (nodeInstance && measureHandler) {
-                        const distanceInPixels =
-                          measureHandler.getNormalizedDistance(
-                            nodeInstance as Konva.Group,
-                          );
-
-                        const actualSavedConfig = JSON.parse(
-                          sessionStorage.getItem(
-                            `weave_measurement_config_${room}`,
-                          ) || "{}",
-                        );
-
-                        const updatedConfig = {
-                          referenceMeasurePixels: distanceInPixels,
-                        };
-
-                        const finalConfiguration = merge(
-                          actualSavedConfig,
-                          updatedConfig,
-                        );
-
-                        sessionStorage.setItem(
-                          `weave_measurement_config_${room}`,
-                          JSON.stringify(finalConfiguration),
-                        );
-
-                        setReferenceMeasurePixels(distanceInPixels);
-
-                        const scale =
-                          distanceInPixels /
-                          (actualSavedConfig?.referenceMeasureUnits ?? "10");
-
-                        instance.emitEvent("onMeasureReferenceChange", {
-                          unit: finalConfiguration.units ?? "cms",
-                          unitPerPixel: scale,
-                        });
+                      if (nodeInstance) {
+                        setAsReferenceMeasure(nodeInstance as Konva.Group);
                       }
                     }}
                     label={
@@ -933,7 +687,7 @@ export const NodeToolbar = () => {
                         <p>Set as reference measure</p>
                       </div>
                     }
-                    tooltipSide="top"
+                    tooltipSide="bottom"
                     tooltipAlign="center"
                   />
                 </>
@@ -942,7 +696,9 @@ export const NodeToolbar = () => {
                 <>
                   {!actualNode?.props.isUsed && (
                     <ToolbarButton
-                      className="rounded-none !min-w-[40px] !w-[40px] !h-[40px]"
+                      className="rounded-none"
+                      size="mini"
+                      tone="soft"
                       icon={<Link className="px-0" size={20} strokeWidth={1} />}
                       disabled={
                         !linkedNode ||
@@ -978,7 +734,7 @@ export const NodeToolbar = () => {
                           <p>link image</p>
                         </div>
                       }
-                      tooltipSide="top"
+                      tooltipSide="bottom"
                       tooltipAlign="center"
                     />
                   )}
@@ -994,7 +750,7 @@ export const NodeToolbar = () => {
                             WEAVE_STORE_CONNECTION_STATUS.CONNECTED
                           }
                           className={cn(
-                            "relative rounded-none cursor-pointer h-[40px] hover:text-[#666666] focus:outline-none",
+                            "relative rounded-none cursor-pointer h-[26px] hover:text-[#666666] focus:outline-none",
                             {
                               ["disabled:cursor-default disabled:opacity-50"]:
                                 weaveConnectionStatus !==
@@ -1004,7 +760,9 @@ export const NodeToolbar = () => {
                           asChild
                         >
                           <ToolbarButton
-                            className="rounded-none !min-w-[40px] !w-[40px] !h-[40px]"
+                            className="rounded-none"
+                            size="mini"
+                            tone="soft"
                             icon={
                               <ImageUpscale
                                 className="px-0"
@@ -1028,7 +786,7 @@ export const NodeToolbar = () => {
                                 <p>Template fit</p>
                               </div>
                             }
-                            tooltipSide="top"
+                            tooltipSide="bottom"
                             tooltipAlign="center"
                           />
                         </DropdownMenuTrigger>
@@ -1039,11 +797,42 @@ export const NodeToolbar = () => {
                           align="start"
                           side="left"
                           alignOffset={0}
-                          sideOffset={8}
-                          className="min-w-auto !p-0 font-inter rounded-2xl !border-zinc-200 shadow-none flex flex-row"
+                          sideOffset={4}
+                          className="min-w-[200px] font-inter"
                         >
-                          <div className="grid grid-cols-1 gap-1justify-start items-center py-1 px-1">
-                            <button
+                          {(
+                            [
+                              [
+                                "Fill",
+                                IMAGE_TEMPLATE_FIT.FILL,
+                                <Maximize key="fill" />,
+                              ],
+                              [
+                                "Contain",
+                                IMAGE_TEMPLATE_FIT.CONTAIN,
+                                <Minimize key="contain" />,
+                              ],
+                              [
+                                "Cover",
+                                IMAGE_TEMPLATE_FIT.COVER,
+                                <Crop key="cover" />,
+                              ],
+                              [
+                                "Free",
+                                IMAGE_TEMPLATE_FIT.FREE,
+                                <Move key="free" />,
+                              ],
+                            ] as const
+                          ).map(([name, fit, icon]) => (
+                            <ToolbarMenuItem
+                              key={name}
+                              icon={icon}
+                              label={name}
+                              checked={imageTemplateFit === fit}
+                              disabled={
+                                weaveConnectionStatus !==
+                                WEAVE_STORE_CONNECTION_STATUS.CONNECTED
+                              }
                               onClick={() => {
                                 setActualMenusOpen([]);
 
@@ -1052,166 +841,30 @@ export const NodeToolbar = () => {
                                 }
 
                                 const templateHandler =
-                                  instance?.getNodeHandler<ImageTemplateNode>(
+                                  instance.getNodeHandler<ImageTemplateNode>(
                                     "image-template",
                                   );
-
-                                if (!templateHandler) {
-                                  return;
-                                }
-
                                 const nodeInstance = instance
                                   .getStage()
-                                  .findOne(`#${node?.key ?? ""}`);
+                                  .findOne(`#${node.key ?? ""}`);
 
-                                if (!nodeInstance) {
+                                if (!templateHandler || !nodeInstance) {
                                   return;
                                 }
 
                                 templateHandler.changeFit(
                                   nodeInstance as WeaveElementInstance,
-                                  IMAGE_TEMPLATE_FIT.FILL,
+                                  fit,
                                 );
                               }}
-                              className={cn(
-                                "w-full text-[10px] px-2 py-1 cursor-pointer hover:bg-[#c9c9c9] font-inter uppercase px-3 rounded-t-lg",
-                                {
-                                  ["hover:bg-[#e0e0e0] bg-[#e0e0e0] cursor-auto"]:
-                                    imageTemplateFit ===
-                                    IMAGE_TEMPLATE_FIT.FILL,
-                                },
-                              )}
-                            >
-                              Fill
-                            </button>
-                            <button
-                              onClick={() => {
-                                setActualMenusOpen([]);
-
-                                if (!instance || !node) {
-                                  return;
-                                }
-
-                                const templateHandler =
-                                  instance?.getNodeHandler<ImageTemplateNode>(
-                                    "image-template",
-                                  );
-
-                                if (!templateHandler) {
-                                  return;
-                                }
-
-                                const nodeInstance = instance
-                                  .getStage()
-                                  .findOne(`#${node?.key ?? ""}`);
-
-                                if (!nodeInstance) {
-                                  return;
-                                }
-
-                                templateHandler.changeFit(
-                                  nodeInstance as WeaveElementInstance,
-                                  IMAGE_TEMPLATE_FIT.CONTAIN,
-                                );
-                              }}
-                              className={cn(
-                                "w-full text-[10px] px-2 py-1 cursor-pointer hover:bg-[#c9c9c9] font-inter uppercase px-3",
-                                {
-                                  ["hover:bg-[#e0e0e0] bg-[#e0e0e0] cursor-auto"]:
-                                    imageTemplateFit ===
-                                    IMAGE_TEMPLATE_FIT.CONTAIN,
-                                },
-                              )}
-                            >
-                              Contain
-                            </button>
-                            <button
-                              onClick={() => {
-                                setActualMenusOpen([]);
-
-                                if (!instance || !node) {
-                                  return;
-                                }
-
-                                const templateHandler =
-                                  instance?.getNodeHandler<ImageTemplateNode>(
-                                    "image-template",
-                                  );
-
-                                if (!templateHandler) {
-                                  return;
-                                }
-
-                                const nodeInstance = instance
-                                  .getStage()
-                                  .findOne(`#${node?.key ?? ""}`);
-
-                                if (!nodeInstance) {
-                                  return;
-                                }
-
-                                templateHandler.changeFit(
-                                  nodeInstance as WeaveElementInstance,
-                                  IMAGE_TEMPLATE_FIT.COVER,
-                                );
-                              }}
-                              className={cn(
-                                "w-full text-[10px] px-2 py-1 cursor-pointer hover:bg-[#c9c9c9] font-inter uppercase px-3",
-                                {
-                                  ["hover:bg-[#e0e0e0] bg-[#e0e0e0] cursor-auto"]:
-                                    imageTemplateFit ===
-                                    IMAGE_TEMPLATE_FIT.COVER,
-                                },
-                              )}
-                            >
-                              Cover
-                            </button>
-                            <button
-                              onClick={() => {
-                                setActualMenusOpen([]);
-
-                                if (!instance || !node) {
-                                  return;
-                                }
-
-                                const templateHandler =
-                                  instance?.getNodeHandler<ImageTemplateNode>(
-                                    "image-template",
-                                  );
-
-                                if (!templateHandler) {
-                                  return;
-                                }
-
-                                const nodeInstance = instance
-                                  .getStage()
-                                  .findOne(`#${node?.key ?? ""}`);
-
-                                if (!nodeInstance) {
-                                  return;
-                                }
-
-                                templateHandler.changeFit(
-                                  nodeInstance as WeaveElementInstance,
-                                  IMAGE_TEMPLATE_FIT.FREE,
-                                );
-                              }}
-                              className={cn(
-                                "w-full text-[10px] px-2 py-1 cursor-pointer hover:bg-[#c9c9c9] font-inter uppercase px-3 rounded-b-lg",
-                                {
-                                  ["hover:bg-[#e0e0e0] bg-[#e0e0e0] cursor-auto"]:
-                                    imageTemplateFit ===
-                                    IMAGE_TEMPLATE_FIT.FREE,
-                                },
-                              )}
-                            >
-                              Free
-                            </button>
-                          </div>
+                            />
+                          ))}
                         </DropdownMenuContent>
                       </DropdownMenu>
                       <ToolbarButton
-                        className="rounded-none !min-w-[40px] !w-[40px] !h-[40px]"
+                        className="rounded-none"
+                        size="mini"
+                        tone="soft"
                         icon={
                           <Unlink className="px-0" size={20} strokeWidth={1} />
                         }
@@ -1245,7 +898,7 @@ export const NodeToolbar = () => {
                             <p>unlink image</p>
                           </div>
                         }
-                        tooltipSide="top"
+                        tooltipSide="bottom"
                         tooltipAlign="center"
                       />
                     </>
@@ -1255,7 +908,9 @@ export const NodeToolbar = () => {
               {isImage && (
                 <>
                   <ToolbarButton
-                    className="rounded-none !min-w-[40px] !w-[40px] !h-[40px]"
+                    className="rounded-none"
+                    size="mini"
+                    tone="soft"
                     icon={
                       <Paperclip className="px-0" size={20} strokeWidth={1} />
                     }
@@ -1268,7 +923,7 @@ export const NodeToolbar = () => {
                         return;
                       }
 
-                      const id = toast.loading("Generating attachment...");
+                      const id = toast.loading("Generating attachment…");
 
                       const selectionImage = (await instance.exportNodes(
                         nodes.map((n) => n.instance),
@@ -1295,11 +950,13 @@ export const NodeToolbar = () => {
                         <p>Set as prompt attachment</p>
                       </div>
                     }
-                    tooltipSide="top"
+                    tooltipSide="bottom"
                     tooltipAlign="center"
                   />
                   <ToolbarButton
-                    className="rounded-none !min-w-[40px] !w-[40px] !h-[40px]"
+                    className="rounded-none"
+                    size="mini"
+                    tone="soft"
                     icon={<Link className="px-0" size={20} strokeWidth={1} />}
                     disabled={
                       weaveConnectionStatus !==
@@ -1316,17 +973,17 @@ export const NodeToolbar = () => {
                       );
 
                       setLinkedNode(nodeInstance || null);
-                      toast.success("Image set as template link.");
+                      toast.success("Image set as template link");
                     }}
                     label={
                       <div className="flex gap-3 justify-start items-center">
                         <p>Set as template link</p>
                       </div>
                     }
-                    tooltipSide="top"
+                    tooltipSide="bottom"
                     tooltipAlign="center"
                   />
-                  <ToolbarDivider orientation="vertical" />
+                  <ToolbarDivider orientation="vertical" compact />
                   {workloadsEnabled && (
                     <>
                       <DropdownMenu
@@ -1339,7 +996,7 @@ export const NodeToolbar = () => {
                             WEAVE_STORE_CONNECTION_STATUS.CONNECTED
                           }
                           className={cn(
-                            "relative rounded-none cursor-pointer h-[40px] hover:text-[#666666] focus:outline-none",
+                            "relative rounded-none cursor-pointer h-[26px] hover:text-[#666666] focus:outline-none",
                             {
                               ["disabled:cursor-default disabled:opacity-50"]:
                                 weaveConnectionStatus !==
@@ -1349,7 +1006,9 @@ export const NodeToolbar = () => {
                           asChild
                         >
                           <ToolbarButton
-                            className="rounded-none !min-w-[40px] !w-[40px] !h-[40px]"
+                            className="rounded-none"
+                            size="mini"
+                            tone="soft"
                             icon={
                               <Settings
                                 className="px-0"
@@ -1386,500 +1045,410 @@ export const NodeToolbar = () => {
                           align="center"
                           side="top"
                           alignOffset={-4}
-                          sideOffset={8}
-                          className="min-w-auto !p-0 font-inter rounded-none drop-shadow !border-zinc-200 shadow-none flex flex-row"
+                          sideOffset={4}
+                          className="min-w-[200px] font-inter"
                         >
-                          <div className="flex gap-0 justify-center items-center py-1 px-1">
-                            <ToolbarButton
-                              className="rounded-none !min-w-[40px] !w-[40px] !h-[40px]"
-                              icon={
-                                <BrushCleaning
-                                  className="px-0"
-                                  size={20}
-                                  strokeWidth={1}
-                                />
+                          <ToolbarMenuItem
+                            icon={<BrushCleaning />}
+                            label="Remove background"
+                            disabled={
+                              weaveConnectionStatus !==
+                              WEAVE_STORE_CONNECTION_STATUS.CONNECTED
+                            }
+                            onClick={async () => {
+                              setActualMenusOpen([]);
+
+                              if (!instance) {
+                                return;
                               }
-                              disabled={
-                                weaveConnectionStatus !==
-                                WEAVE_STORE_CONNECTION_STATUS.CONNECTED
-                              }
-                              onClick={async () => {
-                                setActualMenusOpen([]);
 
-                                if (!instance) {
-                                  return;
-                                }
+                              const nodeImage = nodes[0].instance as
+                                Konva.Group | undefined;
 
-                                const nodeImage = nodes[0].instance as
-                                  Konva.Group | undefined;
+                              if (nodeImage) {
+                                nodeImage.closeCrop(
+                                  WEAVE_IMAGE_CROP_END_TYPE.CANCEL,
+                                );
 
-                                if (nodeImage) {
-                                  nodeImage.closeCrop(
-                                    WEAVE_IMAGE_CROP_END_TYPE.CANCEL,
+                                try {
+                                  setShowRightSidebar(true);
+
+                                  sidebarToggle(SIDEBAR_ELEMENTS.images);
+
+                                  const toastId = toast.loading(
+                                    "Requesting image background removal operation...",
+                                    {
+                                      duration: Infinity,
+                                    },
                                   );
 
-                                  try {
-                                    if (
-                                      viewType === "floating" &&
-                                      !showRightSidebarFloating
-                                    ) {
-                                      setShowRightSidebarFloating(true);
-                                    }
+                                  const url = (await instance.exportNodes(
+                                    nodes.map((n) => n.instance),
+                                    (nodes: Konva.Node[]) => nodes,
+                                    {
+                                      format: "image/png",
+                                      padding: 0,
+                                      backgroundColor: "#ffffff",
+                                      pixelRatio: 1,
+                                    },
+                                    WEAVE_EXPORT_RETURN_FORMAT.DATA_URL,
+                                  )) as string;
 
-                                    sidebarToggle(SIDEBAR_ELEMENTS.images);
+                                  const dataBase64 = url.split(",")[1];
 
-                                    const toastId = toast.loading(
-                                      "Requesting image background removal operation...",
-                                      {
-                                        duration: Infinity,
+                                  mutationRemoveBackground.mutate(
+                                    {
+                                      userId: session?.user.id ?? "",
+                                      clientId: clientId ?? "",
+                                      imageId: uuidv4(),
+                                      image: {
+                                        dataBase64,
+                                        contentType: "image/png",
                                       },
-                                    );
-
-                                    const url = (await instance.exportNodes(
-                                      nodes.map((n) => n.instance),
-                                      (nodes: Konva.Node[]) => nodes,
-                                      {
-                                        format: "image/png",
-                                        padding: 0,
-                                        backgroundColor: "#ffffff",
-                                        pixelRatio: 1,
+                                    },
+                                    {
+                                      onError: () => {
+                                        toast.error(
+                                          "Couldn't remove the image background. Try again.",
+                                        );
                                       },
-                                      WEAVE_EXPORT_RETURN_FORMAT.DATA_URL,
-                                    )) as string;
-
-                                    const dataBase64 = url.split(",")[1];
-
-                                    mutationRemoveBackground.mutate(
-                                      {
-                                        userId: session?.user.id ?? "",
-                                        clientId: clientId ?? "",
-                                        imageId: uuidv4(),
-                                        image: {
-                                          dataBase64,
-                                          contentType: "image/png",
-                                        },
+                                      onSettled: () => {
+                                        toast.dismiss(toastId);
                                       },
-                                      {
-                                        onError: () => {
-                                          toast.error(
-                                            "Error requesting image background removal.",
-                                          );
-                                        },
-                                        onSettled: () => {
-                                          toast.dismiss(toastId);
-                                        },
-                                      },
-                                    );
-                                  } catch (error) {
-                                    console.error(error);
-                                    toast.error(
-                                      "Error transforming the image.",
-                                    );
-                                  }
+                                    },
+                                  );
+                                } catch (error) {
+                                  console.error(error);
+                                  toast.error(
+                                    "Couldn't transform the image. Try again.",
+                                  );
                                 }
-                              }}
-                              label={
-                                <div className="flex gap-3 justify-start items-center">
-                                  <p>Remove background</p>
-                                </div>
                               }
-                              tooltipSide="top"
-                              tooltipAlign="center"
-                            />
-                            <ToolbarButton
-                              className="rounded-none !min-w-[40px] !w-[40px] !h-[40px]"
-                              icon={
-                                <Minus
-                                  className="px-0"
-                                  size={20}
-                                  strokeWidth={1}
-                                />
+                            }}
+                          />
+                          <ToolbarMenuItem
+                            icon={<Minus />}
+                            label="Negate"
+                            disabled={
+                              weaveConnectionStatus !==
+                              WEAVE_STORE_CONNECTION_STATUS.CONNECTED
+                            }
+                            onClick={async () => {
+                              setActualMenusOpen([]);
+
+                              if (!instance) {
+                                return;
                               }
-                              disabled={
-                                weaveConnectionStatus !==
-                                WEAVE_STORE_CONNECTION_STATUS.CONNECTED
-                              }
-                              onClick={async () => {
-                                setActualMenusOpen([]);
 
-                                if (!instance) {
-                                  return;
-                                }
+                              const nodeImage = nodes[0].instance as
+                                Konva.Group | undefined;
 
-                                const nodeImage = nodes[0].instance as
-                                  Konva.Group | undefined;
+                              if (nodeImage) {
+                                nodeImage.closeCrop(
+                                  WEAVE_IMAGE_CROP_END_TYPE.CANCEL,
+                                );
 
-                                if (nodeImage) {
-                                  nodeImage.closeCrop(
-                                    WEAVE_IMAGE_CROP_END_TYPE.CANCEL,
+                                try {
+                                  setShowRightSidebar(true);
+
+                                  sidebarToggle(SIDEBAR_ELEMENTS.images);
+
+                                  const toastId = toast.loading(
+                                    "Requesting image negation operation...",
+                                    {
+                                      duration: Infinity,
+                                    },
                                   );
 
-                                  try {
-                                    if (
-                                      viewType === "floating" &&
-                                      !showRightSidebarFloating
-                                    ) {
-                                      setShowRightSidebarFloating(true);
-                                    }
+                                  const url = (await instance.exportNodes(
+                                    nodes.map((n) => n.instance),
+                                    (nodes: Konva.Node[]) => nodes,
+                                    {
+                                      format: "image/png",
+                                      padding: 0,
+                                      backgroundColor: "#ffffff",
+                                      pixelRatio: 1,
+                                    },
+                                    WEAVE_EXPORT_RETURN_FORMAT.DATA_URL,
+                                  )) as string;
 
-                                    sidebarToggle(SIDEBAR_ELEMENTS.images);
+                                  const dataBase64 = url.split(",")[1];
 
-                                    const toastId = toast.loading(
-                                      "Requesting image negation operation...",
-                                      {
-                                        duration: Infinity,
+                                  mutationNegate.mutate(
+                                    {
+                                      userId: session?.user.id ?? "",
+                                      clientId: clientId ?? "",
+                                      imageId: uuidv4(),
+                                      image: {
+                                        dataBase64,
+                                        contentType: "image/png",
                                       },
-                                    );
-
-                                    const url = (await instance.exportNodes(
-                                      nodes.map((n) => n.instance),
-                                      (nodes: Konva.Node[]) => nodes,
-                                      {
-                                        format: "image/png",
-                                        padding: 0,
-                                        backgroundColor: "#ffffff",
-                                        pixelRatio: 1,
+                                    },
+                                    {
+                                      onError: () => {
+                                        toast.error(
+                                          "Couldn't invert the image colors. Try again.",
+                                        );
                                       },
-                                      WEAVE_EXPORT_RETURN_FORMAT.DATA_URL,
-                                    )) as string;
-
-                                    const dataBase64 = url.split(",")[1];
-
-                                    mutationNegate.mutate(
-                                      {
-                                        userId: session?.user.id ?? "",
-                                        clientId: clientId ?? "",
-                                        imageId: uuidv4(),
-                                        image: {
-                                          dataBase64,
-                                          contentType: "image/png",
-                                        },
+                                      onSettled: () => {
+                                        toast.dismiss(toastId);
                                       },
-                                      {
-                                        onError: () => {
-                                          toast.error(
-                                            "Error requesting image negation.",
-                                          );
-                                        },
-                                        onSettled: () => {
-                                          toast.dismiss(toastId);
-                                        },
-                                      },
-                                    );
-                                  } catch (error) {
-                                    console.error(error);
-                                    toast.error(
-                                      "Error transforming the image.",
-                                    );
-                                  }
+                                    },
+                                  );
+                                } catch (error) {
+                                  console.error(error);
+                                  toast.error(
+                                    "Couldn't transform the image. Try again.",
+                                  );
                                 }
-                              }}
-                              label={
-                                <div className="flex gap-3 justify-start items-center">
-                                  <p>Negate</p>
-                                </div>
                               }
-                              tooltipSide="top"
-                              tooltipAlign="center"
-                            />
-                            <ToolbarButton
-                              className="rounded-none !min-w-[40px] !w-[40px] !h-[40px]"
-                              icon={
-                                <FlipHorizontal
-                                  className="px-0"
-                                  size={20}
-                                  strokeWidth={1}
-                                />
+                            }}
+                          />
+                          <ToolbarMenuItem
+                            icon={<FlipHorizontal />}
+                            label="Flip horizontally"
+                            disabled={
+                              weaveConnectionStatus !==
+                              WEAVE_STORE_CONNECTION_STATUS.CONNECTED
+                            }
+                            onClick={async () => {
+                              setActualMenusOpen([]);
+
+                              if (!instance) {
+                                return;
                               }
-                              disabled={
-                                weaveConnectionStatus !==
-                                WEAVE_STORE_CONNECTION_STATUS.CONNECTED
-                              }
-                              onClick={async () => {
-                                setActualMenusOpen([]);
 
-                                if (!instance) {
-                                  return;
-                                }
+                              const nodeImage = nodes[0].instance as
+                                Konva.Group | undefined;
 
-                                const nodeImage = nodes[0].instance as
-                                  Konva.Group | undefined;
+                              if (nodeImage) {
+                                nodeImage.closeCrop(
+                                  WEAVE_IMAGE_CROP_END_TYPE.CANCEL,
+                                );
 
-                                if (nodeImage) {
-                                  nodeImage.closeCrop(
-                                    WEAVE_IMAGE_CROP_END_TYPE.CANCEL,
+                                try {
+                                  setShowRightSidebar(true);
+
+                                  sidebarToggle(SIDEBAR_ELEMENTS.images);
+
+                                  const toastId = toast.loading(
+                                    "Requesting image horizontal flip operation...",
+                                    {
+                                      duration: Infinity,
+                                    },
                                   );
 
-                                  try {
-                                    if (
-                                      viewType === "floating" &&
-                                      !showRightSidebarFloating
-                                    ) {
-                                      setShowRightSidebarFloating(true);
-                                    }
+                                  const url = (await instance.exportNodes(
+                                    nodes.map((n) => n.instance),
+                                    (nodes: Konva.Node[]) => nodes,
+                                    {
+                                      format: "image/png",
+                                      padding: 0,
+                                      backgroundColor: "#ffffff",
+                                      pixelRatio: 1,
+                                    },
+                                    WEAVE_EXPORT_RETURN_FORMAT.DATA_URL,
+                                  )) as string;
 
-                                    sidebarToggle(SIDEBAR_ELEMENTS.images);
+                                  const dataBase64 = url.split(",")[1];
 
-                                    const toastId = toast.loading(
-                                      "Requesting image horizontal flip operation...",
-                                      {
-                                        duration: Infinity,
+                                  mutationFlip.mutate(
+                                    {
+                                      userId: session?.user.id ?? "",
+                                      clientId: clientId ?? "",
+                                      imageId: uuidv4(),
+                                      orientation: "horizontal",
+                                      image: {
+                                        dataBase64,
+                                        contentType: "image/png",
                                       },
-                                    );
-
-                                    const url = (await instance.exportNodes(
-                                      nodes.map((n) => n.instance),
-                                      (nodes: Konva.Node[]) => nodes,
-                                      {
-                                        format: "image/png",
-                                        padding: 0,
-                                        backgroundColor: "#ffffff",
-                                        pixelRatio: 1,
+                                    },
+                                    {
+                                      onError: () => {
+                                        toast.error(
+                                          "Error requesting image horizontal flip",
+                                        );
                                       },
-                                      WEAVE_EXPORT_RETURN_FORMAT.DATA_URL,
-                                    )) as string;
-
-                                    const dataBase64 = url.split(",")[1];
-
-                                    mutationFlip.mutate(
-                                      {
-                                        userId: session?.user.id ?? "",
-                                        clientId: clientId ?? "",
-                                        imageId: uuidv4(),
-                                        orientation: "horizontal",
-                                        image: {
-                                          dataBase64,
-                                          contentType: "image/png",
-                                        },
+                                      onSettled: () => {
+                                        toast.dismiss(toastId);
                                       },
-                                      {
-                                        onError: () => {
-                                          toast.error(
-                                            "Error requesting image horizontal flip",
-                                          );
-                                        },
-                                        onSettled: () => {
-                                          toast.dismiss(toastId);
-                                        },
-                                      },
-                                    );
-                                  } catch (error) {
-                                    console.error(error);
-                                    toast.error(
-                                      "Error transforming the image.",
-                                    );
-                                  }
+                                    },
+                                  );
+                                } catch (error) {
+                                  console.error(error);
+                                  toast.error(
+                                    "Couldn't transform the image. Try again.",
+                                  );
                                 }
-                              }}
-                              label={
-                                <div className="flex gap-3 justify-start items-center">
-                                  <p>Flip horizontally</p>
-                                </div>
                               }
-                              tooltipSide="top"
-                              tooltipAlign="center"
-                            />
-                            <ToolbarButton
-                              className="rounded-none !min-w-[40px] !w-[40px] !h-[40px]"
-                              icon={
-                                <FlipVertical
-                                  className="px-0"
-                                  size={20}
-                                  strokeWidth={1}
-                                />
+                            }}
+                          />
+                          <ToolbarMenuItem
+                            icon={<FlipVertical />}
+                            label="Flip vertically"
+                            disabled={
+                              weaveConnectionStatus !==
+                              WEAVE_STORE_CONNECTION_STATUS.CONNECTED
+                            }
+                            onClick={async () => {
+                              setActualMenusOpen([]);
+
+                              if (!instance) {
+                                return;
                               }
-                              disabled={
-                                weaveConnectionStatus !==
-                                WEAVE_STORE_CONNECTION_STATUS.CONNECTED
-                              }
-                              onClick={async () => {
-                                setActualMenusOpen([]);
 
-                                if (!instance) {
-                                  return;
-                                }
+                              const nodeImage = nodes[0].instance as
+                                Konva.Group | undefined;
 
-                                const nodeImage = nodes[0].instance as
-                                  Konva.Group | undefined;
+                              if (nodeImage) {
+                                nodeImage.closeCrop(
+                                  WEAVE_IMAGE_CROP_END_TYPE.CANCEL,
+                                );
 
-                                if (nodeImage) {
-                                  nodeImage.closeCrop(
-                                    WEAVE_IMAGE_CROP_END_TYPE.CANCEL,
+                                try {
+                                  setShowRightSidebar(true);
+
+                                  sidebarToggle(SIDEBAR_ELEMENTS.images);
+
+                                  const toastId = toast.loading(
+                                    "Requesting image vertical flip operation...",
+                                    {
+                                      duration: Infinity,
+                                    },
                                   );
 
-                                  try {
-                                    if (
-                                      viewType === "floating" &&
-                                      !showRightSidebarFloating
-                                    ) {
-                                      setShowRightSidebarFloating(true);
-                                    }
+                                  const url = (await instance.exportNodes(
+                                    nodes.map((n) => n.instance),
+                                    (nodes: Konva.Node[]) => nodes,
+                                    {
+                                      format: "image/png",
+                                      padding: 0,
+                                      backgroundColor: "#ffffff",
+                                      pixelRatio: 1,
+                                    },
+                                    WEAVE_EXPORT_RETURN_FORMAT.DATA_URL,
+                                  )) as string;
 
-                                    sidebarToggle(SIDEBAR_ELEMENTS.images);
+                                  const dataBase64 = url.split(",")[1];
 
-                                    const toastId = toast.loading(
-                                      "Requesting image vertical flip operation...",
-                                      {
-                                        duration: Infinity,
+                                  mutationFlip.mutate(
+                                    {
+                                      userId: session?.user.id ?? "",
+                                      clientId: clientId ?? "",
+                                      imageId: uuidv4(),
+                                      orientation: "vertical",
+                                      image: {
+                                        dataBase64,
+                                        contentType: "image/png",
                                       },
-                                    );
-
-                                    const url = (await instance.exportNodes(
-                                      nodes.map((n) => n.instance),
-                                      (nodes: Konva.Node[]) => nodes,
-                                      {
-                                        format: "image/png",
-                                        padding: 0,
-                                        backgroundColor: "#ffffff",
-                                        pixelRatio: 1,
+                                    },
+                                    {
+                                      onError: () => {
+                                        toast.error(
+                                          "Error requesting image vertical flip.",
+                                        );
                                       },
-                                      WEAVE_EXPORT_RETURN_FORMAT.DATA_URL,
-                                    )) as string;
-
-                                    const dataBase64 = url.split(",")[1];
-
-                                    mutationFlip.mutate(
-                                      {
-                                        userId: session?.user.id ?? "",
-                                        clientId: clientId ?? "",
-                                        imageId: uuidv4(),
-                                        orientation: "vertical",
-                                        image: {
-                                          dataBase64,
-                                          contentType: "image/png",
-                                        },
+                                      onSettled: () => {
+                                        toast.dismiss(toastId);
                                       },
-                                      {
-                                        onError: () => {
-                                          toast.error(
-                                            "Error requesting image vertical flip.",
-                                          );
-                                        },
-                                        onSettled: () => {
-                                          toast.dismiss(toastId);
-                                        },
-                                      },
-                                    );
-                                  } catch (error) {
-                                    console.error(error);
-                                    toast.error(
-                                      "Error transforming the image.",
-                                    );
-                                  }
+                                    },
+                                  );
+                                } catch (error) {
+                                  console.error(error);
+                                  toast.error(
+                                    "Couldn't transform the image. Try again.",
+                                  );
                                 }
-                              }}
-                              label={
-                                <div className="flex gap-3 justify-start items-center">
-                                  <p>Flip vertically</p>
-                                </div>
                               }
-                              tooltipSide="top"
-                              tooltipAlign="center"
-                            />
-                            <ToolbarButton
-                              className="rounded-none !min-w-[40px] !w-[40px] !h-[40px]"
-                              icon={
-                                <PaintRoller
-                                  className="px-0"
-                                  size={20}
-                                  strokeWidth={1}
-                                />
+                            }}
+                          />
+                          <ToolbarMenuItem
+                            icon={<PaintRoller />}
+                            label="Graycale"
+                            disabled={
+                              weaveConnectionStatus !==
+                              WEAVE_STORE_CONNECTION_STATUS.CONNECTED
+                            }
+                            onClick={async () => {
+                              setActualMenusOpen([]);
+
+                              if (!instance) {
+                                return;
                               }
-                              disabled={
-                                weaveConnectionStatus !==
-                                WEAVE_STORE_CONNECTION_STATUS.CONNECTED
-                              }
-                              onClick={async () => {
-                                setActualMenusOpen([]);
 
-                                if (!instance) {
-                                  return;
-                                }
+                              const nodeImage = nodes[0].instance as
+                                Konva.Group | undefined;
 
-                                const nodeImage = nodes[0].instance as
-                                  Konva.Group | undefined;
+                              if (nodeImage) {
+                                nodeImage.closeCrop(
+                                  WEAVE_IMAGE_CROP_END_TYPE.CANCEL,
+                                );
 
-                                if (nodeImage) {
-                                  nodeImage.closeCrop(
-                                    WEAVE_IMAGE_CROP_END_TYPE.CANCEL,
+                                try {
+                                  setShowRightSidebar(true);
+
+                                  sidebarToggle(SIDEBAR_ELEMENTS.images);
+
+                                  const toastId = toast.loading(
+                                    "Requesting image grayscale operation...",
+                                    {
+                                      duration: Infinity,
+                                    },
                                   );
 
-                                  try {
-                                    if (
-                                      viewType === "floating" &&
-                                      !showRightSidebarFloating
-                                    ) {
-                                      setShowRightSidebarFloating(true);
-                                    }
+                                  const url = (await instance.exportNodes(
+                                    nodes.map((n) => n.instance),
+                                    (nodes: Konva.Node[]) => nodes,
+                                    {
+                                      format: "image/png",
+                                      padding: 0,
+                                      backgroundColor: "#ffffff",
+                                      pixelRatio: 1,
+                                    },
+                                    WEAVE_EXPORT_RETURN_FORMAT.DATA_URL,
+                                  )) as string;
 
-                                    sidebarToggle(SIDEBAR_ELEMENTS.images);
+                                  const dataBase64 = url.split(",")[1];
 
-                                    const toastId = toast.loading(
-                                      "Requesting image grayscale operation...",
-                                      {
-                                        duration: Infinity,
+                                  mutationGrayscale.mutate(
+                                    {
+                                      userId: session?.user.id ?? "",
+                                      clientId: clientId ?? "",
+                                      imageId: uuidv4(),
+                                      image: {
+                                        dataBase64,
+                                        contentType: "image/png",
                                       },
-                                    );
-
-                                    const url = (await instance.exportNodes(
-                                      nodes.map((n) => n.instance),
-                                      (nodes: Konva.Node[]) => nodes,
-                                      {
-                                        format: "image/png",
-                                        padding: 0,
-                                        backgroundColor: "#ffffff",
-                                        pixelRatio: 1,
+                                    },
+                                    {
+                                      onError: () => {
+                                        toast.error(
+                                          "Error requesting image grayscale.",
+                                        );
                                       },
-                                      WEAVE_EXPORT_RETURN_FORMAT.DATA_URL,
-                                    )) as string;
-
-                                    const dataBase64 = url.split(",")[1];
-
-                                    mutationGrayscale.mutate(
-                                      {
-                                        userId: session?.user.id ?? "",
-                                        clientId: clientId ?? "",
-                                        imageId: uuidv4(),
-                                        image: {
-                                          dataBase64,
-                                          contentType: "image/png",
-                                        },
+                                      onSettled: () => {
+                                        toast.dismiss(toastId);
                                       },
-                                      {
-                                        onError: () => {
-                                          toast.error(
-                                            "Error requesting image grayscale.",
-                                          );
-                                        },
-                                        onSettled: () => {
-                                          toast.dismiss(toastId);
-                                        },
-                                      },
-                                    );
-                                  } catch (error) {
-                                    console.error(error);
-                                    toast.error(
-                                      "Error transforming the image.",
-                                    );
-                                  }
+                                    },
+                                  );
+                                } catch (error) {
+                                  console.error(error);
+                                  toast.error(
+                                    "Couldn't transform the image. Try again.",
+                                  );
                                 }
-                              }}
-                              label={
-                                <div className="flex gap-3 justify-start items-center">
-                                  <p>Graycale</p>
-                                </div>
                               }
-                              tooltipSide="top"
-                              tooltipAlign="center"
-                            />
-                          </div>
+                            }}
+                          />
                         </DropdownMenuContent>
                       </DropdownMenu>
-                      <ToolbarDivider orientation="vertical" />
+                      <ToolbarDivider orientation="vertical" compact />
                     </>
                   )}
                   <ToolbarButton
-                    className="rounded-none !min-w-[40px] !w-[40px] !h-[40px]"
+                    className="rounded-none"
+                    size="mini"
+                    tone="soft"
                     icon={<Crop className="px-0" size={20} strokeWidth={1} />}
                     disabled={
                       weaveConnectionStatus !==
@@ -1903,11 +1472,13 @@ export const NodeToolbar = () => {
                         <p>Crop</p>
                       </div>
                     }
-                    tooltipSide="top"
+                    tooltipSide="bottom"
                     tooltipAlign="center"
                   />
                   <ToolbarButton
-                    className="rounded-none !min-w-[40px] !w-[40px] !h-[40px]"
+                    className="rounded-none"
+                    size="mini"
+                    tone="soft"
                     icon={
                       <RotateCcw className="px-0" size={20} strokeWidth={1} />
                     }
@@ -1933,7 +1504,7 @@ export const NodeToolbar = () => {
                         <p>Reset crop</p>
                       </div>
                     }
-                    tooltipSide="top"
+                    tooltipSide="bottom"
                     tooltipAlign="center"
                   />
                 </>
@@ -1941,7 +1512,9 @@ export const NodeToolbar = () => {
               {isMultiNodesSelected && (
                 <>
                   <ToolbarButton
-                    className="rounded-none !min-w-[40px] !w-[40px] !h-[40px]"
+                    className="rounded-none"
+                    size="mini"
+                    tone="soft"
                     icon={
                       <WandSparkles
                         className="px-0"
@@ -2013,10 +1586,10 @@ export const NodeToolbar = () => {
                         <p>Magic image</p>
                       </div>
                     }
-                    tooltipSide="top"
+                    tooltipSide="bottom"
                     tooltipAlign="center"
                   />
-                  <ToolbarDivider orientation="vertical" />
+                  <ToolbarDivider orientation="vertical" compact />
                   <DropdownMenu
                     modal={false}
                     open={actualMenusOpen.includes("nodesAlignmentHorizontal")}
@@ -2027,7 +1600,7 @@ export const NodeToolbar = () => {
                         WEAVE_STORE_CONNECTION_STATUS.CONNECTED
                       }
                       className={cn(
-                        "relative rounded-none cursor-pointer h-[40px] hover:text-[#666666] focus:outline-none",
+                        "relative rounded-none cursor-pointer h-[26px] hover:text-[#666666] focus:outline-none",
                         {
                           ["disabled:cursor-default disabled:opacity-50"]:
                             weaveConnectionStatus !==
@@ -2037,7 +1610,9 @@ export const NodeToolbar = () => {
                       asChild
                     >
                       <ToolbarButton
-                        className="rounded-none !min-w-[40px] !w-[40px] !h-[40px]"
+                        className="rounded-none"
+                        size="mini"
+                        tone="soft"
                         icon={
                           <UnfoldHorizontal
                             className="px-0"
@@ -2061,7 +1636,7 @@ export const NodeToolbar = () => {
                             <p>Align Horizontal</p>
                           </div>
                         }
-                        tooltipSide="top"
+                        tooltipSide="bottom"
                         tooltipAlign="center"
                       />
                     </DropdownMenuTrigger>
@@ -2072,116 +1647,75 @@ export const NodeToolbar = () => {
                       align="start"
                       side="left"
                       alignOffset={-4}
-                      sideOffset={8}
-                      className="min-w-auto font-inter rounded-none shadow-none flex flex-row rounded-none"
+                      sideOffset={4}
+                      className="min-w-[200px] font-inter"
                     >
-                      <div className="flex gap-1">
-                        <ToolbarButton
-                          className="rounded-none !min-w-[40px] !w-[40px] !h-[40px]"
-                          icon={
-                            <AlignHorizontalJustifyStart
-                              className="px-0"
-                              size={20}
-                              strokeWidth={1}
-                            />
-                          }
-                          disabled={
-                            weaveConnectionStatus !==
-                            WEAVE_STORE_CONNECTION_STATUS.CONNECTED
-                          }
-                          onClick={() => {
-                            setActualMenusOpen([]);
+                      <ToolbarMenuItem
+                        icon={<AlignHorizontalJustifyStart />}
+                        label="Align to left"
+                        disabled={
+                          weaveConnectionStatus !==
+                          WEAVE_STORE_CONNECTION_STATUS.CONNECTED
+                        }
+                        onClick={() => {
+                          setActualMenusOpen([]);
 
-                            if (!instance) {
-                              return;
-                            }
+                          if (!instance) {
+                            return;
+                          }
 
-                            instance.triggerAction<
-                              WeaveAlignNodesToolActionTriggerParams,
-                              void
-                            >("alignNodesTool", {
-                              alignTo: "left-horizontal",
-                            });
-                          }}
-                          label={
-                            <div className="flex gap-3 justify-start items-center">
-                              <p>Align to left</p>
-                            </div>
-                          }
-                          tooltipSide="top"
-                          tooltipAlign="end"
-                        />
-                        <ToolbarButton
-                          className="rounded-none !min-w-[40px] !w-[40px] !h-[40px]"
-                          icon={
-                            <AlignHorizontalJustifyCenter
-                              className="px-0"
-                              size={20}
-                              strokeWidth={1}
-                            />
-                          }
-                          disabled={
-                            weaveConnectionStatus !==
-                            WEAVE_STORE_CONNECTION_STATUS.CONNECTED
-                          }
-                          onClick={() => {
-                            setActualMenusOpen([]);
+                          instance.triggerAction<
+                            WeaveAlignNodesToolActionTriggerParams,
+                            void
+                          >("alignNodesTool", {
+                            alignTo: "left-horizontal",
+                          });
+                        }}
+                      />
+                      <ToolbarMenuItem
+                        icon={<AlignHorizontalJustifyCenter />}
+                        label="Align center"
+                        disabled={
+                          weaveConnectionStatus !==
+                          WEAVE_STORE_CONNECTION_STATUS.CONNECTED
+                        }
+                        onClick={() => {
+                          setActualMenusOpen([]);
 
-                            if (!instance) {
-                              return;
-                            }
+                          if (!instance) {
+                            return;
+                          }
 
-                            instance.triggerAction<
-                              WeaveAlignNodesToolActionTriggerParams,
-                              void
-                            >("alignNodesTool", {
-                              alignTo: "right-horizontal",
-                            });
-                          }}
-                          label={
-                            <div className="flex gap-3 justify-start items-center">
-                              <p>Align center</p>
-                            </div>
-                          }
-                          tooltipSide="top"
-                          tooltipAlign="end"
-                        />
-                        <ToolbarButton
-                          className="rounded-none !min-w-[40px] !w-[40px] !h-[40px]"
-                          icon={
-                            <AlignHorizontalJustifyEnd
-                              className="px-0"
-                              size={20}
-                              strokeWidth={1}
-                            />
-                          }
-                          disabled={
-                            weaveConnectionStatus !==
-                            WEAVE_STORE_CONNECTION_STATUS.CONNECTED
-                          }
-                          onClick={() => {
-                            setActualMenusOpen([]);
+                          instance.triggerAction<
+                            WeaveAlignNodesToolActionTriggerParams,
+                            void
+                          >("alignNodesTool", {
+                            alignTo: "right-horizontal",
+                          });
+                        }}
+                      />
+                      <ToolbarMenuItem
+                        icon={<AlignHorizontalJustifyEnd />}
+                        label="Align end"
+                        disabled={
+                          weaveConnectionStatus !==
+                          WEAVE_STORE_CONNECTION_STATUS.CONNECTED
+                        }
+                        onClick={() => {
+                          setActualMenusOpen([]);
 
-                            if (!instance) {
-                              return;
-                            }
-
-                            instance.triggerAction<
-                              WeaveAlignNodesToolActionTriggerParams,
-                              void
-                            >("alignNodesTool", {
-                              alignTo: "right-horizontal",
-                            });
-                          }}
-                          label={
-                            <div className="flex gap-3 justify-start items-center">
-                              <p>Align end</p>
-                            </div>
+                          if (!instance) {
+                            return;
                           }
-                          tooltipSide="top"
-                          tooltipAlign="end"
-                        />
-                      </div>
+
+                          instance.triggerAction<
+                            WeaveAlignNodesToolActionTriggerParams,
+                            void
+                          >("alignNodesTool", {
+                            alignTo: "right-horizontal",
+                          });
+                        }}
+                      />
                     </DropdownMenuContent>
                   </DropdownMenu>
                   <DropdownMenu
@@ -2194,7 +1728,7 @@ export const NodeToolbar = () => {
                         WEAVE_STORE_CONNECTION_STATUS.CONNECTED
                       }
                       className={cn(
-                        "relative rounded-none cursor-pointer h-[40px] hover:text-[#666666] focus:outline-none",
+                        "relative rounded-none cursor-pointer h-[26px] hover:text-[#666666] focus:outline-none",
                         {
                           ["disabled:cursor-default disabled:opacity-50"]:
                             weaveConnectionStatus !==
@@ -2204,7 +1738,9 @@ export const NodeToolbar = () => {
                       asChild
                     >
                       <ToolbarButton
-                        className="rounded-none !min-w-[40px] !w-[40px] !h-[40px]"
+                        className="rounded-none"
+                        size="mini"
+                        tone="soft"
                         icon={
                           <UnfoldVertical
                             className="px-0"
@@ -2228,7 +1764,7 @@ export const NodeToolbar = () => {
                             <p>Align Vertical</p>
                           </div>
                         }
-                        tooltipSide="top"
+                        tooltipSide="bottom"
                         tooltipAlign="center"
                       />
                     </DropdownMenuTrigger>
@@ -2239,116 +1775,75 @@ export const NodeToolbar = () => {
                       align="start"
                       side="left"
                       alignOffset={-4}
-                      sideOffset={8}
-                      className="min-w-auto font-inter rounded-none shadow-none flex flex-row rounded-none"
+                      sideOffset={4}
+                      className="min-w-[200px] font-inter"
                     >
-                      <div className="flex gap-1">
-                        <ToolbarButton
-                          className="rounded-none !min-w-[40px] !w-[40px] !h-[40px]"
-                          icon={
-                            <AlignVerticalJustifyStart
-                              className="px-0"
-                              size={20}
-                              strokeWidth={1}
-                            />
-                          }
-                          disabled={
-                            weaveConnectionStatus !==
-                            WEAVE_STORE_CONNECTION_STATUS.CONNECTED
-                          }
-                          onClick={() => {
-                            setActualMenusOpen([]);
+                      <ToolbarMenuItem
+                        icon={<AlignVerticalJustifyStart />}
+                        label="Align to left"
+                        disabled={
+                          weaveConnectionStatus !==
+                          WEAVE_STORE_CONNECTION_STATUS.CONNECTED
+                        }
+                        onClick={() => {
+                          setActualMenusOpen([]);
 
-                            if (!instance) {
-                              return;
-                            }
+                          if (!instance) {
+                            return;
+                          }
 
-                            instance.triggerAction<
-                              WeaveAlignNodesToolActionTriggerParams,
-                              void
-                            >("alignNodesTool", {
-                              alignTo: "top-vertical",
-                            });
-                          }}
-                          label={
-                            <div className="flex gap-3 justify-start items-center">
-                              <p>Align to left</p>
-                            </div>
-                          }
-                          tooltipSide="top"
-                          tooltipAlign="end"
-                        />
-                        <ToolbarButton
-                          className="rounded-none !min-w-[40px] !w-[40px] !h-[40px]"
-                          icon={
-                            <AlignVerticalJustifyCenter
-                              className="px-0"
-                              size={20}
-                              strokeWidth={1}
-                            />
-                          }
-                          disabled={
-                            weaveConnectionStatus !==
-                            WEAVE_STORE_CONNECTION_STATUS.CONNECTED
-                          }
-                          onClick={() => {
-                            setActualMenusOpen([]);
+                          instance.triggerAction<
+                            WeaveAlignNodesToolActionTriggerParams,
+                            void
+                          >("alignNodesTool", {
+                            alignTo: "top-vertical",
+                          });
+                        }}
+                      />
+                      <ToolbarMenuItem
+                        icon={<AlignVerticalJustifyCenter />}
+                        label="Align center"
+                        disabled={
+                          weaveConnectionStatus !==
+                          WEAVE_STORE_CONNECTION_STATUS.CONNECTED
+                        }
+                        onClick={() => {
+                          setActualMenusOpen([]);
 
-                            if (!instance) {
-                              return;
-                            }
+                          if (!instance) {
+                            return;
+                          }
 
-                            instance.triggerAction<
-                              WeaveAlignNodesToolActionTriggerParams,
-                              void
-                            >("alignNodesTool", {
-                              alignTo: "center-vertical",
-                            });
-                          }}
-                          label={
-                            <div className="flex gap-3 justify-start items-center">
-                              <p>Align center</p>
-                            </div>
-                          }
-                          tooltipSide="top"
-                          tooltipAlign="end"
-                        />
-                        <ToolbarButton
-                          className="rounded-none !min-w-[40px] !w-[40px] !h-[40px]"
-                          icon={
-                            <AlignVerticalJustifyEnd
-                              className="px-0"
-                              size={20}
-                              strokeWidth={1}
-                            />
-                          }
-                          disabled={
-                            weaveConnectionStatus !==
-                            WEAVE_STORE_CONNECTION_STATUS.CONNECTED
-                          }
-                          onClick={() => {
-                            setActualMenusOpen([]);
+                          instance.triggerAction<
+                            WeaveAlignNodesToolActionTriggerParams,
+                            void
+                          >("alignNodesTool", {
+                            alignTo: "center-vertical",
+                          });
+                        }}
+                      />
+                      <ToolbarMenuItem
+                        icon={<AlignVerticalJustifyEnd />}
+                        label="Align end"
+                        disabled={
+                          weaveConnectionStatus !==
+                          WEAVE_STORE_CONNECTION_STATUS.CONNECTED
+                        }
+                        onClick={() => {
+                          setActualMenusOpen([]);
 
-                            if (!instance) {
-                              return;
-                            }
-
-                            instance.triggerAction<
-                              WeaveAlignNodesToolActionTriggerParams,
-                              void
-                            >("alignNodesTool", {
-                              alignTo: "bottom-vertical",
-                            });
-                          }}
-                          label={
-                            <div className="flex gap-3 justify-start items-center">
-                              <p>Align end</p>
-                            </div>
+                          if (!instance) {
+                            return;
                           }
-                          tooltipSide="top"
-                          tooltipAlign="end"
-                        />
-                      </div>
+
+                          instance.triggerAction<
+                            WeaveAlignNodesToolActionTriggerParams,
+                            void
+                          >("alignNodesTool", {
+                            alignTo: "bottom-vertical",
+                          });
+                        }}
+                      />
                     </DropdownMenuContent>
                   </DropdownMenu>
                 </>
@@ -2358,7 +1853,9 @@ export const NodeToolbar = () => {
                 ((actualNode?.props.smartFixedWidth ?? false) ||
                   (actualNode?.props.smartFixedHeight ?? false)) && (
                   <ToolbarButton
-                    className="rounded-none !min-w-[40px] !w-[40px] !h-[40px]"
+                    className="rounded-none"
+                    size="mini"
+                    tone="soft"
                     icon={
                       <RotateCcw className="px-0" size={20} strokeWidth={1} />
                     }
@@ -2400,27 +1897,18 @@ export const NodeToolbar = () => {
                         <p>Reset</p>
                       </div>
                     }
-                    tooltipSide="top"
+                    tooltipSide="bottom"
                     tooltipAlign="center"
                   />
                 )}
             </div>
           </div>
-        )}
-      </div>
-      <div
-        className={cn(
-          "pointer-events-none px-0 py-0 flex gap-[16px] justify-center items-center",
-          {
-            ["absolute left-[8px] top-[8px] right-[8px] "]:
-              breakpoint !== "2xl",
-            ["block"]: breakpoint === "2xl",
-          },
-        )}
-      >
-        <div className="flex gap-0 justify-center items-center bg-white border rounded-none border-zinc-200 drop-shadow">
-          <div className="flex gap-[2px] h-[40px] justify-end items-center px-1 my-1">
-            {!["measure"].includes(actualNode?.type as string) && (
+        </SelectionBar>
+      )}
+      <SelectionBar shiftX={-8}>
+        <div className="pointer-events-auto flex items-center bg-white border rounded-none border-zinc-200 shadow-surface">
+          <div className="flex gap-[2px] h-[26px] justify-end items-center px-0.5 my-0.5">
+            {
               <DropdownMenu
                 modal={false}
                 open={actualMenusOpen.includes("layering")}
@@ -2431,7 +1919,7 @@ export const NodeToolbar = () => {
                     WEAVE_STORE_CONNECTION_STATUS.CONNECTED
                   }
                   className={cn(
-                    "relative rounded-none cursor-pointer h-[40px] hover:text-[#666666] focus:outline-none",
+                    "relative rounded-none cursor-pointer h-[26px] hover:text-[#666666] focus:outline-none",
                     {
                       ["disabled:cursor-default disabled:opacity-50"]:
                         weaveConnectionStatus !==
@@ -2441,7 +1929,9 @@ export const NodeToolbar = () => {
                   asChild
                 >
                   <ToolbarButton
-                    className="rounded-none !min-w-[40px] !w-[40px] !h-[40px]"
+                    className="rounded-none"
+                    size="mini"
+                    tone="soft"
                     icon={<Layers className="px-0" size={20} strokeWidth={1} />}
                     disabled={
                       weaveConnectionStatus !==
@@ -2459,7 +1949,7 @@ export const NodeToolbar = () => {
                         <p>Layering</p>
                       </div>
                     }
-                    tooltipSide="bottom"
+                    tooltipSide="top"
                     tooltipAlign="center"
                   />
                 </DropdownMenuTrigger>
@@ -2470,170 +1960,124 @@ export const NodeToolbar = () => {
                   align="start"
                   side="bottom"
                   alignOffset={-4}
-                  sideOffset={8}
-                  className="min-w-auto !p-0 font-inter rounded-none drop-shadow !border-zinc-200 shadow-none flex flex-row"
+                  sideOffset={4}
+                  className="min-w-[200px] font-inter"
                 >
-                  <div className="flex gap-0 justify-center items-center py-1 px-1">
-                    <ToolbarButton
-                      className="rounded-none !min-w-[40px] !w-[40px] !h-[40px]"
-                      icon={
-                        <BringToFront
-                          className="px-0"
-                          size={20}
-                          strokeWidth={1}
-                        />
+                  <ToolbarMenuItem
+                    icon={<BringToFront />}
+                    label="Bring to front"
+                    shortcut={"]"}
+                    disabled={
+                      weaveConnectionStatus !==
+                      WEAVE_STORE_CONNECTION_STATUS.CONNECTED
+                    }
+                    onClick={() => {
+                      setActualMenusOpen([]);
+
+                      if (!instance) {
+                        return;
                       }
-                      disabled={
-                        weaveConnectionStatus !==
-                        WEAVE_STORE_CONNECTION_STATUS.CONNECTED
+
+                      const nodeInstance = instance
+                        .getStage()
+                        .findOne(`#${node?.key}`);
+
+                      if (!nodeInstance) {
+                        return;
                       }
-                      onClick={() => {
-                        setActualMenusOpen([]);
 
-                        if (!instance) {
-                          return;
-                        }
+                      instance.bringToFront(
+                        nodeInstance as WeaveElementInstance,
+                      );
+                    }}
+                  />
+                  <ToolbarMenuItem
+                    icon={<ArrowUp />}
+                    label="Move up"
+                    shortcut={"Mod+]"}
+                    disabled={
+                      weaveConnectionStatus !==
+                      WEAVE_STORE_CONNECTION_STATUS.CONNECTED
+                    }
+                    onClick={() => {
+                      setActualMenusOpen([]);
 
-                        const nodeInstance = instance
-                          .getStage()
-                          .findOne(`#${node?.key}`);
-
-                        if (!nodeInstance) {
-                          return;
-                        }
-
-                        instance.bringToFront(
-                          nodeInstance as WeaveElementInstance,
-                        );
-                      }}
-                      label={
-                        <div className="flex gap-3 justify-start items-center">
-                          <p>Bring to front</p>
-                          {formatForDisplay("]")}
-                        </div>
+                      if (!instance) {
+                        return;
                       }
-                      tooltipSide="bottom"
-                      tooltipAlign="center"
-                    />
-                    <ToolbarButton
-                      className="rounded-none !min-w-[40px] !w-[40px] !h-[40px]"
-                      icon={
-                        <ArrowUp className="px-0" size={20} strokeWidth={1} />
+
+                      const nodeInstance = instance
+                        .getStage()
+                        .findOne(`#${node?.key}`);
+
+                      if (!nodeInstance) {
+                        return;
                       }
-                      disabled={
-                        weaveConnectionStatus !==
-                        WEAVE_STORE_CONNECTION_STATUS.CONNECTED
+
+                      instance.moveUp(nodeInstance as WeaveElementInstance);
+                    }}
+                  />
+                  <ToolbarMenuItem
+                    icon={<ArrowDown />}
+                    label="Move down"
+                    shortcut={"Mod+["}
+                    disabled={
+                      weaveConnectionStatus !==
+                      WEAVE_STORE_CONNECTION_STATUS.CONNECTED
+                    }
+                    onClick={() => {
+                      setActualMenusOpen([]);
+
+                      if (!instance) {
+                        return;
                       }
-                      onClick={() => {
-                        setActualMenusOpen([]);
 
-                        if (!instance) {
-                          return;
-                        }
+                      const nodeInstance = instance
+                        .getStage()
+                        .findOne(`#${node?.key}`);
 
-                        const nodeInstance = instance
-                          .getStage()
-                          .findOne(`#${node?.key}`);
-
-                        if (!nodeInstance) {
-                          return;
-                        }
-
-                        instance.moveUp(nodeInstance as WeaveElementInstance);
-                      }}
-                      label={
-                        <div className="flex gap-3 justify-start items-center">
-                          <p>Move up</p>
-                          {formatForDisplay("Mod+]")}
-                        </div>
+                      if (!nodeInstance) {
+                        return;
                       }
-                      tooltipSide="bottom"
-                      tooltipAlign="center"
-                    />
-                    <ToolbarButton
-                      className="rounded-none !min-w-[40px] !w-[40px] !h-[40px]"
-                      icon={
-                        <ArrowDown className="px-0" size={20} strokeWidth={1} />
+
+                      instance.moveDown(nodeInstance as WeaveElementInstance);
+                    }}
+                  />
+                  <ToolbarMenuItem
+                    icon={<SendToBack />}
+                    label="Send to back"
+                    shortcut={"["}
+                    disabled={
+                      weaveConnectionStatus !==
+                      WEAVE_STORE_CONNECTION_STATUS.CONNECTED
+                    }
+                    onClick={() => {
+                      setActualMenusOpen([]);
+
+                      if (!instance) {
+                        return;
                       }
-                      disabled={
-                        weaveConnectionStatus !==
-                        WEAVE_STORE_CONNECTION_STATUS.CONNECTED
+
+                      const nodeInstance = instance
+                        .getStage()
+                        .findOne(`#${node?.key}`);
+
+                      if (!nodeInstance) {
+                        return;
                       }
-                      onClick={() => {
-                        setActualMenusOpen([]);
 
-                        if (!instance) {
-                          return;
-                        }
-
-                        const nodeInstance = instance
-                          .getStage()
-                          .findOne(`#${node?.key}`);
-
-                        if (!nodeInstance) {
-                          return;
-                        }
-
-                        instance.moveDown(nodeInstance as WeaveElementInstance);
-                      }}
-                      label={
-                        <div className="flex gap-3 justify-start items-center">
-                          <p>Move down</p>
-                          {formatForDisplay("Mod+[")}
-                        </div>
-                      }
-                      tooltipSide="bottom"
-                      tooltipAlign="center"
-                    />
-                    <ToolbarButton
-                      className="rounded-none !min-w-[40px] !w-[40px] !h-[40px]"
-                      icon={
-                        <SendToBack
-                          className="px-0"
-                          size={20}
-                          strokeWidth={1}
-                        />
-                      }
-                      disabled={
-                        weaveConnectionStatus !==
-                        WEAVE_STORE_CONNECTION_STATUS.CONNECTED
-                      }
-                      onClick={() => {
-                        setActualMenusOpen([]);
-
-                        if (!instance) {
-                          return;
-                        }
-
-                        const nodeInstance = instance
-                          .getStage()
-                          .findOne(`#${node?.key}`);
-
-                        if (!nodeInstance) {
-                          return;
-                        }
-
-                        instance.sendToBack(
-                          nodeInstance as WeaveElementInstance,
-                        );
-                      }}
-                      label={
-                        <div className="flex gap-3 justify-start items-center">
-                          <p>Move down</p>
-                          {formatForDisplay("[")}
-                        </div>
-                      }
-                      tooltipSide="bottom"
-                      tooltipAlign="center"
-                    />
-                  </div>
+                      instance.sendToBack(nodeInstance as WeaveElementInstance);
+                    }}
+                  />
                 </DropdownMenuContent>
               </DropdownMenu>
-            )}
-            <ToolbarDivider orientation="vertical" />
+            }
+            <ToolbarDivider orientation="vertical" compact />
             {isMultiNodesSelected && (
               <ToolbarButton
-                className="rounded-none !min-w-[40px] !w-[40px] !h-[40px]"
+                className="rounded-none"
+                size="mini"
+                tone="soft"
                 icon={<Group className="px-0" size={20} strokeWidth={1} />}
                 disabled={
                   weaveConnectionStatus !==
@@ -2653,16 +2097,18 @@ export const NodeToolbar = () => {
                 label={
                   <div className="flex gap-3 justify-start items-center">
                     <p>Group</p>
-                    {formatForDisplay("Shift+Mod+G")}
+                    <Hotkey keys={"Shift+Mod+G"} />
                   </div>
                 }
-                tooltipSide="bottom"
+                tooltipSide="top"
                 tooltipAlign="center"
               />
             )}
             {isGroup && (
               <ToolbarButton
-                className="rounded-none !min-w-[40px] !w-[40px] !h-[40px]"
+                className="rounded-none"
+                size="mini"
+                tone="soft"
                 icon={<Ungroup className="px-0" size={20} strokeWidth={1} />}
                 disabled={
                   weaveConnectionStatus !==
@@ -2680,15 +2126,17 @@ export const NodeToolbar = () => {
                 label={
                   <div className="flex gap-3 justify-start items-center">
                     <p>Un-group</p>
-                    {formatForDisplay("Shift+Mod+U")}
+                    <Hotkey keys={"Shift+Mod+U"} />
                   </div>
                 }
-                tooltipSide="bottom"
+                tooltipSide="top"
                 tooltipAlign="center"
               />
             )}
             <ToolbarButton
-              className="rounded-none !min-w-[40px] !w-[40px] !h-[40px]"
+              className="rounded-none"
+              size="mini"
+              tone="soft"
               icon={<Lock className="px-0" size={20} strokeWidth={1} />}
               disabled={
                 weaveConnectionStatus !==
@@ -2731,11 +2179,13 @@ export const NodeToolbar = () => {
                   <p>Lock</p>
                 </div>
               }
-              tooltipSide="bottom"
+              tooltipSide="top"
               tooltipAlign="center"
             />
             <ToolbarButton
-              className="rounded-none !min-w-[40px] !w-[40px] !h-[40px]"
+              className="rounded-none"
+              size="mini"
+              tone="soft"
               icon={<EyeOff className="px-0" size={20} strokeWidth={1} />}
               disabled={
                 weaveConnectionStatus !==
@@ -2778,11 +2228,13 @@ export const NodeToolbar = () => {
                   <p>Hide</p>
                 </div>
               }
-              tooltipSide="bottom"
+              tooltipSide="top"
               tooltipAlign="center"
             />
             <ToolbarButton
-              className="rounded-none !min-w-[40px] !w-[40px] !h-[40px]"
+              className="rounded-none"
+              size="mini"
+              tone="soft"
               icon={<Copy className="px-0" size={20} strokeWidth={1} />}
               disabled={
                 weaveConnectionStatus !==
@@ -2806,14 +2258,16 @@ export const NodeToolbar = () => {
               label={
                 <div className="flex gap-3 justify-start items-center">
                   <p>Copy</p>
-                  {formatForDisplay("Mod+C")}
+                  <Hotkey keys={"Mod+C"} />
                 </div>
               }
-              tooltipSide="bottom"
+              tooltipSide="top"
               tooltipAlign="center"
             />
             <ToolbarButton
-              className="rounded-none !min-w-[40px] !w-[40px] !h-[40px]"
+              className="rounded-none"
+              size="mini"
+              tone="soft"
               icon={<Trash className="px-0" size={20} strokeWidth={1} />}
               disabled={
                 weaveConnectionStatus !==
@@ -2841,15 +2295,15 @@ export const NodeToolbar = () => {
               label={
                 <div className="flex gap-3 justify-start items-center">
                   <p>Remove</p>
-                  {formatForDisplay("Del")}
+                  <Hotkey keys={"Del"} />
                 </div>
               }
-              tooltipSide="bottom"
+              tooltipSide="top"
               tooltipAlign="center"
             />
           </div>
         </div>
-      </div>
-    </div>
+      </SelectionBar>
+    </>
   );
 };

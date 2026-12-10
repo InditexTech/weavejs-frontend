@@ -16,18 +16,41 @@ export const useHandleStageResize = () => {
     (state) => state.setAfterLoadFit,
   );
 
+  const lastSize = React.useRef<{ width: number; height: number }>();
+
   React.useEffect(() => {
     if (!instance) return;
 
-    const handleStageResize = () => {
-      if (!instance) return;
+    // The page is fitted until it has been once; after that a resize, such as a
+    // panel that opens, keeps what the user is looking at where it is: the centre
+    // of the canvas stays the centre.
+    const handleStageResize = ({
+      width,
+      height,
+    }: {
+      width: number;
+      height: number;
+    }) => {
+      const previous = lastSize.current;
+      lastSize.current = { width, height };
 
-      if (status === WEAVE_INSTANCE_STATUS.RUNNING && roomLoaded) {
+      // resizing clears the canvas: draw it again now, not on the next frame
+      instance.getStage().draw();
+
+      if (!(status === WEAVE_INSTANCE_STATUS.RUNNING && roomLoaded)) return;
+
+      if (!useCollaborationRoom.getState().afterLoadFit || !previous) {
         instance.triggerAction("fitToPageTool", {
           previousAction: "selectionTool",
           overrideZoom: false,
         });
+        return;
       }
+
+      const stage = instance.getStage();
+      stage.x(stage.x() + (width - previous.width) / 2);
+      stage.y(stage.y() + (height - previous.height) / 2);
+      instance.emitEvent("onStageMove");
     };
 
     const handleOnFitToPage = () => {

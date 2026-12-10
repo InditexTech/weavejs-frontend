@@ -3,25 +3,51 @@
 // SPDX-License-Identifier: Apache-2.0
 
 import React from "react";
+import { useNavigate } from "@tanstack/react-router";
+import { queryClient } from "@/src/providers";
 import { useCollaborationRoom } from "@/store/store";
-import { LoaderCircle } from "lucide-react";
+import { SIGN_OUT_LOADER_FADE_MS, useSignOut } from "@/store/sign-out";
+import { SignOutConfirm } from "./sign-out-confirm";
+import { SignLoader } from "./sign-loader";
+import { DeleteAccountDialog } from "./delete-account-dialog";
+import { useResumeAccountDeletion } from "./use-resume-account-deletion";
 
+/** The loader of signing in and of signing out, and the questions before leaving. */
 export const SignOverlay = () => {
   const signingIn = useCollaborationRoom((state) => state.signingIn);
+  const signingOut = useSignOut((state) => state.signingOut);
+  const visible = signingIn || signingOut;
+
+  // The page changes in place, so the sidebar stays where it is.
+  const navigate = useNavigate();
+  const goHome = React.useCallback(async () => {
+    queryClient.clear();
+    await navigate({ to: "/" });
+  }, [navigate]);
+  useResumeAccountDeletion(goHome);
+
+  // Stay mounted while it fades out.
+  const [mounted, setMounted] = React.useState(visible);
+  React.useEffect(() => {
+    if (visible) {
+      setMounted(true);
+      return;
+    }
+    const timer = setTimeout(() => setMounted(false), SIGN_OUT_LOADER_FADE_MS);
+    return () => clearTimeout(timer);
+  }, [visible]);
+
+  const [label, setLabel] = React.useState("Signing in");
+  React.useEffect(() => {
+    if (signingOut) setLabel("Signing out");
+    else if (signingIn) setLabel("Signing in");
+  }, [signingIn, signingOut]);
 
   return (
     <>
-      {signingIn && (
-        <div className="absolute top-0 bottom-0 left-0 right-0 bg-black/25 flex flex-col items-center justify-center z-[1000]">
-          <div className="flex flex-col bg-white p-8 justify-center items-center gap-1">
-            <LoaderCircle strokeWidth={1} size={48} className="animate-spin" />
-            <div className="font-light text-xl uppercase mt-7">LOGGING IN</div>
-            <div className="font-light text-base text-foreground-muted">
-              please wait...
-            </div>
-          </div>
-        </div>
-      )}
+      <SignOutConfirm />
+      <DeleteAccountDialog onDeleted={goHome} />
+      {mounted && <SignLoader label={label} leaving={!visible} />}
     </>
   );
 };

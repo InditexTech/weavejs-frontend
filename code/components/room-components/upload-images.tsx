@@ -114,7 +114,7 @@ export function UploadImages() {
       instance.addEventListener("onFinishedImages", handleOnFinishedImages);
 
       const onStartUploading = () => {
-        toastId = toast.loading("Uploading images...", {
+        toastId = toast.loading("Uploading images…", {
           duration: Infinity,
           dismissible: false,
         });
@@ -122,7 +122,7 @@ export function UploadImages() {
 
       const onFinishedUploading = () => {
         toast.dismiss(toastId);
-        toast.success("Images uploaded successfully");
+        toast.success("Images uploaded");
 
         const queryKey = ["getImages", room];
         queryClient.invalidateQueries({ queryKey });

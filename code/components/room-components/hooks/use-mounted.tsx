@@ -2,14 +2,16 @@
 //
 // SPDX-License-Identifier: Apache-2.0
 
-import { useEffect, useState } from "react";
+import { useSyncExternalStore } from "react";
 
+const subscribe = () => () => {};
+
+// False for SSR and hydration; true at once on later client mounts, so a page
+// reached by navigation renders in the same commit instead of one blank frame.
 export function useMounted() {
-  const [mounted, setMounted] = useState(false);
-
-  useEffect(() => {
-    setMounted(true);
-  }, []);
-
-  return mounted;
+  return useSyncExternalStore(
+    subscribe,
+    () => true,
+    () => false,
+  );
 }

@@ -18,11 +18,23 @@ function getImageURL(room: any) {
   return `${apiEndpoint}/${hubName}/rooms/${room?.roomId}/thumbnail`;
 }
 
+// One cache-busting token per room for the whole visit: a card that is shown
+// again (a tab or a search changes) asks for the same URL and gets the image
+// from the browser cache instead of loading it, and flashing, again.
+const thumbnailTokens = new Map<string, string>();
+
+function buildThumbnailURL(room: { roomId: string }, refresh = false) {
+  if (refresh || !thumbnailTokens.has(room.roomId)) {
+    thumbnailTokens.set(room.roomId, uuidv4());
+  }
+  return `${getImageURL(room)}?t=${thumbnailTokens.get(room.roomId)}`;
+}
+
 export const useHandleRoomThumbnailChange = ({
   room,
 }: Readonly<UseHandleRoomThumbnailChangeProps>) => {
-  const [thumbnailURL, setThumbnailURL] = React.useState<string>(
-    getImageURL(room) + `?t=${uuidv4()}`,
+  const [thumbnailURL, setThumbnailURL] = React.useState<string>(() =>
+    buildThumbnailURL(room),
   );
 
   React.useEffect(() => {
@@ -31,7 +43,7 @@ export const useHandleRoomThumbnailChange = ({
       dataURL: string;
     }) => {
       if (payload.roomId === room.roomId) {
-        setThumbnailURL(getImageURL(room) + `?t=${uuidv4()}`);
+        setThumbnailURL(buildThumbnailURL(room, true));
       }
       if (payload.dataURL && payload.roomId === room.roomId) {
         setThumbnailURL(payload.dataURL);

@@ -5,15 +5,7 @@
 import React from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
-import { Button } from "@/components/ui/button";
+import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { delChat } from "@/api/del-chat";
 import { useIAChat } from "@/store/ia-chat";
 import { useCollaborationRoom } from "@/store/store";
@@ -82,56 +74,26 @@ export const ChatBotDialogDeleteChat = ({
       setThreadId("not-defined");
       setAiView("chats");
 
-      toast.success("Chat deleted successfully");
+      toast.success("Chat deleted");
     },
     onError() {
-      toast.error("Error deleting the chat");
+      toast.error("Couldn't delete the chat. Try again.");
     },
   });
 
   return (
-    <Dialog open={open} onOpenChange={(open) => setOpen(open)}>
-      <DialogContent className="sm:max-w-[425px]">
-        <DialogHeader>
-          <div className="w-full flex gap-5 justify-between items-center">
-            <DialogTitle className="font-inter text-2xl font-normal uppercase">
-              Delete Chat
-            </DialogTitle>
-          </div>
-          <DialogDescription className="font-inter text-sm mt-5">
-            Are you sure you want to delete this chat? This action cannot be
-            undone.
-          </DialogDescription>
-        </DialogHeader>
-        <DialogFooter>
-          <div className="w-full flex justify-end gap-1 items-center">
-            <Button
-              type="button"
-              size="sm"
-              variant="default"
-              disabled={deleting}
-              className="cursor-pointer font-inter rounded-none"
-              onClick={() => {
-                setOpen(false);
-              }}
-            >
-              CANCEL
-            </Button>
-            <Button
-              type="button"
-              size="sm"
-              disabled={deleting}
-              variant="destructive"
-              className="cursor-pointer font-inter rounded-none"
-              onClick={() => {
-                mutateDeleteChat.mutate({ threadId, resourceId });
-              }}
-            >
-              {deleting ? "DELETING" : "DELETE"}
-            </Button>
-          </div>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
+    <ConfirmDialog
+      open={open}
+      onOpenChange={(open) => setOpen(open)}
+      tone="danger"
+      title="Delete chat"
+      description="This chat and its messages will be gone for good. This can't be undone."
+      confirmLabel="DELETE"
+      pendingLabel="DELETING"
+      pending={deleting}
+      onConfirm={() => {
+        mutateDeleteChat.mutate({ threadId, resourceId });
+      }}
+    />
   );
 };

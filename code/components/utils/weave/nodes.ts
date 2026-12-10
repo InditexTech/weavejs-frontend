@@ -2,6 +2,7 @@
 //
 // SPDX-License-Identifier: Apache-2.0
 
+import { createStrokeNode } from "@/lib/pens-eraser/stroke-node";
 import Konva from "konva";
 import { STICKY_NOTE_ENABLED } from "@/lib/sticky-note";
 import { formatDistanceToNow } from "date-fns";
@@ -18,7 +19,6 @@ import {
   WeaveLineNode,
   WeaveRegularPolygonNode,
   WeaveFrameNode,
-  WeaveStrokeNode,
   WeaveStrokeSingleNode,
   WeaveCommentNode,
   WeaveVideoNode,
@@ -44,7 +44,7 @@ import {
   createCommentDOM,
   viewCommentDOM,
 } from "../../room-components/comment/comment-dom";
-import { getUserShort } from "./../users";
+import { getInitials } from "./../users";
 import { ThreadEntity } from "../../room-components/hooks/types";
 import { BACKGROUND_COLOR } from "@/store/store";
 
@@ -63,7 +63,7 @@ export const NODES = (
     ? [new WeaveStickyNoteNode({ config: { label: { engine: "native" } } })]
     : []),
   new WeaveLineNode(),
-  new WeaveStrokeNode(),
+  createStrokeNode(),
   new WeaveStrokeSingleNode(),
   new WeaveTextV2Node({
     config: {
@@ -220,7 +220,7 @@ export const NODES = (
           return comment.status;
         },
         getUserShortName: (comment: ThreadEntity) => {
-          return getUserShort(comment.userMetadata.name).toUpperCase();
+          return getInitials(comment.userMetadata.name);
         },
         getUserFullName: (comment: ThreadEntity) => {
           return comment.userMetadata.name;

@@ -6,21 +6,26 @@ import React from "react";
 import { Lineicons } from "@lineiconshq/react-lineicons";
 import { GoogleOutlined, GithubOutlined } from "@lineiconshq/free-icons";
 import { ShowcaseLeftSidebar } from "../showcase/showcase.left-sidebar";
+import { useSidebarColumns } from "@/store/sidebar";
 import { useGetSession } from "../room-components/hooks/use-get-session";
 import { Divider } from "../room-components/overlay/divider";
 import { Button } from "../ui/button";
-import { authClient } from "@/lib/auth.client";
+import { reportSignInError, startSocialSignIn } from "@/lib/sign-in";
 import { useNavigate, useRouterState } from "@tanstack/react-router";
-import { ShowcaseDependencies } from "../showcase/showcase.dependencies";
 import { Ban, Shield } from "lucide-react";
 import { useMutation } from "@tanstack/react-query";
 import { putRoomAccessLink } from "@/api/rooms/put-room-access-link";
 import { Badge } from "../ui/badge";
+import { Toaster } from "../ui/sonner";
+import { UnavailableScreen } from "../room-components/room-loader/room-unavailable";
 import { LegalConsentCheckbox } from "../legal/legal-consent-checkbox";
+import { useLegalConsent } from "../legal/use-legal-consent";
 
 export const RoomAccessLink = () => {
+  const sidebarColumns = useSidebarColumns();
   const navigate = useNavigate();
-  const [accepted, setAccepted] = React.useState(false);
+  const { accepted, setAccepted, error, guard, checkboxRef, documents } =
+    useLegalConsent();
 
   const { session, isPending, error: sessionError } = useGetSession();
 
@@ -41,9 +46,18 @@ export const RoomAccessLink = () => {
       return null;
     }
 
-    const payload = atob(accessPayload);
+    let payload: string;
+    try {
+      payload = atob(accessPayload);
+    } catch {
+      return null;
+    }
     const tokens = payload.split(" | ");
-    const accessId = tokens[0];
+    const [accessId, accessRoomId, accessCode] = tokens;
+
+    if (!accessId || !accessRoomId || !accessCode) {
+      return null;
+    }
 
     // Reject accessId values containing path-traversal or URL-delimiter characters
     // to prevent a crafted payload from redirecting the request to a different endpoint.
@@ -51,11 +65,7 @@ export const RoomAccessLink = () => {
       return null;
     }
 
-    return {
-      accessId,
-      accessRoomId: tokens[1],
-      accessCode: tokens[2],
-    };
+    return { accessId, accessRoomId, accessCode };
   }, [accessPayload]);
 
   const processingAccess = useMutation({
@@ -96,16 +106,54 @@ export const RoomAccessLink = () => {
   }, [tokens, session, processingAccess]);
 
   if (sessionError) {
-    return <div>Error: {sessionError.message}</div>;
+    return (
+      <div role="alert" className="h-dvh w-full">
+        <UnavailableScreen
+          title="We couldn't check your session"
+          body="Something went wrong on our side. Try again in a moment."
+        >
+          <Button
+            className="h-[40px] cursor-pointer rounded-none px-5 font-light uppercase tracking-wider"
+            onClick={() => window.location.reload()}
+          >
+            Try again
+          </Button>
+        </UnavailableScreen>
+      </div>
+    );
   }
 
   if (isPending) {
-    return <div>loading...</div>;
+    return (
+      <div role="status" className="h-dvh w-full bg-neutral-100">
+        <span className="sr-only">Checking your access link…</span>
+      </div>
+    );
+  }
+
+  if (!tokens) {
+    return (
+      <div role="alert" className="h-dvh w-full">
+        <UnavailableScreen
+          title="This access link isn't valid"
+          body="It may be incomplete or damaged. Ask the owner of the room for a new link."
+        >
+          <Button
+            className="h-[40px] cursor-pointer rounded-none px-5 font-light uppercase tracking-wider"
+            onClick={() => navigate({ to: "/" })}
+          >
+            Back to home
+          </Button>
+        </UnavailableScreen>
+      </div>
+    );
   }
 
   return (
     <>
-      <main className="w-full h-full grid grid-cols-[4fr_8fr] xl:grid-cols-[3fr_9fr] flex justify-center items-center relative">
+      <main
+        className={`w-full h-full grid ${sidebarColumns} justify-center items-center relative`}
+      >
         <ShowcaseLeftSidebar />
         <div className="w-full h-dvh flex flex-col items-center justify-center">
           <div className="max-w-lg w-full h-full lg:h-auto flex flex-col gap-8 items-center justify-center bg-background">
@@ -118,7 +166,7 @@ export const RoomAccessLink = () => {
                       <p className="font-light text-xl text-[#757575]">
                         PROCESSING ROOM ACCESS
                       </p>
-                      <p className="font-light text-base">Please wait...</p>
+                      <p className="font-light text-base">Loading…</p>
                     </div>
                   </div>
                   <div className="w-full flex flex-col gap-2 justify-center items-center">
@@ -129,7 +177,7 @@ export const RoomAccessLink = () => {
                       className="ml-2 text-base max-w-lg rounded-sm overflow-hidden text-ellipsis whitespace-nowrap"
                       variant="outline"
                     >
-                      {tokens?.accessRoomId}
+                      {tokens.accessRoomId}
                     </Badge>
                   </div>
                 </>
@@ -163,7 +211,7 @@ export const RoomAccessLink = () => {
                       className="ml-2 text-base max-w-lg rounded-sm overflow-hidden text-ellipsis whitespace-nowrap"
                       variant="outline"
                     >
-                      {tokens?.accessRoomId}
+                      {tokens.accessRoomId}
                     </Badge>
                   </div>
                   <Button
@@ -187,24 +235,32 @@ export const RoomAccessLink = () => {
                 <LegalConsentCheckbox
                   checked={accepted}
                   onCheckedChange={setAccepted}
+                  error={error}
+                  checkboxRef={checkboxRef}
                 />
                 <div className="flex flex-col gap-1">
                   <Button
                     variant="outline"
-                    disabled={!accepted}
-                    className="cursor-pointer font-inter font-light rounded-none"
+                    aria-disabled={!accepted}
+                    className="cursor-pointer font-inter font-light rounded-none aria-disabled:cursor-not-allowed aria-disabled:opacity-50"
                     onClick={async () => {
-                      if (!accepted) return;
-                      if (accessPayload) {
-                        sessionStorage.setItem(
-                          "weave_access_link_payload",
-                          accessPayload,
-                        );
-                      }
-                      await authClient.signIn.social({
-                        provider: "google",
-                        callbackURL:
-                          window.location.origin + window.location.pathname,
+                      await guard(async () => {
+                        if (accessPayload) {
+                          sessionStorage.setItem(
+                            "weave_access_link_payload",
+                            accessPayload,
+                          );
+                        }
+                        try {
+                          await startSocialSignIn({
+                            provider: "google",
+                            callbackURL:
+                              window.location.origin + window.location.pathname,
+                            accepted: documents,
+                          });
+                        } catch (error) {
+                          if (!reportSignInError(error)) throw error;
+                        }
                       });
                     }}
                   >
@@ -217,20 +273,26 @@ export const RoomAccessLink = () => {
                   </Button>
                   <Button
                     variant="outline"
-                    disabled={!accepted}
-                    className="cursor-pointer font-inter font-light rounded-none"
+                    aria-disabled={!accepted}
+                    className="cursor-pointer font-inter font-light rounded-none aria-disabled:cursor-not-allowed aria-disabled:opacity-50"
                     onClick={async () => {
-                      if (!accepted) return;
-                      if (accessPayload) {
-                        sessionStorage.setItem(
-                          "weave_access_link_payload",
-                          accessPayload,
-                        );
-                      }
-                      await authClient.signIn.social({
-                        provider: "github",
-                        callbackURL:
-                          window.location.origin + window.location.pathname,
+                      await guard(async () => {
+                        if (accessPayload) {
+                          sessionStorage.setItem(
+                            "weave_access_link_payload",
+                            accessPayload,
+                          );
+                        }
+                        try {
+                          await startSocialSignIn({
+                            provider: "github",
+                            callbackURL:
+                              window.location.origin + window.location.pathname,
+                            accepted: documents,
+                          });
+                        } catch (error) {
+                          if (!reportSignInError(error)) throw error;
+                        }
                       });
                     }}
                   >
@@ -246,8 +308,8 @@ export const RoomAccessLink = () => {
             )}
           </div>
         </div>
-        <ShowcaseDependencies />
       </main>
+      <Toaster />
     </>
   );
 };

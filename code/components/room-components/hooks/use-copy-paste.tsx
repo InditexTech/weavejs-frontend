@@ -16,16 +16,16 @@ function useCopyPaste() {
   const instance = useWeave((state) => state.instance);
 
   const onPrepareCopyHandler = React.useCallback((): void => {
-    copyingToastIdRef.current = toast.loading("Copying...");
+    copyingToastIdRef.current = toast.loading("Copying…");
   }, []);
 
   const onCopyHandler = React.useCallback(
     (copyInfo: WeaveCopyPasteNodesPluginOnCopyEvent): void => {
       if (copyInfo?.error) {
         console.error("onCopy", copyInfo.error);
-        toast.error("An error occurred when copying to the clipboard");
+        toast.error("Couldn't copy to the clipboard. Try again.");
       } else {
-        toast.success("Copy successful");
+        toast.success("Copied");
       }
 
       if (copyingToastIdRef.current) {
@@ -43,14 +43,14 @@ function useCopyPaste() {
       if (error) {
         if (error.cause === "InvalidPasteTarget") {
           toast.warning(
-            "Copied elements cannot be pasted on the selected target",
+            "Copied elements can't be pasted into the selected target",
           );
         } else {
           console.error("onPaste", error);
-          toast.error("An error occurred when reading from the clipboard");
+          toast.error("Couldn't read from the clipboard. Try again.");
         }
       } else {
-        toast.success("Paste successful");
+        toast.success("Pasted");
       }
     },
     [],

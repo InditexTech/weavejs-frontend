@@ -46,7 +46,7 @@ export function PenSection({
   return (
     <div className="col-span-2 flex flex-col gap-3">
       <div className="flex flex-col gap-1">
-        <div className="font-inter text-[12px] font-light text-[#757575]">
+        <div className="font-inter text-xs font-light text-[#757575]">
           Pen
           {penName ? ` · ${penName}` : ""}
         </div>
@@ -80,7 +80,7 @@ export function PenSection({
       </div>
       {!eraserActive && (
         <div className="flex flex-col gap-1">
-          <div className="font-inter text-[12px] font-light text-[#757575]">
+          <div className="font-inter text-xs font-light text-[#757575]">
             Color
           </div>
           <ColourChips color={controls.color} onPick={controls.changeColor} />
@@ -100,7 +100,7 @@ export function PenSection({
         />
         {eraserActive && (
           <div className="flex flex-col gap-1.5">
-            <div className="font-inter text-[12px] font-light text-[#757575]">
+            <div className="font-inter text-xs font-light text-[#757575]">
               Shape
             </div>
             <EraserShapeToggle

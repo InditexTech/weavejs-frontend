@@ -58,7 +58,7 @@ export function BarSlider({
 
   return (
     <div className={cn("flex w-[148px] flex-none flex-col gap-1.5", className)}>
-      <div className="flex items-baseline justify-between text-[12px] font-inter">
+      <div className="flex items-baseline justify-between text-xs font-inter">
         <span className="font-light text-[#757575]">{label}</span>
         <span className="tabular-nums text-black">{display}</span>
       </div>

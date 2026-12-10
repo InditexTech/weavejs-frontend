@@ -6,7 +6,7 @@ import React from "react";
 import { format, formatDistanceToNow } from "date-fns";
 import { useMutation } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { Avatar as AvatarUI, AvatarFallback } from "@/components/ui/avatar";
+import { CommentAvatar } from "./comment-avatar";
 import { Ellipsis, Pencil, X } from "lucide-react";
 import {
   DropdownMenu,
@@ -14,10 +14,10 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { MENU_SURFACE } from "@/components/room/room.menu-style";
 import { WeaveElementInstance } from "@inditextech/weave-types";
 import { CommentTextarea } from "./comment-textarea";
 import { Button } from "@/components/ui/button";
-import { getUserShort } from "@/components/utils/users";
 import { cn } from "@/lib/utils";
 import { useCollaborationRoom } from "@/store/store";
 import { delThreadAnswer } from "@/api/del-thread-answer";
@@ -28,6 +28,7 @@ import { eventBus } from "@/components/utils/events-bus";
 import { useComment } from "./use-comment";
 import { WeaveCommentNodeViewAction } from "@inditextech/weave-sdk";
 import { useGetSession } from "../hooks/use-get-session";
+import { isCommentOwner } from "@/components/utils/users";
 
 type CommentAnswerProps = {
   node: WeaveElementInstance;
@@ -99,7 +100,7 @@ export const CommentAnswer = ({
     },
     onError(error) {
       console.error(error);
-      toast.error("Failed to edit thread");
+      toast.error("Couldn't edit the thread. Try again.");
     },
   });
 
@@ -138,7 +139,7 @@ export const CommentAnswer = ({
     },
     onError(error) {
       console.error(error);
-      toast.error("Failed to edit thread answer");
+      toast.error("Couldn't edit the reply. Try again.");
     },
   });
 
@@ -172,7 +173,7 @@ export const CommentAnswer = ({
     },
     onError(error) {
       console.error(error);
-      toast.error("Failed to delete thread answer");
+      toast.error("Couldn't delete the reply. Try again.");
     },
   });
 
@@ -257,11 +258,7 @@ export const CommentAnswer = ({
   return (
     <div className="w-full flex gap-2">
       <div className="flex justify-between items-start">
-        <AvatarUI className="w-[32px] h-[32px] bg-muted font-light text-[13] leading-[18px] border-[0.5px] border-[#c9c9c9]">
-          <AvatarFallback className="bg-transparent uppercase">
-            {getUserShort(answer.userMetadata.name ?? "")}
-          </AvatarFallback>
-        </AvatarUI>
+        <CommentAvatar user={answer.userMetadata} />
         <div></div>
       </div>
       {editing && (
@@ -325,7 +322,7 @@ export const CommentAnswer = ({
                 })}
               </div>
             </div>
-            {answer.userMetadata.name === session?.user.id &&
+            {isCommentOwner(answer, session?.user.id) &&
               commentData?.thread?.status !== "resolved" && (
                 <DropdownMenu modal={false} open={menuOpen}>
                   <DropdownMenuTrigger
@@ -343,7 +340,7 @@ export const CommentAnswer = ({
                       variant="link"
                       onClick={() => setMenuOpen((prev) => !prev)}
                     >
-                      <Ellipsis strokeWidth={1} size={16} />
+                      <Ellipsis strokeWidth={1} className="size-4" />
                     </Button>
                   </DropdownMenuTrigger>
                   <DropdownMenuContent
@@ -356,11 +353,11 @@ export const CommentAnswer = ({
                     align="end"
                     side="bottom"
                     alignOffset={0}
-                    sideOffset={8}
-                    className="font-inter rounded-none shadow-none"
+                    sideOffset={4}
+                    className={MENU_SURFACE}
                   >
                     <DropdownMenuItem
-                      className="text-foreground cursor-pointer font-inter text-xs hover:rounded-none"
+                      className="cursor-pointer"
                       onPointerDown={(e) => {
                         e.preventDefault();
                         setMenuOpen(false);
@@ -372,7 +369,7 @@ export const CommentAnswer = ({
                     </DropdownMenuItem>
                     {!isMain && (
                       <DropdownMenuItem
-                        className="text-foreground cursor-pointer font-inter text-xs hover:rounded-none"
+                        className="cursor-pointer"
                         onPointerDown={(e) => {
                           e.preventDefault();
 

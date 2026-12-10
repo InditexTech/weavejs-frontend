@@ -2,23 +2,40 @@
 //
 // SPDX-License-Identifier: Apache-2.0
 
-/** The room's footer; its overlay layer runs underneath it. */
-export const ROOM_FOOTER_HEIGHT = 40;
+import {
+  ROOM_TOOLS_RESERVE,
+  sidebarInsets,
+  stackedAbove,
+} from "@/lib/room-layout";
 
-const SIDEBAR_WIDTH = 500;
-/** The floating right sidebar sits 8px from the edge. */
-const FLOATING_SIDEBAR_CLEARANCE = SIDEBAR_WIDTH + 8;
+export { ROOM_TOOLS_RESERVE };
 
-/** Space the pen bar keeps clear on each side so it stays centred in the free canvas. */
-export function penBarInsets(
-  viewType: string | undefined,
-  rightSidebarOpen: boolean,
-): { insetLeft: number; insetRight: number } {
-  if (!viewType || viewType === "fixed") {
-    return { insetLeft: SIDEBAR_WIDTH, insetRight: SIDEBAR_WIDTH };
-  }
+type PenBarPlacement = {
+  layoutMode?: "docked" | "floating";
+  leftSidebarOpen: boolean;
+  rightSidebarOpen: boolean;
+  leftWidth?: number;
+  rightWidth?: number;
+  /** Height of what stands above the bar of tools in the middle, such as the AI prompt. */
+  promptHeight?: number;
+};
+
+/**
+ * Space the pen bar keeps clear so that it stays centred in the free canvas:
+ * on each side of the sidebars, and above what is stacked under it.
+ */
+export function penBarInsets({
+  promptHeight = 0,
+  ...sidebars
+}: PenBarPlacement): {
+  insetLeft: number;
+  insetRight: number;
+  insetBottom: number;
+} {
+  const { left, right } = sidebarInsets(sidebars);
   return {
-    insetLeft: 0,
-    insetRight: rightSidebarOpen ? FLOATING_SIDEBAR_CLEARANCE : 0,
+    insetLeft: left,
+    insetRight: right,
+    insetBottom: stackedAbove(promptHeight),
   };
 }

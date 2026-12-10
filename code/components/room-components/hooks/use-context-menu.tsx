@@ -2,6 +2,7 @@
 //
 // SPDX-License-Identifier: Apache-2.0
 
+import { Hotkey } from "@/components/ui/hotkey";
 import { toast } from "sonner";
 import {
   containerOverCursor,
@@ -49,7 +50,6 @@ import { usePromptInputAttachments } from "@/components/ai-elements/prompt-input
 import { useIAChat } from "@/store/ia-chat";
 import Konva from "konva";
 import { useHandleGuides } from "./use-handle-guides";
-import { formatForDisplay } from "@tanstack/react-hotkeys";
 import { useJsonTemplate } from "./use-json-template";
 import { addTemplateAtPosition } from "@/lib/utils";
 
@@ -192,7 +192,7 @@ function useContextMenu() {
           onClick: async () => {
             setContextMenuShow(false);
 
-            const id = toast.loading("Generating attachment...");
+            const id = toast.loading("Generating attachment…");
 
             const selectionImage = (await instance.exportNodes(
               nodes.map((n) => n.instance),
@@ -251,7 +251,7 @@ function useContextMenu() {
             onClick: async () => {
               setLinkedNode(nodes[0].instance);
               setContextMenuShow(false);
-              toast.success("Image set as template link.");
+              toast.success("Image set as template link");
             },
           });
           // SEPARATOR
@@ -304,7 +304,7 @@ function useContextMenu() {
             label: (
               <div className="w-full flex justify-between items-center">
                 <div>Export as image</div>
-                {formatForDisplay("Shift+Mod+E")}
+                <Hotkey keys={"Shift+Mod+E"} />
               </div>
             ),
             icon: <ImageDown size={16} />,
@@ -358,7 +358,7 @@ function useContextMenu() {
             label: (
               <div className="w-full flex justify-between items-center">
                 <div>Copy</div>
-                {formatForDisplay("Mod+C")}
+                <Hotkey keys={"Mod+C"} />
               </div>
             ),
             icon: <ClipboardCopy size={16} />,
@@ -400,7 +400,7 @@ function useContextMenu() {
         label: (
           <div className="w-full flex justify-between items-center">
             <div>Paste clipboard here</div>
-            {formatForDisplay("Mod+P")}
+            <Hotkey keys={"Mod+P"} />
           </div>
         ),
         icon: <ClipboardPaste size={16} />,
@@ -444,7 +444,9 @@ function useContextMenu() {
             let position = mousePoint;
 
             if (!mousePoint) {
-              toast.error("Unable to get cursor position.");
+              toast.error(
+                "Couldn't get the cursor position. Move the pointer over the canvas and try again.",
+              );
             }
 
             if (container !== instance.getMainLayer()) {
@@ -481,7 +483,7 @@ function useContextMenu() {
           label: (
             <div className="w-full flex justify-between items-center">
               <div>Toggle container guides</div>
-              {formatForDisplay("G")} {formatForDisplay("T")}
+              <Hotkey keys={["G", "T"]} />
             </div>
           ),
           icon: <PanelLeftRightDashed size={16} />,
@@ -508,7 +510,7 @@ function useContextMenu() {
           label: (
             <div className="w-full flex justify-between items-center">
               <div>Copy guides to clipboard</div>
-              {formatForDisplay("G")} {formatForDisplay("Mod+C")}
+              <Hotkey keys={["G", "Mod+C"]} />
             </div>
           ),
           icon: <ClipboardCopy size={16} />,
@@ -544,7 +546,7 @@ function useContextMenu() {
           label: (
             <div className="w-full flex justify-between items-center">
               <div>Paste guides from clipboard</div>
-              {formatForDisplay("G")} {formatForDisplay("Mod+P")}
+              <Hotkey keys={["G", "Mod+P"]} />
             </div>
           ),
           icon: <ClipboardPaste size={16} />,
@@ -602,10 +604,14 @@ function useContextMenu() {
             } catch (error) {
               console.error(error);
               if (error instanceof Error && error.cause === "NoInstance") {
-                toast.error("Weave instance is not available.");
+                toast.error(
+                  "The canvas isn't ready yet. Try again in a moment.",
+                );
               }
               if (error instanceof Error && error.cause === "NoNodesSelected") {
-                toast.error("No nodes selected to generate JSON template.");
+                toast.error(
+                  "Select at least one element to generate a JSON template.",
+                );
               }
             }
           },
@@ -632,10 +638,14 @@ function useContextMenu() {
             } catch (error) {
               console.error(error);
               if (error instanceof Error && error.cause === "NoInstance") {
-                toast.error("Weave instance is not available.");
+                toast.error(
+                  "The canvas isn't ready yet. Try again in a moment.",
+                );
               }
               if (error instanceof Error && error.cause === "NoNodesSelected") {
-                toast.error("No nodes selected to generate JSON template.");
+                toast.error(
+                  "Select at least one element to generate a JSON template.",
+                );
               }
             }
           },
@@ -657,7 +667,7 @@ function useContextMenu() {
           label: (
             <div className="w-full flex justify-between items-center">
               <div>Bring to front</div>
-              {formatForDisplay("]")}
+              <Hotkey keys={"]"} />
             </div>
           ),
           icon: <BringToFront size={16} />,
@@ -673,7 +683,7 @@ function useContextMenu() {
           label: (
             <div className="w-full flex justify-between items-center">
               <div>Move up</div>
-              {formatForDisplay("Mod+]")}
+              <Hotkey keys={"Mod+]"} />
             </div>
           ),
           icon: <ArrowUp size={16} />,
@@ -690,7 +700,7 @@ function useContextMenu() {
           label: (
             <div className="w-full flex justify-between items-center">
               <div>Move down</div>
-              {formatForDisplay("Mod+[")}
+              <Hotkey keys={"Mod+["} />
             </div>
           ),
           icon: <ArrowDown size={16} />,
@@ -707,7 +717,7 @@ function useContextMenu() {
           label: (
             <div className="w-full flex justify-between items-center">
               <div>Send to back</div>
-              {formatForDisplay("[")}
+              <Hotkey keys={"["} />
             </div>
           ),
           icon: <SendToBack size={16} />,
@@ -731,7 +741,7 @@ function useContextMenu() {
           label: (
             <div className="w-full flex justify-between items-center">
               <div>Group</div>
-              {formatForDisplay("Shift+Mod+G")}
+              <Hotkey keys={"Shift+Mod+G"} />
             </div>
           ),
           icon: <Group size={16} />,
@@ -752,7 +762,7 @@ function useContextMenu() {
           label: (
             <div className="w-full flex justify-between items-center">
               <div>Un-group</div>
-              {formatForDisplay("Shift+Mod+U")}
+              <Hotkey keys={"Shift+Mod+U"} />
             </div>
           ),
           icon: <Ungroup size={16} />,
@@ -841,7 +851,7 @@ function useContextMenu() {
           label: (
             <div className="w-full flex justify-between items-center">
               <div>Delete</div>
-              {formatForDisplay("Del")}
+              <Hotkey keys={"Del"} />
             </div>
           ),
           icon: <Trash size={16} />,

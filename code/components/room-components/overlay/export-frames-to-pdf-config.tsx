@@ -118,15 +118,13 @@ export function ExportFramesToPDFConfigDialog({
       onOpenChange={(open) => setFramesExportVisible(open)}
     >
       <form>
-        <DialogContent className="sm:max-w-[640px] gap-6 top-5 translate-y-0">
+        <DialogContent size="lg" className="gap-4">
           <DialogHeader>
             <div className="w-full flex gap-5 justify-between items-center">
-              <DialogTitle className="font-inter text-2xl font-normal uppercase">
-                Export Frames
-              </DialogTitle>
+              <DialogTitle>Export Frames</DialogTitle>
               <DialogClose asChild>
                 <button
-                  className="cursor-pointer bg-transparent hover:bg-accent p-[2px]"
+                  className="cursor-pointer bg-transparent text-white/60 transition-colors hover:bg-[#0d99ff] hover:text-white p-[2px]"
                   onClick={() => {
                     setFramesExportVisible(false);
                   }}
@@ -135,16 +133,16 @@ export function ExportFramesToPDFConfigDialog({
                 </button>
               </DialogClose>
             </div>
-            <DialogDescription className="font-inter text-sm mt-5">
+            <DialogDescription className="mt-3">
               Export the selected frames to a PDF. Define the padding and pixel
               ratio for the export.
             </DialogDescription>
           </DialogHeader>
-          <div className="w-full min-h-[0.5px] h-[0.5px] bg-[#c9c9c9]"></div>
+          <div className="w-full min-h-[0.5px] h-[0.5px] bg-white/15"></div>
           <div className="font-light text-sm">
             Selected frames [{pdfPages.length}]
           </div>
-          <ScrollArea className="w-full overflow-x-auto whitespace-nowrap border-[0.5px] border-[#c9c9c9] rounded-xl">
+          <ScrollArea className="w-full overflow-x-auto whitespace-nowrap border-[0.5px] border-white/15 rounded-xl">
             <div className="w-full flex justify-start gap-0 items-center">
               {pdfPages.map((page, index) => {
                 const image =
@@ -171,7 +169,7 @@ export function ExportFramesToPDFConfigDialog({
             </div>
             <ScrollBar className="hidden" orientation="horizontal" />
           </ScrollArea>
-          <div className="w-full min-h-[0.5px] h-[0.5px] bg-[#c9c9c9]"></div>
+          <div className="w-full min-h-[0.5px] h-[0.5px] bg-white/15"></div>
           <div className="grid gap-1">
             <div className="grid grid-cols-2 gap-3">
               <div className="flex justify-start items-center inter text-sm">
@@ -179,7 +177,7 @@ export function ExportFramesToPDFConfigDialog({
               </div>
               <div className="flex justify-end items-center">
                 <Input
-                  className="w-[100px] font-inter !py-1 !pt-[2px] text-right text-xs rounded-none !h-[30px] !border-black !shadow-none"
+                  className="w-[100px] font-inter !py-1 !pt-[2px] text-right text-xs rounded-none !h-[30px] !border-white/30 !shadow-none"
                   value={padding}
                   disabled={isExporting}
                   onFocus={() => {
@@ -203,11 +201,11 @@ export function ExportFramesToPDFConfigDialog({
                   onValueChange={setPixelRatio}
                   disabled={isExporting}
                 >
-                  <SelectTrigger className="font-inter text-xs rounded-none !h-[30px] !border-black !shadow-none">
+                  <SelectTrigger className="font-inter text-xs rounded-none !h-[30px] !border-white/30 !shadow-none">
                     <SelectValue placeholder="Amount" />
                   </SelectTrigger>
                   <SelectContent
-                    className="rounded-none p-0 w-[var(--radix-popover-trigger-width)] border-black"
+                    className="rounded-none w-[var(--radix-popover-trigger-width)]"
                     align="end"
                   >
                     <SelectGroup>
@@ -228,7 +226,7 @@ export function ExportFramesToPDFConfigDialog({
               </div>
             </div>
           </div>
-          <div className="w-full min-h-[0.5px] h-[0.5px] bg-[#c9c9c9]"></div>
+          <div className="w-full min-h-[0.5px] h-[0.5px] bg-white/15"></div>
           <DialogFooter>
             <Button
               ref={buttonRef}

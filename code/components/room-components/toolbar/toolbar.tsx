@@ -10,17 +10,23 @@ type ToolbarProps = {
   className?: string;
   children: React.ReactNode;
   orientation?: "horizontal" | "vertical";
+  /** What the toolbar is, for a screen reader. */
+  label?: string;
 };
 
 export const Toolbar = ({
   className,
   children,
   orientation = "vertical",
+  label,
 }: Readonly<ToolbarProps>) => {
   const selectionActive = useWeave((state) => state.selection.active);
 
   return (
     <div
+      role="toolbar"
+      aria-label={label}
+      aria-orientation={orientation}
       className={cn(
         "gap-[4px] p-[4px] bg-white border-[0.5px] rounded-none !border-0",
         {

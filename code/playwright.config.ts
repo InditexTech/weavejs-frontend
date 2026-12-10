@@ -14,13 +14,10 @@ try {
 const PORT = 3000;
 const BASE_URL = `https://127.0.0.1:${PORT}`;
 
-// The pens and the stroke eraser come from an SDK that is not released yet, so
-// the suite runs against a local weavejs checkout (see docs/brush-lab-testers-guide.md).
-if (!process.env.DEV_WEAVEJS_REPO_PATH) {
-  throw new Error(
-    "Set DEV_WEAVEJS_REPO_PATH to the weavejs `code/packages` directory to run the e2e tests.",
-  );
-}
+// The pens and the stroke eraser ship in the pinned SDK. To try an SDK that is
+// not released yet, set DEV_WEAVEJS_REPO_PATH to the weavejs `code/packages`
+// directory (see docs/brush-lab-testers-guide.md).
+const DEV_SDK_PATH = process.env.DEV_WEAVEJS_REPO_PATH;
 
 export default defineConfig({
   testDir: "./e2e",
@@ -53,7 +50,7 @@ export default defineConfig({
     reuseExistingServer: !process.env.CI,
     timeout: 120_000,
     env: {
-      DEV_WEAVEJS_REPO_PATH: process.env.DEV_WEAVEJS_REPO_PATH,
+      ...(DEV_SDK_PATH ? { DEV_WEAVEJS_REPO_PATH: DEV_SDK_PATH } : {}),
       VITE_PENS_AND_ERASER: "true",
     },
   },

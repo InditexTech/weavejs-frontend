@@ -2,6 +2,7 @@
 //
 // SPDX-License-Identifier: Apache-2.0
 
+import { Hotkey } from "@/components/ui/hotkey";
 import React from "react";
 import { useWeave } from "@inditextech/weave-react";
 import { Image, Images, Video } from "lucide-react";
@@ -10,8 +11,6 @@ import {
   WEAVE_IMAGE_TOOL_ACTION_NAME,
   WEAVE_IMAGES_TOOL_ACTION_NAME,
 } from "@inditextech/weave-sdk";
-import { formatForDisplay } from "@tanstack/react-hotkeys";
-import { IMAGE_WITH_TITLE_ACTION_NAME } from "@/components/actions/image-with-title-tool/constants";
 
 export const useMediaTools = () => {
   const instance = useWeave((state) => state.instance);
@@ -19,9 +18,6 @@ export const useMediaTools = () => {
 
   const setShowSelectFileImage = useCollaborationRoom(
     (state) => state.setShowSelectFileImage,
-  );
-  const setShowSelectFileWithTitleImage = useCollaborationRoom(
-    (state) => state.setShowSelectFileWithTitleImage,
   );
   const setShowSelectFilesImages = useCollaborationRoom(
     (state) => state.setShowSelectFilesImages,
@@ -57,8 +53,8 @@ export const useMediaTools = () => {
         icon: <Image className="px-2" size={40} strokeWidth={1} />,
         label: (
           <div className="flex gap-3 justify-start items-center">
-            <p>Image tool</p>
-            {formatForDisplay("I")}
+            <p>Image</p>
+            <Hotkey keys={"I"} />
           </div>
         ),
         onClick: () => {
@@ -70,8 +66,8 @@ export const useMediaTools = () => {
         icon: <Images className="px-2" size={40} strokeWidth={1} />,
         label: (
           <div className="flex gap-3 justify-start items-center">
-            <p>Images tool</p>
-            {formatForDisplay("O")}
+            <p>Images</p>
+            <Hotkey keys={"O"} />
           </div>
         ),
         onClick: () => {
@@ -79,23 +75,11 @@ export const useMediaTools = () => {
         },
         active: () => actualAction === WEAVE_IMAGES_TOOL_ACTION_NAME,
       },
-      imageWithTitleTool: {
-        icon: <Image className="px-2" size={40} strokeWidth={1} />,
-        label: (
-          <div className="flex gap-3 justify-start items-center">
-            <p>Image with Title tool</p>
-          </div>
-        ),
-        onClick: () => {
-          setShowSelectFileWithTitleImage(true);
-        },
-        active: () => actualAction === IMAGE_WITH_TITLE_ACTION_NAME,
-      },
       videoTool: {
         icon: <Video className="px-2" size={40} strokeWidth={1} />,
         label: (
           <div className="flex gap-3 justify-start items-center">
-            <p>Video tool</p>
+            <p>Video</p>
           </div>
         ),
         onClick: () => {

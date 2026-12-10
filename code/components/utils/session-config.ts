@@ -3,13 +3,15 @@
 // SPDX-License-Identifier: Apache-2.0
 
 import { mergeExceptArrays } from "@inditextech/weave-sdk";
-import { BACKGROUND_COLOR, BackgroundColor, ViewType } from "@/store/store";
+import { BACKGROUND_COLOR, BackgroundColor, LayoutMode } from "@/store/store";
 
 type WeaveSessionConfig = {
-  viewType: ViewType;
+  layoutMode: LayoutMode;
+  minimalUi?: boolean;
   ai: {
     prompt: {
-      visible: boolean;
+      /** The prompt of the AI chat starts hidden, until it is asked for. */
+      hidden: boolean;
     };
   };
   ui: {
@@ -20,6 +22,9 @@ type WeaveSessionConfig = {
       visible: boolean;
     };
     referenceArea: {
+      visible: boolean;
+    };
+    diagnostics: {
       visible: boolean;
     };
   };
@@ -32,10 +37,11 @@ type WeaveSessionConfig = {
 };
 
 const defaultSessionConfig: WeaveSessionConfig = {
-  viewType: "floating",
+  layoutMode: "docked",
+  minimalUi: false,
   ai: {
     prompt: {
-      visible: true,
+      hidden: true,
     },
   },
   ui: {
@@ -47,6 +53,9 @@ const defaultSessionConfig: WeaveSessionConfig = {
     },
     referenceArea: {
       visible: true,
+    },
+    diagnostics: {
+      visible: false,
     },
   },
   grid: {
@@ -61,7 +70,8 @@ export const getSessionConfig = (room: string): WeaveSessionConfig => {
   const configJson = sessionStorage.getItem(`weave.js_${room}_config`);
 
   if (!configJson) {
-    return defaultSessionConfig;
+    // A copy: what a room changes must not be what the next one starts from.
+    return mergeExceptArrays(defaultSessionConfig, {});
   }
 
   const finalConfigJson = mergeExceptArrays(

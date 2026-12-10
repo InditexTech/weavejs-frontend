@@ -26,6 +26,7 @@ import {
   WeaveCommentNodeViewAction,
 } from "@inditextech/weave-sdk";
 import { useGetSession } from "../hooks/use-get-session";
+import { isCommentOwner } from "@/components/utils/users";
 
 type CommentViewingProps = {
   node: WeaveElementInstance;
@@ -111,7 +112,7 @@ export const CommentViewing = ({
     },
     onError(error) {
       console.error(error);
-      toast.error("Failed to create thread answer");
+      toast.error("Couldn't post the reply. Try again.");
     },
   });
 
@@ -141,7 +142,7 @@ export const CommentViewing = ({
     },
     onError(error) {
       console.error(error);
-      toast.error("Failed to delete thread");
+      toast.error("Couldn't delete the thread. Try again.");
     },
   });
 
@@ -233,10 +234,12 @@ export const CommentViewing = ({
           Comment
         </div>
         <div className="flex justify-end items-center gap-1">
-          {commentData?.thread?.userMetadata.name === session?.user.id &&
+          {isCommentOwner(commentData?.thread, session?.user.id) &&
             commentData?.thread?.status !== "resolved" && (
               <Button
-                className="rounded-none cursor-pointer w-[24px] h-[24px] color-red"
+                aria-label="Delete comment"
+                title="Delete comment"
+                className="rounded-none cursor-pointer w-[24px] h-[24px] text-red-600"
                 variant="link"
                 disabled={isLoadingComment}
                 onClick={handleDeleteComment}
@@ -246,6 +249,16 @@ export const CommentViewing = ({
             )}
           {!isLoadingComment && (
             <Button
+              aria-label={
+                commentData?.thread?.status === "resolved"
+                  ? "Comment resolved"
+                  : "Mark comment as resolved"
+              }
+              title={
+                commentData?.thread?.status === "resolved"
+                  ? "Resolved"
+                  : "Mark as resolved"
+              }
               className="rounded-none cursor-pointer w-[24px] h-[24px]"
               variant="link"
               disabled={commentData?.thread?.status === "resolved"}
@@ -259,6 +272,8 @@ export const CommentViewing = ({
             </Button>
           )}
           <Button
+            aria-label="Close comment"
+            title="Close"
             className="rounded-none cursor-pointer w-[24px] h-[24px]"
             variant="link"
             onClick={handleCloseComment}

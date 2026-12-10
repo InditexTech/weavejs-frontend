@@ -47,18 +47,15 @@ export function LlmSetupDialog() {
       setAiChatSetupState("idle");
     },
     onSuccess: () => {
-      toast.success("Setup AI capabilities", {
-        description: "You have successfully enabled AI capabilities.",
-      });
+      toast.success("AI features enabled", {});
       sessionStorage.setItem("weave_ai_chat_enabled", "true");
       sessionStorage.setItem("weave_ai_chat_password", password);
       setAiChatSetupVisible(false);
       setAiChatEnabled(true);
     },
     onError() {
-      toast.error("Setup AI capabilities", {
-        description:
-          "Failed to enable AI capabilities. Please check and try again.",
+      toast.error("Couldn't enable AI features", {
+        description: "Check the password and try again.",
       });
       sessionStorage.setItem("weave_ai_chat_enabled", "false");
       setAiChatEnabled(false);
@@ -92,15 +89,13 @@ export function LlmSetupDialog() {
       onOpenChange={(open) => setAiChatSetupVisible(open)}
     >
       <form>
-        <DialogContent className="sm:max-w-[425px] top-5 translate-y-0">
+        <DialogContent size="sm">
           <DialogHeader>
             <div className="w-full flex gap-5 justify-between items-center">
-              <DialogTitle className="font-inter text-2xl font-normal uppercase">
-                AI Capabilities
-              </DialogTitle>
+              <DialogTitle>AI Capabilities</DialogTitle>
               <DialogClose asChild>
                 <button
-                  className="cursor-pointer bg-transparent hover:bg-accent p-[2px]"
+                  className="cursor-pointer bg-transparent text-white/60 transition-colors hover:bg-[#0d99ff] hover:text-white p-[2px]"
                   onClick={() => {
                     setAiChatSetupVisible(false);
                   }}
@@ -109,12 +104,12 @@ export function LlmSetupDialog() {
                 </button>
               </DialogClose>
             </div>
-            <DialogDescription className="font-inter text-sm mt-5">
+            <DialogDescription className="mt-3">
               Enable the AI capabilities to use image editing features. Define
               the password that will be used to authenticate your requests and
               enable the AI UI.
             </DialogDescription>
-            <div className="w-full h-[1px] bg-[#c9c9c9] my-3"></div>
+            <div className="w-full h-[1px] bg-white/15 my-3"></div>
           </DialogHeader>
           <div className="grid gap-4">
             <div className="grid gap-3">
@@ -132,11 +127,11 @@ export function LlmSetupDialog() {
                   window.weaveOnFieldFocus = false;
                 }}
                 onChange={(e) => setPassword(e.target.value)}
-                className="w-full py-0 h-[40px] rounded-none !text-[14px] !border-black font-normal text-black text-left focus:outline-none bg-transparent shadow-none"
+                className="w-full py-0 h-[40px] rounded-none !text-sm !border-white/30 font-normal text-black text-left focus:outline-none bg-transparent shadow-none"
               />
             </div>
           </div>
-          <div className="w-full h-[1px] bg-[#c9c9c9] my-3"></div>
+          <div className="w-full h-[1px] bg-white/15 my-3"></div>
           <DialogFooter>
             <Button
               type="button"

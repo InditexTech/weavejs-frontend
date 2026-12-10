@@ -2,6 +2,7 @@
 //
 // SPDX-License-Identifier: Apache-2.0
 
+import { Hotkey } from "@/components/ui/hotkey";
 import React from "react";
 import { useWeave } from "@inditextech/weave-react";
 import {
@@ -15,7 +16,6 @@ import {
 } from "lucide-react";
 import { SidebarActive, useCollaborationRoom } from "@/store/store";
 import { SIDEBAR_ELEMENTS } from "@/lib/constants";
-import { formatForDisplay } from "@tanstack/react-hotkeys";
 
 export const useOtherTools = () => {
   const instance = useWeave((state) => state.instance);
@@ -74,7 +74,7 @@ export const useOtherTools = () => {
         icon: <Frame className="px-2" size={40} strokeWidth={1} />,
         label: (
           <div className="flex gap-3 justify-start items-center">
-            <p>Frame tool</p>
+            <p>Frame</p>
           </div>
         ),
         onClick: () => {
@@ -86,7 +86,7 @@ export const useOtherTools = () => {
         icon: <Video className="px-2" size={40} strokeWidth={1} />,
         label: (
           <div className="flex gap-3 justify-start items-center">
-            <p>Video tool</p>
+            <p>Video</p>
           </div>
         ),
         onClick: () => {
@@ -99,7 +99,7 @@ export const useOtherTools = () => {
         icon: <MessageSquare className="px-2" size={40} strokeWidth={1} />,
         label: (
           <div className="flex gap-3 justify-start items-center">
-            <p>Comment tool</p>
+            <p>Comment</p>
           </div>
         ),
         onClick: () => {
@@ -118,7 +118,7 @@ export const useOtherTools = () => {
         ),
         label: (
           <div className="flex gap-3 justify-start items-center">
-            <p>Connector tool</p>
+            <p>Connector</p>
           </div>
         ),
         onClick: () => {
@@ -130,7 +130,7 @@ export const useOtherTools = () => {
         icon: <LayoutPanelTop className="px-2" size={40} strokeWidth={1} />,
         label: (
           <div className="flex gap-3 justify-start items-center">
-            <p>Image Template tool</p>
+            <p>Image template</p>
           </div>
         ),
         onClick: () => {
@@ -142,7 +142,7 @@ export const useOtherTools = () => {
         icon: <RulerDimensionLine className="px-2" size={40} strokeWidth={1} />,
         label: (
           <div className="flex gap-3 justify-start items-center">
-            <p>Measure tool</p>
+            <p>Measure</p>
           </div>
         ),
         onClick: () => {
@@ -166,8 +166,8 @@ export const useOtherTools = () => {
         icon: <Tag className="px-2" size={40} strokeWidth={1} />,
         label: (
           <div className="flex gap-3 justify-start items-center">
-            <p>Color Token Reference tool</p>
-            {formatForDisplay("K")}
+            <p>Color token reference</p>
+            <Hotkey keys={"K"} />
           </div>
         ),
         onClick: () => triggerTool("colorTokenTool"),

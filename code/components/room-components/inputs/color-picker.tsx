@@ -43,27 +43,25 @@ export const ColorPickerInput = ({
 
   return (
     <ColorPicker
-      className="max-w-sm rounded-none border-0 bg-background p-0 gap-1"
+      className="max-w-sm rounded-none border-0 bg-transparent p-0 gap-2"
       defaultValue={undefined}
       value={value}
       onChange={handleOnChange}
     >
       <ColorPickerSelection
         value={value}
-        className="w-full h-[200px] rounded-none font-inter"
+        className="w-full h-[180px] rounded-none font-inter"
       />
-      <div className="flex items-center gap-1">
-        {eyeDropperSupport && (
-          <ColorPickerEyeDropper className="rounded-none" />
-        )}
-        <div className="grid w-full gap-1">
-          <ColorPickerHue className="rounded-none" />
-          <ColorPickerAlpha className="rounded-none" />
+      <div className="flex items-center gap-2">
+        {eyeDropperSupport && <ColorPickerEyeDropper />}
+        <div className="grid w-full gap-1.5">
+          <ColorPickerHue />
+          <ColorPickerAlpha />
         </div>
       </div>
       <div className="flex items-center gap-2">
-        <ColorPickerOutput className="rounded-none font-inter py-0 !h-[40px]" />
-        <ColorPickerFormat className="rounded-none font-inter" />
+        <ColorPickerOutput />
+        <ColorPickerFormat />
       </div>
     </ColorPicker>
   );

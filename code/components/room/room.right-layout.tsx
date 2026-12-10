@@ -5,36 +5,35 @@
 import React from "react";
 import { useCollaborationRoom } from "@/store/store";
 import { WEAVE_STORE_CONNECTION_STATUS } from "@inditextech/weave-types";
-import { AnimatePresence } from "framer-motion";
 import { cn } from "@/lib/utils";
-import { ImagesLibrary } from "../room-components/images-library/images-library";
-import { FramesLibrary } from "../room-components/frames-library/frames-library";
-import { ColorTokensLibrary } from "../room-components/color-tokens-library/color-tokens-library";
-import { NodeProperties } from "../room-components/overlay/node-properties";
-import { SIDEBAR_ELEMENTS } from "@/lib/constants";
-import { Comments } from "../room-components/comment/comments";
-import { VideosLibrary } from "../room-components/videos-library/videos-library";
-import { TemplatesLibrary } from "../room-components/templates-library/templates-library";
-import { ChatBot } from "../room-components/ai-components/chatbot";
-import { useIAChat } from "@/store/ia-chat";
+import { leftTabOf } from "@/lib/left-tabs";
 import { useWeave } from "@inditextech/weave-react";
-import { RoomUser } from "./room.user";
-import { GuidesLibrary } from "../room-components/guides-library/guides-library";
+import { useTextNodeEditing } from "../room-components/overlay/text-toolbar/use-text-node-editing";
+import { PageProperties } from "../room-components/overlay/page-properties";
+import { useSidebarsLayout } from "../room-components/hooks/use-sidebars-layout";
+import { RoomAccountBar, RoomViewControls } from "./room.controls";
+import { LibraryPanels, PropertiesPanel } from "./room.panels";
+import { SidebarResizeHandle } from "./room.sidebar-resize-handle";
 
+/**
+ * The sidebar at the right, over the whole height, with who is in the room, the
+ * share, the export, the presentation, the account and the zoom on top, and the
+ * properties below: those of the selection, or of the page when there is none.
+ * Docked it is beside the canvas; floating, over it, a gap off the edges. A
+ * library that a tool asked for takes the place of the properties when floating.
+ */
 export const RoomRightSidebar = () => {
   const weaveConnectionStatus = useWeave((state) => state.connection.status);
   const isRoomSwitching = useWeave((state) => state.room.switching);
+  const actualAction = useWeave((state) => state.actions.actual);
+  const hasSelection = useWeave((state) => state.selection.nodes.length > 0);
 
-  const showRightSidebarFloating = useCollaborationRoom(
-    (state) => state.showRightSidebarFloating,
+  const { docked, rightOpen, rightWidth } = useSidebarsLayout();
+  const minimal = useCollaborationRoom((state) => state.minimalUi) && !docked;
+  const sidebarActive = useCollaborationRoom((state) => state.sidebar.active);
+  const nodePropertiesAction = useCollaborationRoom(
+    (state) => state.nodeProperties.action,
   );
-  const viewType = useCollaborationRoom((state) => state.viewType);
-  const imageCroppingEnabled = useCollaborationRoom(
-    (state) => state.images.cropping.enabled,
-  );
-
-  const aiChatEnabled = useIAChat((state) => state.enabled);
-
   const afterLoadFit = useCollaborationRoom((state) => state.afterLoadFit);
   const roomPageFetching = useCollaborationRoom(
     (state) => state.pages.fetching,
@@ -50,71 +49,67 @@ export const RoomRightSidebar = () => {
     );
   }, [afterLoadFit, roomPageFetching, roomPageAdding, roomPageRemoving]);
 
-  if (WEAVE_STORE_CONNECTION_STATUS.CONNECTED !== weaveConnectionStatus) {
-    return null;
+  // while disconnected, or while the page changes, it stays as it is, but nothing in it can be used
+  const leaving = useCollaborationRoom((state) => state.leavingRoom);
+  const disabled =
+    WEAVE_STORE_CONNECTION_STATUS.CONNECTED !== weaveConnectionStatus ||
+    isRoomSwitching ||
+    !showContent ||
+    leaving;
+  const slow = disabled && !leaving;
+  const contentSeen = React.useRef(false);
+  if (!disabled) {
+    contentSeen.current = true;
   }
 
+  const editingText = useTextNodeEditing();
+  const ofShape =
+    hasSelection ||
+    editingText ||
+    (nodePropertiesAction === "create" && actualAction !== "selectionTool");
+  const library = !docked && leftTabOf(sidebarActive) !== "room";
+
   return (
-    <section
-      className={cn(
-        "z-0 top-0 right-0 w-[var(--room-right-w)] flex flex-col justify-between",
-        {
-          ["fixed top-0 right-0 bottom-[var(--room-footer-h)] border-l-[0.5px] border-l-[#c9c9c9]"]:
-            viewType === "fixed",
-          ["absolute top-[var(--room-float-top)] right-[var(--room-float-gap)]"]:
-            viewType === "floating",
-          ["h-[65px]"]: imageCroppingEnabled,
-          ["bottom-[calc(var(--room-footer-h)+var(--room-float-gap))]"]:
-            !imageCroppingEnabled && viewType === "floating",
-          ["visible pointer-events-auto"]:
-            !imageCroppingEnabled &&
-            ((viewType === "floating" && showRightSidebarFloating) ||
-              viewType === "fixed"),
-          ["invisible pointer-events-none"]:
-            imageCroppingEnabled ||
-            (viewType === "floating" && !showRightSidebarFloating),
-        },
-      )}
+    <aside
+      data-room-ui=""
+      aria-label="Properties"
+      style={{ width: rightWidth }}
+      className={cn("absolute z-[2] bg-white flex flex-col", {
+        ["top-0 bottom-0 right-0 border-l-[0.5px] border-l-[#c9c9c9]"]: docked,
+        ["top-[8px] right-[8px] border-[0.5px] border-[#c9c9c9] shadow-surface"]:
+          !docked,
+        ["bottom-[8px]"]: !docked && !minimal,
+        ["pointer-events-auto"]: rightOpen && !disabled,
+        ["hidden pointer-events-none"]: !rightOpen,
+        ["pointer-events-none select-none"]: disabled && rightOpen,
+      })}
+      aria-disabled={disabled || undefined}
+      {...(disabled ? ({ inert: "" } as object) : {})}
     >
       <div
-        className={cn("w-full h-full flex flex-col", {
-          ["drop-shadow"]: viewType === "floating",
-        })}
-      >
-        {viewType === "fixed" && (
-          <div className="w-full flex justify-end items-center gap-3 p-5 py-3 bg-white border-b-[0.5px] border-[#c9c9c9]">
-            <RoomUser />
-          </div>
+        className={cn(
+          "shrink-0 flex flex-col gap-2 px-[12px] py-[8px] transition-opacity duration-200",
+          {
+            ["border-b border-[#e5e5e5]"]: !minimal,
+            ["opacity-50 grayscale"]: slow && rightOpen,
+          },
         )}
-        {WEAVE_STORE_CONNECTION_STATUS.CONNECTED === weaveConnectionStatus &&
-          showContent &&
-          !isRoomSwitching && (
-            <div
-              className={cn("w-full flex-1 min-h-0 bg-white", {
-                // ["border-t-[0.5px] border-[#c9c9c9]"]: viewType === "fixed",
-                ["border-[0.5px] border-[#c9c9c9]"]: viewType === "floating",
-              })}
-            >
-              <AnimatePresence>
-                {WEAVE_STORE_CONNECTION_STATUS.CONNECTED ===
-                  weaveConnectionStatus && (
-                  <>
-                    <NodeProperties />
-                    <ImagesLibrary key={SIDEBAR_ELEMENTS.images} />
-                    <GuidesLibrary key={SIDEBAR_ELEMENTS.guides} />
-                    <TemplatesLibrary key={SIDEBAR_ELEMENTS.templates} />
-                    <VideosLibrary key={SIDEBAR_ELEMENTS.videos} />
-                    <FramesLibrary key={SIDEBAR_ELEMENTS.frames} />
-                    <ColorTokensLibrary key={SIDEBAR_ELEMENTS.colorTokens} />
-                    <Comments key={SIDEBAR_ELEMENTS.comments} />
-                    {/* <ElementsTree key={SIDEBAR_ELEMENTS.nodesTree} /> */}
-                    {aiChatEnabled && <ChatBot key={SIDEBAR_ELEMENTS.aiChat} />}
-                  </>
-                )}
-              </AnimatePresence>
-            </div>
-          )}
+      >
+        <RoomAccountBar />
+        {!minimal && <RoomViewControls />}
       </div>
-    </section>
+      {!minimal && (!disabled || contentSeen.current) && (
+        <div
+          className={cn(
+            "w-full flex-1 min-h-0 bg-white transition-opacity duration-200",
+            { ["opacity-50 grayscale"]: slow && rightOpen },
+          )}
+        >
+          {library && <LibraryPanels />}
+          {!library && (ofShape ? <PropertiesPanel /> : <PageProperties />)}
+        </div>
+      )}
+      {docked && <SidebarResizeHandle side="right" />}
+    </aside>
   );
 };

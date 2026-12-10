@@ -34,7 +34,6 @@ import {
 import { type WeaveUser } from "@inditextech/weave-types";
 import { ColorTokenToolAction } from "../../actions/color-token-tool/color-token-tool";
 import { ImageTemplateToolAction } from "../../actions/image-template-tool/image-template-tool";
-import { ImageWithTitleToolAction } from "../../actions/image-with-title-tool/image-with-title-tool";
 import { MaskToolAction } from "../../actions/mask-tool/mask-tool";
 import { FuzzyMaskToolAction } from "../../actions/fuzzy-mask-tool/fuzzy-mask-tool";
 import { strokeEraserActions } from "@/lib/pens-eraser/actions";
@@ -62,7 +61,6 @@ export const ACTIONS = (getUser: () => WeaveUser) => [
   // new WeaveRegularPolygonToolAction(),
   new ColorTokenToolAction(),
   new ImageTemplateToolAction(),
-  new ImageWithTitleToolAction(),
   new WeaveTextToolAction({ props: { richText: false } }),
   new WeaveTextToolAction({ name: "richTextTool", props: { richText: true } }),
   new WeaveVideoToolAction(),

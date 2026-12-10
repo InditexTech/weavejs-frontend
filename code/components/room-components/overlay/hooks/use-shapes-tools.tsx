@@ -2,6 +2,7 @@
 //
 // SPDX-License-Identifier: Apache-2.0
 
+import { Hotkey } from "@/components/ui/hotkey";
 import {
   Brush,
   Circle,
@@ -16,7 +17,6 @@ import {
 import React from "react";
 import { useWeave } from "@inditextech/weave-react";
 import { WeavePolygonToolAction } from "@inditextech/weave-sdk";
-import { formatForDisplay } from "@tanstack/react-hotkeys";
 import { useGetSession } from "../../hooks/use-get-session";
 
 export const useShapesTools = () => {
@@ -51,8 +51,8 @@ export const useShapesTools = () => {
         icon: <Square className="px-2" size={40} strokeWidth={1} />,
         label: (
           <div className="text-xs flex gap-3 justify-start items-center">
-            <p>Rectangle tool</p>
-            {formatForDisplay("R")}
+            <p>Rectangle</p>
+            <Hotkey keys={"R"} />
           </div>
         ),
         onClick: () => triggerTool("rectangleTool"),
@@ -62,8 +62,8 @@ export const useShapesTools = () => {
         icon: <Circle className="px-2" size={40} strokeWidth={1} />,
         label: (
           <div className="text-xs flex gap-3 justify-start items-center">
-            <p>Ellipsis tool</p>
-            {formatForDisplay("E")}
+            <p>Ellipse</p>
+            <Hotkey keys={"E"} />
           </div>
         ),
         onClick: () => triggerTool("ellipseTool"),
@@ -73,8 +73,8 @@ export const useShapesTools = () => {
       //   icon: <Hexagon className="px-2" size={40} strokeWidth={1} />,
       //   label: (
       //     <div className="text-xs flex gap-3 justify-start items-center">
-      //       <p>Regular Polygon tool</p>
-      //       {formatForDisplay("P")}
+      //       <p>Regular polygon</p>
+      //       <Hotkey keys={"P"} />
       //     </div>
       //   ),
       //   onClick: () => triggerTool("regularPolygonTool"),
@@ -84,8 +84,8 @@ export const useShapesTools = () => {
         icon: <StickyNote className="px-2" size={40} strokeWidth={1} />,
         label: (
           <div className="text-xs flex gap-3 justify-start items-center">
-            <p>Sticky note tool</p>
-            {formatForDisplay("N")}
+            <p>Sticky note</p>
+            <Hotkey keys={"N"} />
           </div>
         ),
         onClick: () => {
@@ -103,8 +103,8 @@ export const useShapesTools = () => {
         icon: <Pentagon className="px-2" size={40} strokeWidth={1} />,
         label: (
           <div className="text-xs flex gap-3 justify-start items-center">
-            <p>Polygon tool</p>
-            {formatForDisplay("P")}
+            <p>Polygon</p>
+            <Hotkey keys={"P"} />
           </div>
         ),
         onClick: () => {
@@ -127,8 +127,8 @@ export const useShapesTools = () => {
         icon: <Star className="px-2" size={40} strokeWidth={1} />,
         label: (
           <div className="text-xs flex gap-3 justify-start items-center">
-            <p>Star tool</p>
-            {formatForDisplay("J")}
+            <p>Star</p>
+            <Hotkey keys={"J"} />
           </div>
         ),
         onClick: () => triggerTool("starTool"),
@@ -138,8 +138,8 @@ export const useShapesTools = () => {
         icon: <PenLine className="px-2" size={40} strokeWidth={1} />,
         label: (
           <div className="text-xs flex gap-3 justify-start items-center">
-            <p>Line tool</p>
-            {formatForDisplay("L")}
+            <p>Line</p>
+            <Hotkey keys={"L"} />
           </div>
         ),
         onClick: () => {
@@ -151,8 +151,8 @@ export const useShapesTools = () => {
         icon: <MoveUpRight className="px-2" size={40} strokeWidth={1} />,
         label: (
           <div className="text-xs flex gap-3 justify-start items-center">
-            <p>Arrow tool</p>
-            {formatForDisplay("L")}
+            <p>Arrow</p>
+            <Hotkey keys={"L"} />
           </div>
         ),
         onClick: () => {
@@ -176,8 +176,8 @@ export const useShapesTools = () => {
         icon: <Brush className="px-2" size={40} strokeWidth={1} />,
         label: (
           <div className="text-xs flex gap-3 justify-start items-center">
-            <p>Brush tool</p>
-            {formatForDisplay("B")}
+            <p>Brush</p>
+            <Hotkey keys={"B"} />
           </div>
         ),
         onClick: () => triggerTool("brushTool"),

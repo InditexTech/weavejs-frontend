@@ -2,29 +2,20 @@
 //
 // SPDX-License-Identifier: Apache-2.0
 
-import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
-import {
-  Dialog,
-  DialogContent,
-  DialogClose,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
 import React from "react";
-import { X } from "lucide-react";
+import { Trash2 } from "lucide-react";
+import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { useCollaborationRoom } from "@/store/store";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { delRoom } from "@/api/rooms/del-room";
 import { useLoadRoomInfo } from "../hooks/use-load-room-info";
-import { DialogDescription } from "@radix-ui/react-dialog";
 
 export function DeleteRoomDialog() {
   const nameRef = React.useRef<HTMLInputElement>(null);
   const loadingRef = React.useRef<string | number | null>(null);
 
-  const [archiving, setArchiving] = React.useState<boolean>(false);
+  const [deleting, setDeleting] = React.useState<boolean>(false);
 
   const roomId = useCollaborationRoom((state) => state.rooms.roomId);
   const deleteRoomVisible = useCollaborationRoom(
@@ -46,11 +37,11 @@ export function DeleteRoomDialog() {
 
   const queryClient = useQueryClient();
 
-  const archiveRoom = useMutation({
+  const deleteRoomMutation = useMutation({
     mutationFn: async ({ roomId }: { roomId: string }) => {
-      setArchiving(true);
+      setDeleting(true);
       setRoomsDeleteVisible(false);
-      loadingRef.current = toast.loading(`Archiving the room...`);
+      loadingRef.current = toast.loading(`Deleting room…`);
 
       return await delRoom(roomId);
     },
@@ -58,24 +49,24 @@ export function DeleteRoomDialog() {
       if (loadingRef.current) {
         toast.dismiss(loadingRef.current);
       }
-      setArchiving(false);
+      setDeleting(false);
     },
     onSuccess: () => {
       const queryKey = ["getRooms"];
       queryClient.invalidateQueries({ queryKey });
 
-      toast.success(`Room archived successfully`);
+      toast.success(`Room deleted`);
     },
     onError() {
-      toast.error(`Failed to archive the room. Please check and try again`);
+      toast.error(`Couldn't delete the room. Try again.`);
     },
   });
 
-  const handleArchiveRoom = React.useCallback(() => {
-    archiveRoom.mutate({
+  const handleDeleteRoom = React.useCallback(() => {
+    deleteRoomMutation.mutate({
       roomId: data?.room?.roomId ?? "",
     });
-  }, [data, archiveRoom]);
+  }, [data, deleteRoomMutation]);
 
   const onKeyDown = React.useCallback(
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -85,10 +76,10 @@ export function DeleteRoomDialog() {
       if (e.key === "Enter") {
         e.preventDefault();
         e.stopPropagation();
-        handleArchiveRoom();
+        handleDeleteRoom();
       }
     },
-    [deleteRoomVisible, handleArchiveRoom],
+    [deleteRoomVisible, handleDeleteRoom],
   );
 
   React.useEffect(() => {
@@ -99,59 +90,25 @@ export function DeleteRoomDialog() {
   }, [onKeyDown]);
 
   return (
-    <Dialog
+    <ConfirmDialog
       open={deleteRoomVisible}
       onOpenChange={(open) => setRoomsDeleteVisible(open)}
-    >
-      <form>
-        <DialogContent className="w-full rounded-none top-5 min-w-3/12 max-w-3/12 translate-y-0">
-          <DialogHeader>
-            <div className="w-full flex gap-5 justify-between items-center">
-              <DialogTitle className="font-inter text-2xl font-normal uppercase">
-                Archive room
-              </DialogTitle>
-              <DialogClose>
-                <div
-                  role="button"
-                  className="cursor-pointer bg-transparent hover:bg-accent p-[2px]"
-                  onClick={() => {
-                    setRoomsDeleteVisible(false);
-                  }}
-                >
-                  <X size={16} strokeWidth={1} />
-                </div>
-              </DialogClose>
-            </div>
-          </DialogHeader>
-          <DialogDescription>
-            Are you sure you want to archive the room:{" "}
-            <b>{data?.room?.name ?? "loading"}</b>?
-          </DialogDescription>
-          <div className="w-full min-h-[0.5px] h-[0.5px] bg-[#c9c9c9] my-2"></div>
-          <DialogFooter>
-            <Button
-              type="button"
-              disabled={archiving}
-              className="cursor-pointer font-inter rounded-none"
-              onClick={() => {
-                setRoomsDeleteVisible(false);
-              }}
-              variant="secondary"
-            >
-              CANCEL
-            </Button>
-            <Button
-              type="button"
-              variant="destructive"
-              disabled={archiving}
-              className="cursor-pointer font-inter rounded-none"
-              onClick={handleArchiveRoom}
-            >
-              ARCHIVE
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </form>
-    </Dialog>
+      tone="danger"
+      icon={Trash2}
+      title="Delete room"
+      description={
+        <>
+          You are about to delete the room{" "}
+          <span className="text-[#1b1d22]">
+            {data?.room?.name ?? "loading"}
+          </span>
+          ?
+        </>
+      }
+      confirmLabel="DELETE"
+      pendingLabel="DELETING"
+      pending={deleting}
+      onConfirm={handleDeleteRoom}
+    />
   );
 }

@@ -2,6 +2,7 @@
 //
 // SPDX-License-Identifier: Apache-2.0
 
+import { Hotkey } from "@/components/ui/hotkey";
 import React from "react";
 import {
   DropdownMenu,
@@ -12,6 +13,7 @@ import {
   DropdownMenuGroup,
   DropdownMenuSeparator,
 } from "@/components/ui/dropdown-menu";
+import { MENU_ITEM, MENU_SURFACE } from "@/components/room/room.menu-style";
 import { cn } from "@/lib/utils";
 import {
   SwatchBook,
@@ -29,7 +31,6 @@ import { SidebarActive, useCollaborationRoom } from "@/store/store";
 import { SIDEBAR_ELEMENTS } from "@/lib/constants";
 import { useWeave } from "@inditextech/weave-react";
 import { useIAChat } from "@/store/ia-chat";
-import { formatForDisplay } from "@tanstack/react-hotkeys";
 
 const TITLE_MAP: Record<string, string> = {
   [SIDEBAR_ELEMENTS.nodeProperties]: "Selection",
@@ -75,7 +76,7 @@ export const SidebarSelectorFooter = () => {
     >
       <DropdownMenuTrigger
         className={cn(
-          "flex gap-2 rounded-none h-[32px] font-inter font-light text-lg tracking-[0.04em] hover:text-[#c9c9c9] justify-start items-center uppercase cursor-pointer focus:outline-none",
+          "flex gap-2 rounded-none h-[32px] font-inter font-light text-lg hover:text-[#c9c9c9] justify-start items-center cursor-pointer focus:outline-none",
           {
             ["font-light text-[#c9c9c9]"]: menuOpen,
             ["font-light"]: !menuOpen,
@@ -95,14 +96,14 @@ export const SidebarSelectorFooter = () => {
         align="end"
         side="bottom"
         alignOffset={0}
-        sideOffset={9}
-        className="font-inter rounded-none min-w-[200px]"
+        sideOffset={4}
+        className={MENU_SURFACE}
       >
         <DropdownMenuGroup>
           {selectedNodes.length > 0 && (
             <>
               <DropdownMenuItem
-                className="text-foreground text-sm cursor-pointer hover:rounded-none w-full"
+                className={MENU_ITEM}
                 onPointerDown={(e) => {
                   e.stopPropagation();
                   setMenuOpen(false);
@@ -116,7 +117,7 @@ export const SidebarSelectorFooter = () => {
             </>
           )}
           <DropdownMenuItem
-            className="text-foreground text-sm cursor-pointer hover:rounded-none w-full"
+            className={MENU_ITEM}
             onPointerDown={(e) => {
               e.stopPropagation();
               setMenuOpen(false);
@@ -125,11 +126,11 @@ export const SidebarSelectorFooter = () => {
           >
             <Images strokeWidth={1} /> Images
             <DropdownMenuShortcut>
-              {formatForDisplay("Alt+Mod+I")}
+              <Hotkey keys={"Alt+Mod+I"} />
             </DropdownMenuShortcut>
           </DropdownMenuItem>
           <DropdownMenuItem
-            className="text-foreground text-sm cursor-pointer hover:rounded-none w-full"
+            className={MENU_ITEM}
             onPointerDown={(e) => {
               e.stopPropagation();
               setMenuOpen(false);
@@ -138,11 +139,11 @@ export const SidebarSelectorFooter = () => {
           >
             <Video strokeWidth={1} /> Videos
             <DropdownMenuShortcut>
-              {formatForDisplay("Alt+Mod+V")}
+              <Hotkey keys={"Alt+Mod+V"} />
             </DropdownMenuShortcut>
           </DropdownMenuItem>
           <DropdownMenuItem
-            className="text-foreground text-sm cursor-pointer hover:rounded-none w-full"
+            className={MENU_ITEM}
             onPointerDown={(e) => {
               e.stopPropagation();
               setMenuOpen(false);
@@ -151,11 +152,11 @@ export const SidebarSelectorFooter = () => {
           >
             <Projector strokeWidth={1} /> Frames
             <DropdownMenuShortcut>
-              {formatForDisplay("Alt+Mod+F")}
+              <Hotkey keys={"Alt+Mod+F"} />
             </DropdownMenuShortcut>
           </DropdownMenuItem>
           {/* <DropdownMenuItem
-            className="text-foreground text-sm cursor-pointer hover:rounded-none w-full"
+            className={MENU_ITEM}
             onPointerDown={(e) => {
               e.stopPropagation();
               setMenuOpen(false);
@@ -164,11 +165,11 @@ export const SidebarSelectorFooter = () => {
           >
             <LayoutPanelTop strokeWidth={1} /> Templates
             <DropdownMenuShortcut>
-              {formatForDisplay("Alt+Mod+T")}
+              <Hotkey keys={"Alt+Mod+T"} />
             </DropdownMenuShortcut>
           </DropdownMenuItem> */}
           <DropdownMenuItem
-            className="text-foreground text-sm cursor-pointer hover:rounded-none w-full"
+            className={MENU_ITEM}
             onPointerDown={(e) => {
               e.stopPropagation();
               setMenuOpen(false);
@@ -177,12 +178,12 @@ export const SidebarSelectorFooter = () => {
           >
             <SwatchBook strokeWidth={1} /> Color tokens
             <DropdownMenuShortcut>
-              {formatForDisplay("Alt+Mod+C")}
+              <Hotkey keys={"Alt+Mod+C"} />
             </DropdownMenuShortcut>
           </DropdownMenuItem>
           {threadsEnabled && (
             <DropdownMenuItem
-              className="text-foreground text-sm cursor-pointer hover:rounded-none w-full"
+              className={MENU_ITEM}
               onPointerDown={(e) => {
                 e.stopPropagation();
                 setMenuOpen(false);
@@ -191,7 +192,7 @@ export const SidebarSelectorFooter = () => {
             >
               <MessageCircle strokeWidth={1} /> Comments
               <DropdownMenuShortcut>
-                {formatForDisplay("Alt+Mod+O")}
+                <Hotkey keys={"Alt+Mod+O"} />
               </DropdownMenuShortcut>
             </DropdownMenuItem>
           )}
@@ -199,7 +200,7 @@ export const SidebarSelectorFooter = () => {
             <>
               <DropdownMenuSeparator />
               <DropdownMenuItem
-                className="text-foreground text-sm cursor-pointer hover:rounded-none w-full"
+                className={MENU_ITEM}
                 onPointerDown={(e) => {
                   e.stopPropagation();
                   setMenuOpen(false);

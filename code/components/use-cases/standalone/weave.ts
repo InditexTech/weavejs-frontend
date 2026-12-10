@@ -2,6 +2,7 @@
 //
 // SPDX-License-Identifier: Apache-2.0
 
+import { createStrokeNode } from "@/lib/pens-eraser/stroke-node";
 import Konva from "konva";
 import { formatDistanceToNow } from "date-fns";
 import {
@@ -27,13 +28,12 @@ import {
   WeaveEllipseNode,
   WeaveLineNode,
   WeaveStrokeSingleNode,
-  WeaveTextNode,
+  WeaveTextV2Node,
   WeaveImageNode,
   WeaveStarNode,
   WeaveArrowNode,
   WeaveRegularPolygonNode,
   WeaveFrameNode,
-  WeaveStrokeNode,
   WeaveCommentNode,
   WeaveVideoNode,
   WeaveNodesSelectionPlugin,
@@ -59,7 +59,7 @@ import { ColorTokenNode } from "@/components/nodes/color-token/color-token";
 import { ImageTemplateNode } from "@/components/nodes/image-template/image-template";
 import { WEAVE_TRANSFORMER_ANCHORS } from "@inditextech/weave-types";
 import { getContrastTextColor, stringToColor } from "@/lib/utils";
-import { getUserShort } from "@/components/utils/users";
+import { getInitials } from "@/components/utils/users";
 import { ThreadEntity } from "@/components/room-components/hooks/types";
 import {
   createCommentDOM,
@@ -222,9 +222,11 @@ const NODES = () => [
   new WeaveRectangleNode({ config: { label: { engine: "native" } } }),
   new WeaveEllipseNode({ config: { label: { engine: "native" } } }),
   new WeaveLineNode(),
-  new WeaveStrokeNode(),
+  createStrokeNode(),
   new WeaveStrokeSingleNode(),
-  new WeaveTextNode(),
+  new WeaveTextV2Node({
+    config: { richText: { enabled: false, indentStep: 1.5 } },
+  } as ConstructorParameters<typeof WeaveTextV2Node>[0]),
   new WeaveImageNode({
     config: {
       transform: {
@@ -293,7 +295,7 @@ const NODES = () => [
           return comment.status;
         },
         getUserShortName: (comment: ThreadEntity) => {
-          return getUserShort(comment.userMetadata.name).toUpperCase();
+          return getInitials(comment.userMetadata.name);
         },
         getUserFullName: (comment: ThreadEntity) => {
           return comment.userMetadata.name;
@@ -534,7 +536,8 @@ const ACTIONS = (getUser: () => WeaveUser) => [
   new WeaveStrokeToolAction(),
   new WeaveBrushToolAction(),
   new WeaveImageToolAction(),
-  new WeaveTextToolAction(),
+  new WeaveTextToolAction({ props: { richText: false } }),
+  new WeaveTextToolAction({ name: "richTextTool", props: { richText: true } }),
   new WeaveZoomOutToolAction(),
   new WeaveZoomInToolAction(),
   new WeaveFitToScreenToolAction(),

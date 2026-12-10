@@ -5,31 +5,33 @@
 import React from "react";
 import { useWeave } from "@inditextech/weave-react";
 import { useCollaborationRoom } from "@/store/store";
+import { FrameTitleProperties } from "./../node-properties/frame-title-properties";
 import { PositionProperties } from "./../node-properties/position-properties";
 import { SizeProperties } from "./../node-properties/size-properties";
 import { AppearanceProperties } from "./../node-properties/appearance-properties";
+import { TypographyProperties } from "./../node-properties/typography-properties";
 import { FillProperties } from "./../node-properties/fill-properties";
 import { StrokeProperties } from "./../node-properties/stroke-properties";
-import { ImageProperties } from "../node-properties/image-properties";
-import { ColorTokenProperties } from "../node-properties/color-token-properties";
-import { FrameProperties } from "../node-properties/frame-properties";
-import { EyeOff, Lock } from "lucide-react";
+import { EyeOff } from "lucide-react";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { WeaveSelection } from "@inditextech/weave-types";
 import { MetaProperties } from "../node-properties/meta-properties";
 import { EllipseProperties } from "../node-properties/ellipse-properties";
-import { StickyNoteProperties } from "../node-properties/sticky-note-properties";
 import { StarProperties } from "../node-properties/star-properties";
-import { ArrowProperties } from "../node-properties/arrow-properties";
+import { PolygonProperties } from "../node-properties/polygon-properties";
 import { RegularPolygonProperties } from "../node-properties/regular-polygon-properties";
 import { AlignProperties } from "../node-properties/align-properties";
 import { useNodeActionName } from "./hooks/use-node-action-name";
-import { ImageTemplateProperties } from "../node-properties/image-template-properties";
+import { FrameTemplateProperties } from "../node-properties/frame-template-properties";
+import { RoomExportSection } from "@/components/room/room.export-section";
 import { SidebarSelector } from "../sidebar-selector";
 import { SidebarHeader } from "../sidebar-header";
+import { HeaderAction } from "../header-action";
 import { SIDEBAR_ELEMENTS } from "@/lib/constants";
 import { WEAVE_IMAGE_TOOL_ACTION_NAME } from "@inditextech/weave-sdk";
 import { cn } from "@/lib/utils";
+import { ToolHint } from "../context-bar/tool-hint";
+import { MeasureProperties } from "../measures/measure-properties";
 import { ImageWithTitleProperties } from "../node-properties/image-with-title-properties";
 
 export const NodeProperties = () => {
@@ -40,6 +42,8 @@ export const NodeProperties = () => {
   const setNode = useWeave((state) => state.setNode);
 
   const sidebarActive = useCollaborationRoom((state) => state.sidebar.active);
+  // docked, the properties have a sidebar of their own and what the left shows is left alone
+  const docked = useCollaborationRoom((state) => state.layoutMode) === "docked";
   const setSidebarActive = useCollaborationRoom(
     (state) => state.setSidebarActive,
   );
@@ -58,6 +62,7 @@ export const NodeProperties = () => {
         "ellipseTool",
         "stickyNoteTool",
         "regularPolygonTool",
+        "polygonTool",
         "brushTool",
         WEAVE_IMAGE_TOOL_ACTION_NAME,
         "videoTool",
@@ -72,15 +77,22 @@ export const NodeProperties = () => {
       ].includes(actualAction)
     ) {
       setNodePropertiesAction("create");
-      setSidebarActive(SIDEBAR_ELEMENTS.nodeProperties);
+      if (!docked) setSidebarActive(SIDEBAR_ELEMENTS.nodeProperties);
       return;
     }
 
     if (node) {
       setNodePropertiesAction("update");
-      setSidebarActive(SIDEBAR_ELEMENTS.nodeProperties);
+      if (!docked) setSidebarActive(SIDEBAR_ELEMENTS.nodeProperties);
     }
-  }, [actualAction, node, nodes, setSidebarActive, setNodePropertiesAction]);
+  }, [
+    actualAction,
+    node,
+    nodes,
+    docked,
+    setSidebarActive,
+    setNodePropertiesAction,
+  ]);
 
   React.useEffect(() => {
     if (!instance) return;
@@ -99,7 +111,11 @@ export const NodeProperties = () => {
 
   const title = useNodeActionName();
 
-  if (sidebarActive !== "nodeProperties") {
+  const isMeasure =
+    nodePropertiesAction === "update" && node?.type === "measure";
+  const single = nodes.length === 1 ? nodes[0] : undefined;
+
+  if (!docked && sidebarActive !== "nodeProperties") {
     return null;
   }
 
@@ -107,102 +123,70 @@ export const NodeProperties = () => {
     <div
       className={cn("w-full h-full", {
         ["hidden pointer-events-none"]:
-          sidebarActive !== SIDEBAR_ELEMENTS.nodeProperties,
+          !docked && sidebarActive !== SIDEBAR_ELEMENTS.nodeProperties,
         ["block pointer-events-auto"]:
-          sidebarActive === SIDEBAR_ELEMENTS.nodeProperties,
+          docked || sidebarActive === SIDEBAR_ELEMENTS.nodeProperties,
       })}
     >
       <SidebarHeader
         actions={
-          <div className="flex justify-end items-center gap-1">
-            {nodePropertiesAction === "update" && (
-              <>
-                <button
-                  className="cursor-pointer bg-transparent hover:bg-accent p-[2px]"
-                  onPointerDown={() => {
-                    if (!instance) return;
+          nodePropertiesAction === "update" && (
+            <>
+              <HeaderAction
+                icon={<EyeOff />}
+                ariaLabel="Hide or show"
+                label="Hide or show"
+                onClick={() => {
+                  if (!instance) return;
 
-                    for (const node of nodes) {
-                      const isVisible = instance.allNodesVisible([
-                        node.instance,
-                      ]);
+                  for (const node of nodes) {
+                    const isVisible = instance.allNodesVisible([node.instance]);
 
-                      if (!isVisible) {
-                        instance.showNode(node.instance);
-                        continue;
-                      }
-                      if (isVisible) {
-                        instance.hideNode(node.instance);
-                      }
+                    if (!isVisible) {
+                      instance.showNode(node.instance);
+                      continue;
                     }
-                  }}
-                  onClick={() => {
-                    if (!instance) return;
-
-                    for (const node of nodes) {
-                      const isVisible = instance.allNodesVisible([
-                        node.instance,
-                      ]);
-
-                      if (!isVisible) {
-                        instance.showNode(node.instance);
-                        continue;
-                      }
-                      if (isVisible) {
-                        instance.hideNode(node.instance);
-                      }
+                    if (isVisible) {
+                      instance.hideNode(node.instance);
                     }
-                  }}
-                >
-                  <EyeOff size={16} strokeWidth={1} />
-                </button>
-                <button
-                  className="cursor-pointer bg-transparent hover:bg-accent p-[2px]"
-                  onClick={() => {
-                    if (!instance) return;
-
-                    for (const node of nodes) {
-                      const isLocked = instance.allNodesLocked([node.instance]);
-
-                      if (!isLocked) {
-                        instance.lockNode(node.instance);
-                        continue;
-                      }
-                      if (isLocked) {
-                        instance.unlockNode(node.instance);
-                      }
-                    }
-                  }}
-                >
-                  <Lock size={16} strokeWidth={1} />
-                </button>
-              </>
-            )}
-          </div>
+                  }
+                }}
+              />
+            </>
+          )
         }
       >
-        <SidebarSelector title={title} />
+        {docked ? (
+          <span className="font-inter text-[13px] font-normal">{title}</span>
+        ) : (
+          <SidebarSelector title={title} />
+        )}
       </SidebarHeader>
-      <ScrollArea className="w-full h-[calc(100%-73px)]">
+      <ScrollArea className="w-full h-[calc(100%-60px)]">
         <div className="w-full flex flex-col">
-          <MetaProperties />
-          <ImageProperties />
-          <ImageWithTitleProperties />
-          <ColorTokenProperties />
-          <ImageTemplateProperties />
-          <FrameProperties />
-          <PositionProperties />
-          <SizeProperties />
-          <AlignProperties />
-          <EllipseProperties />
-          <ArrowProperties />
-          <StarProperties />
-          <StickyNoteProperties />
-          <RegularPolygonProperties />
-          <AppearanceProperties />
-          <FillProperties />
-          <StrokeProperties />
-          <div className="w-full h-[24px]"></div>
+          {isMeasure && single ? (
+            <MeasureProperties nodeInstance={single.instance} />
+          ) : (
+            <>
+              <ToolHint />
+              <MetaProperties />
+              <ImageWithTitleProperties />
+              <FrameTemplateProperties />
+              <PositionProperties />
+              <SizeProperties />
+              <FrameTitleProperties />
+              <AlignProperties />
+              <EllipseProperties />
+              <StarProperties />
+              <PolygonProperties />
+              <RegularPolygonProperties />
+              <AppearanceProperties />
+              <TypographyProperties />
+              <FillProperties />
+              <StrokeProperties />
+            </>
+          )}
+          <RoomExportSection />
         </div>
       </ScrollArea>
     </div>

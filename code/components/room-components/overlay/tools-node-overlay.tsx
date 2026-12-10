@@ -6,9 +6,6 @@ import React from "react";
 import { ToolbarButton } from "../toolbar/toolbar-button";
 import { X, Check } from "lucide-react";
 import { useWeave } from "@inditextech/weave-react";
-import { Toolbar } from "../toolbar/toolbar";
-import { motion } from "framer-motion";
-import { bottomElementVariants } from "./variants";
 import { useCollaborationRoom } from "@/store/store";
 import { WEAVE_STORE_CONNECTION_STATUS } from "@inditextech/weave-types";
 import {
@@ -16,8 +13,7 @@ import {
   WEAVE_IMAGE_TOOL_ACTION_NAME,
 } from "@inditextech/weave-sdk";
 import { SIDEBAR_ELEMENTS } from "@/lib/constants";
-import { useIAChat } from "@/store/ia-chat";
-import { cn } from "@/lib/utils";
+import { SelectionBar } from "../context-bar/selection-bar";
 
 export function ToolsNodeOverlay() {
   const instance = useWeave((state) => state.instance);
@@ -25,8 +21,6 @@ export function ToolsNodeOverlay() {
   const node = useWeave((state) => state.selection.node);
   const nodes = useWeave((state) => state.selection.nodes);
   const actualAction = useWeave((state) => state.actions.actual);
-  const viewType = useCollaborationRoom((state) => state.viewType);
-
   const selectedGuide = useCollaborationRoom((state) => state.guides.selected);
   const imageCroppingEnabled = useCollaborationRoom(
     (state) => state.images.cropping.enabled,
@@ -39,14 +33,14 @@ export function ToolsNodeOverlay() {
   const nodeCreateProps = useCollaborationRoom(
     (state) => state.nodeProperties.createProps,
   );
+  // docked, what the left shows is the user's, and the properties have their own sidebar
+  const docked = useCollaborationRoom((state) => state.layoutMode) === "docked";
   const setSidebarActive = useCollaborationRoom(
     (state) => state.setSidebarActive,
   );
   const setNodePropertiesAction = useCollaborationRoom(
     (state) => state.setNodePropertiesAction,
   );
-
-  const aiChatEnabled = useIAChat((state) => state.enabled);
 
   React.useEffect(() => {
     if (
@@ -56,6 +50,7 @@ export function ToolsNodeOverlay() {
         "ellipseTool",
         "stickyNoteTool",
         "regularPolygonTool",
+        "polygonTool",
         "brushTool",
         WEAVE_IMAGE_TOOL_ACTION_NAME,
         "videoTool",
@@ -70,24 +65,23 @@ export function ToolsNodeOverlay() {
       ].includes(actualAction)
     ) {
       setNodePropertiesAction("create");
-      setSidebarActive(SIDEBAR_ELEMENTS.nodeProperties);
+      if (!docked) setSidebarActive(SIDEBAR_ELEMENTS.nodeProperties);
       return;
     }
 
     if ((!actualAction || !node) && nodes.length === 0 && !selectedGuide) {
       setNodePropertiesAction(undefined);
-      setSidebarActive(
-        aiChatEnabled ? SIDEBAR_ELEMENTS.aiChat : SIDEBAR_ELEMENTS.images,
-      );
+      // floating, the panel goes back to the properties of the page
+      if (!docked) setSidebarActive(SIDEBAR_ELEMENTS.nodeProperties);
       return;
     }
 
     if (node) {
       setNodePropertiesAction("update");
-      setSidebarActive(SIDEBAR_ELEMENTS.nodeProperties);
+      if (!docked) setSidebarActive(SIDEBAR_ELEMENTS.nodeProperties);
     }
   }, [
-    aiChatEnabled,
+    docked,
     actualAction,
     selectedGuide,
     node,
@@ -113,22 +107,22 @@ export function ToolsNodeOverlay() {
   }, [actualAction, node, nodePropertiesAction, nodeCreateProps]);
 
   const croppingTools = React.useMemo(() => {
-    const actualNodeTools = [];
+    if (!imageCroppingEnabled || !imageCroppingNode) return null;
 
-    if (imageCroppingEnabled && imageCroppingNode) {
-      actualNodeTools.push(
-        <React.Fragment key="image-cropping-tools">
+    const disabled =
+      weaveConnectionStatus !== WEAVE_STORE_CONNECTION_STATUS.CONNECTED;
+
+    return (
+      <div className="pointer-events-auto flex gap-0 justify-center items-center bg-white border rounded-none border-zinc-200 shadow-[0_1px_4px_rgba(0,0,0,0.12)]">
+        <div className="flex gap-[2px] h-[26px] justify-end items-center px-0.5 my-0.5">
           <ToolbarButton
-            className="rounded-none !w-[40px]"
-            icon={<Check className="h-4 w-4" strokeWidth={1} />}
-            disabled={
-              weaveConnectionStatus !== WEAVE_STORE_CONNECTION_STATUS.CONNECTED
-            }
+            className="rounded-none"
+            size="mini"
+            tone="soft"
+            icon={<Check className="px-0" size={16} strokeWidth={1.25} />}
+            disabled={disabled}
             onClick={() => {
-              if (!instance) {
-                return;
-              }
-
+              if (!instance) return;
               imageCroppingNode.closeCrop(WEAVE_IMAGE_CROP_END_TYPE.ACCEPT);
             }}
             label={
@@ -136,20 +130,17 @@ export function ToolsNodeOverlay() {
                 <p>Apply</p>
               </div>
             }
-            tooltipSide="left"
+            tooltipSide="top"
             tooltipAlign="center"
           />
           <ToolbarButton
-            className="rounded-none !w-[40px]"
-            icon={<X className="h-4 w-4" strokeWidth={1} />}
-            disabled={
-              weaveConnectionStatus !== WEAVE_STORE_CONNECTION_STATUS.CONNECTED
-            }
+            className="rounded-none"
+            size="mini"
+            tone="soft"
+            icon={<X className="px-0" size={16} strokeWidth={1.25} />}
+            disabled={disabled}
             onClick={() => {
-              if (!instance) {
-                return;
-              }
-
+              if (!instance) return;
               imageCroppingNode.closeCrop(WEAVE_IMAGE_CROP_END_TYPE.CANCEL);
             }}
             label={
@@ -157,13 +148,12 @@ export function ToolsNodeOverlay() {
                 <p>Cancel</p>
               </div>
             }
-            tooltipSide="bottom"
+            tooltipSide="top"
             tooltipAlign="center"
           />
-        </React.Fragment>,
-      );
-    }
-    return actualNodeTools;
+        </div>
+      </div>
+    );
   }, [
     instance,
     weaveConnectionStatus,
@@ -175,11 +165,7 @@ export function ToolsNodeOverlay() {
     return null;
   }
 
-  if (croppingTools.length === 0) {
-    return null;
-  }
-
-  if (nodePropertiesAction === "update" && croppingTools.length === 0) {
+  if (!croppingTools || !imageCroppingNode) {
     return null;
   }
 
@@ -188,22 +174,8 @@ export function ToolsNodeOverlay() {
   }
 
   return (
-    <motion.div
-      initial="hidden"
-      animate="visible"
-      exit="hidden"
-      variants={bottomElementVariants}
-      className={cn(
-        "pointer-events-none absolute right-[8px] left-[8px] top-[8px] flex flex-col gap-5 justify-center items-center",
-        {
-          ["!top-[62px]"]: viewType === "floating",
-          ["!top-[8px]"]: viewType === "fixed",
-        },
-      )}
-    >
-      {croppingTools.length > 0 && (
-        <Toolbar orientation="horizontal">{croppingTools}</Toolbar>
-      )}
-    </motion.div>
+    <SelectionBar target={imageCroppingNode} shiftX={-8}>
+      {croppingTools}
+    </SelectionBar>
   );
 }

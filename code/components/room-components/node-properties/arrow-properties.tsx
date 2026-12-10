@@ -6,8 +6,6 @@ import React from "react";
 import { WeaveStateElement } from "@inditextech/weave-types";
 import { useWeave } from "@inditextech/weave-react";
 import { useCollaborationRoom } from "@/store/store";
-import { ToggleIconButton } from "../toggle-icon-button";
-import { ArrowUpRight, Circle, Minus, Square } from "lucide-react";
 import InputSelect from "../inputs/input-select";
 import { WEAVE_STROKE_SINGLE_NODE_TIP_TYPE } from "@inditextech/weave-sdk";
 import { InputColor } from "../inputs/input-color";
@@ -17,6 +15,13 @@ export const ARROW_SIZE_OPTIONS = [
   { label: "Medium", value: "3" },
   { label: "Large", value: "5" },
 ];
+
+/** The nodes with a start and an end to style: the lines and the arrows. */
+const TIPPED_NODE_TYPES = ["stroke-single", "arrow"];
+
+/** A node that is being created has no type yet, so it is let through. */
+export const hasTips = (node: { key: string; type: string }) =>
+  node.key === "creating" || TIPPED_NODE_TYPES.includes(node.type);
 
 export const ARROW_DASH_OPTIONS = [
   [
@@ -80,6 +85,135 @@ export const ARROW_TIP_SIZE_OPTIONS = {
       value: "20",
     },
   ],
+};
+
+type TipEnd = "Start" | "End";
+type TipStyle = "arrow" | "circle" | "square" | "none";
+
+const previewWidth = (width: number) => Math.min(Math.max(width, 1), 5);
+
+const WidthPreview = ({ width }: { width: number }) => (
+  <svg
+    width="32"
+    height="21"
+    viewBox="0 0 32 16"
+    fill="none"
+    stroke="currentColor"
+    className="shrink-0"
+    aria-hidden="true"
+  >
+    {width > 0 ? (
+      <line x1="1" y1="8" x2="31" y2="8" strokeWidth={width} />
+    ) : (
+      <line
+        x1="1"
+        y1="8"
+        x2="31"
+        y2="8"
+        strokeWidth="1"
+        strokeDasharray="1 3"
+        opacity="0.5"
+      />
+    )}
+  </svg>
+);
+
+const TipPreview = ({
+  style,
+  end,
+  width,
+}: {
+  style: TipStyle;
+  end: TipEnd;
+  width: number;
+}) => {
+  const w = previewWidth(width);
+  const scale = 1 + (w - 1) * 0.25;
+  const x1 = end === "Start" ? 14 : 2;
+  const x2 = end === "Start" ? 2 : 14;
+  const dir = end === "Start" ? -1 : 1;
+  const h = 3 * scale;
+  return (
+    <svg
+      width="32"
+      height="21"
+      viewBox="0 0 24 16"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={w}
+      className="shrink-0"
+      aria-hidden="true"
+    >
+      <g transform={end === "Start" ? "translate(8 0)" : undefined}>
+        <line x1={x1} y1="8" x2={x2} y2="8" />
+        {style === "arrow" && (
+          <path
+            d={`M${x2 - dir * 4 * scale} ${8 - h} L${x2} 8 L${x2 - dir * 4 * scale} ${8 + h} Z`}
+            fill="currentColor"
+          />
+        )}
+        {style === "circle" && (
+          <circle cx={x2} cy="8" r={h} fill="currentColor" stroke="none" />
+        )}
+        {style === "square" && (
+          <rect
+            x={x2 - h}
+            y={8 - h}
+            width={h * 2}
+            height={h * 2}
+            fill="currentColor"
+            stroke="none"
+          />
+        )}
+      </g>
+    </svg>
+  );
+};
+
+const DashPreview = ({ dash, width }: { dash: number[]; width: number }) => (
+  <svg
+    width="32"
+    height="21"
+    viewBox="0 0 32 16"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth={previewWidth(width)}
+    className="shrink-0"
+    aria-hidden="true"
+  >
+    <line
+      x1="1"
+      y1="8"
+      x2="31"
+      y2="8"
+      strokeDasharray={
+        dash.length ? dash.map((d) => d / 2).join(" ") : undefined
+      }
+    />
+  </svg>
+);
+
+const tipOptions = (end: TipEnd, width: number) =>
+  [
+    { value: "none", label: "None" },
+    { value: "arrow", label: "Arrow" },
+    { value: "circle", label: "Circle" },
+    { value: "square", label: "Square" },
+  ].map((o) => ({
+    ...o,
+    icon: <TipPreview style={o.value as TipStyle} end={end} width={width} />,
+  }));
+
+/** The props that size a tip; they are all cleared before the new ones are set. */
+const tipProps = (end: TipEnd, style: TipStyle, size?: string) => {
+  const n = size ? parseInt(size) : 0;
+  return {
+    [`tip${end}Base`]: style === "arrow" ? n : undefined,
+    [`tip${end}Height`]: style === "arrow" ? (Math.sqrt(3) / 2) * n : undefined,
+    [`tip${end}Radius`]: style === "circle" ? n : undefined,
+    [`tip${end}Width`]: style === "square" ? n : undefined,
+    [`tip${end}Style`]: style,
+  };
 };
 
 export function ArrowProperties() {
@@ -147,392 +281,120 @@ export function ArrowProperties() {
 
   if (!actualAction && !actualNode) return null;
 
-  if (
-    ["stroke", "connector", "image", "image-with-title", "text"].includes(
-      actualNode.type,
-    )
-  ) {
+  if (!hasTips(actualNode)) {
     return null;
   }
 
   if (
     actualAction &&
-    !["selectionTool", "connectorTool"].includes(actualAction)
+    !["selectionTool", "connectorTool", "strokeTool", "arrowTool"].includes(
+      actualAction,
+    )
   ) {
     return null;
   }
 
+  const sizeIndex = Math.max(arrowSizeIndex, 0);
+  const strokeWidth = actualNode.props.strokeWidth ?? 1;
+
+  const selectTip = (end: TipEnd, style: TipStyle) => {
+    const size =
+      style === "none"
+        ? undefined
+        : ARROW_TIP_SIZE_OPTIONS[style][sizeIndex]?.value;
+    updateElement({
+      ...actualNode,
+      props: { ...actualNode.props, ...tipProps(end, style, size) },
+    });
+  };
+
   return (
     <>
-      <div className="p-[24px] pt-[16px] pb-0 flex flex-col gap-[16px]">
-        {/* <div className="w-full flex justify-between items-center gap-3">
-          <div className="cursor-pointer hover:no-underline items-center py-0">
-            <span className="text-[13px] font-inter font-light uppercase">
-              Properties
-            </span>
-          </div>
-        </div> */}
-        <div className="grid grid-cols-1 gap-3 w-full">
-          <div className="grid grid-cols-2 gap-3 w-full">
-            <InputColor
-              label="Line color (#RGBA)"
-              value={actualNode.props.stroke}
-              onChange={(value) => {
-                const updatedNode: WeaveStateElement = {
-                  ...actualNode,
-                  props: {
-                    ...actualNode.props,
-                    stroke: value,
-                  },
-                };
-                updateElement(updatedNode);
-              }}
-            />
-            <InputSelect
-              hideSearch
-              label="Line width"
-              options={[
-                { label: "None", value: "0" },
-                { label: "Small", value: "1" },
-                { label: "Medium", value: "3" },
-                { label: "Large", value: "5" },
-              ]}
-              value={`${actualNode.props.strokeWidth ?? 1}`}
-              onChange={(value) => {
-                const index = ARROW_SIZE_OPTIONS.findIndex(
-                  (option) => option.value === value,
-                );
-
-                const tipStartSize =
-                  ARROW_TIP_SIZE_OPTIONS[tipStartStyle][index];
-                const tipEndSize = ARROW_TIP_SIZE_OPTIONS[tipEndStyle][index];
-
-                const updatedNode: WeaveStateElement = {
-                  ...actualNode,
-                  props: {
-                    ...actualNode.props,
-                    strokeWidth: parseInt(value),
-                    tipStartBase: undefined,
-                    tipStartHeight: undefined,
-                    tipStartRadius: undefined,
-                    tipStartWidth: undefined,
-                    tipEndBase: undefined,
-                    tipEndHeight: undefined,
-                    tipEndRadius: undefined,
-                    tipEndWidth: undefined,
-                    ...(tipStartStyle === "arrow" && {
-                      tipStartBase: parseInt(tipStartSize.value),
-                      tipStartHeight:
-                        (Math.sqrt(3) / 2) * parseInt(tipStartSize.value),
-                    }),
-                    ...(tipStartStyle === "circle" && {
-                      tipStartRadius: parseInt(tipStartSize.value),
-                    }),
-                    ...(tipStartStyle === "square" && {
-                      tipStartWidth: parseInt(tipStartSize.value),
-                    }),
-                    ...(tipEndStyle === "arrow" && {
-                      tipEndBase: parseInt(tipEndSize.value),
-                      tipEndHeight:
-                        (Math.sqrt(3) / 2) * parseInt(tipEndSize.value),
-                    }),
-                    ...(tipEndStyle === "circle" && {
-                      tipEndRadius: parseInt(tipEndSize.value),
-                    }),
-                    ...(tipEndStyle === "square" && {
-                      tipEndWidth: parseInt(tipEndSize.value),
-                    }),
-                  },
-                };
-                updateElement(updatedNode);
-              }}
-            />
-            <div className="col-span-2">
-              <InputSelect
-                hideSearch
-                label="Line style"
-                options={
-                  ARROW_DASH_OPTIONS[arrowSizeIndex]?.map((opt) => ({
-                    label: opt.label,
-                    value: opt.value.map((v) => `${v}`).join(","),
-                  })) || []
-                }
-                value={
-                  actualNode.props.dash && actualNode.props.dash.length > 0
-                    ? actualNode.props.dash.map((e: number) => `${e}`).join(",")
-                    : ""
-                }
-                onChange={(value) => {
-                  const updatedNode: WeaveStateElement = {
-                    ...actualNode,
-                    props: {
-                      ...actualNode.props,
-                      dash: value
-                        ? value.split(",").map((v) => parseInt(v))
-                        : [],
-                    },
-                  };
-                  updateElement(updatedNode);
-                }}
-              />
-            </div>
-            <div className="w-full flex justify-between items-center gap-4 col-span-2 mt-3">
-              <div className="text-[12px] text-[#757575] font-inter font-light text-nowrap">
-                Start point style
-              </div>
-              <div className="w-full flex justify-end items-center gap-1">
-                <ToggleIconButton
-                  kind="switch"
-                  icon={<ArrowUpRight size={20} strokeWidth={1} />}
-                  pressed={tipStartStyle === "arrow"}
-                  onClick={() => {
-                    const index = ARROW_SIZE_OPTIONS.findIndex(
-                      (option) =>
-                        option.value === `${actualNode.props.strokeWidth ?? 1}`,
-                    );
-
-                    const newTipStartStyle =
-                      tipStartStyle === "arrow" ? "none" : "arrow";
-
-                    const tipStartSize =
-                      ARROW_TIP_SIZE_OPTIONS[newTipStartStyle][index];
-
-                    const updatedNode: WeaveStateElement = {
-                      ...actualNode,
-                      props: {
-                        ...actualNode.props,
-                        tipStartRadius: undefined,
-                        tipStartHeight: undefined,
-                        tipStartBase: undefined,
-                        tipStartWidth: undefined,
-                        ...(newTipStartStyle === "arrow" && {
-                          tipStartBase: parseInt(tipStartSize.value),
-                          tipStartHeight:
-                            (Math.sqrt(3) / 2) * parseInt(tipStartSize.value),
-                        }),
-                        tipStartStyle: newTipStartStyle,
-                      },
-                    };
-                    updateElement(updatedNode);
-                  }}
-                />
-                <ToggleIconButton
-                  kind="switch"
-                  icon={<Circle size={20} strokeWidth={1} />}
-                  pressed={tipStartStyle === "circle"}
-                  onClick={() => {
-                    const index = ARROW_SIZE_OPTIONS.findIndex(
-                      (option) =>
-                        option.value === `${actualNode.props.strokeWidth ?? 1}`,
-                    );
-
-                    const newTipStartStyle =
-                      tipStartStyle === "circle" ? "none" : "circle";
-
-                    const tipStartSize =
-                      ARROW_TIP_SIZE_OPTIONS[newTipStartStyle][index];
-
-                    const updatedNode: WeaveStateElement = {
-                      ...actualNode,
-                      props: {
-                        ...actualNode.props,
-                        tipStartRadius: undefined,
-                        tipStartHeight: undefined,
-                        tipStartBase: undefined,
-                        tipStartWidth: undefined,
-                        ...(newTipStartStyle === "circle" && {
-                          tipStartRadius: parseInt(tipStartSize.value),
-                        }),
-                        tipStartStyle: newTipStartStyle,
-                      },
-                    };
-                    updateElement(updatedNode);
-                  }}
-                />
-                <ToggleIconButton
-                  kind="switch"
-                  icon={<Square size={20} strokeWidth={1} />}
-                  pressed={tipStartStyle === "square"}
-                  onClick={() => {
-                    const index = ARROW_SIZE_OPTIONS.findIndex(
-                      (option) =>
-                        option.value === `${actualNode.props.strokeWidth ?? 1}`,
-                    );
-
-                    const newTipStartStyle =
-                      tipStartStyle === "square" ? "none" : "square";
-
-                    const tipStartSize =
-                      ARROW_TIP_SIZE_OPTIONS[newTipStartStyle][index];
-
-                    const updatedNode: WeaveStateElement = {
-                      ...actualNode,
-                      props: {
-                        ...actualNode.props,
-                        tipStartRadius: undefined,
-                        tipStartHeight: undefined,
-                        tipStartBase: undefined,
-                        tipStartWidth: undefined,
-                        ...(newTipStartStyle === "square" && {
-                          tipStartWidth: parseInt(tipStartSize.value),
-                        }),
-                        tipStartStyle: newTipStartStyle,
-                      },
-                    };
-                    updateElement(updatedNode);
-                  }}
-                />
-                <ToggleIconButton
-                  kind="switch"
-                  icon={<Minus size={20} strokeWidth={1} />}
-                  pressed={tipStartStyle === "none"}
-                  onClick={() => {
-                    const updatedNode: WeaveStateElement = {
-                      ...actualNode,
-                      props: {
-                        ...actualNode.props,
-                        tipStartRadius: undefined,
-                        tipStartHeight: undefined,
-                        tipStartBase: undefined,
-                        tipStartWidth: undefined,
-                        tipStartStyle: "none",
-                      },
-                    };
-                    updateElement(updatedNode);
-                  }}
-                />
-              </div>
-            </div>
-            <div className="w-full flex justify-between items-center gap-4 col-span-2">
-              <div className="text-[12px] text-[#757575] font-inter font-light text-nowrap">
-                End point style
-              </div>
-              <div className="w-full flex justify-end items-center gap-1">
-                <ToggleIconButton
-                  kind="switch"
-                  icon={<ArrowUpRight size={20} strokeWidth={1} />}
-                  pressed={tipEndStyle === "arrow"}
-                  onClick={() => {
-                    const index = ARROW_SIZE_OPTIONS.findIndex(
-                      (option) =>
-                        option.value === `${actualNode.props.strokeWidth ?? 1}`,
-                    );
-
-                    const newTipEndStyle =
-                      tipEndStyle === "arrow" ? "none" : "arrow";
-
-                    const tipEndSize =
-                      ARROW_TIP_SIZE_OPTIONS[newTipEndStyle][index];
-
-                    const updatedNode: WeaveStateElement = {
-                      ...actualNode,
-                      props: {
-                        ...actualNode.props,
-                        tipEndRadius: undefined,
-                        tipEndHeight: undefined,
-                        tipEndBase: undefined,
-                        tipEndWidth: undefined,
-                        ...(newTipEndStyle === "arrow" && {
-                          tipEndBase: parseInt(tipEndSize.value),
-                          tipEndHeight:
-                            (Math.sqrt(3) / 2) * parseInt(tipEndSize.value),
-                        }),
-                        tipEndStyle: newTipEndStyle,
-                      },
-                    };
-                    updateElement(updatedNode);
-                  }}
-                />
-                <ToggleIconButton
-                  kind="switch"
-                  icon={<Circle size={20} strokeWidth={1} />}
-                  pressed={tipEndStyle === "circle"}
-                  onClick={() => {
-                    const index = ARROW_SIZE_OPTIONS.findIndex(
-                      (option) =>
-                        option.value === `${actualNode.props.strokeWidth ?? 1}`,
-                    );
-
-                    const newTipEndStyle =
-                      tipEndStyle === "circle" ? "none" : "circle";
-
-                    const tipEndSize =
-                      ARROW_TIP_SIZE_OPTIONS[newTipEndStyle][index];
-
-                    const updatedNode: WeaveStateElement = {
-                      ...actualNode,
-                      props: {
-                        ...actualNode.props,
-                        tipEndRadius: undefined,
-                        tipEndHeight: undefined,
-                        tipEndBase: undefined,
-                        tipEndWidth: undefined,
-                        ...(newTipEndStyle === "circle" && {
-                          tipEndRadius: parseInt(tipEndSize.value),
-                        }),
-                        tipEndStyle: newTipEndStyle,
-                      },
-                    };
-                    updateElement(updatedNode);
-                  }}
-                />
-                <ToggleIconButton
-                  kind="switch"
-                  icon={<Square size={20} strokeWidth={1} />}
-                  pressed={tipEndStyle === "square"}
-                  onClick={() => {
-                    const index = ARROW_SIZE_OPTIONS.findIndex(
-                      (option) =>
-                        option.value === `${actualNode.props.strokeWidth ?? 1}`,
-                    );
-
-                    const newTipEndStyle =
-                      tipEndStyle === "square" ? "none" : "square";
-
-                    const tipEndSize =
-                      ARROW_TIP_SIZE_OPTIONS[newTipEndStyle][index];
-
-                    const updatedNode: WeaveStateElement = {
-                      ...actualNode,
-                      props: {
-                        ...actualNode.props,
-                        tipEndRadius: undefined,
-                        tipEndHeight: undefined,
-                        tipEndBase: undefined,
-                        tipEndWidth: undefined,
-                        ...(newTipEndStyle === "square" && {
-                          tipEndWidth: parseInt(tipEndSize.value),
-                        }),
-                        tipEndStyle: newTipEndStyle,
-                      },
-                    };
-                    updateElement(updatedNode);
-                  }}
-                />
-                <ToggleIconButton
-                  kind="switch"
-                  icon={<Minus size={20} strokeWidth={1} />}
-                  pressed={tipEndStyle === "none"}
-                  onClick={() => {
-                    const updatedNode: WeaveStateElement = {
-                      ...actualNode,
-                      props: {
-                        ...actualNode.props,
-                        tipEndRadius: undefined,
-                        tipEndHeight: undefined,
-                        tipEndBase: undefined,
-                        tipEndWidth: undefined,
-                        tipEndStyle: "none",
-                      },
-                    };
-                    updateElement(updatedNode);
-                  }}
-                />
-              </div>
-            </div>
-          </div>
-        </div>
+      <InputColor
+        label="Color"
+        value={actualNode.props.stroke}
+        onChange={(value) =>
+          updateElement({
+            ...actualNode,
+            props: { ...actualNode.props, stroke: value },
+          })
+        }
+      />
+      <div className="col-span-2 grid grid-cols-1 gap-2">
+        <InputSelect
+          hideSearch
+          label="Width"
+          options={[{ label: "None", value: "0" }, ...ARROW_SIZE_OPTIONS].map(
+            (option) => ({
+              ...option,
+              icon: <WidthPreview width={parseInt(option.value)} />,
+            }),
+          )}
+          value={`${actualNode.props.strokeWidth ?? 1}`}
+          onChange={(value) => {
+            const index = Math.max(
+              ARROW_SIZE_OPTIONS.findIndex((option) => option.value === value),
+              0,
+            );
+            const sized = (end: TipEnd, style: TipStyle) =>
+              style === "none"
+                ? {}
+                : tipProps(
+                    end,
+                    style,
+                    ARROW_TIP_SIZE_OPTIONS[style][index]?.value,
+                  );
+            updateElement({
+              ...actualNode,
+              props: {
+                ...actualNode.props,
+                strokeWidth: parseInt(value),
+                ...sized("Start", tipStartStyle),
+                ...sized("End", tipEndStyle),
+              },
+            });
+          }}
+        />
+        <InputSelect
+          hideSearch
+          label="Style"
+          options={
+            ARROW_DASH_OPTIONS[Math.max(arrowSizeIndex, 0)]?.map((opt) => ({
+              label: opt.label,
+              value: opt.value.map((v) => `${v}`).join(","),
+              icon: <DashPreview dash={opt.value} width={strokeWidth} />,
+            })) || []
+          }
+          value={
+            actualNode.props.dash && actualNode.props.dash.length > 0
+              ? actualNode.props.dash.map((e: number) => `${e}`).join(",")
+              : ""
+          }
+          onChange={(value) =>
+            updateElement({
+              ...actualNode,
+              props: {
+                ...actualNode.props,
+                dash: value ? value.split(",").map((v) => parseInt(v)) : [],
+              },
+            })
+          }
+        />
       </div>
+      <InputSelect
+        hideSearch
+        label="Start"
+        options={tipOptions("Start", strokeWidth)}
+        value={tipStartStyle}
+        onChange={(value) => selectTip("Start", value as TipStyle)}
+      />
+      <InputSelect
+        hideSearch
+        label="End"
+        options={tipOptions("End", strokeWidth)}
+        value={tipEndStyle}
+        onChange={(value) => selectTip("End", value as TipStyle)}
+      />
     </>
   );
 }

@@ -70,7 +70,7 @@ export const CommentReply = ({ node }: Readonly<CommentReplyProps>) => {
     },
     onError(error) {
       console.error(error);
-      toast.error("Failed to create thread answer");
+      toast.error("Couldn't post the reply. Try again.");
     },
   });
 

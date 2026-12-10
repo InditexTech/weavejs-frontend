@@ -4,33 +4,52 @@
 
 import ReactMarkdown, { type Components } from "react-markdown";
 import remarkGfm from "remark-gfm";
+import React from "react";
+import { slugify } from "@/lib/slugify";
+import { prose } from "./prose";
+
+function textOf(node: React.ReactNode): string {
+  if (typeof node === "string" || typeof node === "number") return `${node}`;
+  if (Array.isArray(node)) return node.map(textOf).join("");
+  if (React.isValidElement<{ children?: React.ReactNode }>(node))
+    return textOf(node.props.children);
+  return "";
+}
 
 const components: Components = {
   h1: (p) => <h1 className="text-2xl font-normal mb-5" {...strip(p)} />,
-  h2: (p) => <h2 className="text-lg font-medium mt-10 mb-3 text-foreground" {...strip(p)} />,
-  h3: (p) => <h3 className="text-base font-medium mt-7 mb-2 text-foreground" {...strip(p)} />,
-  p: (p) => <p className="my-3 text-sm leading-7 text-foreground/80" {...strip(p)} />,
-  ul: (p) => <ul className="my-3 list-disc pl-6 text-sm leading-7 text-foreground/80 marker:text-muted-foreground" {...strip(p)} />,
-  ol: (p) => <ol className="my-3 list-decimal pl-6 text-sm leading-7 text-foreground/80 marker:text-muted-foreground" {...strip(p)} />,
-  li: (p) => <li className="my-1" {...strip(p)} />,
-  table: (p) => (
-    <div className="my-4 overflow-x-auto">
-      <table className="w-full border-collapse text-sm" {...strip(p)} />
-    </div>
-  ),
-  th: (p) => (
-    <th
-      className="border border-border px-3 py-2 text-left font-medium bg-muted/40"
+  h2: (p) => (
+    <h2
+      id={slugify(textOf(p.children))}
+      className={`${prose.h2} scroll-mt-[32px]`}
       {...strip(p)}
     />
   ),
-  td: (p) => <td className="border border-border px-3 py-2 text-foreground/80" {...strip(p)} />,
+  h3: (p) => (
+    <h3
+      id={slugify(textOf(p.children))}
+      className={`${prose.h3} scroll-mt-[32px]`}
+      {...strip(p)}
+    />
+  ),
+  p: (p) => <p className={prose.p} {...strip(p)} />,
+  ul: (p) => <ul className={prose.ul} {...strip(p)} />,
+  ol: (p) => <ol className={prose.ol} {...strip(p)} />,
+  li: (p) => <li className={prose.li} {...strip(p)} />,
+  table: (p) => (
+    <div className={prose.tableWrap}>
+      <table className={prose.table} {...strip(p)} />
+    </div>
+  ),
+  th: (p) => <th scope="col" className={prose.th} {...strip(p)} />,
+  td: (p) => <td className={prose.td} {...strip(p)} />,
+  code: (p) => <code className={prose.code} {...strip(p)} />,
   a: ({ href, children }) => {
     const external = /^https?:\/\//i.test(href ?? "");
     return (
       <a
         href={href}
-        className="underline decoration-foreground/30 underline-offset-4 transition-colors hover:decoration-foreground focus-visible:outline-2 focus-visible:outline-offset-2"
+        className={prose.link}
         {...(external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
       >
         {children}

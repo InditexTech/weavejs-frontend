@@ -2,9 +2,9 @@
 //
 // SPDX-License-Identifier: Apache-2.0
 
+import { Hotkey } from "@/components/ui/hotkey";
 import React from "react";
-import { Check } from "lucide-react";
-import { formatForDisplay } from "@tanstack/react-hotkeys";
+import { Check, ChevronDown } from "lucide-react";
 import { cn } from "@/lib/utils";
 import {
   DropdownMenu,
@@ -12,6 +12,7 @@ import {
   DropdownMenuItem,
   DropdownMenuLabel,
   DropdownMenuSeparator,
+  DropdownMenuShortcut,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { ToolbarButton } from "../toolbar/toolbar-button";
@@ -147,7 +148,12 @@ export function ToolGroup({
       onOpenChange={(next) => onOpenGroupChange(next ? id : null)}
     >
       <div
-        className="relative h-[40px] w-[40px] shrink-0"
+        className={cn(
+          "relative flex h-[44px] shrink-0 items-stretch transition-colors duration-100",
+          {
+            ["bg-[#2e2e2e]"]: !!mainItem?.active(),
+          },
+        )}
         onPointerDown={(e) => {
           if (disabled || e.button !== 0) return;
           longPressed.current = false;
@@ -173,10 +179,11 @@ export function ToolGroup({
         }}
       >
         <ToolbarButton
-          className="rounded-none !w-[40px]"
+          className="rounded-none !w-[34px] !min-w-[34px]"
           icon={mainItem?.icon ?? (fallbackIcon as React.JSX.Element)}
           disabled={disabled}
           active={mainItem ? mainItem.active() : false}
+          pressed={mainItem ? mainItem.active() : undefined}
           onClick={() => {
             if (mainItem) {
               mainItem.onClick();
@@ -187,25 +194,27 @@ export function ToolGroup({
           label={mainItem?.label ?? fallbackLabel}
           tooltipSide={tooltipSide}
           tooltipAlign="center"
-          size="medium"
+          size="compact"
         />
         <DropdownMenuTrigger
           disabled={disabled}
           aria-label="More tools in this group"
           title="More tools"
           className={cn(
-            "absolute bottom-0 right-0 z-10 flex h-[16px] w-[16px] items-end justify-end p-[3px] focus:outline-none",
+            "relative flex h-full w-[16px] shrink-0 items-center justify-center pr-[2px] outline-none transition-colors duration-100 focus-visible:outline focus-visible:outline-1 focus-visible:-outline-offset-2 focus-visible:outline-[#0d99ff]",
             {
               ["cursor-pointer"]: !disabled,
               ["opacity-50"]: disabled,
-              ["text-white/70 hover:text-white"]: !!mainItem?.active(),
-              ["text-[#8a8a8a] hover:text-black"]: !mainItem?.active(),
+              ["text-white/60 hover:bg-white/15 hover:text-white data-[state=open]:bg-white/15 data-[state=open]:text-white"]:
+                !!mainItem?.active() && !disabled,
+              ["text-[#757575] hover:bg-[#f0f0f0] hover:text-black data-[state=open]:bg-[#f0f0f0] data-[state=open]:text-black"]:
+                !mainItem?.active() && !disabled,
+              ["text-white/60"]: !!mainItem?.active() && disabled,
+              ["text-[#757575]"]: !mainItem?.active() && disabled,
             },
           )}
         >
-          <svg width="6" height="6" viewBox="0 0 6 6" aria-hidden="true">
-            <path d="M6 0 L6 6 L0 6 Z" fill="currentColor" />
-          </svg>
+          <ChevronDown size={12} strokeWidth={1.5} aria-hidden="true" />
         </DropdownMenuTrigger>
       </div>
       <DropdownMenuContent
@@ -214,42 +223,36 @@ export function ToolGroup({
         }}
         align="start"
         side={tooltipSide}
-        alignOffset={orientation === "vertical" ? -26 : 0}
-        sideOffset={12}
-        className="font-inter min-w-[220px] rounded-none border-[#c9c9c9] p-1 shadow-sm"
+        alignOffset={orientation === "vertical" ? -4 : 0}
+        sideOffset={8}
+        className="min-w-[232px]"
       >
         {sections.map((section, sectionIndex) => (
           <React.Fragment key={section.name ?? `section-${sectionIndex}`}>
             {sectionIndex > 0 && <DropdownMenuSeparator />}
             {section.name && (
-              <DropdownMenuLabel className="font-light text-xs text-[#757575]">
-                {section.name}
-              </DropdownMenuLabel>
+              <DropdownMenuLabel>{section.name}</DropdownMenuLabel>
             )}
             {section.items.map((item) => {
               const isActive = item.active();
               return (
                 <DropdownMenuItem
                   key={item.id}
-                  className={cn(
-                    "text-xs cursor-pointer rounded-none w-full gap-3 px-2 py-2",
-                    { ["bg-[#f0f0f0]"]: isActive },
-                  )}
+                  className="w-full cursor-pointer gap-2"
                   onSelect={() => selectItem(item)}
                 >
                   {React.cloneElement(item.icon, {
-                    size: 20,
+                    size: 16,
+                    strokeWidth: 1.25,
                     className: "shrink-0",
                   } as React.Attributes)}
                   <span className="flex-1">{item.name}</span>
                   {item.shortcut && (
-                    <span className="text-[11px] text-[#757575]">
-                      {formatForDisplay(item.shortcut)}
-                    </span>
+                    <DropdownMenuShortcut>
+                      <Hotkey keys={item.shortcut} />
+                    </DropdownMenuShortcut>
                   )}
-                  <span className="w-[14px] flex justify-center">
-                    {isActive && <Check size={14} strokeWidth={1.5} />}
-                  </span>
+                  {isActive && <Check size={14} strokeWidth={1.5} />}
                 </DropdownMenuItem>
               );
             })}

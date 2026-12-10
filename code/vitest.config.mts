@@ -16,7 +16,13 @@ const sdkSrc = process.env.DEV_WEAVEJS_REPO_PATH
 export default defineConfig({
   plugins: [tsconfigPaths(), react()],
   resolve: {
-    alias: sdkSrc ? { '@weave-sdk-src': sdkSrc } : {},
+    alias: {
+      // Its "main" points at a file the package does not ship.
+      '@lineiconshq/react-lineicons': path.resolve(
+        'node_modules/@lineiconshq/react-lineicons/dist/index.esm.js',
+      ),
+      ...(sdkSrc ? { '@weave-sdk-src': sdkSrc } : {}),
+    },
   },
   test: {
     environment: 'jsdom',

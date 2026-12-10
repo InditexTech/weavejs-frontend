@@ -4,10 +4,10 @@
 
 import React from "react";
 import { Progress } from "@/components/ui/progress";
-import { Divider } from "../overlay/divider";
 import { MemoryStick } from "lucide-react";
 import { useIsRoomReady } from "../hooks/use-is-room-ready";
 import { useWeave } from "@inditextech/weave-react";
+import { useCollaborationRoom } from "@/store/store";
 
 /** `performance.memory` only exists in Chromium; elsewhere it is absent. */
 export function readHeapMemory(
@@ -36,8 +36,14 @@ export const MemoryToolbar = () => {
   const [totalJSHeapMemory, setTotalJSHeapMemory] = React.useState<number>(0);
 
   const isRoomSwitching = useWeave((state) => state.room.switching);
+  const diagnosticsVisible = useCollaborationRoom(
+    (state) => state.ui.diagnostics.visible,
+  );
 
   React.useEffect(() => {
+    // Only counted while it is shown: Extra > Diagnostics.
+    if (!diagnosticsVisible) return;
+
     const intervalId = setInterval(() => {
       const memory = readHeapMemory();
       if (!memory) {
@@ -52,17 +58,16 @@ export const MemoryToolbar = () => {
         clearInterval(intervalId);
       }
     };
-  }, []);
+  }, [diagnosticsVisible]);
 
   const isRoomReady = useIsRoomReady();
 
-  if (!isRoomReady || isRoomSwitching) {
+  if (!diagnosticsVisible || !isRoomReady || isRoomSwitching) {
     return null;
   }
 
   return (
     <>
-      <Divider className="h-[20px]" />
       <MemoryStick strokeWidth={1} size={20} />
       <div className="flex flex-col gap-8 justify-center items-center">
         <div className="flex gap-3 justify-center items-center">

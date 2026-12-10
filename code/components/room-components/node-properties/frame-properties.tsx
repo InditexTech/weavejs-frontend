@@ -6,7 +6,6 @@ import React from "react";
 import { WeaveStateElement } from "@inditextech/weave-types";
 import { useWeave } from "@inditextech/weave-react";
 import { useCollaborationRoom } from "@/store/store";
-import { InputText } from "../inputs/input-text";
 import { InputNumber } from "../inputs/input-number";
 
 export function FrameProperties() {
@@ -56,8 +55,6 @@ export function FrameProperties() {
 
   if (!instance || !actualNode) return null;
 
-  if (!actualAction && !actualNode) return null;
-
   if (
     actualAction &&
     ["selectionTool"].includes(actualAction) &&
@@ -70,62 +67,42 @@ export function FrameProperties() {
     return null;
 
   return (
-    <div className="p-[24px] pt-[16px] pb-0 flex flex-col gap-[16px]">
-      {/* <div className="w-full flex justify-between items-center gap-3">
-        <div className="cursor-pointer hover:no-underline items-center py-0">
-          <span className="text-[13px] font-inter font-light uppercase">
-            Frame
-          </span>
-        </div>
-      </div> */}
-      <div className="grid grid-cols-1 gap-3 w-full">
-        <InputText
-          label="Frame title"
-          value={`${actualNode.props.title ?? "Frame XXX"}`}
-          onChange={(value) => {
-            const updatedNode: WeaveStateElement = {
-              ...actualNode,
-              props: {
-                ...actualNode.props,
-                title: value,
-              },
-            };
-            updateElement(updatedNode);
-          }}
-        />
-      </div>
-      <div className="grid grid-cols-2 gap-3 w-full">
-        <InputNumber
-          label="Frame real width"
-          value={actualNode.props.frameWidth ?? 1920}
-          disabled={nodePropertiesAction === "update"}
-          onChange={(value) => {
-            const updatedNode: WeaveStateElement = {
-              ...actualNode,
-              props: {
-                ...actualNode.props,
-                frameWidth: value,
-              },
-            };
-            updateElement(updatedNode);
-          }}
-        />
-        <InputNumber
-          label="Frame real height"
-          value={actualNode.props.frameHeight ?? 1080}
-          disabled={nodePropertiesAction === "update"}
-          onChange={(value) => {
-            const updatedNode: WeaveStateElement = {
-              ...actualNode,
-              props: {
-                ...actualNode.props,
-                frameHeight: value,
-              },
-            };
-            updateElement(updatedNode);
-          }}
-        />
-      </div>
-    </div>
+    <>
+      <InputNumber
+        label="Real width"
+        value={actualNode.props.frameWidth ?? 1920}
+        disabled={nodePropertiesAction === "update"}
+        onChange={(value) => {
+          const updatedNode: WeaveStateElement = {
+            ...actualNode,
+            props: {
+              ...actualNode.props,
+              frameWidth: value,
+            },
+          };
+          updateElement(updatedNode);
+        }}
+      />
+      <InputNumber
+        label="Real height"
+        value={actualNode.props.frameHeight ?? 1080}
+        disabled={nodePropertiesAction === "update"}
+        onChange={(value) => {
+          const updatedNode: WeaveStateElement = {
+            ...actualNode,
+            props: {
+              ...actualNode.props,
+              frameHeight: value,
+            },
+          };
+          updateElement(updatedNode);
+        }}
+      />
+      {nodePropertiesAction === "update" && (
+        <p className="col-span-2 m-0 font-inter text-[11px] leading-4 text-[#8c8c8c]">
+          The real size is set when the frame is created.
+        </p>
+      )}
+    </>
   );
 }

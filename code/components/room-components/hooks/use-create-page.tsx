@@ -40,7 +40,7 @@ export const useCreatePage = ({
     },
     onSuccess: onCreated,
     onError: (error) => {
-      console.error("Error creating page", error);
+      console.error("Couldn't create the page. Try again.", error);
     },
   });
 };

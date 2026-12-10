@@ -67,53 +67,74 @@
 @custom-variant dark (&:is(.dark *));
 
 @theme {
+  /* The shadow of every surface that floats: the sidebars, the menus, the toasts, the dialogs. */
+  --shadow-surface: 0 1px 2px rgb(0 0 0 / 0.1), 0 1px 1px rgb(0 0 0 / 0.06);
   --font-sans: "Inter", ui-sans-serif, system-ui;
   --font-mono: "Noto Sans Mono", ui-monospace, monospace;
+  /* Base type of the app: the text of the reading pages (docs/typography.md). */
+  --text-body: 0.875rem;
+  --text-body--line-height: 1.7143;
+}
+
+/*
+ * Every scroll container in the app. The thumb is the container's own text
+ * colour at low alpha, so it reads on the white pages and on the #1e1e1e
+ * menus without per-surface overrides. Utilities such as
+ * [scrollbar-width:none] sit in a later layer and still win.
+ */
+@layer base {
+  /* A scrollbar is not seen until it is wanted: it shows while the pointer is over what scrolls, or the focus is in it, and it fades away after. */
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: transparent transparent;
+    transition: scrollbar-color 0.2s ease;
+  }
+
+  *:hover,
+  *:focus-within {
+    scrollbar-color: color-mix(in srgb, currentColor 28%, transparent)
+      transparent;
+  }
+
+  @supports selector(::-webkit-scrollbar) and (not (scrollbar-width: thin)) {
+    *::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    *::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    *::-webkit-scrollbar-thumb {
+      background-color: transparent;
+      border: 2px solid transparent;
+      background-clip: padding-box;
+      border-radius: 9999px;
+    }
+    *:hover::-webkit-scrollbar-thumb,
+    *:focus-within::-webkit-scrollbar-thumb {
+      background-color: color-mix(in srgb, currentColor 28%, transparent);
+    }
+    *::-webkit-scrollbar-thumb:hover {
+      background-color: color-mix(in srgb, currentColor 45%, transparent);
+    }
+  }
 }
 
 .custom-scrollbar {
-  scrollbar-width: thin;
-  scrollbar-color: rgba(156, 163, 175, 0.5) transparent;
   padding-right: 6px;
   padding-left: 6px;
-}
-
-.custom-scrollbar::-webkit-scrollbar {
-  width: 6px;
-}
-
-.custom-scrollbar::-webkit-scrollbar-track {
-  background: transparent;
-  border-radius: 10px;
-}
-
-.custom-scrollbar::-webkit-scrollbar-thumb {
-  background-color: rgba(156, 163, 175, 0.5);
-  border-radius: 10px;
-  transition: background-color 0.5s ease;
-  border: 1px solid transparent;
-  background-clip: padding-box;
-}
-
-.custom-scrollbar::-webkit-scrollbar-thumb:hover {
-  background-color: rgba(107, 114, 128, 0.7);
-}
-
-.custom-scrollbar {
-  scrollbar-width: thin;
-  scrollbar-color: rgba(156, 163, 175, 0.5) transparent;
 }
 
 .scrollbar-gutter {
   scrollbar-gutter: stable;
 }
 
+[data-ui-hidden="true"] [data-room-ui] {
+  display: none !important;
+}
+
 :root {
-  --room-left-w: 360px;
-  --room-right-w: 420px;
-  --room-footer-h: 40px;
-  --room-toolbar-h: 54px;
-  --room-float-top: 62px;
+  --room-tools-h: 44px;
   --room-float-gap: 8px;
   --background: oklch(1 0 0);
   --foreground: oklch(0.141 0.005 285.823);
@@ -244,10 +265,12 @@
     @apply border-border outline-ring/50;
   }
   html {
-    @apply w-full h-full overflow-hidden;
+    @apply bg-background w-full h-full overflow-hidden;
   }
   body {
     @apply bg-background ring-0 text-foreground w-full h-full overflow-hidden;
+    font-size: var(--text-body);
+    line-height: var(--text-body--line-height);
   }
 }
 
@@ -457,4 +480,850 @@ input[type="number"]::-webkit-inner-spin-button {
 /* Firefox */
 input[type="number"] {
   -moz-appearance: textfield;
+}
+
+/* Rooms list: cards settle in once when the list shows up. */
+@keyframes useCaseCursorDrift {
+  from {
+    transform: translate(0, 0);
+  }
+  to {
+    transform: translate(14px, 8px);
+  }
+}
+
+@keyframes roomCardIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes roomFadeIn {
+  from {
+    opacity: 0;
+  }
+}
+
+.room-fade-in {
+  animation: roomFadeIn 250ms ease-out both;
+}
+
+@keyframes roomFadeOut {
+  to {
+    opacity: 0;
+  }
+}
+
+.room-fade-out {
+  animation: roomFadeOut 200ms ease-out both;
+}
+
+@keyframes roomThumbShimmer {
+  from {
+    background-position: 200% 0;
+  }
+  to {
+    background-position: -200% 0;
+  }
+}
+
+.room-card-in {
+  animation: roomCardIn 420ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation-delay: calc(min(var(--room-i, 0), 8) * 45ms);
+}
+
+.room-thumb-shimmer {
+  background-color: #f5f5f5;
+  background-image: linear-gradient(
+    100deg,
+    transparent 30%,
+    rgba(255, 255, 255, 0.85) 50%,
+    transparent 70%
+  );
+  background-size: 200% 100%;
+  animation: roomThumbShimmer 1600ms linear infinite;
+}
+
+/* The loaders. In: the screen, the logo, the words, the box around them, its
+   handles, the note. Out: the words rise away (the last of them by 516ms), the
+   rest fades, and the screen only after that, so that no word is left over
+   what is under the loader. */
+.loader-bg {
+  animation: roomFadeIn 120ms ease-out both;
+}
+
+/* A room loader covers the page from its first frame: fading in showed the page under it. */
+.loader-bg-solid {
+  animation: none;
+}
+
+.loader-root[data-state="closed"] .loader-bg {
+  animation: roomFadeOut 250ms ease-out 520ms both;
+}
+
+@keyframes loaderRiseIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+@keyframes loaderFadeOut {
+  to {
+    opacity: 0;
+  }
+}
+
+.loader-logo {
+  animation: loaderRiseIn 500ms cubic-bezier(0.16, 1, 0.3, 1) 100ms both;
+}
+
+.loader-note {
+  animation: loaderRiseIn 500ms cubic-bezier(0.16, 1, 0.3, 1) 900ms both;
+}
+
+.loader-root[data-state="closed"]
+  :is(.loader-logo, .loader-note, .loader-box, .loader-handle) {
+  animation: loaderFadeOut 220ms ease-in both;
+}
+
+@keyframes loaderLetterIn {
+  from {
+    transform: translateY(105%);
+  }
+}
+
+@keyframes loaderLetterOut {
+  to {
+    transform: translateY(-105%);
+  }
+}
+
+.loader-letter {
+  animation: loaderLetterIn 700ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation-delay: calc(250ms + var(--i) * 45ms);
+}
+
+.loader-root[data-state="closed"] .loader-letter {
+  animation: loaderLetterOut 300ms cubic-bezier(0.7, 0, 0.84, 0) both;
+  animation-delay: calc(min(var(--i), 12) * 18ms);
+}
+
+@keyframes loaderBoxIn {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(-6px);
+  }
+}
+
+.loader-box {
+  animation: loaderBoxIn 700ms cubic-bezier(0.16, 1, 0.3, 1) 450ms both;
+}
+
+@keyframes loaderHandleIn {
+  from {
+    opacity: 0;
+    transform: scale(0);
+  }
+}
+
+.loader-handle {
+  animation: loaderHandleIn 350ms cubic-bezier(0.34, 1.56, 0.64, 1) both;
+  animation-delay: calc(900ms + var(--i) * 60ms);
+}
+
+@keyframes loaderAnts {
+  to {
+    stroke-dashoffset: -12;
+  }
+}
+
+.loader-ants {
+  animation: loaderAnts 600ms linear infinite;
+}
+
+@keyframes roomloadSweep {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(400%);
+  }
+}
+
+.roomload-sweep {
+  animation: roomloadSweep 1500ms cubic-bezier(0.65, 0, 0.35, 1) infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .roomload-sweep {
+    animation: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .loader-bg,
+  .loader-logo,
+  .loader-note,
+  .loader-box,
+  .loader-handle,
+  .loader-letter,
+  .loader-ants,
+  .loader-root[data-state="closed"] :is(.loader-bg, .loader-letter),
+  .room-card-in,
+  .room-fade-in,
+  .room-fade-out,
+  .room-thumb-shimmer {
+    animation: none;
+  }
+}
+
+/*
+ * Moving between pages, a quiet swap: the new page rises a little and fades in
+ * over the one that is left, and the sidebar does not move.
+ */
+@keyframes pageSwapIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+::view-transition-old(root),
+::view-transition-new(root) {
+  mix-blend-mode: normal;
+}
+
+/* The old page stays opaque underneath while the new one fades in over it; fading
+   both leaves a moment with neither, and the bare canvas shows through. */
+::view-transition-old(root) {
+  animation: none;
+}
+
+::view-transition-new(root) {
+  animation: pageSwapIn 240ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+::view-transition-group(app-sidebar),
+::view-transition-old(app-sidebar),
+::view-transition-new(app-sidebar) {
+  animation: none;
+}
+
+::view-transition-old(app-sidebar) {
+  display: none;
+}
+
+/* The transition is already the fade: a page's own mount fade on top of it
+   would start from transparent inside the new snapshot and read as a flash. */
+html[data-navigating] .room-fade-in,
+html[data-navigating] .room-card-in,
+.mount-played {
+  animation: none;
+}
+
+/* The length that turns from pixels into units flashes once, and the tick of the
+   reference draws itself, when the scale of the measures locks in. */
+@keyframes measureFlash {
+  0% {
+    background-color: #1a1a1a;
+    color: #fff;
+  }
+  100% {
+    background-color: transparent;
+  }
+}
+
+@keyframes measureTick {
+  from {
+    stroke-dashoffset: 24;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+.measure-flash {
+  animation: measureFlash 500ms ease-out;
+}
+
+.measure-tick path {
+  stroke-dasharray: 24;
+  animation: measureTick 400ms 100ms ease-out both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .measure-flash,
+  .measure-tick path {
+    animation: none;
+  }
+}
+
+/* The ring around the open image of the contact sheet snaps in from the picture. */
+@keyframes cropRing {
+  from {
+    inset: -1px;
+    opacity: 0;
+  }
+}
+
+.crop-ring {
+  animation: cropRing 320ms cubic-bezier(0.23, 1, 0.32, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .crop-ring {
+    animation: none;
+  }
+}
+
+/* Leaving a room for the list: the room goes down like a sheet that is put
+   away, and the rooms list is already there underneath it. */
+@keyframes backToRoomsSheet {
+  to {
+    transform: translateY(100%);
+  }
+}
+
+html:active-view-transition-type(back-to-rooms) {
+  &::view-transition-old(root) {
+    z-index: 2;
+    animation: backToRoomsSheet 560ms cubic-bezier(0.55, 0, 0.1, 1) both;
+  }
+
+  &::view-transition-new(root) {
+    z-index: 1;
+    animation: none;
+  }
+}
+
+/* Opening a room from the list, the mirror of leaving it: the room rises like a
+   sheet over the rooms list, which lifts away a little underneath. */
+@keyframes openRoomSheet {
+  from {
+    transform: translateY(100%);
+  }
+}
+
+@keyframes openRoomLift {
+  to {
+    transform: translateY(-24px);
+    opacity: 0.6;
+  }
+}
+
+html:active-view-transition-type(open-room) {
+  &::view-transition-old(root) {
+    z-index: 1;
+    animation: openRoomLift 420ms cubic-bezier(0.23, 1, 0.32, 1) both;
+  }
+
+  &::view-transition-new(root) {
+    z-index: 2;
+    animation: openRoomSheet 420ms cubic-bezier(0.23, 1, 0.32, 1) both;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+}
+
+/*
+ * The sidebar. Its width is set by data-sidebar on <html>, which a script in
+ * the <head> sets before the first paint, so it never jumps when the page is
+ * loaded (signing in and out, a reload). It animates, and shows, only once
+ * data-sidebar-ready is there.
+ */
+:root {
+  --sidebar-w: 72px;
+}
+
+html[data-sidebar="open"] {
+  --sidebar-w: 264px;
+}
+
+.sidebar-cols {
+  grid-template-columns: var(--sidebar-w) minmax(0, 1fr);
+}
+
+html[data-sidebar-ready] .sidebar-cols {
+  transition: grid-template-columns 200ms ease-out;
+}
+
+.sidebar-root {
+  opacity: 0;
+}
+
+html[data-sidebar-ready] .sidebar-root {
+  opacity: 1;
+  transition: opacity 160ms ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html[data-sidebar-ready] .sidebar-cols,
+  html[data-sidebar-ready] .sidebar-root {
+    transition: none;
+  }
+}
+
+/*
+ * Dialogs: the overlay fades, the panel scales up from slightly smaller. Exit
+ * is quicker than entrance. Radix keeps the node mounted until the exit
+ * animation ends. Plain keyframes, as there is no `animate-in` plugin.
+ */
+@keyframes dialogPanelIn {
+  from {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes dialogPanelOut {
+  from {
+    opacity: 1;
+    transform: none;
+  }
+  to {
+    opacity: 0;
+    transform: scale(0.98);
+  }
+}
+
+@keyframes confirmIconIn {
+  from {
+    opacity: 0;
+    transform: scale(0.8);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes confirmDrain {
+  from {
+    transform: scaleX(1);
+  }
+  to {
+    transform: scaleX(0);
+  }
+}
+
+.dialog-panel[data-state="open"] .confirm-icon {
+  animation: confirmIconIn 280ms cubic-bezier(0.16, 1, 0.3, 1) 80ms both;
+}
+
+.confirm-drain {
+  transform-origin: left center;
+  animation: confirmDrain linear forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dialog-panel[data-state="open"] .confirm-icon {
+    animation: none;
+  }
+}
+
+.dialog-overlay[data-state="open"] {
+  animation: presFade 200ms ease-out both;
+}
+
+.dialog-overlay[data-state="closed"] {
+  animation: presFadeOut 140ms ease-in forwards;
+}
+
+.dialog-panel[data-state="open"] {
+  animation: dialogPanelIn 240ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.dialog-panel[data-state="closed"] {
+  animation: dialogPanelOut 140ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dialog-panel[data-state="open"] {
+    animation-name: presFade;
+    animation-duration: 120ms;
+  }
+
+  .dialog-panel[data-state="closed"] {
+    animation-name: presFadeOut;
+    animation-duration: 100ms;
+  }
+}
+
+/*
+ * The presentation: it opens, fades out and fades its parts in. Plain
+ * keyframes, because the project has no plugin for `animate-in` and friends.
+ */
+@keyframes presEnter {
+  from {
+    opacity: 0;
+    transform: scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes presExit {
+  from {
+    opacity: 1;
+    transform: none;
+  }
+  to {
+    opacity: 0;
+    transform: scale(0.985);
+  }
+}
+
+@keyframes presFade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes presFadeOut {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes presRise {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.pres-enter {
+  animation: presEnter 300ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.pres-exit {
+  animation: presExit 160ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  pointer-events: none;
+}
+
+.pres-fade {
+  animation: presFade var(--pres-ms, 250ms) ease-out both;
+}
+
+.pres-fade-out {
+  animation: presFadeOut 150ms ease-in forwards;
+  pointer-events: none;
+}
+
+.pres-rise {
+  animation: presRise 260ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pres-enter,
+  .pres-exit,
+  .pres-fade,
+  .pres-fade-out,
+  .pres-rise {
+    animation: none;
+  }
+}
+
+/* A new line of the connection log rises into place. */
+@keyframes connLogIn {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.conn-log-in {
+  animation: connLogIn 250ms cubic-bezier(0.23, 1, 0.32, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .conn-log-in {
+    animation: none;
+  }
+}
+
+/*
+ * The plug of a connection that is lost: the halves are apart; while it tries
+ * they move together, with a spark at the touch.
+ */
+@keyframes connPlugLeft {
+  0%,
+  100% {
+    transform: translateX(-2.5px);
+  }
+  55% {
+    transform: translateX(0);
+  }
+}
+
+@keyframes connPlugRight {
+  0%,
+  100% {
+    transform: translateX(2.5px);
+  }
+  55% {
+    transform: translateX(0);
+  }
+}
+
+@keyframes connPlugSpark {
+  0%,
+  45% {
+    opacity: 0;
+  }
+  55% {
+    opacity: 1;
+  }
+  75%,
+  100% {
+    opacity: 0;
+  }
+}
+
+.conn-plug .pl,
+.conn-plug .pr {
+  transition: transform 500ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+.conn-plug .pl {
+  transform: translateX(-2.5px);
+}
+
+.conn-plug .pr {
+  transform: translateX(2.5px);
+}
+
+.conn-plug .sp {
+  opacity: 0;
+  stroke: #d98a00;
+}
+
+.conn-plug.is-trying .pl {
+  animation: connPlugLeft 1100ms cubic-bezier(0.23, 1, 0.32, 1) infinite;
+}
+
+.conn-plug.is-trying .pr {
+  animation: connPlugRight 1100ms cubic-bezier(0.23, 1, 0.32, 1) infinite;
+}
+
+.conn-plug.is-trying .sp {
+  animation: connPlugSpark 1100ms linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .conn-plug .pl,
+  .conn-plug .pr {
+    transition: none;
+  }
+
+  .conn-plug.is-trying .pl,
+  .conn-plug.is-trying .pr,
+  .conn-plug.is-trying .sp {
+    animation: none;
+  }
+
+  .conn-plug.is-trying .pl,
+  .conn-plug.is-trying .pr {
+    transform: translateX(0);
+  }
+}
+
+/* The bar of the lost connection drops in from the top edge. */
+@keyframes connRibbonIn {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -12px);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
+}
+
+.conn-ribbon-in {
+  transform: translateX(-50%);
+  animation: connRibbonIn 350ms cubic-bezier(0.23, 1, 0.32, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .conn-ribbon-in {
+    animation: none;
+  }
+}
+
+/* The panel of the keyboard shortcuts rises from the bottom edge. */
+@keyframes helpPanelIn {
+  from {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes helpPanelOut {
+  from {
+    opacity: 1;
+    transform: none;
+  }
+  to {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+}
+
+@keyframes helpPanelFadeIn {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes helpPanelFadeOut {
+  to {
+    opacity: 0;
+  }
+}
+
+.help-panel-in {
+  animation: helpPanelIn 400ms cubic-bezier(0.23, 1, 0.32, 1) both;
+}
+
+.help-panel-out {
+  pointer-events: none;
+  animation: helpPanelOut 180ms cubic-bezier(0.4, 0, 1, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .help-panel-in {
+    animation: helpPanelFadeIn 150ms ease-out both;
+  }
+
+  .help-panel-out {
+    animation: helpPanelFadeOut 120ms ease-in both;
+  }
+}
+
+/*
+ * Changing the page of a room: the page that is left slides out, the card of
+ * the page that comes shows what is going on, and the new page slides in. The
+ * direction follows the order of the pages (`--page-dir` is 1 or -1).
+ */
+@keyframes pageSlideOut {
+  to {
+    opacity: 0;
+    transform: translateX(calc(var(--page-dir, 1) * -28px));
+  }
+}
+
+@keyframes pageSlideIn {
+  from {
+    opacity: 0;
+    transform: translateX(calc(var(--page-dir, 1) * 28px));
+  }
+}
+
+@keyframes pageCardIn {
+  from {
+    opacity: 0;
+    transform: translateX(calc(var(--page-dir, 1) * 28px));
+  }
+}
+
+@keyframes pageCardOut {
+  to {
+    opacity: 0;
+    transform: translateX(calc(var(--page-dir, 1) * -28px));
+  }
+}
+
+.page-slide-out {
+  animation: pageSlideOut 140ms cubic-bezier(0.23, 1, 0.32, 1) both;
+}
+
+.page-hold {
+  opacity: 0;
+}
+
+.page-slide-in {
+  animation: pageSlideIn 260ms cubic-bezier(0.23, 1, 0.32, 1) both;
+}
+
+.page-card-in {
+  animation: pageCardIn 240ms cubic-bezier(0.23, 1, 0.32, 1) both;
+}
+
+.page-card-out {
+  animation: pageCardOut 200ms cubic-bezier(0.23, 1, 0.32, 1) both;
+}
+
+/* The same slide for an image of a standalone room; only its canvas moves, so the
+   toolbar stays where it is. */
+.image-switch-out #weave {
+  animation: pageSlideOut 140ms cubic-bezier(0.23, 1, 0.32, 1) both;
+}
+
+.image-switch-hold #weave {
+  opacity: 0;
+}
+
+.image-switch-in #weave {
+  animation: pageSlideIn 260ms cubic-bezier(0.23, 1, 0.32, 1) both;
+}
+
+.page-step-dot {
+  animation: dimStep 1s ease-in-out infinite;
+}
+
+@keyframes dimStep {
+  50% {
+    opacity: 0.3;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .page-slide-out,
+  .page-slide-in,
+  .image-switch-out #weave,
+  .image-switch-in #weave,
+  .page-card-in,
+  .page-card-out,
+  .page-step-dot {
+    animation: none;
+  }
 }

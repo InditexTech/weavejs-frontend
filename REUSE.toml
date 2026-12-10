@@ -51,3 +51,46 @@ SPDX-License-Identifier = "MIT"
 path = ".agents/skills/stageshow/**"
 SPDX-FileCopyrightText = "2026 Benji Taylor"
 SPDX-License-Identifier = "MIT"
+
+# The agent skills of emilkowalski/skills, as published upstream (see its LICENSE)
+[[annotations]]
+path = [
+    ".agents/skills/animate/**",
+    ".agents/skills/animate-expo/**",
+    ".agents/skills/animation-performance/**",
+    ".agents/skills/animation-vocabulary/**",
+    ".agents/skills/apple-design/**",
+    ".agents/skills/ask-emil/**",
+    ".agents/skills/ask-sonner/**",
+    ".agents/skills/break-ui/**",
+    ".agents/skills/choreograph/**",
+    ".agents/skills/emil-design-eng/**",
+    ".agents/skills/find-animation-opportunities/**",
+    ".agents/skills/gestures/**",
+    ".agents/skills/improve-animations/**",
+    ".agents/skills/learn-taste/**",
+    ".agents/skills/mobile-native/**",
+    ".agents/skills/pick-ui-library/**",
+    ".agents/skills/prototype/**",
+    ".agents/skills/remove-animations/**",
+    ".agents/skills/review-animations/**",
+    ".agents/skills/write-swift/**"
+]
+SPDX-FileCopyrightText = "2026 Emil Kowalski"
+SPDX-License-Identifier = "MIT"
+
+# The Remotion project that renders the onboarding intro video
+[[annotations]]
+path = "video/**"
+SPDX-FileCopyrightText = "2025 INDUSTRIA DE DISEÑO TEXTIL S.A. (INDITEX S.A.)"
+SPDX-License-Identifier = "Apache-2.0"
+
+# The remocn components copied into the video project, as published upstream (see its LICENSE)
+[[annotations]]
+path = [
+    "video/src/components/remocn/**",
+    "video/src/lib/remocn/**",
+    "video/src/lib/remocn-ui/**"
+]
+SPDX-FileCopyrightText = "2026 Remocn"
+SPDX-License-Identifier = "MIT"

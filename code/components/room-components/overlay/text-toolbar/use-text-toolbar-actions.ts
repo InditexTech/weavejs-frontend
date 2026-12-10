@@ -40,10 +40,7 @@ export function useTextToolbarActions(state: TextToolbarState | null) {
   const selectedNode = useWeave((s) => s.selection.node);
   const actualAction = useWeave((s) => s.actions.actual);
 
-  const textHandler = React.useMemo(
-    () => instance?.getNodeHandler<TextHandler>("text"),
-    [instance],
-  );
+  const textHandler = instance?.getNodeHandler<TextHandler>("text");
   const labelSession = state?.labelSession;
   const labelNodeId = state?.shapeLabel
     ? (state.nodeInstance as unknown as { id(): string } | undefined)?.id()

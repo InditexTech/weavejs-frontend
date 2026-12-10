@@ -3,21 +3,18 @@
 // SPDX-License-Identifier: Apache-2.0
 
 import React from "react";
-import { formatDistanceToNow } from "date-fns";
 import { toast } from "sonner";
 import { useQueryClient, useMutation } from "@tanstack/react-query";
-import { Button } from "@/components/ui/button";
-import { Avatar as AvatarUI, AvatarFallback } from "@/components/ui/avatar";
 import { useCollaborationRoom } from "@/store/store";
-import { Trash, CircleCheckBig, Check } from "lucide-react";
 import { useWeave } from "@inditextech/weave-react";
 import { ThreadEntity, ThreadStatus } from "../hooks/types";
-import { getUserShort } from "@/components/utils/users";
 import { putThread } from "@/api/put-thread";
 import { delThread } from "@/api/del-thread";
 import { eventBus } from "@/components/utils/events-bus";
 import { WeaveCommentNode } from "@inditextech/weave-sdk";
 import { useGetSession } from "../hooks/use-get-session";
+import { CommentThreadItem } from "./comment-thread-item";
+import { isCommentOwner } from "@/components/utils/users";
 
 type CommentsCommentProps = {
   thread: ThreadEntity;
@@ -70,7 +67,7 @@ export const CommentsComment = ({
     },
     onError(error) {
       console.error(error);
-      toast.error("Failed to create thread answer");
+      toast.error("Couldn't resolve the thread. Try again.");
     },
   });
 
@@ -103,9 +100,12 @@ export const CommentsComment = ({
     },
     onError(error) {
       console.error(error);
-      toast.error("Failed to delete thread");
+      toast.error("Couldn't delete the thread. Try again.");
     },
   });
+
+  const canDelete =
+    isCommentOwner(thread, session?.user?.id) && thread.status !== "resolved";
 
   const handleMarkResolvedComment = React.useCallback(
     (threadId: string) => {
@@ -145,90 +145,16 @@ export const CommentsComment = ({
   );
 
   return (
-    <div
-      role="button"
-      tabIndex={0}
-      className="w-full group p-3 hover:bg-[#ededed99] cursor-pointer flex flex-col gap-3"
-      onClick={() => {
-        handleFocusOnNode(thread.threadId);
-      }}
-    >
-      <div className="w-full flex justify-between items-center gap-5 group">
-        <div className="flex gap-3 justify-start items-center">
-          <AvatarUI className="w-[32px] h-[32px] bg-muted font-light text-[13] leading-[18px] border-[0.5px] border-[#c9c9c9]">
-            <AvatarFallback className="bg-transparent uppercase">
-              {getUserShort(thread.userMetadata.name ?? "")}
-            </AvatarFallback>
-          </AvatarUI>
-        </div>
-        <div className="flex gap-1 justify-end items-center hidden group-hover:block">
-          <Button
-            className="rounded-none w-[20px] h-[20px] cursor-pointer"
-            variant="link"
-            onClick={(e) => {
-              e.preventDefault();
-              e.stopPropagation();
-              handleDeleteComment(thread.threadId);
-            }}
-          >
-            <Trash strokeWidth={1} size={16} className="text-red" />
-          </Button>
-          {thread.status === "pending" && (
-            <Button
-              className="rounded-none w-[20px] h-[20px] cursor-pointer"
-              variant="link"
-              onClick={(e) => {
-                e.preventDefault();
-                e.stopPropagation();
-                handleMarkResolvedComment(thread.threadId);
-              }}
-            >
-              <CircleCheckBig strokeWidth={1} size={16} />
-            </Button>
-          )}
-        </div>
-      </div>
-      <div className="w-full flex flex-col justify-center items-start gap-1">
-        <div className="w-full flex justify-between items-center gap-2">
-          <div className="flex justify-start items-center gap-1">
-            <div className="font-light text-xs">
-              #{amountOfComments - index} ·
-            </div>
-            <div className="font-light text-xs truncate">
-              {thread.userMetadata.name ?? ""}
-            </div>
-          </div>
-          <div className="font-inter text-xs text-[#C9C9C9] truncate">
-            {formatDistanceToNow(new Date(thread.updatedAt).toISOString(), {
-              addSuffix: true,
-            })}
-          </div>
-        </div>
-        <div className="font-inter text-xs text-left whitespace-pre-line line-clamp-[9]">
-          {thread.content}
-        </div>
-        <div className="w-full flex justify-between items-center">
-          {thread.replies > 0 ? (
-            <a
-              href="#"
-              className="font-inter text-xs mt-3 text-[#1a1aff] hover:underline"
-              onClick={(e) => {
-                e.preventDefault();
-                handleFocusOnNode(thread.threadId);
-              }}
-            >
-              {thread.replies} {thread.replies === 1 ? "reply" : "replies"}
-            </a>
-          ) : (
-            <div />
-          )}
-          {thread.status === "resolved" && (
-            <div className="flex flex-inline gap-1 font-inter text-xs mt-3 text-[#238830]">
-              <Check strokeWidth={1} size={16} /> resolved
-            </div>
-          )}
-        </div>
-      </div>
-    </div>
+    <CommentThreadItem
+      thread={thread}
+      index={index}
+      amountOfComments={amountOfComments}
+      canDelete={canDelete}
+      resolving={mutateMarkResolvedThread.isPending}
+      deleting={mutateDeleteThread.isPending}
+      onFocus={handleFocusOnNode}
+      onResolve={handleMarkResolvedComment}
+      onDelete={handleDeleteComment}
+    />
   );
 };

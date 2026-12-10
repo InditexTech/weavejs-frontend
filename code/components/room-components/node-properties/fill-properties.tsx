@@ -3,10 +3,12 @@
 // SPDX-License-Identifier: Apache-2.0
 
 import React from "react";
+import { PropertySection } from "./property-section";
 import { WeaveStateElement } from "@inditextech/weave-types";
 import { InputColor } from "./../inputs/input-color";
 import { useWeave } from "@inditextech/weave-react";
 import { useCollaborationRoom } from "@/store/store";
+import { PENS_AND_ERASER_AVAILABLE } from "@/lib/pens-eraser/availability";
 
 export function FillProperties() {
   const instance = useWeave((state) => state.instance);
@@ -59,6 +61,9 @@ export function FillProperties() {
 
   if (!actualAction && !actualNode) return null;
 
+  // The pen section carries the colour of the brush.
+  if (PENS_AND_ERASER_AVAILABLE && actualAction === "brushTool") return null;
+
   if (
     actualAction &&
     ["selectionTool"].includes(actualAction) &&
@@ -88,8 +93,6 @@ export function FillProperties() {
     ![
       "brushTool",
       "selectionTool",
-      "strokeTool",
-      "arrowTool",
       "rectangleTool",
       "colorTokenTool",
       "ellipseTool",
@@ -100,10 +103,10 @@ export function FillProperties() {
   }
 
   return (
-    <div className="p-[24px] pt-[16px] pb-0 flex flex-col gap-[16px]">
+    <PropertySection title="Fill">
       {/* <div className="w-full flex justify-between items-center gap-3">
         <div className="cursor-pointer hover:no-underline items-center py-0">
-          <span className="text-[13px] font-inter font-light uppercase">
+          <span className="text-[13px] font-inter font-light">
             Fill
           </span>
         </div>
@@ -125,9 +128,9 @@ export function FillProperties() {
           }}
         />
       </div> */}
-      <div className="grid grid-cols-1 gap-3 w-full">
+      <div className="grid grid-cols-2 gap-2 w-full">
         <InputColor
-          label="Fill color (#RGBA)"
+          label="Color"
           value={actualNode.props.fill}
           onChange={(value) => {
             const updatedNode: WeaveStateElement = {
@@ -141,6 +144,6 @@ export function FillProperties() {
           }}
         />
       </div>
-    </div>
+    </PropertySection>
   );
 }

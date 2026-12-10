@@ -4,6 +4,7 @@
 
 import React from "react";
 import { ChevronLeft, Minimize2 } from "lucide-react";
+import { motion } from "framer-motion";
 import { MorphBar } from "../pens/morph-bar";
 import { BarSlider } from "../pens/bar-slider";
 import { ColourChips } from "../pens/colour-chips";
@@ -38,6 +39,8 @@ type PenBarProps = {
   /** Space on each side the bar must stay clear of, such as an open sidebar. */
   insetLeft?: number;
   insetRight?: number;
+  /** Space above the footer the bar must stay clear of, such as the AI prompt. */
+  insetBottom?: number;
 };
 
 const roundButton =
@@ -53,6 +56,7 @@ export function PenBar({
   footerHeight = 0,
   insetLeft = 0,
   insetRight = 0,
+  insetBottom = 0,
 }: Readonly<PenBarProps>) {
   usePenMemorySync(enabled);
   const controls = usePenControls(enabled);
@@ -85,6 +89,7 @@ export function PenBar({
 
   // The eraser has no colour to pick.
   const panel = eraserActive && storedPanel === "ink" ? "tools" : storedPanel;
+  const needsPen = !eraserActive && controls.pen === null && !collapsed;
   const ink = toInk(controls.color);
   const eraserInk = "#c9c7c2";
   const size = eraserActive ? controls.eraserSize : controls.size;
@@ -107,7 +112,7 @@ export function PenBar({
   );
 
   const tools = (
-    <div className="flex h-full items-center pl-3 pr-2">
+    <div className="flex h-full items-center px-3">
       <div className="flex h-full items-end gap-[2px]">
         {controls.pens.map((pen) => (
           <PenButton
@@ -240,16 +245,30 @@ export function PenBar({
   return (
     <div
       className={cn(
-        "pointer-events-none absolute z-10 flex justify-center",
+        "pointer-events-none absolute z-10 flex flex-col items-center gap-2",
         className,
       )}
       style={{
         left: insetLeft,
         right: insetRight,
-        bottom: footerHeight + PEN_BAR_MARGIN,
+        bottom: footerHeight + PEN_BAR_MARGIN + insetBottom,
       }}
     >
-      <div role="toolbar" aria-label="Pen bar">
+      {needsPen && (
+        <p
+          role="status"
+          className="rounded-none border-[0.5px] border-[#c9c9c9] bg-white px-3 py-1.5 text-xs text-zinc-700 shadow-surface"
+        >
+          Choose a pen to start drawing
+        </p>
+      )}
+      <motion.div
+        role="toolbar"
+        aria-label="Pen bar"
+        initial={{ opacity: 0, y: 16, scale: 0.96, filter: "blur(4px)" }}
+        animate={{ opacity: 1, y: 0, scale: 1, filter: "blur(0px)" }}
+        transition={{ duration: 0.28, ease: [0.23, 1, 0.32, 1], delay: 0.08 }}
+      >
         <MorphBar
           active={panel}
           collapsed={collapsed}
@@ -267,7 +286,7 @@ export function PenBar({
             />
           }
         />
-      </div>
+      </motion.div>
     </div>
   );
 }

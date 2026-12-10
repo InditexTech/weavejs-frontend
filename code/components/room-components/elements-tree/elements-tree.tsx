@@ -2,6 +2,7 @@
 //
 // SPDX-License-Identifier: Apache-2.0
 
+import { TreeAction } from "../tree-action";
 import { TreeView, TreeDataItem } from "@/components/ui/tree-view";
 import {
   WEAVE_INSTANCE_STATUS,
@@ -20,11 +21,12 @@ import {
   Square,
   Tag,
   Type,
-  Trash,
   LockOpen,
   Lock,
   Circle,
   Hexagon,
+  Pentagon,
+  StickyNote,
   Star,
   MoveUpRight,
   Eye,
@@ -36,23 +38,17 @@ import {
   Ruler,
   Video,
   Focus,
-  X,
 } from "lucide-react";
 import {
   HoverCard,
   HoverCardContent,
   HoverCardTrigger,
 } from "@/components/ui/hover-card";
-import {
-  Weave,
-  WeaveNodesSelectionPlugin,
-  WeaveStageZoomPlugin,
-} from "@inditextech/weave-sdk";
+import { Weave, WeaveStageZoomPlugin } from "@inditextech/weave-sdk";
 import { SIDEBAR_ELEMENTS } from "@/lib/constants";
 import { ScrollArea } from "@/components/ui/scroll-area";
-import { cn, stringToColor } from "@/lib/utils";
+import { stringToColor } from "@/lib/utils";
 import { OPERATIONS_MAP } from "@/components/utils/weave/constants";
-import { ToolbarButton } from "../toolbar/toolbar-button";
 import { useGetSession } from "../hooks/use-get-session";
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -69,6 +65,8 @@ const iconsMap: Record<string, any> = {
   "stroke-single": Spline,
   stroke: LineSquiggle,
   "regular-polygon": Hexagon,
+  polygon: Pentagon,
+  "sticky-note": StickyNote,
   "image-template": LayoutPanelTop,
   ellipse: Circle,
   star: Star,
@@ -81,6 +79,8 @@ function mapElementsToTree(
   elements: WeaveStateElement[],
   lockedNodes: Record<string, { user: WeaveUser; operation: string }>,
   selectedNodes: string[],
+  editingId: string | null,
+  setEditingId: (id: string | null) => void,
 ) {
   const elementsMapped = elements.map((element) => {
     return {
@@ -88,30 +88,27 @@ function mapElementsToTree(
       icon: iconsMap[element.props.nodeType ?? "rectangle"],
       name: element.props.nodeName ? element.props.nodeName : element.key,
       lockInfo: lockedNodes[element.key],
+      editing: editingId === element.key,
+      onStartEdit: () => setEditingId(element.key),
+      onCancelEdit: () => setEditingId(null),
+      onRename: (nodeName: string) => {
+        instance.updateNode({
+          ...element,
+          props: { ...element.props, nodeName },
+        });
+      },
       disabled: Boolean(lockedNodes[element.key]),
       status: [
-        <div key="trash" className="px-1">
-          <Trash stroke="transparent" size={16} strokeWidth={1} />
-        </div>,
-        <div key="visibility" className="bg-white px-1 rounded-none">
-          <Eye
-            stroke={
-              typeof element.props.visible === "undefined" ||
-              element.props.visible
-                ? "transparent"
-                : "black"
-            }
-            size={16}
-            strokeWidth={1}
-          />
-        </div>,
-        <div key="locked" className="bg-white px-1 rounded-none">
-          <Lock
-            stroke={element.props.locked ? "black" : "transparent"}
-            size={16}
-            strokeWidth={1}
-          />
-        </div>,
+        element.props.visible === false ? (
+          <span key="hidden" title="Hidden" className="px-1 text-[#757575]">
+            <EyeOff size={16} strokeWidth={1.25} />
+          </span>
+        ) : null,
+        element.props.locked ? (
+          <span key="locked" title="Locked" className="px-1 text-[#757575]">
+            <Lock size={16} strokeWidth={1.25} />
+          </span>
+        ) : null,
       ],
       disabledActions: [
         <HoverCard key="locked-info">
@@ -178,27 +175,14 @@ function mapElementsToTree(
         </div>,
       ],
       actions: [
-        <div
-          key="remove"
-          tabIndex={0}
-          role="button"
-          className="bg-white p-1 cursor-pointer hover:bg-zinc-950 hover:text-white rounded-none"
-          onClick={(e) => {
-            e.stopPropagation();
-            const nodesSelectionPlugin =
-              instance?.getPlugin<WeaveNodesSelectionPlugin>("nodesSelection");
-            if (instance && nodesSelectionPlugin) {
-              nodesSelectionPlugin.removeElement(element);
-            }
-          }}
-        >
-          <Trash size={16} strokeWidth={1} />
-        </div>,
-        <div
+        <TreeAction
           key="show-hidden"
-          tabIndex={0}
-          role="button"
-          className="bg-white p-1 cursor-pointer hover:bg-zinc-950 hover:text-white rounded-none"
+          label={
+            typeof element.props.visible === "undefined" ||
+            element.props.visible
+              ? "Hide"
+              : "Show"
+          }
           onClick={(e) => {
             e.stopPropagation();
             if (!instance) return;
@@ -220,16 +204,14 @@ function mapElementsToTree(
         >
           {typeof element.props.visible === "undefined" ||
           element.props.visible ? (
-            <EyeOff size={16} strokeWidth={1} />
+            <EyeOff />
           ) : (
-            <Eye size={16} strokeWidth={1} />
+            <Eye />
           )}
-        </div>,
-        <div
+        </TreeAction>,
+        <TreeAction
           key="lock-unlock"
-          tabIndex={0}
-          role="button"
-          className="bg-white p-1 cursor-pointer hover:bg-zinc-950 hover:text-white rounded-none"
+          label={element.props.locked ? "Unlock" : "Lock"}
           onClick={(e) => {
             e.stopPropagation();
             if (!instance) return;
@@ -249,12 +231,8 @@ function mapElementsToTree(
             }
           }}
         >
-          {element.props.locked ? (
-            <LockOpen size={16} strokeWidth={1} />
-          ) : (
-            <Lock size={16} strokeWidth={1} />
-          )}
-        </div>,
+          {element.props.locked ? <LockOpen /> : <Lock />}
+        </TreeAction>,
       ],
       ...((element.props.children ?? []).length > 0 && {
         children: mapElementsToTree(
@@ -262,6 +240,8 @@ function mapElementsToTree(
           element.props.children ?? [],
           lockedNodes,
           selectedNodes,
+          editingId,
+          setEditingId,
         ),
       }),
     } as TreeDataItem;
@@ -282,31 +262,15 @@ export const ElementsTree = () => {
     (state) => state.setSidebarActive,
   );
 
-  const viewType = useCollaborationRoom((state) => state.viewType);
-  const setShowLeftSidebarFloating = useCollaborationRoom(
-    (state) => state.setShowLeftSidebarFloating,
-  );
-
   const [elementsTree, setElementsTree] = React.useState<WeaveStateElement[]>(
     [],
   );
+  const [editingId, setEditingId] = React.useState<string | null>(null);
   const [selectedNodes, setSelectedNodes] = React.useState<string[]>(
     initialSelectedNodes
       .map((node) => node.node?.key)
       .filter((key) => typeof key !== "undefined"),
   );
-
-  const amountOfNodes = React.useMemo(() => {
-    let amountNodes = 0;
-
-    for (const element of elementsTree) {
-      if (element.props.children && element.props.children.length > 0) {
-        amountNodes += element.props.children.length;
-      }
-      amountNodes++;
-    }
-    return amountNodes;
-  }, [elementsTree]);
 
   React.useEffect(() => {
     function handleOnStateChange() {
@@ -334,7 +298,10 @@ export const ElementsTree = () => {
   React.useEffect(() => {
     function handleOnNodesSelectedChange(nodes: WeaveSelection[]) {
       React.startTransition(() => {
-        if (nodes.length > 1) {
+        if (
+          nodes.length > 1 &&
+          useCollaborationRoom.getState().layoutMode !== "docked"
+        ) {
           setSidebarActive(SIDEBAR_ELEMENTS.nodeProperties);
         }
 
@@ -393,71 +360,43 @@ export const ElementsTree = () => {
       elementsTree,
       lockedNodes,
       selectedNodes,
+      editingId,
+      setEditingId,
     );
-  }, [instance, elementsTree, lockedNodes, selectedNodes]);
+  }, [instance, elementsTree, lockedNodes, selectedNodes, editingId]);
 
   if (!instance) {
     return null;
   }
 
   return (
-    <div
-      className={cn("w-full", {
-        ["h-[calc(100%-57px-81px)]"]: viewType === "fixed",
-        ["h-[calc(100%)]"]: viewType === "floating",
-      })}
-    >
-      <div className="flex px-[28px] py-[16px] gap-2 rounded-none font-inter font-light text-base justify-between items-center uppercase border-t-[0.5px] border-b-[0.5px] border-[#c9c9c9]">
-        <div>Elements</div>
-        {viewType === "floating" && (
-          <div>
-            <ToolbarButton
-              icon={<X strokeWidth={1} />}
-              onClick={() => {
-                setShowLeftSidebarFloating(false);
-              }}
-              size="small"
-              variant="squared"
-              tooltipSideOffset={4}
-              tooltipSide="top"
-              tooltipAlign="start"
-            />
+    <ScrollArea className="w-full h-full">
+      <div className="flex flex-col gap-2 w-full h-full">
+        {elementsTree.length === 0 && (
+          <div className="col-span-2 w-full py-[32px] px-[24px] flex flex-col justify-center items-center text-sm text-center font-inter font-light">
+            <b className="font-normal text-sm">No elements created</b>
+            <span className="text-xs">Add an element to the whiteboard</span>
           </div>
         )}
-      </div>
-      <ScrollArea className="w-full h-[calc(100%-57px-33px)]">
-        <div className="flex flex-col gap-2 w-full h-full">
-          {elementsTree.length === 0 && (
-            <div className="col-span-2 w-full mt-[24px] flex flex-col justify-center items-center text-sm text-center font-inter font-light">
-              <b className="font-normal text-[18px]">No elements created</b>
-              <span className="text-[14px]">
-                Add an element to the whiteboard
-              </span>
-            </div>
-          )}
-          {elementsTree.length > 0 && (
-            <TreeView
-              data={treeData}
-              initialSelectedItems={selectedNodes}
-              onSelectedItemsChange={(items: string[]) => {
-                const stage = instance.getStage();
+        {elementsTree.length > 0 && (
+          <TreeView
+            data={treeData}
+            initialSelectedItems={selectedNodes}
+            onSelectedItemsChange={(items: string[]) => {
+              const stage = instance.getStage();
 
-                const node = stage.findOne(`#${items[0]}`);
-                if (
-                  node &&
-                  !instance.allNodesLocked([node]) &&
-                  instance.allNodesVisible([node])
-                ) {
-                  instance.selectNodesByKey(items);
-                }
-              }}
-            />
-          )}
-        </div>
-      </ScrollArea>
-      <div className="px-[24px] py-[8px] text-[13px] border-t-[0.5px] border-[#c9c9c9]">
-        Nodes: {amountOfNodes}
+              const node = stage.findOne(`#${items[0]}`);
+              if (
+                node &&
+                !instance.allNodesLocked([node]) &&
+                instance.allNodesVisible([node])
+              ) {
+                instance.selectNodesByKey(items);
+              }
+            }}
+          />
+        )}
       </div>
-    </div>
+    </ScrollArea>
   );
 };

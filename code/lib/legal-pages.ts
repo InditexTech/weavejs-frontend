@@ -9,3 +9,14 @@ export const LEGAL_PAGES = [
 ] as const;
 
 export const LEGAL_PATHS: string[] = LEGAL_PAGES.map((p) => p.to);
+
+/**
+ * Pages that are read without a session and that a person who has not yet
+ * accepted new legal documents can still open: the three documents and their
+ * archived versions, and the help.
+ */
+const OPEN_WHILE_PENDING =
+  /^\/(?:(?:legal-notice|privacy-policy|cookies-policy)(?:\/[\w.-]+)?|help)\/?$/;
+
+export const isOpenWhileLegalPending = (pathname: string): boolean =>
+  OPEN_WHILE_PENDING.test(pathname);

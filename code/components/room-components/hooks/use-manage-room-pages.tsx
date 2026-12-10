@@ -35,10 +35,7 @@ export const useManageRoomPages = (roomId: string | undefined) => {
   });
 
   const createPage = useMutation({
-    mutationFn: async (params: {
-      name: string;
-      thumbnail: string;
-    }) => {
+    mutationFn: async (params: { name: string; thumbnail: string }) => {
       if (!roomId) {
         throw new Error("Room ID is required to create a page");
       }
@@ -51,7 +48,7 @@ export const useManageRoomPages = (roomId: string | undefined) => {
       setActualPageId(page.pageId);
     },
     onError: (error) => {
-      console.error("Error creating page", error);
+      console.error("Couldn't create the page. Try again.", error);
       setStatus("error");
     },
   });
@@ -119,14 +116,7 @@ export const useManageRoomPages = (roomId: string | undefined) => {
       setStatus("creating");
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [
-    status,
-    pages,
-    createPageMutate,
-    setActualPage,
-    setActualPageId,
-    roomId,
-  ]);
+  }, [status, pages, createPageMutate, setActualPage, setActualPageId, roomId]);
 
   return status === "managed";
 };

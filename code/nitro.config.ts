@@ -5,7 +5,7 @@ export default defineConfig({
   handlers: [
     {
       route: "/**",
-      handler: "./server/middleware/coming-soon.ts",
+      handler: "./server/middleware/site-gate.ts",
       middleware: true,
     },
   ],

@@ -2,6 +2,7 @@
 //
 // SPDX-License-Identifier: Apache-2.0
 
+import { Hotkey } from "@/components/ui/hotkey";
 import React from "react";
 import { ToolbarButton } from "@/components/room-components/toolbar/toolbar-button";
 import {
@@ -9,13 +10,10 @@ import {
   Square,
   Type,
   MousePointer,
-  Undo,
-  Redo,
   Eraser,
   MessageSquare,
   RulerDimensionLine,
   PenLine,
-  MoveUpRight,
   Image,
 } from "lucide-react";
 import { useWeave } from "@inditextech/weave-react";
@@ -25,13 +23,20 @@ import { WEAVE_STORE_CONNECTION_STATUS } from "@inditextech/weave-types";
 import { MoveToolTrigger } from "@/components/room-components/overlay/tools-triggers/move-tool";
 import { WEAVE_IMAGE_TOOL_ACTION_NAME } from "@inditextech/weave-sdk";
 import { useStrokeEraserHotkey } from "@/lib/pens-eraser/use-stroke-eraser-hotkey";
+import { motion } from "framer-motion";
+import { cn } from "@/lib/utils";
+import { PENS_AND_ERASER_AVAILABLE } from "@/lib/pens-eraser/availability";
+import { isPenBarTool } from "@/lib/pens-eraser/pen-bar";
+import {
+  TOOLBAR_SHORTCUTS,
+  useToolbarHotkeys,
+} from "../../hooks/use-toolbar-hotkeys";
 
 export function Tools() {
   const instance = useWeave((state) => state.instance);
   const actualAction = useWeave((state) => state.actions.actual);
-  const canUndo = useWeave((state) => state.undoRedo.canUndo);
-  const canRedo = useWeave((state) => state.undoRedo.canRedo);
   const weaveConnectionStatus = useWeave((state) => state.connection.status);
+  const penBarActive = PENS_AND_ERASER_AVAILABLE && isPenBarTool(actualAction);
 
   const triggerTool = React.useCallback(
     (toolName: string, params?: unknown) => {
@@ -51,242 +56,230 @@ export function Tools() {
     enabled: weaveConnectionStatus === WEAVE_STORE_CONNECTION_STATUS.CONNECTED,
   });
 
+  useToolbarHotkeys(triggerTool, {
+    connected:
+      weaveConnectionStatus === WEAVE_STORE_CONNECTION_STATUS.CONNECTED,
+    actualAction,
+  });
+
   return (
-    <div className="pointer-events-none absolute left-[8px] top-[8px] bottom-[8px] flex flex-col gap-2 justify-center items-center ">
-      <Toolbar
-        orientation="vertical"
-        className="!w-[48px] hidden 2xl:flex drop-shadow"
+    <div
+      data-room-ui=""
+      className={cn(
+        "absolute left-0 right-0 flex justify-center items-end bottom-[8px] pointer-events-none z-[10]",
+      )}
+    >
+      <motion.div
+        data-main-toolbar=""
+        initial={false}
+        animate={
+          penBarActive
+            ? { opacity: 0, y: 16, scale: 0.96, filter: "blur(4px)" }
+            : { opacity: 1, y: 0, scale: 1, filter: "blur(0px)" }
+        }
+        transition={
+          penBarActive
+            ? { duration: 0.16, ease: [0.23, 1, 0.32, 1] }
+            : { duration: 0.28, ease: [0.23, 1, 0.32, 1], delay: 0.06 }
+        }
+        style={{ pointerEvents: penBarActive ? "none" : undefined }}
+        aria-hidden={penBarActive || undefined}
+        {...(penBarActive ? ({ inert: "" } as object) : {})}
       >
-        <MoveToolTrigger />
-        <ToolbarButton
-          className="rounded-none !w-[40px]"
-          icon={<MousePointer className="px-2" size={40} strokeWidth={1} />}
-          disabled={
-            weaveConnectionStatus !== WEAVE_STORE_CONNECTION_STATUS.CONNECTED
-          }
-          active={actualAction === "selectionTool"}
-          onClick={() => triggerTool("selectionTool")}
-          label={
-            <div className="flex gap-3 justify-start items-center">
-              <p>Selection tool</p>
-            </div>
-          }
-          tooltipSide="right"
-          tooltipAlign="center"
-          size="medium"
-        />
-        <ToolbarButton
-          className="rounded-none !w-[40px]"
-          icon={<Eraser className="px-2" size={40} strokeWidth={1} />}
-          disabled={
-            weaveConnectionStatus !== WEAVE_STORE_CONNECTION_STATUS.CONNECTED
-          }
-          active={actualAction === "eraserTool"}
-          onClick={() => triggerTool("eraserTool")}
-          label={
-            <div className="flex gap-3 justify-start items-center">
-              <p>Eraser tool</p>
-            </div>
-          }
-          tooltipSide="right"
-          tooltipAlign="center"
-          size="medium"
-        />
-        <ToolbarDivider orientation="horizontal" />
-        <ToolbarButton
-          className="rounded-none !w-[40px]"
-          icon={<Square className="px-2" size={40} strokeWidth={1} />}
-          disabled={
-            weaveConnectionStatus !== WEAVE_STORE_CONNECTION_STATUS.CONNECTED
-          }
-          active={actualAction === "rectangleTool"}
-          onClick={() => triggerTool("rectangleTool")}
-          label={
-            <div className="flex gap-3 justify-start items-center">
-              <p>Rectangle tool</p>
-            </div>
-          }
-          tooltipSide="right"
-          tooltipAlign="center"
-          size="medium"
-        />
-        <ToolbarButton
-          className="rounded-none !w-[40px]"
-          icon={<PenLine className="px-2" size={40} strokeWidth={1} />}
-          disabled={
-            weaveConnectionStatus !== WEAVE_STORE_CONNECTION_STATUS.CONNECTED
-          }
-          active={actualAction === "strokeTool"}
-          onClick={() => triggerTool("strokeTool")}
-          label={
-            <div className="flex gap-3 justify-start items-center">
-              <p>Line tool</p>
-            </div>
-          }
-          tooltipSide="right"
-          tooltipAlign="center"
-          size="medium"
-        />
-        <ToolbarButton
-          className="rounded-none !w-[40px]"
-          icon={<MoveUpRight className="px-2" size={40} strokeWidth={1} />}
-          disabled={
-            weaveConnectionStatus !== WEAVE_STORE_CONNECTION_STATUS.CONNECTED
-          }
-          active={actualAction === "arrowTool"}
-          onClick={() => triggerTool("arrowTool")}
-          label={
-            <div className="flex gap-3 justify-start items-center">
-              <p>Arrow tool</p>
-            </div>
-          }
-          tooltipSide="right"
-          tooltipAlign="center"
-          size="medium"
-        />
-        <ToolbarButton
-          className="rounded-none !w-[40px]"
-          icon={<Image className="px-2" size={40} strokeWidth={1} />}
-          disabled={
-            weaveConnectionStatus !== WEAVE_STORE_CONNECTION_STATUS.CONNECTED
-          }
-          active={actualAction === WEAVE_IMAGE_TOOL_ACTION_NAME}
-          onClick={() => triggerTool(WEAVE_IMAGE_TOOL_ACTION_NAME)}
-          label={
-            <div className="flex gap-3 justify-start items-center">
-              <p>Image tool</p>
-            </div>
-          }
-          tooltipSide="right"
-          tooltipAlign="center"
-          size="medium"
-        />
-        <ToolbarButton
-          className="rounded-none !w-[40px]"
-          icon={<Brush className="px-2" size={40} strokeWidth={1} />}
-          disabled={
-            weaveConnectionStatus !== WEAVE_STORE_CONNECTION_STATUS.CONNECTED
-          }
-          active={actualAction === "brushTool"}
-          onClick={() => triggerTool("brushTool")}
-          label={
-            <div className="flex gap-3 justify-start items-center">
-              <p>Brush tool</p>
-            </div>
-          }
-          tooltipSide="right"
-          tooltipAlign="center"
-          size="medium"
-        />
-        <ToolbarButton
-          className="rounded-none !w-[40px]"
-          icon={<Type className="px-2" size={40} strokeWidth={1} />}
-          disabled={
-            weaveConnectionStatus !== WEAVE_STORE_CONNECTION_STATUS.CONNECTED
-          }
-          active={actualAction === "textTool"}
-          onClick={() => triggerTool("textTool")}
-          label={
-            <div className="flex gap-3 justify-start items-center">
-              <p>Text tool</p>
-            </div>
-          }
-          tooltipSide="right"
-          tooltipAlign="center"
-          size="medium"
-        />
-        <ToolbarButton
-          className="rounded-none !w-[40px]"
-          icon={<MessageSquare className="px-2" size={40} strokeWidth={1} />}
-          disabled={
-            weaveConnectionStatus !== WEAVE_STORE_CONNECTION_STATUS.CONNECTED
-          }
-          active={actualAction === "commentTool"}
-          onClick={() => {
-            triggerTool("commentTool", {});
-          }}
-          label={
-            <div className="flex gap-3 justify-start items-center">
-              <p>Comment tool</p>
-            </div>
-          }
-          tooltipSide="right"
-          tooltipAlign="center"
-          size="medium"
-        />
-        <ToolbarButton
-          className="rounded-none !w-[40px]"
-          icon={
-            <RulerDimensionLine className="px-2" size={40} strokeWidth={1} />
-          }
-          disabled={
-            weaveConnectionStatus !== WEAVE_STORE_CONNECTION_STATUS.CONNECTED
-          }
-          active={actualAction === "customMeasureTool"}
-          onClick={() => {
-            if (!instance) {
-              return;
+        <Toolbar
+          label="Tools"
+          orientation="horizontal"
+          className="!p-0 !gap-0 !h-[44px] !border-[0.5px] !border-[#c9c9c9] shadow-[0_8px_24px_-12px_rgba(0,0,0,0.28)]"
+        >
+          <MoveToolTrigger tooltipSide="top" />
+          <ToolbarButton
+            className="rounded-none !w-[44px]"
+            icon={<MousePointer className="px-2" size={44} strokeWidth={1} />}
+            disabled={
+              weaveConnectionStatus !== WEAVE_STORE_CONNECTION_STATUS.CONNECTED
             }
-            if (actualAction === "customMeasureTool") {
-              return;
+            active={actualAction === "selectionTool"}
+            pressed={actualAction === "selectionTool"}
+            onClick={() => triggerTool("selectionTool")}
+            label={
+              <div className="flex gap-3 justify-start items-center">
+                <p>Select</p>
+                <Hotkey keys={TOOLBAR_SHORTCUTS.selectionTool} />
+              </div>
             }
-            triggerTool("customMeasureTool", {});
-          }}
-          label={
-            <div className="flex gap-3 justify-start items-center">
-              <p>Measure tool</p>
-            </div>
-          }
-          tooltipSide="right"
-          tooltipAlign="center"
-          size="medium"
-        />
-        <ToolbarDivider orientation="horizontal" />
-        <ToolbarButton
-          className="rounded-none !w-[40px]"
-          icon={<Undo className="px-2" size={40} strokeWidth={1} />}
-          disabled={
-            !canUndo ||
-            weaveConnectionStatus !== WEAVE_STORE_CONNECTION_STATUS.CONNECTED
-          }
-          onClick={() => {
-            if (instance) {
-              const actualStore = instance.getStore();
-              actualStore.undoStateStep();
+            tooltipSide="top"
+            tooltipAlign="center"
+            size="compact"
+          />
+          <ToolbarDivider full orientation="vertical" />
+          <ToolbarButton
+            className="rounded-none !w-[44px]"
+            icon={<Square className="px-2" size={44} strokeWidth={1} />}
+            disabled={
+              weaveConnectionStatus !== WEAVE_STORE_CONNECTION_STATUS.CONNECTED
             }
-          }}
-          label={
-            <div className="flex gap-3 justify-start items-center">
-              <p>Undo latest changes</p>
-            </div>
-          }
-          tooltipSide="right"
-          tooltipAlign="center"
-          size="medium"
-        />
-        <ToolbarButton
-          className="rounded-none !w-[40px]"
-          icon={<Redo className="px-2" size={40} strokeWidth={1} />}
-          disabled={
-            !canRedo ||
-            weaveConnectionStatus !== WEAVE_STORE_CONNECTION_STATUS.CONNECTED
-          }
-          onClick={() => {
-            if (instance) {
-              const actualStore = instance.getStore();
-              actualStore.redoStateStep();
+            active={actualAction === "rectangleTool"}
+            pressed={actualAction === "rectangleTool"}
+            onClick={() => triggerTool("rectangleTool")}
+            label={
+              <div className="flex gap-3 justify-start items-center">
+                <p>Rectangle</p>
+                <Hotkey keys={TOOLBAR_SHORTCUTS.rectangleTool} />
+              </div>
             }
-          }}
-          label={
-            <div className="flex gap-3 justify-start items-center">
-              <p>Redo latest changes</p>
-            </div>
-          }
-          tooltipSide="right"
-          tooltipAlign="center"
-          size="medium"
-        />
-      </Toolbar>
+            tooltipSide="top"
+            tooltipAlign="center"
+            size="compact"
+          />
+          <ToolbarButton
+            className="rounded-none !w-[44px]"
+            icon={<PenLine className="px-2" size={44} strokeWidth={1} />}
+            disabled={
+              weaveConnectionStatus !== WEAVE_STORE_CONNECTION_STATUS.CONNECTED
+            }
+            active={actualAction === "strokeTool"}
+            pressed={actualAction === "strokeTool"}
+            onClick={() => triggerTool("strokeTool")}
+            label={
+              <div className="flex gap-3 justify-start items-center">
+                <p>Line</p>
+                <Hotkey keys={TOOLBAR_SHORTCUTS.strokeTool} />
+              </div>
+            }
+            tooltipSide="top"
+            tooltipAlign="center"
+            size="compact"
+          />
+          <ToolbarButton
+            className="rounded-none !w-[44px]"
+            icon={<Brush className="px-2" size={44} strokeWidth={1} />}
+            disabled={
+              weaveConnectionStatus !== WEAVE_STORE_CONNECTION_STATUS.CONNECTED
+            }
+            active={actualAction === "brushTool"}
+            pressed={actualAction === "brushTool"}
+            onClick={() => triggerTool("brushTool")}
+            label={
+              <div className="flex gap-3 justify-start items-center">
+                <p>Brush</p>
+                <Hotkey keys={TOOLBAR_SHORTCUTS.brushTool} />
+              </div>
+            }
+            tooltipSide="top"
+            tooltipAlign="center"
+            size="compact"
+          />
+          <ToolbarButton
+            className="rounded-none !w-[44px]"
+            icon={<Image className="px-2" size={44} strokeWidth={1} />}
+            disabled={
+              weaveConnectionStatus !== WEAVE_STORE_CONNECTION_STATUS.CONNECTED
+            }
+            active={actualAction === WEAVE_IMAGE_TOOL_ACTION_NAME}
+            pressed={actualAction === WEAVE_IMAGE_TOOL_ACTION_NAME}
+            onClick={() => triggerTool(WEAVE_IMAGE_TOOL_ACTION_NAME)}
+            label={
+              <div className="flex gap-3 justify-start items-center">
+                <p>Image</p>
+                <Hotkey keys={TOOLBAR_SHORTCUTS.imageTool} />
+              </div>
+            }
+            tooltipSide="top"
+            tooltipAlign="center"
+            size="compact"
+          />
+          <ToolbarButton
+            className="rounded-none !w-[44px]"
+            icon={<Type className="px-2" size={44} strokeWidth={1} />}
+            disabled={
+              weaveConnectionStatus !== WEAVE_STORE_CONNECTION_STATUS.CONNECTED
+            }
+            active={actualAction === "richTextTool"}
+            pressed={actualAction === "richTextTool"}
+            onClick={() => triggerTool("richTextTool")}
+            label={
+              <div className="flex gap-3 justify-start items-center">
+                <p>Rich Text</p>
+                <Hotkey keys={TOOLBAR_SHORTCUTS.richTextTool} />
+              </div>
+            }
+            tooltipSide="top"
+            tooltipAlign="center"
+            size="compact"
+          />
+          <ToolbarDivider full orientation="vertical" />
+          <ToolbarButton
+            className="rounded-none !w-[44px]"
+            icon={
+              <RulerDimensionLine className="px-2" size={44} strokeWidth={1} />
+            }
+            disabled={
+              weaveConnectionStatus !== WEAVE_STORE_CONNECTION_STATUS.CONNECTED
+            }
+            active={actualAction === "customMeasureTool"}
+            pressed={actualAction === "customMeasureTool"}
+            onClick={() => {
+              if (!instance) {
+                return;
+              }
+              if (actualAction === "customMeasureTool") {
+                return;
+              }
+              triggerTool("customMeasureTool", {});
+            }}
+            label={
+              <div className="flex gap-3 justify-start items-center">
+                <p>Measure</p>
+                <Hotkey keys={TOOLBAR_SHORTCUTS.customMeasureTool} />
+              </div>
+            }
+            tooltipSide="top"
+            tooltipAlign="center"
+            size="compact"
+          />
+          <ToolbarButton
+            className="rounded-none !w-[44px]"
+            icon={<MessageSquare className="px-2" size={44} strokeWidth={1} />}
+            disabled={
+              weaveConnectionStatus !== WEAVE_STORE_CONNECTION_STATUS.CONNECTED
+            }
+            active={actualAction === "commentTool"}
+            pressed={actualAction === "commentTool"}
+            onClick={() => {
+              triggerTool("commentTool", {});
+            }}
+            label={
+              <div className="flex gap-3 justify-start items-center">
+                <p>Comment</p>
+                <Hotkey keys={TOOLBAR_SHORTCUTS.commentTool} />
+              </div>
+            }
+            tooltipSide="top"
+            tooltipAlign="center"
+            size="compact"
+          />
+          <ToolbarDivider full orientation="vertical" />
+          <ToolbarButton
+            className="rounded-none !w-[44px]"
+            icon={<Eraser className="px-2" size={44} strokeWidth={1} />}
+            disabled={
+              weaveConnectionStatus !== WEAVE_STORE_CONNECTION_STATUS.CONNECTED
+            }
+            active={actualAction === "eraserTool"}
+            pressed={actualAction === "eraserTool"}
+            onClick={() => triggerTool("eraserTool")}
+            label={
+              <div className="flex gap-3 justify-start items-center">
+                <p>Eraser</p>
+                <Hotkey keys={TOOLBAR_SHORTCUTS.eraserTool} />
+              </div>
+            }
+            tooltipSide="top"
+            tooltipAlign="center"
+            size="compact"
+          />
+        </Toolbar>
+      </motion.div>
     </div>
   );
 }

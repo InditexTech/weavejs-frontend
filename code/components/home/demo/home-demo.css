@@ -1,0 +1,332 @@
+/*
+ * SPDX-FileCopyrightText: 2025 2025 INDUSTRIA DE DISEÑO TEXTIL S.A. (INDITEX S.A.)
+ *
+ * SPDX-License-Identifier: Apache-2.0
+ */
+
+/* The people working on the board behind the sign-in card. Nothing here can be touched. */
+.hd-n {
+  position: absolute;
+}
+.hd-out {
+  opacity: 0 !important;
+  transition: opacity 0.5s !important;
+}
+.hd-pop {
+  animation: hdPop 0.42s cubic-bezier(0.2, 0.9, 0.3, 1.25) both;
+}
+.hd-rise {
+  animation: hdRise 0.45s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+@keyframes hdPop {
+  from {
+    transform: scale(0.7);
+    opacity: 0;
+  }
+  to {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+@keyframes hdRise {
+  from {
+    transform: translateY(8px);
+    opacity: 0;
+  }
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}
+.hd-sticky {
+  z-index: 1;
+  padding: 10px 12px;
+  font-size: 13px;
+  font-weight: 300;
+  color: #2b2400;
+  display: flex;
+  align-items: flex-end;
+  box-shadow:
+    0 1px 0 rgba(0, 0, 0, 0.05),
+    0 6px 14px rgba(0, 0, 0, 0.1);
+  line-height: 1.25;
+}
+.hd-frame {
+  border: 1px solid #c9c9c9;
+  background: #fff;
+  transition:
+    box-shadow 0.2s,
+    border-color 0.2s;
+}
+.hd-frame.hd-drop {
+  border-color: #0d99ff;
+  box-shadow: 0 0 0 3px rgba(13, 153, 255, 0.2);
+}
+.hd-t {
+  position: absolute;
+  left: 0;
+  top: -20px;
+  font-size: 12px;
+  font-weight: 300;
+  color: #595959;
+  white-space: nowrap;
+}
+.hd-imgn {
+  background-size: cover;
+  background-position: center;
+  box-shadow: 0 6px 22px rgba(0, 0, 0, 0.14);
+}
+.hd-txt {
+  font-weight: 300;
+  color: #1a1a1a;
+  white-space: nowrap;
+  line-height: 1.2;
+}
+.hd-shape {
+  border: 1.5px solid #1a1a1a;
+  display: grid;
+  place-items: center;
+  font-size: 14px;
+  font-weight: 300;
+  color: #1a1a1a;
+  transition: background 0.35s;
+}
+.hd-rsel {
+  position: absolute;
+  inset: -3px;
+  border: 1.5px solid var(--c);
+  pointer-events: none;
+}
+.hd-rsel b {
+  position: absolute;
+  left: -1.5px;
+  top: -20px;
+  background: var(--c);
+  color: #fff;
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 300;
+  line-height: 14px;
+  padding: 2px 6px;
+  white-space: nowrap;
+}
+.hd-rsel i {
+  position: absolute;
+  width: 7px;
+  height: 7px;
+  background: #fff;
+  border: 1px solid var(--c);
+}
+.hd-cur {
+  position: absolute;
+  left: 0;
+  top: 0;
+  will-change: transform;
+  transition: opacity 0.4s;
+}
+.hd-cur svg {
+  display: block;
+  filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.25));
+}
+.hd-cur em {
+  position: absolute;
+  left: 13px;
+  top: 17px;
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 300;
+  line-height: 14px;
+  color: #fff;
+  padding: 2px 7px;
+  font-style: normal;
+  white-space: nowrap;
+}
+.hd-ripple {
+  position: absolute;
+  width: 14px;
+  height: 14px;
+  margin: -7px 0 0 -7px;
+  border: 2px solid var(--c);
+  border-radius: 50%;
+  animation: hdRipple 0.55s ease-out both;
+  pointer-events: none;
+  z-index: 7;
+}
+@keyframes hdRipple {
+  from {
+    transform: scale(0.4);
+    opacity: 0.9;
+  }
+  to {
+    transform: scale(2.6);
+    opacity: 0;
+  }
+}
+.hd-presence {
+  position: absolute;
+  right: 22px;
+  top: 18px;
+  display: flex;
+  z-index: 6;
+  background: #fff;
+  box-shadow: 0 0 0 1px #e5e5e5;
+  padding: 4px 4px 4px 12px;
+  align-items: center;
+  gap: 10px;
+  font-size: 11px;
+  font-weight: 300;
+  color: #595959;
+}
+.hd-presence div {
+  display: flex;
+}
+.hd-presence span {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  margin-left: -6px;
+  display: grid;
+  place-items: center;
+  color: #fff;
+  font-size: 10px;
+  box-shadow: 0 0 0 2px #fff;
+}
+.hd-pill {
+  position: absolute;
+  left: 50%;
+  top: 46px;
+  transform: translateX(-50%);
+  background: #1e1e1e;
+  color: #fff;
+  font-size: 12px;
+  font-weight: 300;
+  padding: 7px 12px;
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  z-index: 6;
+  white-space: nowrap;
+}
+.hd-pill i {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--c);
+  display: block;
+}
+.hd-pin {
+  width: 28px;
+  height: 28px;
+  border-radius: 50% 50% 50% 0;
+  display: grid;
+  place-items: center;
+  color: #fff;
+  font-size: 11px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+  transition: background 0.3s;
+  z-index: 3;
+}
+.hd-thread {
+  width: 232px;
+  background: #fff;
+  box-shadow:
+    0 0 0 1px #e5e5e5,
+    0 10px 30px rgba(0, 0, 0, 0.14);
+  z-index: 6;
+  font-size: 12px;
+  font-weight: 300;
+  color: #1a1a1a;
+}
+.hd-c {
+  padding: 10px 12px;
+}
+.hd-c + .hd-c {
+  border-top: 1px solid #eee;
+}
+.hd-c small {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  color: #8a8a8a;
+  font-size: 11px;
+  margin-bottom: 3px;
+}
+.hd-c small i {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--c);
+  display: block;
+}
+.hd-ok {
+  padding: 8px 12px;
+  border-top: 1px solid #eee;
+  font-size: 11px;
+  color: #595959;
+  display: flex;
+  justify-content: flex-end;
+}
+.hd-ok span {
+  padding: 3px 8px;
+  border: 1px solid #c9c9c9;
+  transition: all 0.25s;
+}
+.hd-ok span.hd-on {
+  background: #1a9b4b;
+  color: #fff;
+  border-color: #1a9b4b;
+}
+.hd-vid {
+  background: #151515;
+  box-shadow: 0 6px 22px rgba(0, 0, 0, 0.2);
+  overflow: hidden;
+}
+.hd-poster {
+  position: absolute;
+  inset: 0;
+  background-size: cover;
+  background-position: center;
+  opacity: 0.9;
+}
+.hd-bar {
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  bottom: 12px;
+  height: 3px;
+  background: rgba(255, 255, 255, 0.35);
+}
+.hd-bar b {
+  display: block;
+  height: 100%;
+  width: 0;
+  background: #fff;
+}
+.hd-play {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 46px;
+  height: 46px;
+  margin: -23px;
+  background: rgba(0, 0, 0, 0.55);
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  transition: opacity 0.25s;
+}
+.hd-play::after {
+  content: "";
+  border-left: 14px solid #fff;
+  border-top: 9px solid transparent;
+  border-bottom: 9px solid transparent;
+  margin-left: 4px;
+}
+.hd-vid.hd-go .hd-play {
+  opacity: 0;
+}
+.hd-swatch {
+  width: 40px;
+  height: 40px;
+  border: 1.5px solid #1a1a1a;
+}

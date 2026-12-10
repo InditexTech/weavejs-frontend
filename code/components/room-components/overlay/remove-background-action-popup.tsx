@@ -56,15 +56,13 @@ export function RemoveBackgroundActionPopup() {
           setRemoveBackgroundPopupShow(open);
         }}
       >
-        <DialogContent className="!max-w-[calc(640px_+_32px)]">
+        <DialogContent size="lg">
           <DialogHeader>
             <div className="w-full flex gap-5 justify-between items-center">
-              <DialogTitle className="font-inter text-2xl font-normal uppercase">
-                Remove Background Action
-              </DialogTitle>
+              <DialogTitle>Remove Background Action</DialogTitle>
               <DialogClose asChild>
                 <button
-                  className="cursor-pointer bg-transparent hover:bg-accent p-[2px]"
+                  className="cursor-pointer bg-transparent text-white/60 transition-colors hover:bg-[#0d99ff] hover:text-white p-[2px]"
                   onClick={() => {
                     setRemoveBackgroundPopupShow(false);
                   }}
@@ -77,23 +75,23 @@ export function RemoveBackgroundActionPopup() {
               <img
                 src={originalImage}
                 alt="Original image"
-                className="object-contain max-w-[300px] h-[300px] border border-[#c9c9c9]"
+                className="object-contain max-w-[300px] h-[300px] border border-white/15"
               />
               <img
                 src={imageURL}
                 alt="Background removed"
-                className="object-contain max-w-[300px] h-[300px] border border-[#c9c9c9] transparent-square-background"
+                className="object-contain max-w-[300px] h-[300px] border border-white/15 transparent-square-background"
               />
             </div>
             <DialogDescription
               asChild
               className="mt-2 py-2 flex gap-5 justify-between items-center"
             >
-              <div className="font-inter text-sm ">
-                We had successfully removed the background, you want to?
+              <div className="">
+                Background removed. What do you want to do with the result?
               </div>
             </DialogDescription>
-            <div className="w-full h-[1px] bg-[#c9c9c9]"></div>
+            <div className="w-full h-[1px] bg-white/15"></div>
           </DialogHeader>
           <DialogFooter>
             <div className="w-full flex justify-end gap-4">

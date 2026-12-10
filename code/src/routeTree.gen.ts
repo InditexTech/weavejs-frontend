@@ -11,19 +11,30 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as ComingSoonRouteImport } from './routes/coming-soon'
-import { Route as CookiesPolicyRouteImport } from './routes/cookies-policy'
-import { Route as LegalNoticeRouteImport } from './routes/legal-notice'
-import { Route as PrivacyPolicyRouteImport } from './routes/privacy-policy'
+import { Route as DownRouteImport } from './routes/down'
+import { Route as HelpRouteImport } from './routes/help'
+import { Route as CookiesPolicyIndexRouteImport } from './routes/cookies-policy/index'
+import { Route as CookiesPolicyVersionRouteImport } from './routes/cookies-policy/$version'
 import { Route as ErrorIndexRouteImport } from './routes/error/index'
+import { Route as FeaturesIndexRouteImport } from './routes/features/index'
+import { Route as FeaturesFeatureIdRouteImport } from './routes/features/$featureId'
+import { Route as LegalNoticeIndexRouteImport } from './routes/legal-notice/index'
+import { Route as LegalNoticeVersionRouteImport } from './routes/legal-notice/$version'
+import { Route as PrivacyPolicyIndexRouteImport } from './routes/privacy-policy/index'
+import { Route as PrivacyPolicyVersionRouteImport } from './routes/privacy-policy/$version'
+import { Route as RoomsIndexRouteImport } from './routes/rooms/index'
 import { Route as RoomsRoomIdRouteImport } from './routes/rooms/$roomId'
 import { Route as RoomsAccessLinkRouteImport } from './routes/rooms/access-link'
+import { Route as UseCasesIndexRouteImport } from './routes/use-cases/index'
+import { Route as UseCasesDesignReviewIndexRouteImport } from './routes/use-cases/design-review/index'
 import { Route as UseCasesStandaloneIndexRouteImport } from './routes/use-cases/standalone/index'
-import { Route as UseCasesStandaloneInstanceIdRouteImport } from './routes/use-cases/standalone/$instanceId'
 import { Route as V1LivenessIndexRouteImport } from './routes/v1/liveness/index'
 import { Route as V1PreviewIndexRouteImport } from './routes/v1/preview/index'
 import { Route as V1ReadinessIndexRouteImport } from './routes/v1/readiness/index'
 import { Route as V1StartupIndexRouteImport } from './routes/v1/startup/index'
 import { Route as ApiAiChatsChatIdRouteImport } from './routes/api/ai/chats/$chatId'
+import { Route as UseCasesDesignReviewInstanceIdChar123ImageIdChar125RouteImport } from './routes/use-cases/design-review/$instanceId/{-$imageId}'
+import { Route as UseCasesStandaloneInstanceIdChar123ImageIdChar125RouteImport } from './routes/use-cases/standalone/$instanceId/{-$imageId}'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -35,24 +46,64 @@ const ComingSoonRoute = ComingSoonRouteImport.update({
   path: '/coming-soon',
   getParentRoute: () => rootRouteImport,
 } as any)
-const CookiesPolicyRoute = CookiesPolicyRouteImport.update({
-  id: '/cookies-policy',
-  path: '/cookies-policy',
+const DownRoute = DownRouteImport.update({
+  id: '/down',
+  path: '/down',
   getParentRoute: () => rootRouteImport,
 } as any)
-const LegalNoticeRoute = LegalNoticeRouteImport.update({
-  id: '/legal-notice',
-  path: '/legal-notice',
+const HelpRoute = HelpRouteImport.update({
+  id: '/help',
+  path: '/help',
   getParentRoute: () => rootRouteImport,
 } as any)
-const PrivacyPolicyRoute = PrivacyPolicyRouteImport.update({
-  id: '/privacy-policy',
-  path: '/privacy-policy',
+const CookiesPolicyIndexRoute = CookiesPolicyIndexRouteImport.update({
+  id: '/cookies-policy/',
+  path: '/cookies-policy/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CookiesPolicyVersionRoute = CookiesPolicyVersionRouteImport.update({
+  id: '/cookies-policy/$version',
+  path: '/cookies-policy/$version',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ErrorIndexRoute = ErrorIndexRouteImport.update({
   id: '/error/',
   path: '/error/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const FeaturesIndexRoute = FeaturesIndexRouteImport.update({
+  id: '/features/',
+  path: '/features/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const FeaturesFeatureIdRoute = FeaturesFeatureIdRouteImport.update({
+  id: '/features/$featureId',
+  path: '/features/$featureId',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LegalNoticeIndexRoute = LegalNoticeIndexRouteImport.update({
+  id: '/legal-notice/',
+  path: '/legal-notice/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LegalNoticeVersionRoute = LegalNoticeVersionRouteImport.update({
+  id: '/legal-notice/$version',
+  path: '/legal-notice/$version',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PrivacyPolicyIndexRoute = PrivacyPolicyIndexRouteImport.update({
+  id: '/privacy-policy/',
+  path: '/privacy-policy/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PrivacyPolicyVersionRoute = PrivacyPolicyVersionRouteImport.update({
+  id: '/privacy-policy/$version',
+  path: '/privacy-policy/$version',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const RoomsIndexRoute = RoomsIndexRouteImport.update({
+  id: '/rooms/',
+  path: '/rooms/',
   getParentRoute: () => rootRouteImport,
 } as any)
 const RoomsRoomIdRoute = RoomsRoomIdRouteImport.update({
@@ -65,17 +116,22 @@ const RoomsAccessLinkRoute = RoomsAccessLinkRouteImport.update({
   path: '/rooms/access-link',
   getParentRoute: () => rootRouteImport,
 } as any)
+const UseCasesIndexRoute = UseCasesIndexRouteImport.update({
+  id: '/use-cases/',
+  path: '/use-cases/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const UseCasesDesignReviewIndexRoute =
+  UseCasesDesignReviewIndexRouteImport.update({
+    id: '/use-cases/design-review/',
+    path: '/use-cases/design-review/',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const UseCasesStandaloneIndexRoute = UseCasesStandaloneIndexRouteImport.update({
   id: '/use-cases/standalone/',
   path: '/use-cases/standalone/',
   getParentRoute: () => rootRouteImport,
 } as any)
-const UseCasesStandaloneInstanceIdRoute =
-  UseCasesStandaloneInstanceIdRouteImport.update({
-    id: '/use-cases/standalone/$instanceId',
-    path: '/use-cases/standalone/$instanceId',
-    getParentRoute: () => rootRouteImport,
-  } as any)
 const V1LivenessIndexRoute = V1LivenessIndexRouteImport.update({
   id: '/v1/liveness/',
   path: '/v1/liveness/',
@@ -101,129 +157,218 @@ const ApiAiChatsChatIdRoute = ApiAiChatsChatIdRouteImport.update({
   path: '/api/ai/chats/$chatId',
   getParentRoute: () => rootRouteImport,
 } as any)
+const UseCasesDesignReviewInstanceIdChar123ImageIdChar125Route =
+  UseCasesDesignReviewInstanceIdChar123ImageIdChar125RouteImport.update({
+    id: '/use-cases/design-review/$instanceId/{-$imageId}',
+    path: '/use-cases/design-review/$instanceId/{-$imageId}',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const UseCasesStandaloneInstanceIdChar123ImageIdChar125Route =
+  UseCasesStandaloneInstanceIdChar123ImageIdChar125RouteImport.update({
+    id: '/use-cases/standalone/$instanceId/{-$imageId}',
+    path: '/use-cases/standalone/$instanceId/{-$imageId}',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/coming-soon': typeof ComingSoonRoute
-  '/cookies-policy': typeof CookiesPolicyRoute
-  '/legal-notice': typeof LegalNoticeRoute
-  '/privacy-policy': typeof PrivacyPolicyRoute
+  '/down': typeof DownRoute
+  '/help': typeof HelpRoute
+  '/cookies-policy/$version': typeof CookiesPolicyVersionRoute
+  '/features/$featureId': typeof FeaturesFeatureIdRoute
+  '/legal-notice/$version': typeof LegalNoticeVersionRoute
+  '/privacy-policy/$version': typeof PrivacyPolicyVersionRoute
   '/rooms/$roomId': typeof RoomsRoomIdRoute
   '/rooms/access-link': typeof RoomsAccessLinkRoute
+  '/cookies-policy/': typeof CookiesPolicyIndexRoute
   '/error/': typeof ErrorIndexRoute
-  '/use-cases/standalone/$instanceId': typeof UseCasesStandaloneInstanceIdRoute
+  '/features/': typeof FeaturesIndexRoute
+  '/legal-notice/': typeof LegalNoticeIndexRoute
+  '/privacy-policy/': typeof PrivacyPolicyIndexRoute
+  '/rooms/': typeof RoomsIndexRoute
+  '/use-cases/': typeof UseCasesIndexRoute
+  '/use-cases/design-review/': typeof UseCasesDesignReviewIndexRoute
   '/use-cases/standalone/': typeof UseCasesStandaloneIndexRoute
   '/v1/liveness/': typeof V1LivenessIndexRoute
   '/v1/preview/': typeof V1PreviewIndexRoute
   '/v1/readiness/': typeof V1ReadinessIndexRoute
   '/v1/startup/': typeof V1StartupIndexRoute
   '/api/ai/chats/$chatId': typeof ApiAiChatsChatIdRoute
+  '/use-cases/design-review/$instanceId/{-$imageId}': typeof UseCasesDesignReviewInstanceIdChar123ImageIdChar125Route
+  '/use-cases/standalone/$instanceId/{-$imageId}': typeof UseCasesStandaloneInstanceIdChar123ImageIdChar125Route
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/coming-soon': typeof ComingSoonRoute
-  '/cookies-policy': typeof CookiesPolicyRoute
-  '/legal-notice': typeof LegalNoticeRoute
-  '/privacy-policy': typeof PrivacyPolicyRoute
+  '/down': typeof DownRoute
+  '/help': typeof HelpRoute
+  '/cookies-policy/$version': typeof CookiesPolicyVersionRoute
+  '/features/$featureId': typeof FeaturesFeatureIdRoute
+  '/legal-notice/$version': typeof LegalNoticeVersionRoute
+  '/privacy-policy/$version': typeof PrivacyPolicyVersionRoute
   '/rooms/$roomId': typeof RoomsRoomIdRoute
   '/rooms/access-link': typeof RoomsAccessLinkRoute
+  '/cookies-policy': typeof CookiesPolicyIndexRoute
   '/error': typeof ErrorIndexRoute
-  '/use-cases/standalone/$instanceId': typeof UseCasesStandaloneInstanceIdRoute
+  '/features': typeof FeaturesIndexRoute
+  '/legal-notice': typeof LegalNoticeIndexRoute
+  '/privacy-policy': typeof PrivacyPolicyIndexRoute
+  '/rooms': typeof RoomsIndexRoute
+  '/use-cases': typeof UseCasesIndexRoute
+  '/use-cases/design-review': typeof UseCasesDesignReviewIndexRoute
   '/use-cases/standalone': typeof UseCasesStandaloneIndexRoute
   '/v1/liveness': typeof V1LivenessIndexRoute
   '/v1/preview': typeof V1PreviewIndexRoute
   '/v1/readiness': typeof V1ReadinessIndexRoute
   '/v1/startup': typeof V1StartupIndexRoute
   '/api/ai/chats/$chatId': typeof ApiAiChatsChatIdRoute
+  '/use-cases/design-review/$instanceId/{-$imageId}': typeof UseCasesDesignReviewInstanceIdChar123ImageIdChar125Route
+  '/use-cases/standalone/$instanceId/{-$imageId}': typeof UseCasesStandaloneInstanceIdChar123ImageIdChar125Route
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/coming-soon': typeof ComingSoonRoute
-  '/cookies-policy': typeof CookiesPolicyRoute
-  '/legal-notice': typeof LegalNoticeRoute
-  '/privacy-policy': typeof PrivacyPolicyRoute
+  '/down': typeof DownRoute
+  '/help': typeof HelpRoute
+  '/cookies-policy/$version': typeof CookiesPolicyVersionRoute
+  '/features/$featureId': typeof FeaturesFeatureIdRoute
+  '/legal-notice/$version': typeof LegalNoticeVersionRoute
+  '/privacy-policy/$version': typeof PrivacyPolicyVersionRoute
   '/rooms/$roomId': typeof RoomsRoomIdRoute
   '/rooms/access-link': typeof RoomsAccessLinkRoute
+  '/cookies-policy/': typeof CookiesPolicyIndexRoute
   '/error/': typeof ErrorIndexRoute
-  '/use-cases/standalone/$instanceId': typeof UseCasesStandaloneInstanceIdRoute
+  '/features/': typeof FeaturesIndexRoute
+  '/legal-notice/': typeof LegalNoticeIndexRoute
+  '/privacy-policy/': typeof PrivacyPolicyIndexRoute
+  '/rooms/': typeof RoomsIndexRoute
+  '/use-cases/': typeof UseCasesIndexRoute
+  '/use-cases/design-review/': typeof UseCasesDesignReviewIndexRoute
   '/use-cases/standalone/': typeof UseCasesStandaloneIndexRoute
   '/v1/liveness/': typeof V1LivenessIndexRoute
   '/v1/preview/': typeof V1PreviewIndexRoute
   '/v1/readiness/': typeof V1ReadinessIndexRoute
   '/v1/startup/': typeof V1StartupIndexRoute
   '/api/ai/chats/$chatId': typeof ApiAiChatsChatIdRoute
+  '/use-cases/design-review/$instanceId/{-$imageId}': typeof UseCasesDesignReviewInstanceIdChar123ImageIdChar125Route
+  '/use-cases/standalone/$instanceId/{-$imageId}': typeof UseCasesStandaloneInstanceIdChar123ImageIdChar125Route
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
     | '/coming-soon'
-    | '/cookies-policy'
-    | '/legal-notice'
-    | '/privacy-policy'
+    | '/down'
+    | '/help'
+    | '/cookies-policy/$version'
+    | '/features/$featureId'
+    | '/legal-notice/$version'
+    | '/privacy-policy/$version'
     | '/rooms/$roomId'
     | '/rooms/access-link'
+    | '/cookies-policy/'
     | '/error/'
-    | '/use-cases/standalone/$instanceId'
+    | '/features/'
+    | '/legal-notice/'
+    | '/privacy-policy/'
+    | '/rooms/'
+    | '/use-cases/'
+    | '/use-cases/design-review/'
     | '/use-cases/standalone/'
     | '/v1/liveness/'
     | '/v1/preview/'
     | '/v1/readiness/'
     | '/v1/startup/'
     | '/api/ai/chats/$chatId'
+    | '/use-cases/design-review/$instanceId/{-$imageId}'
+    | '/use-cases/standalone/$instanceId/{-$imageId}'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
     | '/coming-soon'
-    | '/cookies-policy'
-    | '/legal-notice'
-    | '/privacy-policy'
+    | '/down'
+    | '/help'
+    | '/cookies-policy/$version'
+    | '/features/$featureId'
+    | '/legal-notice/$version'
+    | '/privacy-policy/$version'
     | '/rooms/$roomId'
     | '/rooms/access-link'
+    | '/cookies-policy'
     | '/error'
-    | '/use-cases/standalone/$instanceId'
+    | '/features'
+    | '/legal-notice'
+    | '/privacy-policy'
+    | '/rooms'
+    | '/use-cases'
+    | '/use-cases/design-review'
     | '/use-cases/standalone'
     | '/v1/liveness'
     | '/v1/preview'
     | '/v1/readiness'
     | '/v1/startup'
     | '/api/ai/chats/$chatId'
+    | '/use-cases/design-review/$instanceId/{-$imageId}'
+    | '/use-cases/standalone/$instanceId/{-$imageId}'
   id:
     | '__root__'
     | '/'
     | '/coming-soon'
-    | '/cookies-policy'
-    | '/legal-notice'
-    | '/privacy-policy'
+    | '/down'
+    | '/help'
+    | '/cookies-policy/$version'
+    | '/features/$featureId'
+    | '/legal-notice/$version'
+    | '/privacy-policy/$version'
     | '/rooms/$roomId'
     | '/rooms/access-link'
+    | '/cookies-policy/'
     | '/error/'
-    | '/use-cases/standalone/$instanceId'
+    | '/features/'
+    | '/legal-notice/'
+    | '/privacy-policy/'
+    | '/rooms/'
+    | '/use-cases/'
+    | '/use-cases/design-review/'
     | '/use-cases/standalone/'
     | '/v1/liveness/'
     | '/v1/preview/'
     | '/v1/readiness/'
     | '/v1/startup/'
     | '/api/ai/chats/$chatId'
+    | '/use-cases/design-review/$instanceId/{-$imageId}'
+    | '/use-cases/standalone/$instanceId/{-$imageId}'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   ComingSoonRoute: typeof ComingSoonRoute
-  CookiesPolicyRoute: typeof CookiesPolicyRoute
-  LegalNoticeRoute: typeof LegalNoticeRoute
-  PrivacyPolicyRoute: typeof PrivacyPolicyRoute
+  DownRoute: typeof DownRoute
+  HelpRoute: typeof HelpRoute
+  CookiesPolicyVersionRoute: typeof CookiesPolicyVersionRoute
+  FeaturesFeatureIdRoute: typeof FeaturesFeatureIdRoute
+  LegalNoticeVersionRoute: typeof LegalNoticeVersionRoute
+  PrivacyPolicyVersionRoute: typeof PrivacyPolicyVersionRoute
   RoomsRoomIdRoute: typeof RoomsRoomIdRoute
   RoomsAccessLinkRoute: typeof RoomsAccessLinkRoute
+  CookiesPolicyIndexRoute: typeof CookiesPolicyIndexRoute
   ErrorIndexRoute: typeof ErrorIndexRoute
-  UseCasesStandaloneInstanceIdRoute: typeof UseCasesStandaloneInstanceIdRoute
+  FeaturesIndexRoute: typeof FeaturesIndexRoute
+  LegalNoticeIndexRoute: typeof LegalNoticeIndexRoute
+  PrivacyPolicyIndexRoute: typeof PrivacyPolicyIndexRoute
+  RoomsIndexRoute: typeof RoomsIndexRoute
+  UseCasesIndexRoute: typeof UseCasesIndexRoute
+  UseCasesDesignReviewIndexRoute: typeof UseCasesDesignReviewIndexRoute
   UseCasesStandaloneIndexRoute: typeof UseCasesStandaloneIndexRoute
   V1LivenessIndexRoute: typeof V1LivenessIndexRoute
   V1PreviewIndexRoute: typeof V1PreviewIndexRoute
   V1ReadinessIndexRoute: typeof V1ReadinessIndexRoute
   V1StartupIndexRoute: typeof V1StartupIndexRoute
   ApiAiChatsChatIdRoute: typeof ApiAiChatsChatIdRoute
+  UseCasesDesignReviewInstanceIdChar123ImageIdChar125Route: typeof UseCasesDesignReviewInstanceIdChar123ImageIdChar125Route
+  UseCasesStandaloneInstanceIdChar123ImageIdChar125Route: typeof UseCasesStandaloneInstanceIdChar123ImageIdChar125Route
 }
 
 declare module '@tanstack/react-router' {
@@ -242,25 +387,32 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ComingSoonRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/cookies-policy': {
-      id: '/cookies-policy'
+    '/down': {
+      id: '/down'
+      path: '/down'
+      fullPath: '/down'
+      preLoaderRoute: typeof DownRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/help': {
+      id: '/help'
+      path: '/help'
+      fullPath: '/help'
+      preLoaderRoute: typeof HelpRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/cookies-policy/': {
+      id: '/cookies-policy/'
       path: '/cookies-policy'
-      fullPath: '/cookies-policy'
-      preLoaderRoute: typeof CookiesPolicyRouteImport
+      fullPath: '/cookies-policy/'
+      preLoaderRoute: typeof CookiesPolicyIndexRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/legal-notice': {
-      id: '/legal-notice'
-      path: '/legal-notice'
-      fullPath: '/legal-notice'
-      preLoaderRoute: typeof LegalNoticeRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/privacy-policy': {
-      id: '/privacy-policy'
-      path: '/privacy-policy'
-      fullPath: '/privacy-policy'
-      preLoaderRoute: typeof PrivacyPolicyRouteImport
+    '/cookies-policy/$version': {
+      id: '/cookies-policy/$version'
+      path: '/cookies-policy/$version'
+      fullPath: '/cookies-policy/$version'
+      preLoaderRoute: typeof CookiesPolicyVersionRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/error/': {
@@ -268,6 +420,55 @@ declare module '@tanstack/react-router' {
       path: '/error'
       fullPath: '/error/'
       preLoaderRoute: typeof ErrorIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/features/': {
+      id: '/features/'
+      path: '/features'
+      fullPath: '/features/'
+      preLoaderRoute: typeof FeaturesIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/features/$featureId': {
+      id: '/features/$featureId'
+      path: '/features/$featureId'
+      fullPath: '/features/$featureId'
+      preLoaderRoute: typeof FeaturesFeatureIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/legal-notice/': {
+      id: '/legal-notice/'
+      path: '/legal-notice'
+      fullPath: '/legal-notice/'
+      preLoaderRoute: typeof LegalNoticeIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/legal-notice/$version': {
+      id: '/legal-notice/$version'
+      path: '/legal-notice/$version'
+      fullPath: '/legal-notice/$version'
+      preLoaderRoute: typeof LegalNoticeVersionRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/privacy-policy/': {
+      id: '/privacy-policy/'
+      path: '/privacy-policy'
+      fullPath: '/privacy-policy/'
+      preLoaderRoute: typeof PrivacyPolicyIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/privacy-policy/$version': {
+      id: '/privacy-policy/$version'
+      path: '/privacy-policy/$version'
+      fullPath: '/privacy-policy/$version'
+      preLoaderRoute: typeof PrivacyPolicyVersionRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/rooms/': {
+      id: '/rooms/'
+      path: '/rooms'
+      fullPath: '/rooms/'
+      preLoaderRoute: typeof RoomsIndexRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/rooms/$roomId': {
@@ -284,18 +485,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof RoomsAccessLinkRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/use-cases/': {
+      id: '/use-cases/'
+      path: '/use-cases'
+      fullPath: '/use-cases/'
+      preLoaderRoute: typeof UseCasesIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/use-cases/design-review/': {
+      id: '/use-cases/design-review/'
+      path: '/use-cases/design-review'
+      fullPath: '/use-cases/design-review/'
+      preLoaderRoute: typeof UseCasesDesignReviewIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/use-cases/standalone/': {
       id: '/use-cases/standalone/'
       path: '/use-cases/standalone'
       fullPath: '/use-cases/standalone/'
       preLoaderRoute: typeof UseCasesStandaloneIndexRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/use-cases/standalone/$instanceId': {
-      id: '/use-cases/standalone/$instanceId'
-      path: '/use-cases/standalone/$instanceId'
-      fullPath: '/use-cases/standalone/$instanceId'
-      preLoaderRoute: typeof UseCasesStandaloneInstanceIdRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/v1/liveness/': {
@@ -333,25 +541,52 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiAiChatsChatIdRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/use-cases/design-review/$instanceId/{-$imageId}': {
+      id: '/use-cases/design-review/$instanceId/{-$imageId}'
+      path: '/use-cases/design-review/$instanceId/{-$imageId}'
+      fullPath: '/use-cases/design-review/$instanceId/{-$imageId}'
+      preLoaderRoute: typeof UseCasesDesignReviewInstanceIdChar123ImageIdChar125RouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/use-cases/standalone/$instanceId/{-$imageId}': {
+      id: '/use-cases/standalone/$instanceId/{-$imageId}'
+      path: '/use-cases/standalone/$instanceId/{-$imageId}'
+      fullPath: '/use-cases/standalone/$instanceId/{-$imageId}'
+      preLoaderRoute: typeof UseCasesStandaloneInstanceIdChar123ImageIdChar125RouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   ComingSoonRoute: ComingSoonRoute,
-  CookiesPolicyRoute: CookiesPolicyRoute,
-  LegalNoticeRoute: LegalNoticeRoute,
-  PrivacyPolicyRoute: PrivacyPolicyRoute,
+  DownRoute: DownRoute,
+  HelpRoute: HelpRoute,
+  CookiesPolicyVersionRoute: CookiesPolicyVersionRoute,
+  FeaturesFeatureIdRoute: FeaturesFeatureIdRoute,
+  LegalNoticeVersionRoute: LegalNoticeVersionRoute,
+  PrivacyPolicyVersionRoute: PrivacyPolicyVersionRoute,
   RoomsRoomIdRoute: RoomsRoomIdRoute,
   RoomsAccessLinkRoute: RoomsAccessLinkRoute,
+  CookiesPolicyIndexRoute: CookiesPolicyIndexRoute,
   ErrorIndexRoute: ErrorIndexRoute,
-  UseCasesStandaloneInstanceIdRoute: UseCasesStandaloneInstanceIdRoute,
+  FeaturesIndexRoute: FeaturesIndexRoute,
+  LegalNoticeIndexRoute: LegalNoticeIndexRoute,
+  PrivacyPolicyIndexRoute: PrivacyPolicyIndexRoute,
+  RoomsIndexRoute: RoomsIndexRoute,
+  UseCasesIndexRoute: UseCasesIndexRoute,
+  UseCasesDesignReviewIndexRoute: UseCasesDesignReviewIndexRoute,
   UseCasesStandaloneIndexRoute: UseCasesStandaloneIndexRoute,
   V1LivenessIndexRoute: V1LivenessIndexRoute,
   V1PreviewIndexRoute: V1PreviewIndexRoute,
   V1ReadinessIndexRoute: V1ReadinessIndexRoute,
   V1StartupIndexRoute: V1StartupIndexRoute,
   ApiAiChatsChatIdRoute: ApiAiChatsChatIdRoute,
+  UseCasesDesignReviewInstanceIdChar123ImageIdChar125Route:
+    UseCasesDesignReviewInstanceIdChar123ImageIdChar125Route,
+  UseCasesStandaloneInstanceIdChar123ImageIdChar125Route:
+    UseCasesStandaloneInstanceIdChar123ImageIdChar125Route,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

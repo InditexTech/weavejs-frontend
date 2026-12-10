@@ -98,14 +98,17 @@ export function useTextToolbarState(): TextToolbarState | null {
     return () => instance.removeEventListener("onStateChange", read);
   }, [instance, labelGroup]);
 
-  const creating = !!actualAction && TEXT_ACTIONS.includes(actualAction);
-
   // Node being edited. Right after creation the selection store may not be
   // synced yet (the SDK selects it without emitting onNodesChange), so the
   // edit-mode events are the source of truth.
   const [editingShape, setEditingShape] =
     React.useState<WeaveElementInstance | null>(null);
   const [stateTick, setStateTick] = React.useState(0);
+
+  // While a text just made is being edited the tool is still the active action,
+  // but formatting must target the edited text selection, not the creation defaults.
+  const creating =
+    !!actualAction && TEXT_ACTIONS.includes(actualAction) && !editingShape;
 
   React.useEffect(() => {
     if (!instance) return;
@@ -160,10 +163,8 @@ export function useTextToolbarState(): TextToolbarState | null {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [node, instance, nodeInstance, editingShape, stateTick]);
 
-  const handler = React.useMemo(
-    () => instance?.getNodeHandler<TextHandler>("text"),
-    [instance],
-  );
+  // not memoized on the instance alone: it can exist before its nodes are registered
+  const handler = instance?.getNodeHandler<TextHandler>("text");
 
   const rich = !!(nodeInstance && handler?.isRichTextEnabled?.(nodeInstance));
 
