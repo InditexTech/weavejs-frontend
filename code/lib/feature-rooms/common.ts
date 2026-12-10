@@ -126,3 +126,9 @@ export const ellipseSeed = (
   height: number,
   fill: SeedFill = "grey",
 ) => shape("ellipse", id, x, y, width, height, fill);
+
+/** The next of some values after the current one, going round. */
+export const nextOf = <T>(values: readonly T[], current: unknown): T => {
+  const index = values.findIndex((value) => value === current);
+  return values[(index + 1) % values.length];
+};

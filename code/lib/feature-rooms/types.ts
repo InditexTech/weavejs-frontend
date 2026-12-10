@@ -78,7 +78,29 @@ export type FeatureIcon =
   | "Layers"
   | "Trash2"
   | "AlignHorizontalJustifyCenter"
-  | "Sparkles";
+  | "Sparkles"
+  | "PaintBucket"
+  | "Grid3x3"
+  | "CircleDot"
+  | "Contrast"
+  | "SquareRoundCorner"
+  | "SquareDashed"
+  | "FileDown"
+  | "Image"
+  | "Video"
+  | "Magnet"
+  | "AlignStartVertical"
+  | "AlignCenterVertical"
+  | "AlignEndVertical"
+  | "AlignStartHorizontal"
+  | "AlignCenterHorizontal"
+  | "AlignEndHorizontal"
+  | "Pencil"
+  | "Move"
+  | "Crosshair"
+  | "MessageSquare"
+  | "Scissors"
+  | "Clipboard";
 
 /** A button of the dock: the action it triggers and the key that triggers it. */
 export type FeatureTool = {

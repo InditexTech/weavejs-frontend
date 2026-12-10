@@ -46,6 +46,28 @@ import {
   Undo2,
   ZoomIn,
   ZoomOut,
+  PaintBucket,
+  Grid3x3,
+  CircleDot,
+  Contrast,
+  SquareRoundCorner,
+  SquareDashed,
+  FileDown,
+  Image,
+  Video,
+  Magnet,
+  AlignStartVertical,
+  AlignCenterVertical,
+  AlignEndVertical,
+  AlignStartHorizontal,
+  AlignCenterHorizontal,
+  AlignEndHorizontal,
+  Pencil,
+  Move,
+  Crosshair,
+  MessageSquare,
+  Scissors,
+  Clipboard,
   type LucideIcon,
 } from "lucide-react";
 import { Check, ChevronDown } from "lucide-react";
@@ -112,6 +134,28 @@ const ICONS: Record<FeatureIcon, LucideIcon> = {
   Trash2,
   AlignHorizontalJustifyCenter,
   Sparkles,
+  PaintBucket,
+  Grid3x3,
+  CircleDot,
+  Contrast,
+  SquareRoundCorner,
+  SquareDashed,
+  FileDown,
+  Image,
+  Video,
+  Magnet,
+  AlignStartVertical,
+  AlignCenterVertical,
+  AlignEndVertical,
+  AlignStartHorizontal,
+  AlignCenterHorizontal,
+  AlignEndHorizontal,
+  Pencil,
+  Move,
+  Crosshair,
+  MessageSquare,
+  Scissors,
+  Clipboard,
 };
 
 const VISITOR: WeaveUser = {
@@ -294,11 +338,13 @@ const FeatureStage = ({
   onStepDone,
   onReady,
   zoomSlot,
+  listening,
 }: Readonly<{
   definition: FeatureRoomDefinition;
   onStepDone: (stepId: string) => void;
   onReady: () => void;
   zoomSlot: HTMLElement | null;
+  listening: boolean;
 }>) => {
   const instance = useWeave((state) => state.instance);
   const status = useWeave((state) => state.status);
@@ -329,7 +375,7 @@ const FeatureStage = ({
 
   // each step is done by the event that says so
   React.useEffect(() => {
-    if (!instance) return;
+    if (!instance || !listening) return;
     const listeners = definition.steps.flatMap((step) => {
       if (!step.event) return [];
       const listener = (payload: unknown) => {
@@ -344,7 +390,7 @@ const FeatureStage = ({
         instance.removeEventListener(event, listener);
       }
     };
-  }, [instance, definition, onStepDone]);
+  }, [instance, listening, definition, onStepDone]);
 
   return (
     <>
@@ -419,12 +465,15 @@ export const FeatureCanvas = ({
   onStepDone,
   onReady,
   zoomSlot,
+  listening,
 }: Readonly<{
   definition: FeatureRoomDefinition;
   onStepDone: (stepId: string) => void;
   onReady: () => void;
   /** Where the zoom controls are drawn: the sidebar of the room, outside the instance. */
   zoomSlot: HTMLElement | null;
+  /** The steps count only once the loader is gone: what the instance says while it starts is not a step. */
+  listening: boolean;
 }>) => {
   const renderer = useGetRendererKonvaBase();
 
@@ -460,6 +509,7 @@ export const FeatureCanvas = ({
         onStepDone={onStepDone}
         onReady={onReady}
         zoomSlot={zoomSlot}
+        listening={listening}
       />
     </WeaveProvider>
   );

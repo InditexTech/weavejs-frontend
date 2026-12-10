@@ -15,6 +15,13 @@ const ROOMS: Record<string, () => Promise<FeatureRoomDefinition>> = {
   "lock-hide": async () => (await import("./lock-hide")).LOCK_HIDE_ROOM,
   "undo-redo": async () => (await import("./undo-redo")).UNDO_REDO_ROOM,
   group: async () => (await import("./group")).GROUP_ROOM,
+  appearance: async () => (await import("./appearance")).APPEARANCE_ROOM,
+  selection: async () => (await import("./selection")).SELECTION_ROOM,
+  pan: async () => (await import("./pan")).PAN_ROOM,
+  zoom: async () => (await import("./zoom")).ZOOM_ROOM,
+  "stage-grid": async () => (await import("./grid")).GRID_ROOM,
+  eraser: async () => (await import("./eraser")).ERASER_ROOM,
+  "stage-resize": async () => (await import("./resize")).RESIZE_ROOM,
 };
 
 export const hasFeatureRoom = (featureId: string) => featureId in ROOMS;

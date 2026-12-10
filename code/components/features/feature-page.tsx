@@ -7,7 +7,6 @@ import { ArrowLeft } from "lucide-react";
 import { Toaster } from "@/components/ui/sonner";
 import { ShowcaseShell } from "@/components/showcase/showcase-shell";
 import { NotFound } from "@/components/not-found/not-found";
-import { RequireSession } from "@/components/session/require-session";
 import React from "react";
 import { FEATURES, FEATURE_CATEGORIES, findFeature } from "@/lib/features";
 import {
@@ -43,7 +42,7 @@ export function FeaturePage({ featureId }: Readonly<{ featureId: string }>) {
 
   if (feature && hasFeatureRoom(featureId)) {
     return (
-      <RequireSession>
+      <>
         {definition ? (
           <DesktopOnly>
             <FeatureRoom
@@ -56,12 +55,12 @@ export function FeaturePage({ featureId }: Readonly<{ featureId: string }>) {
           </DesktopOnly>
         ) : null}
         <Toaster />
-      </RequireSession>
+      </>
     );
   }
 
   return (
-    <RequireSession>
+    <>
       {feature ? (
         <>
           <ShowcaseShell contentClassName="overflow-y-auto">
@@ -97,6 +96,6 @@ export function FeaturePage({ featureId }: Readonly<{ featureId: string }>) {
       ) : (
         <NotFound />
       )}
-    </RequireSession>
+    </>
   );
 }

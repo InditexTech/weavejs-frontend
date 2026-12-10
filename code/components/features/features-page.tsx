@@ -3,11 +3,9 @@
 // SPDX-License-Identifier: Apache-2.0
 
 import { Link } from "@tanstack/react-router";
-import { ArrowRight, Lock } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import { Toaster } from "@/components/ui/sonner";
-import { SignInLink } from "@/components/session/sign-in-link";
 import { ShowcaseShell } from "@/components/showcase/showcase-shell";
-import { useGetSession } from "@/components/room-components/hooks/use-get-session";
 import { NEW_ISSUE_URL } from "@/lib/constants";
 import { FEATURES, FEATURE_CATEGORIES, type Feature } from "@/lib/features";
 import { FeatureArt } from "./feature-art";
@@ -21,62 +19,38 @@ const FOCUS =
 const cardBase =
   "group flex h-full flex-col border text-left transition-colors duration-150";
 
-const Card = ({
-  feature,
-  signedIn,
-  checking,
-}: Readonly<{ feature: Feature; signedIn: boolean; checking: boolean }>) => {
-  const body = (
-    <>
-      <div className="relative aspect-[240/140] w-full border-b-[0.5px] border-[#c9c9c9] bg-neutral-50">
-        <FeatureArt id={feature.id} />
-        {!signedIn && (
-          <span className="absolute right-2 top-2 flex size-7 items-center justify-center bg-white/90 text-[#595959]">
-            <Lock aria-hidden="true" strokeWidth={1} className="size-4" />
-            <span className="sr-only">Sign in to open</span>
-          </span>
+const Card = ({ feature }: Readonly<{ feature: Feature }>) => {
+  return (
+    <li>
+      <Link
+        to="/features/$featureId"
+        params={{ featureId: feature.id }}
+        viewTransition={{ types: ["open-room"] }}
+        className={cn(
+          cardBase,
+          "border-[#c9c9c9] bg-white hover:border-black",
+          FOCUS,
         )}
-      </div>
-      <div className="flex flex-1 flex-col gap-1 p-4">
-        <div className="flex items-center justify-between gap-2">
-          <h3 className="font-inter text-base font-normal leading-[24px] text-foreground">
-            {feature.name}
-          </h3>
-          {signedIn && (
+      >
+        <div className="relative aspect-[240/140] w-full border-b-[0.5px] border-[#c9c9c9] bg-neutral-50">
+          <FeatureArt id={feature.id} />
+        </div>
+        <div className="flex flex-1 flex-col gap-1 p-4">
+          <div className="flex items-center justify-between gap-2">
+            <h3 className="font-inter text-base font-normal leading-[24px] text-foreground">
+              {feature.name}
+            </h3>
             <ArrowRight
               aria-hidden="true"
               strokeWidth={1}
               className="size-4 shrink-0 text-[#595959] transition-transform duration-150 group-hover:translate-x-1"
             />
-          )}
+          </div>
+          <p className="font-light leading-[20px] text-[#595959] text-pretty">
+            {feature.summary}
+          </p>
         </div>
-        <p className="font-light leading-[20px] text-[#595959] text-pretty">
-          {feature.summary}
-        </p>
-      </div>
-    </>
-  );
-  if (signedIn) {
-    return (
-      <li>
-        <Link
-          to="/features/$featureId"
-          params={{ featureId: feature.id }}
-          viewTransition={{ types: ["open-room"] }}
-          className={cn(
-            cardBase,
-            "border-[#c9c9c9] bg-white hover:border-black",
-            FOCUS,
-          )}
-        >
-          {body}
-        </Link>
-      </li>
-    );
-  }
-  return (
-    <li className={cn(checking && "invisible")}>
-      <div className={cn(cardBase, "border-[#c9c9c9] bg-white")}>{body}</div>
+      </Link>
     </li>
   );
 };
@@ -84,9 +58,6 @@ const Card = ({
 const GRID = "grid grid-cols-2 gap-4 md:grid-cols-3 xl:grid-cols-6";
 
 export function FeaturesPage() {
-  const { session, isPending } = useGetSession();
-  const signedIn = !!session;
-
   return (
     <>
       <ShowcaseShell contentClassName="overflow-y-auto">
@@ -98,10 +69,8 @@ export function FeaturesPage() {
                 <p className="font-light text-[#757575]">
                   {FEATURES.length} things Weave.js brings, each one a demo we
                   propose to build.
-                  {!signedIn && !isPending && " Sign in to open them."}
                 </p>
               </div>
-              {!signedIn && !isPending && <SignInLink next="/features" />}
             </header>
             {FEATURE_CATEGORIES.map((category) => {
               const items = FEATURES.filter((x) => x.category === category.id);
@@ -122,12 +91,7 @@ export function FeaturesPage() {
                   </p>
                   <ul className={GRID}>
                     {items.map((feature) => (
-                      <Card
-                        key={feature.id}
-                        feature={feature}
-                        signedIn={signedIn}
-                        checking={isPending}
-                      />
+                      <Card key={feature.id} feature={feature} />
                     ))}
                   </ul>
                 </section>

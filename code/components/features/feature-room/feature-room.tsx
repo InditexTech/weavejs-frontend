@@ -356,6 +356,7 @@ export function FeatureRoom({
             onStepDone={markDone}
             onReady={handleReady}
             zoomSlot={zoomSlot}
+            listening={!shown}
           />
         </ClientOnly>
       </main>
