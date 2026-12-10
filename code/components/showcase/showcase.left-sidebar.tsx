@@ -26,6 +26,8 @@ import { LEGAL_PAGES } from "@/lib/legal-pages";
 import { openCookieSettings } from "@/lib/onetrust";
 import { UseCasesIcon, FeaturesIcon } from "../utils/nav-icons";
 import { CollaborateIcon } from "../icons/collaborate-icon";
+import { ReplayIntroIcon } from "../icons/replay-intro-icon";
+import { introAvailable, replayIntro } from "@/lib/intro-video";
 import { SectionTitle } from "../utils/section-title";
 import { BuildInfo } from "../utils/build-info";
 import { cn } from "@/lib/utils";
@@ -259,6 +261,30 @@ export const ShowcaseLeftSidebar = () => {
                 collapsed={collapsed}
                 icon={<FolderGit2 strokeWidth={1} className="size-5" />}
               />
+              {introAvailable() && (
+                <>
+                  <div
+                    role="separator"
+                    className="mx-3 my-[12px] h-px bg-[#e5e5e5]"
+                  />
+                  <SidebarTip label="Replay intro" enabled={collapsed}>
+                    <button
+                      type="button"
+                      aria-label="Replay intro"
+                      onClick={replayIntro}
+                      className={rowClass(false, collapsed)}
+                    >
+                      <RowContent
+                        label="Replay intro"
+                        collapsed={collapsed}
+                        icon={
+                          <ReplayIntroIcon strokeWidth={1} className="size-5" />
+                        }
+                      />
+                    </button>
+                  </SidebarTip>
+                </>
+              )}
             </NavGroup>
           </nav>
 
