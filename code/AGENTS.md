@@ -29,6 +29,16 @@ Rules that were broken before. Read them before changing the UI.
   never with a raw `formatForDisplay()` string or a bespoke `<kbd>`. For a `title` or
   a label use `hotkeyLabel("Escape")` from the same file, never a typed "Esc" or "⌘B".
 
+## Design proposals
+
+- A proposal for the user to choose from (three options, as a visual HTML) goes in
+  `design-proposals/` at the root of `code/`, with its images next to it. It is a scratch
+  folder: it is never committed.
+- Once the user has decided, **delete the proposal at once**, in the same turn that builds
+  the chosen option. Do not keep the rejected options, the mockups or their screenshots.
+  If the user wants to look at a proposal again, it is made again.
+- Before a commit, `design-proposals/` must not exist. Check with `ls design-proposals`.
+
 ## Checks
 
 - `npx tsc --noEmit`, `npx eslint components lib src store`, `npx prettier --write`,
