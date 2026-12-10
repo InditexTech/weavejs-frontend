@@ -1,3 +1,7 @@
+// SPDX-FileCopyrightText: 2025 2025 INDUSTRIA DE DISEÑO TEXTIL S.A. (INDITEX S.A.)
+//
+// SPDX-License-Identifier: Apache-2.0
+
 import type { Weave, WeaveNodesSnappingPlugin } from "@inditextech/weave-sdk";
 
 // Static guides (export area, frame edges) have no entry in the custom guides
