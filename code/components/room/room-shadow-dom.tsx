@@ -271,7 +271,7 @@ export const Room = () => {
           <RoomLoader />
         </main>
       )}
-      <Toaster toastOptions={{ classNames: { toast: "font-inter" } }} />
+      <Toaster />
     </>
   );
 };

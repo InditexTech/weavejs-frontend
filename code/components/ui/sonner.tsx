@@ -37,16 +37,16 @@ const Toaster = ({
         ...toastOptions,
         classNames: {
           toast: cn(
-            "!items-start !gap-2 !px-3 !py-2.5 !text-xs !font-light !font-inter !shadow-surface",
+            "!items-start !gap-2 !px-3 !py-2.5 !font-sans !text-xs !font-normal !shadow-surface",
             toastOptions?.classNames?.toast,
           ),
           content: cn("!gap-0.5", toastOptions?.classNames?.content),
           title: cn(
-            "!text-sm !font-normal !leading-snug",
+            "!font-sans !text-sm !font-normal !leading-snug",
             toastOptions?.classNames?.title,
           ),
           description: cn(
-            "!text-xs !font-light !leading-snug !text-white/60",
+            "!font-sans !text-xs !font-normal !leading-snug !text-white/60",
             toastOptions?.classNames?.description,
           ),
           icon: cn("!mt-px !mr-0", toastOptions?.classNames?.icon),

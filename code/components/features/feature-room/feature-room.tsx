@@ -222,7 +222,7 @@ export function FeatureRoom({
         <SidebarHeader>
           <nav
             aria-label="Breadcrumb"
-            className="flex min-w-0 items-baseline gap-2 font-inter font-light"
+            className="flex min-w-0 items-baseline gap-2 font-inter text-[15px] font-normal leading-[22px]"
           >
             <Link
               to="/features"
@@ -234,7 +234,7 @@ export function FeatureRoom({
             <span aria-hidden="true" className="text-[#c9c9c9]">
               /
             </span>
-            <h1 className="min-w-0 font-light">
+            <h1 className="min-w-0 font-normal">
               <FeaturePalette currentId={feature.id} name={feature.name} />
             </h1>
           </nav>

@@ -55,7 +55,7 @@ export function FeaturePalette({
         <button
           type="button"
           aria-label="Go to another feature"
-          className="-mx-1.5 flex min-w-0 cursor-pointer items-center gap-1.5 px-1.5 py-1 font-light transition-colors hover:bg-[#f2f2f2] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#0d99ff] motion-reduce:transition-none"
+          className="-mx-1.5 flex min-w-0 cursor-pointer items-center gap-1.5 px-1.5 py-1 font-normal transition-colors hover:bg-[#f2f2f2] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#0d99ff] motion-reduce:transition-none"
         >
           <span className="truncate">{name}</span>
           <ChevronDown aria-hidden="true" size={12} strokeWidth={1} />
