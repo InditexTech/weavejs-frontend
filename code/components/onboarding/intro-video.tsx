@@ -7,6 +7,7 @@ import { Hotkey } from "@/components/ui/hotkey";
 import {
   INTRO_REPLAY_EVENT,
   INTRO_VIDEO_URL,
+  introAvailable,
   introSeen,
   markIntroSeen,
 } from "@/lib/intro-video";
@@ -41,11 +42,12 @@ export function IntroVideo() {
 
   // a first visit plays it; the automated browsers of the tests do not see it
   React.useEffect(() => {
-    if (navigator.webdriver) return;
+    if (navigator.webdriver || !introAvailable()) return;
     if (!introSeen()) begin();
   }, [begin]);
 
   React.useEffect(() => {
+    if (!introAvailable()) return;
     window.addEventListener(INTRO_REPLAY_EVENT, begin);
     return () => window.removeEventListener(INTRO_REPLAY_EVENT, begin);
   }, [begin]);

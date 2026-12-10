@@ -2,7 +2,7 @@
 //
 // SPDX-License-Identifier: Apache-2.0
 
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { act, cleanup, render, screen } from "@testing-library/react";
 import { INTRO_SEEN_KEY, replayIntro } from "@/lib/intro-video";
 import { IntroVideo } from "./intro-video";
@@ -29,5 +29,21 @@ describe("IntroVideo", () => {
     render(<IntroVideo />);
     act(() => replayIntro());
     expect(dialog()).not.toBeNull();
+  });
+
+  describe("while the coming soon page is on", () => {
+    beforeEach(() => vi.stubEnv("VITE_COMING_SOON", "true"));
+    afterEach(() => vi.unstubAllEnvs());
+
+    it("is not shown on a first visit", () => {
+      render(<IntroVideo />);
+      expect(dialog()).toBeNull();
+    });
+
+    it("does not play when it is asked to", () => {
+      render(<IntroVideo />);
+      act(() => replayIntro());
+      expect(dialog()).toBeNull();
+    });
   });
 });
