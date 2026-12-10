@@ -78,3 +78,19 @@ path = [
 ]
 SPDX-FileCopyrightText = "2026 Emil Kowalski"
 SPDX-License-Identifier = "MIT"
+
+# The Remotion project that renders the onboarding intro video
+[[annotations]]
+path = "video/**"
+SPDX-FileCopyrightText = "2025 INDUSTRIA DE DISEÑO TEXTIL S.A. (INDITEX S.A.)"
+SPDX-License-Identifier = "Apache-2.0"
+
+# The remocn components copied into the video project, as published upstream (see its LICENSE)
+[[annotations]]
+path = [
+    "video/src/components/remocn/**",
+    "video/src/lib/remocn/**",
+    "video/src/lib/remocn-ui/**"
+]
+SPDX-FileCopyrightText = "2026 Remocn"
+SPDX-License-Identifier = "MIT"
