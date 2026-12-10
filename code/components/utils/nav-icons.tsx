@@ -46,14 +46,8 @@ export const UseCasesIcon = createIcon(
   </>,
 );
 
-/** One piece of each kind: circle, square, triangle and plus. */
+/** A piece with a knob on each side: modules that plug in. */
 export const FeaturesIcon = createIcon(
   "FeaturesIcon",
-  <>
-    <circle cx="7" cy="7" r="3.5" />
-    <rect x="13.5" y="3.5" width="7" height="7" rx="1.5" />
-    <path d="M7 13.5 10.5 20.5h-7z" />
-    <path d="M17 13.5v7" />
-    <path d="M13.5 17h7" />
-  </>,
+  <path d="M5 8h4a2 2 0 1 1 4 0h4v4a2 2 0 1 1 0 4v4H5v-4a2 2 0 1 1 0-4z" />,
 );
