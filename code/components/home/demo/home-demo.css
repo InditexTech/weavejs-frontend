@@ -103,8 +103,10 @@
   top: -20px;
   background: var(--c);
   color: #fff;
-  font: 300 11px/14px inherit;
   font-family: inherit;
+  font-size: 11px;
+  font-weight: 300;
+  line-height: 14px;
   padding: 2px 6px;
   white-space: nowrap;
 }

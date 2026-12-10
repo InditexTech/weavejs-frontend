@@ -134,7 +134,7 @@ export const designReview = async (d: DemoStage, images: DemoImages) => {
 
   // On the right, a colour is picked and the shape follows
   await d.mv(ana, 1100, 200, 1100);
-  ["#ffe27a", "#9de2ff", "#ff9ec7", "#9be29b"].map((c, i) =>
+  ["#ffe27a", "#9de2ff", "#ff9ec7", "#9be29b"].forEach((c, i) =>
     d.mk(
       "swatch rise",
       1090 + i * 56,
