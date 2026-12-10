@@ -3,6 +3,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 import React from "react";
+import { toast } from "sonner";
 import { useInfiniteQuery, useQueryClient } from "@tanstack/react-query";
 import { useMutation } from "@tanstack/react-query";
 import { getStandaloneImages } from "@/api/standalone/get-standalone-images";
@@ -65,7 +66,7 @@ export const useUploadStandaloneImage = () => {
         },
         onError: (ex) => {
           console.error(ex);
-          console.error("Couldn't upload the image. Try again.");
+          toast.error("Couldn't upload the image. Try again.");
         },
         onSettled: () => {
           setUploadingImage(false);
