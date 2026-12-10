@@ -15,8 +15,10 @@ import "./intro-video.css";
 
 /** The skip control shows after this long, so that the first seconds are not skipped by reflex. */
 const SKIP_AFTER_MS = 1200;
-/** How long the video has to be ready: after it, the visitor goes on to the page without it. */
-const READY_WITHIN_MS = 4000;
+/** After this long, a video that can play is started even if the browser is not sure it will not stall. */
+const SOFT_READY_MS = 6000;
+/** The longest the curtain waits for the video; after it, the visitor goes on to the page without it. */
+const GIVE_UP_MS = 12000;
 /** The leave: the line and the split. */
 const LEAVE_MS = 1100;
 const LEAVE_REDUCED_MS = 300;
@@ -32,11 +34,15 @@ export function IntroVideo() {
   const [phase, setPhase] = React.useState<Phase>("idle");
   const [canSkip, setCanSkip] = React.useState(false);
   const [progress, setProgress] = React.useState(0);
+  const [loaded, setLoaded] = React.useState(0);
   const videoRef = React.useRef<HTMLVideoElement>(null);
+  const canPlayRef = React.useRef(false);
 
   const begin = React.useCallback(() => {
+    canPlayRef.current = false;
     setCanSkip(false);
     setProgress(0);
+    setLoaded(0);
     setPhase("loading");
   }, []);
 
@@ -52,15 +58,29 @@ export function IntroVideo() {
     return () => window.removeEventListener(INTRO_REPLAY_EVENT, begin);
   }, [begin]);
 
-  // a video that does not come is not waited for
+  // the curtain waits for the video with a bar; a slow video is started anyway after a while,
+  // and one that does not come is given up on, without marking the intro as seen
   React.useEffect(() => {
     if (phase !== "loading") return;
-    const timer = window.setTimeout(() => setPhase("idle"), READY_WITHIN_MS);
-    return () => window.clearTimeout(timer);
+    const soft = window.setTimeout(() => {
+      if (canPlayRef.current) setPhase("playing");
+    }, SOFT_READY_MS);
+    const giveUp = window.setTimeout(() => setPhase("leaving"), GIVE_UP_MS);
+    return () => {
+      window.clearTimeout(soft);
+      window.clearTimeout(giveUp);
+    };
   }, [phase]);
 
+  // the video starts when the curtain lets it be seen, not while it is still buffering
   React.useEffect(() => {
     if (phase !== "playing") return;
+    void videoRef.current?.play().catch(() => setPhase("leaving"));
+  }, [phase]);
+
+  // the visitor is never trapped behind the curtain
+  React.useEffect(() => {
+    if (phase !== "loading" && phase !== "playing") return;
     const timer = window.setTimeout(() => setCanSkip(true), SKIP_AFTER_MS);
     return () => window.clearTimeout(timer);
   }, [phase]);
@@ -68,6 +88,12 @@ export function IntroVideo() {
   const leave = React.useCallback(() => {
     markIntroSeen();
     setPhase("leaving");
+  }, []);
+
+  const trackLoaded = React.useCallback((video: HTMLVideoElement) => {
+    const { buffered, duration } = video;
+    if (!duration || !buffered.length) return;
+    setLoaded(Math.min(1, buffered.end(buffered.length - 1) / duration));
   }, []);
 
   React.useEffect(() => {
@@ -86,7 +112,7 @@ export function IntroVideo() {
   }, [phase]);
 
   React.useEffect(() => {
-    if (phase !== "playing" || !canSkip) return;
+    if ((phase !== "playing" && phase !== "loading") || !canSkip) return;
     const onKey = (event: KeyboardEvent) => {
       if (event.key !== "Escape" && event.key !== " ") return;
       event.preventDefault();
@@ -102,7 +128,9 @@ export function IntroVideo() {
     let raf = 0;
     const tick = () => {
       const video = videoRef.current;
-      if (video?.duration) setProgress(video.currentTime / video.duration);
+      if (video?.duration) {
+        setProgress(video.currentTime / video.duration);
+      }
       raf = requestAnimationFrame(tick);
     };
     raf = requestAnimationFrame(tick);
@@ -111,7 +139,7 @@ export function IntroVideo() {
 
   if (phase === "idle") return null;
 
-  const shown = phase !== "loading";
+  const loading = phase === "loading";
 
   return (
     <div
@@ -120,31 +148,49 @@ export function IntroVideo() {
       aria-label="Introduction video"
       data-phase={phase}
       className="intro-video fixed inset-0 z-[9999] bg-black text-white"
-      style={{ opacity: shown ? 1 : 0, pointerEvents: shown ? "auto" : "none" }}
     >
-      <video
-        ref={videoRef}
-        src={INTRO_VIDEO_URL}
-        autoPlay
-        muted
-        playsInline
-        preload="auto"
-        className="size-full object-cover [@media(min-aspect-ratio:2/1)]:object-contain"
-        onCanPlay={() => setPhase((p) => (p === "loading" ? "playing" : p))}
-        onTimeUpdate={(e) => {
-          const { currentTime, duration } = e.currentTarget;
-          if (duration) setProgress(currentTime / duration);
-        }}
-        onEnded={leave}
-        onError={() => setPhase("idle")}
-      />
+      <div className="absolute inset-0 flex items-center justify-center">
+        <video
+          ref={videoRef}
+          src={INTRO_VIDEO_URL}
+          muted
+          playsInline
+          preload="auto"
+          className="intro-video-media transition-opacity duration-500"
+          style={{ opacity: loading ? 0 : 1 }}
+          onCanPlay={() => {
+            canPlayRef.current = true;
+          }}
+          onCanPlayThrough={() =>
+            setPhase((p) => (p === "loading" ? "playing" : p))
+          }
+          onProgress={(e) => trackLoaded(e.currentTarget)}
+          onLoadedMetadata={(e) => trackLoaded(e.currentTarget)}
+          onTimeUpdate={(e) => {
+            const { currentTime, duration } = e.currentTarget;
+            if (duration) setProgress(currentTime / duration);
+          }}
+          onEnded={leave}
+          onError={() => setPhase("idle")}
+        />
+      </div>
+      <div
+        aria-hidden="true"
+        className="absolute left-1/2 top-1/2 z-[2] h-[2px] w-[clamp(160px,22vw,520px)] -translate-x-1/2 -translate-y-1/2 bg-white/20 transition-opacity duration-500"
+        style={{ opacity: loading ? 1 : 0 }}
+      >
+        <i
+          className="block h-full origin-left bg-white transition-transform duration-200 ease-linear"
+          style={{ transform: `scaleX(${loaded})` }}
+        />
+      </div>
       <button
         type="button"
         onClick={leave}
         autoFocus
         tabIndex={canSkip ? 0 : -1}
         aria-hidden={!canSkip}
-        className="absolute right-[clamp(24px,2vw,64px)] top-[clamp(24px,2vw,64px)] z-[3] flex h-[clamp(32px,2.4vw,56px)] cursor-pointer items-center gap-[clamp(12px,0.9vw,24px)] border border-white/40 bg-black/40 px-[clamp(12px,1vw,28px)] font-inter text-[clamp(12px,0.9vw,22px)] font-light text-white transition-[opacity,background-color] duration-200 hover:bg-white hover:text-black focus-visible:outline focus-visible:outline-1 focus-visible:outline-offset-2 focus-visible:outline-white"
+        className="absolute left-1/2 top-[clamp(14px,1.2vw,32px)] z-[3] flex h-[clamp(24px,1.6vw,38px)] -translate-x-1/2 cursor-pointer items-center gap-[clamp(8px,0.6vw,16px)] border border-white/30 bg-black/40 px-[clamp(10px,0.7vw,20px)] font-inter text-[clamp(10px,0.7vw,16px)] font-light text-white transition-[opacity,background-color] duration-200 hover:bg-white hover:text-black focus-visible:outline focus-visible:outline-1 focus-visible:outline-offset-2 focus-visible:outline-white"
         style={{
           opacity: canSkip ? 1 : 0,
           pointerEvents: canSkip ? "auto" : "none",

@@ -15,6 +15,15 @@
   pointer-events: none;
 }
 
+/* The picture is made for 1920 by 1080 and is always shown whole: never cropped, and on bigger screens kept at 1.25 times that size, centered, with black bars around it. */
+.intro-video-media {
+  width: 100%;
+  height: 100%;
+  max-width: 2400px;
+  max-height: 1350px;
+  object-fit: contain;
+}
+
 .intro-video-seam {
   position: absolute;
   left: 0;
