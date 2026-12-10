@@ -22,6 +22,7 @@ import { OneTrustScripts } from "@/components/consent/onetrust-scripts";
 import { ComingSoonPage } from "@/components/coming-soon/coming-soon-page";
 import { NotFound } from "@/components/not-found/not-found";
 import { SignOverlay } from "@/components/sign-overlay/sign-overlay";
+import { IntroVideo } from "@/components/onboarding/intro-video";
 import { LegalGate } from "@/components/legal/legal-gate";
 import { SIDEBAR_BOOT_SCRIPT } from "@/store/sidebar";
 
@@ -85,6 +86,7 @@ function RootLayout() {
         <Outlet />
       </LegalGate>
       <SignOverlay />
+      <IntroVideo />
     </>
   );
   if (blocked) {

@@ -16,6 +16,7 @@ import weavePackage from "../../node_modules/@inditextech/weave-sdk/package.json
 import weaveReactHelperPackage from "../../node_modules/@inditextech/weave-react/package.json";
 import weaveStoreStandalonePackage from "../../node_modules/@inditextech/weave-store-standalone/package.json";
 import weaveStorePackage from "../../node_modules/@inditextech/weave-store-azure-web-pubsub/package.json";
+import { replayIntro } from "@/lib/intro-video";
 
 const PACKAGES = [
   weavePackage,
@@ -208,6 +209,16 @@ export function HelpPage() {
             join you.
           </li>
         </ol>
+        <P>
+          <button
+            type="button"
+            onClick={replayIntro}
+            className="cursor-pointer underline underline-offset-4 hover:text-black"
+          >
+            Watch the intro video
+          </button>{" "}
+          again.
+        </P>
       </Section>
 
       <Section id="rooms" title="Rooms">
