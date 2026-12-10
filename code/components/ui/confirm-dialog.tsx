@@ -48,6 +48,10 @@ type ConfirmDialogProps = {
   tone?: ConfirmTone;
   icon?: LucideIcon;
   pending?: boolean;
+  /** Blocks the confirm button only; cancel stays usable. */
+  confirmDisabled?: boolean;
+  /** Where the focus goes when the dialog closes; the default is what opened it. */
+  onCloseAutoFocus?: (event: Event) => void;
   onConfirm: () => void;
   /** Extra content between the description and the actions. */
   children?: React.ReactNode;
@@ -66,6 +70,8 @@ export function ConfirmDialog({
   tone = "neutral",
   icon,
   pending = false,
+  confirmDisabled = false,
+  onCloseAutoFocus,
   onConfirm,
   children,
   footer,
@@ -79,6 +85,7 @@ export function ConfirmDialog({
         size="sm"
         light
         className="gap-0 border border-[#e4e6eb] p-0"
+        onCloseAutoFocus={onCloseAutoFocus}
         onOpenAutoFocus={(e) => {
           // Destructive actions start on the safe choice.
           if (tone === "danger") {
@@ -126,7 +133,7 @@ export function ConfirmDialog({
               <Button
                 type="button"
                 size="sm"
-                disabled={pending}
+                disabled={pending || confirmDisabled}
                 className={cn(
                   "cursor-pointer font-inter rounded-none text-xs",
                   config.confirm,

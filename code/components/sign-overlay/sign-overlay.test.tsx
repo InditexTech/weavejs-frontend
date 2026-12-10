@@ -19,6 +19,7 @@ import {
   SIGN_OUT_MIN_MS,
   useSignOut,
 } from "@/store/sign-out";
+import { useDeleteAccount } from "@/store/delete-account";
 import { SignOverlay } from "./sign-overlay";
 
 const { navigate, clear } = vi.hoisted(() => ({
@@ -27,7 +28,22 @@ const { navigate, clear } = vi.hoisted(() => ({
 }));
 
 vi.mock("sonner", () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
-vi.mock("@/lib/auth.client", () => ({ authClient: { signOut: vi.fn() } }));
+vi.mock("@/lib/auth.client", () => ({
+  authClient: {
+    signOut: vi.fn(),
+    deleteUser: vi.fn(),
+    listAccounts: vi.fn(),
+    signIn: { social: vi.fn() },
+    useSession: () => ({
+      data: { user: { id: "u1", email: "jane@example.com" } },
+      isPending: false,
+      error: null,
+    }),
+  },
+}));
+vi.mock("@/api/account/get-deletion-preview", () => ({
+  getDeletionPreview: vi.fn().mockResolvedValue({ count: 0, rooms: [] }),
+}));
 vi.mock("@tanstack/react-router", () => ({ useNavigate: () => navigate }));
 vi.mock("@/src/providers", () => ({ queryClient: { clear } }));
 
@@ -140,5 +156,55 @@ describe("signing out", () => {
     expect(toast.error).toHaveBeenCalledTimes(1);
     expect(useSignOut.getState().signingOut).toBe(false);
     expect(navigate).not.toHaveBeenCalled();
+  });
+});
+
+describe("deleting the account", () => {
+  beforeEach(() => {
+    navigate.mockReset();
+    clear.mockReset();
+    vi.mocked(authClient.deleteUser).mockReset();
+    vi.mocked(toast.success).mockReset();
+    useDeleteAccount.setState({
+      open: false,
+      previewStatus: "idle",
+      preview: null,
+      pending: false,
+      error: null,
+    });
+    useSignOut.setState({ ending: false });
+  });
+
+  afterEach(() => cleanup());
+
+  it("asks first, and does nothing on cancel", async () => {
+    render(<SignOverlay />);
+    expect(screen.queryByText("Delete account & data")).toBeNull();
+    act(() => useDeleteAccount.getState().ask());
+    expect(screen.getByText("Delete account & data")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "CANCEL" }));
+    expect(useDeleteAccount.getState().open).toBe(false);
+    expect(authClient.deleteUser).not.toHaveBeenCalled();
+    expect(navigate).not.toHaveBeenCalled();
+  });
+
+  it("takes the user to the home with the cache cleared once it is deleted", async () => {
+    vi.mocked(authClient.deleteUser).mockResolvedValue({
+      data: { success: true },
+      error: null,
+    } as never);
+    render(<SignOverlay />);
+    act(() => useDeleteAccount.getState().ask());
+    await vi.waitFor(() =>
+      expect(useDeleteAccount.getState().previewStatus).toBe("ready"),
+    );
+    fireEvent.change(screen.getByLabelText(/To confirm, type your email/), {
+      target: { value: "jane@example.com" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: "DELETE PERMANENTLY" }));
+
+    await vi.waitFor(() => expect(navigate).toHaveBeenCalledWith({ to: "/" }));
+    expect(clear).toHaveBeenCalled();
+    expect(toast.success).toHaveBeenCalledWith("Your account was deleted");
   });
 });

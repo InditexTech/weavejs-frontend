@@ -4,7 +4,7 @@
 
 import { SidebarTip } from "./sidebar-tip";
 import React from "react";
-import { ChevronsUpDown, Copy, LogOut } from "lucide-react";
+import { ChevronsUpDown, Copy, LogOut, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import {
@@ -19,6 +19,7 @@ import { cn } from "@/lib/utils";
 import { MENU_ITEM, MENU_SURFACE } from "@/components/room/room.menu-style";
 import { useSidebar } from "@/store/sidebar";
 import { useSignOut } from "@/store/sign-out";
+import { useDeleteAccount } from "@/store/delete-account";
 
 export type ShowcaseUser = {
   id: string;
@@ -133,12 +134,15 @@ export const ShowcaseUserMenu = ({
   const sidebarCollapsed = useSidebar((s) => s.collapsed);
   const collapsed = forceCompact || sidebarCollapsed;
   const ask = useSignOut((state) => state.ask);
+  const askDelete = useDeleteAccount((state) => state.ask);
+  const triggerRef = React.useRef<HTMLButtonElement>(null);
 
   return (
     <DropdownMenu>
       <SidebarTip label={user.name} enabled={collapsed}>
         <DropdownMenuTrigger asChild>
           <button
+            ref={triggerRef}
             type="button"
             aria-label={`Account menu, ${user.name}`}
             className={cn(
@@ -191,6 +195,19 @@ export const ShowcaseUserMenu = ({
             Copy user ID
           </DropdownMenuItem>
         )}
+        {!nameOnly && (
+          <DropdownMenuItem
+            className={MENU_ITEM}
+            variant="destructive"
+            onSelect={() => {
+              askDelete(triggerRef.current);
+            }}
+          >
+            <Trash2 strokeWidth={1.25} />
+            Delete account &amp; data
+          </DropdownMenuItem>
+        )}
+        {!nameOnly && <DropdownMenuSeparator />}
         {!nameOnly && (
           <DropdownMenuItem
             className={MENU_ITEM}
