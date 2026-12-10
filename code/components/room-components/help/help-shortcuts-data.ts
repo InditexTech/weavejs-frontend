@@ -2,13 +2,36 @@
 //
 // SPDX-License-Identifier: Apache-2.0
 
+import { STICKY_NOTE_ENABLED } from "@/lib/sticky-note";
+import { PENS_AND_ERASER_AVAILABLE } from "@/lib/pens-eraser/availability";
+import { STROKE_ERASER_SHORTCUT_LABEL } from "@/lib/pens-eraser/shortcut";
+
 export type HelpShortcut = {
   label: string;
   /** In the format of the hotkeys library: modifiers and key joined by "+". */
   hotkey: string;
   /** Only listed when this feature is on. */
-  requires?: "threads";
+  requires?: "threads" | "sticky-note" | "pens";
 };
+
+export type HelpFeatures = { threads: boolean };
+
+/** Whether a shortcut works in this build and room. */
+export function isShortcutAvailable(
+  shortcut: HelpShortcut,
+  { threads }: HelpFeatures,
+): boolean {
+  switch (shortcut.requires) {
+    case "threads":
+      return threads;
+    case "sticky-note":
+      return STICKY_NOTE_ENABLED;
+    case "pens":
+      return PENS_AND_ERASER_AVAILABLE;
+    default:
+      return true;
+  }
+}
 
 export type HelpCategory = {
   id: string;
@@ -57,11 +80,25 @@ export const HELP_CATEGORIES: HelpCategory[] = [
     label: "Tools",
     shortcuts: [
       { label: "Select tool", hotkey: "S" },
+      { label: "Move tool", hotkey: "M" },
       { label: "Frame tool", hotkey: "F" },
       { label: "Rectangle tool", hotkey: "R" },
+      { label: "Ellipse tool", hotkey: "E" },
+      { label: "Polygon tool", hotkey: "P" },
+      { label: "Star tool", hotkey: "J" },
       { label: "Line tool", hotkey: "L" },
+      { label: "Arrow tool", hotkey: "Q" },
+      { label: "Connector tool", hotkey: "X" },
       { label: "Brush tool", hotkey: "B" },
       { label: "Text tool", hotkey: "T" },
+      { label: "Rich text tool", hotkey: "Shift+T" },
+      { label: "Sticky note tool", hotkey: "N", requires: "sticky-note" },
+      { label: "Eraser tool", hotkey: "D" },
+      {
+        label: "Stroke eraser tool",
+        hotkey: STROKE_ERASER_SHORTCUT_LABEL,
+        requires: "pens",
+      },
     ],
   },
   {
@@ -75,10 +112,24 @@ export const HELP_CATEGORIES: HelpCategory[] = [
     ],
   },
   {
+    id: "panels",
+    label: "Panels",
+    shortcuts: [
+      { label: "Images", hotkey: "Shift+I" },
+      { label: "Videos", hotkey: "Shift+V" },
+      { label: "Frames", hotkey: "Shift+F" },
+      { label: "Guides", hotkey: "Shift+G" },
+      { label: "Color Tokens", hotkey: "Shift+C" },
+      { label: "Comments", hotkey: "Shift+O", requires: "threads" },
+      { label: "Elements tree", hotkey: "Shift+E" },
+    ],
+  },
+  {
     id: "view",
     label: "View",
     shortcuts: [
       { label: "Zen mode", hotkey: "Mod+\\" },
+      { label: "Minimize interface", hotkey: "Mod+Shift+\\" },
       { label: "Users cursors", hotkey: "Alt+Mod+U" },
     ],
   },

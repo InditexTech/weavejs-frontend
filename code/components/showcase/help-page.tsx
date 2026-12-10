@@ -16,6 +16,10 @@ import weavePackage from "../../node_modules/@inditextech/weave-sdk/package.json
 import weaveReactHelperPackage from "../../node_modules/@inditextech/weave-react/package.json";
 import weaveStoreStandalonePackage from "../../node_modules/@inditextech/weave-store-standalone/package.json";
 import weaveStorePackage from "../../node_modules/@inditextech/weave-store-azure-web-pubsub/package.json";
+import {
+  HELP_CATEGORIES,
+  isShortcutAvailable,
+} from "@/components/room-components/help/help-shortcuts-data";
 import { introAvailable, replayIntro } from "@/lib/intro-video";
 
 const PACKAGES = [
@@ -29,76 +33,35 @@ const SECTIONS: TocItem[] = [
   { id: "about", title: "About this app" },
   { id: "get-started", title: "Get started" },
   { id: "rooms", title: "Rooms" },
+  { id: "features", title: "Features and use cases" },
   { id: "canvas", title: "Working on the canvas" },
   { id: "versions", title: "Versions in use" },
   { id: "report", title: "Report a problem" },
 ];
 
-// The shortcuts of the canvas, as the help of a room lists them.
 type Shortcut = [combo: string, what: string];
-const CANVAS_SHORTCUTS: { title: string; rows: Shortcut[] }[] = [
-  {
-    title: "Tools",
-    rows: [
-      ["S", "Select"],
-      ["F", "Frame"],
-      ["R", "Rectangle"],
-      ["L", "Line"],
-      ["B", "Brush"],
-      ["T", "Text"],
-      ["I", "Image"],
-      ["O", "Images"],
-      ["K", "Color token"],
-      ["H", "Comment, when comments are enabled"],
-    ],
-  },
-  {
-    title: "Edit",
-    rows: [
-      ["Mod+C", "Copy"],
-      ["Mod+V", "Paste"],
-      ["Shift+Mod+,", "Undo"],
-      ["Shift+Mod+.", "Redo"],
-      ["Shift+Mod+E", "Export the selection as an image"],
-    ],
-  },
-  {
-    title: "Arrange",
-    rows: [
-      ["]", "Bring to front"],
-      ["Mod+]", "Move up"],
-      ["Mod+[", "Move down"],
-      ["[", "Send to back"],
-      ["Shift+Mod+G", "Group the selected elements"],
-      ["Shift+Mod+U", "Ungroup"],
-    ],
-  },
-  {
-    title: "Selection",
-    rows: [
-      ["Shift+Mod+A", "Select all"],
-      ["Shift+Esc", "Select none"],
-    ],
-  },
-  {
-    title: "View and zoom",
-    rows: [
-      ["Mod++", "Zoom in"],
-      ["Mod+-", "Zoom out"],
-      ["Shift+1", "Fit to screen"],
-      ["Shift+2", "Fit to selection"],
-      ["Shift+3", "Fit to page"],
-      ["Mod+\\", "Show or hide the interface (zen mode)"],
-      ["N", "Show or hide the minimap"],
-      ["Alt+Mod+U", "Show or hide other people's cursors"],
-    ],
-  },
-];
 
 const APP_SHORTCUTS: Shortcut[] = [
   ["/", "Jump to the search of the rooms list"],
   ["Mod+B", "Open or close the sidebar"],
 ];
+
+const FEATURE_SHORTCUTS: Shortcut[] = [
+  ["Mod+K", "Search the features and jump to one"],
+  ["/", "Search the features and jump to one"],
+];
+
+const CANVAS_GROUPS = HELP_CATEGORIES.map((category) => ({
+  title: category.label,
+  rows: category.shortcuts
+    .filter((shortcut) => isShortcutAvailable(shortcut, { threads: true }))
+    .map((shortcut): Shortcut => [
+      shortcut.hotkey,
+      shortcut.requires === "threads"
+        ? `${shortcut.label}, when comments are enabled`
+        : shortcut.label,
+    ]),
+}));
 
 const Section = ({
   id,
@@ -242,9 +205,21 @@ export function HelpPage() {
         <ShortcutTable title="In the app" rows={APP_SHORTCUTS} />
       </Section>
 
+      <Section id="features" title="Features and use cases">
+        <P>
+          Features is a set of small boards, each one showing a single
+          capability of Weave.js that you can try on a live canvas. Use cases
+          are complete products built with it, such as an image editor.
+        </P>
+        <ShortcutTable title="In the features" rows={FEATURE_SHORTCUTS} />
+      </Section>
+
       <Section id="canvas" title="Working on the canvas">
-        <P>These are the keyboard shortcuts of a room.</P>
-        {CANVAS_SHORTCUTS.map((group) => (
+        <P>
+          These are the keyboard shortcuts of a room. Open the same list inside
+          a room with <Hotkey keys="Alt+Mod+C" />.
+        </P>
+        {CANVAS_GROUPS.map((group) => (
           <React.Fragment key={group.title}>
             <h3 className={prose.h3}>{group.title}</h3>
             <ShortcutTable title={group.title} rows={group.rows} />

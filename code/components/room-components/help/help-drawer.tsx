@@ -12,7 +12,11 @@ import {
 import { useCollaborationRoom } from "@/store/store";
 import { DRAWER_ELEMENTS } from "@/lib/constants";
 import { cn } from "@/lib/utils";
-import { HELP_CATEGORIES, type HelpCategory } from "./help-shortcuts-data";
+import {
+  HELP_CATEGORIES,
+  isShortcutAvailable,
+  type HelpCategory,
+} from "./help-shortcuts-data";
 
 type HelpDrawerTriggerProps = {
   onClick?: () => void;
@@ -83,8 +87,8 @@ export const HelpDrawer = ({
     () =>
       source.map((category) => ({
         ...category,
-        shortcuts: category.shortcuts.filter(
-          (shortcut) => shortcut.requires !== "threads" || threadsEnabled,
+        shortcuts: category.shortcuts.filter((shortcut) =>
+          isShortcutAvailable(shortcut, { threads: threadsEnabled }),
         ),
       })),
     [source, threadsEnabled],
