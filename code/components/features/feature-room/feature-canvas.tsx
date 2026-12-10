@@ -373,6 +373,46 @@ const FeatureStage = ({
     return () => instance.removeEventListener("onNodesChange", onNodes);
   }, [instance]);
 
+  // the menu of a node, when the instance asks for one
+  const [menu, setMenu] = React.useState<{
+    x: number;
+    y: number;
+    selection: FeatureContext["selected"];
+  } | null>(null);
+  React.useEffect(() => {
+    if (!instance || !definition.contextMenu) return;
+    const onMenu = (event: {
+      visible: boolean;
+      contextMenuPoint: { x: number; y: number };
+      selection: FeatureContext["selected"];
+    }) =>
+      setMenu(
+        event.visible
+          ? {
+              x: event.contextMenuPoint.x,
+              y: event.contextMenuPoint.y,
+              selection: event.selection,
+            }
+          : null,
+      );
+    instance.addEventListener("onNodeContextMenu", onMenu);
+    return () => instance.removeEventListener("onNodeContextMenu", onMenu);
+  }, [instance, definition.contextMenu]);
+
+  React.useEffect(() => {
+    if (!menu) return;
+    const close = () => setMenu(null);
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") close();
+    };
+    window.addEventListener("pointerdown", close);
+    window.addEventListener("keydown", onKey);
+    return () => {
+      window.removeEventListener("pointerdown", close);
+      window.removeEventListener("keydown", onKey);
+    };
+  }, [menu]);
+
   // each step is done by the event that says so
   React.useEffect(() => {
     if (!instance || !listening) return;
@@ -405,6 +445,38 @@ const FeatureStage = ({
           <ViewControls enabled={!!instance && running} />,
           zoomSlot,
         )}
+      {menu && instance && definition.contextMenu && (
+        <div
+          role="menu"
+          aria-label="Node"
+          style={{ left: menu.x, top: menu.y }}
+          className="absolute z-20 min-w-[168px] bg-[#1e1e1e] p-2 font-inter text-xs font-light text-white shadow-surface"
+          onPointerDown={(event) => event.stopPropagation()}
+        >
+          {definition.contextMenu.map((entry) => (
+            <button
+              key={entry.command}
+              type="button"
+              role="menuitem"
+              onClick={() => {
+                definition.commands?.[entry.command]?.({
+                  instance,
+                  selected: menu.selection,
+                });
+                for (const step of definition.steps) {
+                  if ([step.command ?? []].flat().includes("menu")) {
+                    onStepDone(step.id);
+                  }
+                }
+                setMenu(null);
+              }}
+              className="flex h-[28px] w-full cursor-pointer items-center px-2 text-left hover:bg-[#0d99ff]"
+            >
+              {entry.label}
+            </button>
+          ))}
+        </div>
+      )}
       <div
         role="toolbar"
         aria-label="Tools"
@@ -430,7 +502,9 @@ const FeatureStage = ({
               if (tool.command) {
                 definition.commands?.[tool.command]?.({ instance, selected });
                 for (const step of definition.steps) {
-                  if (step.command === tool.command) onStepDone(step.id);
+                  if ([step.command ?? []].flat().includes(tool.command)) {
+                    onStepDone(step.id);
+                  }
                 }
                 return;
               }
@@ -445,7 +519,7 @@ const FeatureStage = ({
                 instance.triggerAction("selectionTool");
                 return;
               }
-              instance.triggerAction(tool.action);
+              instance.triggerAction(tool.action, tool.params);
               setArmed(id);
               armedRef.current = id;
               if (tool.props) {

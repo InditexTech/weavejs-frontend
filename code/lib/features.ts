@@ -69,7 +69,7 @@ export const FEATURES: Feature[] = [
     "draw",
     "drawing",
     "Pen and brush",
-    "Draw free lines with the pen, or paint them with the brush, and erase a stroke part by part.",
+    "Paint free lines with the brush, move them like any node, and erase them.",
   ),
   f("draw", "text", "Text", "Words on the canvas, edited in place."),
   f(

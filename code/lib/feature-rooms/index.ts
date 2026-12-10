@@ -21,6 +21,16 @@ const ROOMS: Record<string, () => Promise<FeatureRoomDefinition>> = {
   zoom: async () => (await import("./zoom")).ZOOM_ROOM,
   "stage-grid": async () => (await import("./grid")).GRID_ROOM,
   eraser: async () => (await import("./eraser")).ERASER_ROOM,
+  "align-snap": async () => (await import("./align-snap")).ALIGN_SNAP_ROOM,
+  "copy-paste-nodes": async () =>
+    (await import("./copy-paste")).COPY_PASTE_ROOM,
+  "context-menu": async () =>
+    (await import("./context-menu")).CONTEXT_MENU_ROOM,
+  export: async () => (await import("./export")).EXPORT_ROOM,
+  drawing: async () => (await import("./drawing")).DRAWING_ROOM,
+  text: async () => (await import("./text")).TEXT_ROOM,
+  frame: async () => (await import("./frame")).FRAME_ROOM,
+  measure: async () => (await import("./measure")).MEASURE_ROOM,
   "stage-resize": async () => (await import("./resize")).RESIZE_ROOM,
 };
 

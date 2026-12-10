@@ -9,12 +9,12 @@ import { RequireSession } from "@/components/session/require-session";
 import { DesktopOnly } from "@/components/utils/desktop-only";
 import { NotFound } from "@/components/not-found/not-found";
 
-export const Route = createFileRoute("/use-cases/standalone/")({
+export const Route = createFileRoute("/use-cases/design-review/")({
   component: HomePage,
   head: () => ({
     meta: [
       {
-        title: "Home | Standalone | Weave.js",
+        title: "Design review | Weave.js",
       },
     ],
   }),

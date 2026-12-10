@@ -12,13 +12,13 @@ import { DesktopOnly } from "@/components/utils/desktop-only";
 import { NotFound } from "@/components/not-found/not-found";
 
 export const Route = createFileRoute(
-  "/use-cases/standalone/$instanceId/{-$imageId}",
+  "/use-cases/design-review/$instanceId/{-$imageId}",
 )({
   component: ImagePage,
   head: () => ({
     meta: [
       {
-        title: "Image | Standalone | Weave.js",
+        title: "Image | Design review | Weave.js",
       },
     ],
   }),

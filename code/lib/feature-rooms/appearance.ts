@@ -70,7 +70,7 @@ export const APPEARANCE_ROOM: FeatureRoomDefinition = {
       id: "border",
       title: "Change its border",
       hint: "Use the border color or the border width.",
-      command: "border",
+      command: ["border", "width"],
     },
     {
       id: "corners",

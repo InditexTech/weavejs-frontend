@@ -132,3 +132,11 @@ export const nextOf = <T>(values: readonly T[], current: unknown): T => {
   const index = values.findIndex((value) => value === current);
   return values[(index + 1) % values.length];
 };
+
+/** Saves an image that an export gave back, as a file of the browser. */
+export const downloadImage = (image: HTMLImageElement, name: string) => {
+  const link = document.createElement("a");
+  link.href = image.src;
+  link.download = `${name}.png`;
+  link.click();
+};

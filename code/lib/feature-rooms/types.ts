@@ -38,7 +38,7 @@ export type FeatureStep = {
   /** The `id` of the tool that has to be armed for the event to count, when two tools share an action. */
   tool?: string;
   /** The `id` of the command of the dock that does this step, when it is not an event of the instance. */
-  command?: string;
+  command?: string | string[];
 };
 
 export type FeatureIcon =
@@ -110,6 +110,8 @@ export type FeatureTool = {
   id?: string;
   /** The props the action is given when the button arms it. */
   props?: Record<string, unknown>;
+  /** What the action is triggered with: the size of a frame, for one. */
+  params?: unknown;
   label: string;
   /** Key of the hotkeys library, without modifiers. */
   key?: string;
@@ -137,7 +139,9 @@ export type FeatureRoomDefinition = {
   /** The text of the feature needs fonts: they are loaded only then. */
   fonts?: boolean;
   /** What the buttons of the dock that are commands do, by their `id`. */
-  commands?: Record<string, (context: FeatureContext) => void>;
+  commands?: Record<string, (context: FeatureContext) => void | Promise<void>>;
+  /** The entries of the menu that opens when a node is right-clicked: each runs a command of the room. */
+  contextMenu?: { label: string; command: string }[];
   tools: FeatureTool[];
   /** What the instance registers, listed so the visitor sees it is only what the feature needs. */
   instance: { nodes: string[]; tools: string[]; plugins: string[] };
