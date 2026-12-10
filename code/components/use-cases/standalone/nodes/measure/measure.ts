@@ -23,6 +23,7 @@ export class MeasureNode extends WeaveNode {
   protected nodeType: string = MEASURE_NODE_TYPE;
   protected eventsInitiated: boolean;
   protected handlePointCircleRadius: number = 6;
+  private reference: { unit: string; unitPerPixel: number } | undefined;
   initialize = undefined;
 
   constructor(params?: Partial<MeasureNodeParams>) {
@@ -41,49 +42,27 @@ export class MeasureNode extends WeaveNode {
       return;
     }
 
-    this.instance.addEventListener(
-      "onNodeRenderedRemoved",
-      (node: Konva.Node) => {
-        const nodeId = node.getAttrs().id;
-        const nodeType = node.getAttrs().nodeType;
+    this.instance.addEventListener<{
+      unit: string;
+      unitPerPixel: number | undefined;
+    }>("onMeasureReferenceChange", ({ unit, unitPerPixel }) => {
+      const stage = this.instance.getStage();
 
-        if (!nodeId) {
-          return;
-        }
+      this.reference = unitPerPixel ? { unit, unitPerPixel } : undefined;
 
-        if (nodeType !== MEASURE_NODE_TYPE) {
-          return;
-        }
+      const measureNodes = stage.find<Konva.Group>(`.${MEASURE_NODE_TYPE}`);
 
-        const unit = node.getAttrs().unit as string;
-        const newUnitPerPixel = this.calculateUnitPerPixel();
+      for (let i = 0; i < measureNodes.length; i++) {
+        const measure = measureNodes[i];
 
-        this.instance.emitEvent("onMeasureReferenceChange", {
-          unit,
-          unitPerPixel: newUnitPerPixel,
-        });
-      },
-    );
+        measure.setAttr("unit", unit);
+        measure.setAttr("unitPerPixel", unitPerPixel);
 
-    this.instance.addEventListener<{ unit: string; unitPerPixel: number }>(
-      "onMeasureReferenceChange",
-      ({ unit, unitPerPixel }) => {
-        const stage = this.instance.getStage();
-
-        const measureNodes = stage.find<Konva.Group>(`.${MEASURE_NODE_TYPE}`);
-
-        for (let i = 0; i < measureNodes.length; i++) {
-          const measure = measureNodes[i];
-
-          measure.setAttr("unit", unit);
-          measure.setAttr("unitPerPixel", unitPerPixel);
-
-          this.instance.updateNode(
-            this.serialize(measure as WeaveElementInstance),
-          );
-        }
-      },
-    );
+        this.instance.updateNode(
+          this.serialize(measure as WeaveElementInstance),
+        );
+      }
+    });
 
     this.instance.addEventListener<{
       nodeId: string;
@@ -143,6 +122,10 @@ export class MeasureNode extends WeaveNode {
     const orientation = props.orientation ?? -1;
     const unit = props.unit as string;
     const unitPerPixel = props.unitPerPixel as number | undefined;
+
+    if (!this.reference && unitPerPixel) {
+      this.reference = { unit, unitPerPixel };
+    }
 
     const measureLine = this.config.style.measureLine;
     const intersectionCircle = this.config.style.intersectionCircle;
@@ -564,228 +547,138 @@ export class MeasureNode extends WeaveNode {
     crosshairTo.moveToBottom();
     moveSeparationRect.moveToTop();
 
-    moveFromCircle.on("dragstart", (e) => {
-      e.cancelBubble = true;
+    // dragging an end with Shift held carries the whole measure along
+    let dragStart: { from: Vector2d; to: Vector2d; grab: Vector2d } | null =
+      null;
 
+    let activeEnd: "from" | "to" = "from";
+
+    const syncCrosshairs = (moving: boolean, whole: boolean) => {
+      crosshairFrom.visible(moving && (whole || activeEnd === "from"));
+      crosshairTo.visible(moving && (whole || activeEnd === "to"));
+    };
+    const startEndDrag = (
+      end: "from" | "to",
+      e: Konva.KonvaEventObject<DragEvent>,
+    ) => {
+      e.cancelBubble = true;
+      activeEnd = end;
+      const attrs = node.getAttrs();
+      const handle = end === "from" ? moveFromCircle : moveToCircle;
+      dragStart = {
+        from: { ...(attrs.fromPoint as Vector2d) },
+        to: { ...(attrs.toPoint as Vector2d) },
+        grab: handle.position(),
+      };
       moveFromCircle.visible(false);
       moveToCircle.visible(false);
       moveSeparationRect.visible(false);
-      crosshairFrom.visible(true);
-    });
+      syncCrosshairs(true, e.evt.shiftKey);
+    };
 
-    moveFromCircle.on("dragmove", (e) => {
+    const moveEnd = (
+      end: "from" | "to",
+      e: Konva.KonvaEventObject<DragEvent>,
+    ) => {
       e.cancelBubble = true;
+      if (!dragStart) return;
 
-      const actCircle = e.target as Konva.Circle;
-      const realNode = e.target.getParent() as Konva.Group;
+      const handle = end === "from" ? moveFromCircle : moveToCircle;
+      const next = { x: handle.x(), y: handle.y() };
+      const whole = e.evt.shiftKey;
 
-      const newFromPoint = {
-        x: actCircle.x(),
-        y: actCircle.y(),
-      };
-      realNode.setAttrs({
-        fromPoint: newFromPoint,
-      });
-      this.onUpdate(
-        realNode as WeaveElementInstance,
-        this.serialize(realNode as WeaveElementInstance).props,
-      );
-    });
-
-    moveFromCircle.on("dragend", (e) => {
-      e.cancelBubble = true;
-
-      const actCircle = e.target as Konva.Circle;
-      const realNode = e.target.getParent() as Konva.Group;
-
-      moveFromCircle.visible(true);
-      moveToCircle.visible(true);
-      moveSeparationRect.visible(true);
-      crosshairFrom.visible(false);
-      const newFromPoint = {
-        x: actCircle.x(),
-        y: actCircle.y(),
-      };
-      realNode.setAttrs({
-        fromPoint: newFromPoint,
-      });
-      this.instance.updateNode(
-        this.serialize(realNode as WeaveElementInstance),
-      );
-    });
-
-    moveToCircle.on("dragstart", (e) => {
-      e.cancelBubble = true;
-
-      moveFromCircle.visible(false);
-      moveToCircle.visible(false);
-      moveSeparationRect.visible(false);
-      crosshairTo.visible(true);
-    });
-
-    moveToCircle.on("dragmove", (e) => {
-      e.cancelBubble = true;
-
-      const actCircle = e.target as Konva.Circle;
-      const realNode = e.target.getParent() as Konva.Group;
-
-      const newToPoint = {
-        x: actCircle.x(),
-        y: actCircle.y(),
-      };
-      realNode.setAttrs({
-        toPoint: newToPoint,
-      });
-      this.onUpdate(
-        realNode as WeaveElementInstance,
-        this.serialize(realNode as WeaveElementInstance).props,
-      );
-    });
-
-    moveToCircle.on("dragend", (e) => {
-      e.cancelBubble = true;
-
-      const actCircle = e.target as Konva.Circle;
-      const realNode = e.target.getParent() as Konva.Group;
-
-      moveFromCircle.visible(true);
-      moveToCircle.visible(true);
-      moveSeparationRect.visible(true);
-      crosshairTo.visible(false);
-      const newToPoint = {
-        x: actCircle.x(),
-        y: actCircle.y(),
-      };
-      realNode.setAttrs({
-        toPoint: newToPoint,
-      });
-      this.instance.updateNode(
-        this.serialize(realNode as WeaveElementInstance),
-      );
-    });
-
-    let originalSeparationHandlerPosition = { x: 0, y: 0 };
-    moveSeparationRect.on("dragstart", (e) => {
-      e.cancelBubble = true;
-
-      const pos = moveSeparationRect.position();
-      originalSeparationHandlerPosition = pos;
-    });
-
-    moveSeparationRect.on("dragmove", (e) => {
-      e.cancelBubble = true;
-
-      const pos = e.target.position();
-      const realNode = e.target.getParent() as Konva.Group;
-
-      const fromPoint = node.getAttrs().fromPoint as Konva.Vector2d;
-      const toPoint = node.getAttrs().toPoint as Konva.Vector2d;
-      const midPoint = this.midPoint(fromPoint, toPoint);
-
-      const isTextBiggerThanMeasureSpace =
-        (textSize?.width ?? 0) >
-        this.distanceBetweenPoints(fromPerp.left, toPerp.left);
-
-      const multiplier = isTextBiggerThanMeasureSpace
-        ? this.config.style.handler.noSpaceSeparationMultiplier
-        : this.config.style.handler.spaceSeparationMultiplier;
-
-      const separatorPoint = this.perpendicularPoint(
-        fromPoint,
-        toPoint,
-        midPoint,
-        multiplier * (textSize?.height ?? 0) * orientation,
-      );
-
-      const pointInLine = this.projectPointToLine(
-        separatorPoint.left,
-        originalSeparationHandlerPosition,
-        pos,
-      );
-
-      if (isNaN(pointInLine.t)) {
-        const point = this.movePointPerpendicularToLine(
-          fromPoint,
-          toPoint,
-          separatorPoint.left,
-          (multiplier * (textSize?.height ?? 0) + 1) * orientation,
-        );
-        moveSeparationRect.position(point);
-        originalSeparationHandlerPosition = point;
-
-        realNode.setAttrs({
-          separation: (textSize?.height ?? 0) + 1,
+      if (whole) {
+        const dx = next.x - dragStart.grab.x;
+        const dy = next.y - dragStart.grab.y;
+        node.setAttrs({
+          fromPoint: { x: dragStart.from.x + dx, y: dragStart.from.y + dy },
+          toPoint: { x: dragStart.to.x + dx, y: dragStart.to.y + dy },
         });
       } else {
-        moveSeparationRect.position(pointInLine);
-
-        const dx = originalSeparationHandlerPosition.x - separatorPoint.left.x;
-        const dy = originalSeparationHandlerPosition.y - separatorPoint.left.y;
-        const len = Math.hypot(dx, dy);
-
-        let newLength = pointInLine.t * len;
-
-        if (newLength < 0) {
-          newLength = 0;
-        }
-
-        realNode.setAttrs({
-          separation: newLength,
+        node.setAttrs({
+          fromPoint: end === "from" ? next : dragStart.from,
+          toPoint: end === "to" ? next : dragStart.to,
         });
       }
+      syncCrosshairs(true, whole);
 
       this.onUpdate(
-        realNode as WeaveElementInstance,
-        this.serialize(realNode as WeaveElementInstance).props,
+        node as WeaveElementInstance,
+        this.serialize(node as WeaveElementInstance).props,
       );
+    };
+
+    const endEndDrag = (
+      end: "from" | "to",
+      e: Konva.KonvaEventObject<DragEvent>,
+    ) => {
+      moveEnd(end, e);
+      dragStart = null;
+      moveFromCircle.visible(true);
+      moveToCircle.visible(true);
+      moveSeparationRect.visible(true);
+      syncCrosshairs(false, false);
+      this.updateSelectionHandlers(node);
+      this.instance.updateNode(this.serialize(node as WeaveElementInstance));
+      this.instance.emitEvent("onMeasureHandleMoved", { nodeId: node.id() });
+    };
+
+    moveFromCircle.on("dragstart", (e) => startEndDrag("from", e));
+    moveFromCircle.on("dragmove", (e) => moveEnd("from", e));
+    moveFromCircle.on("dragend", (e) => endEndDrag("from", e));
+    moveToCircle.on("dragstart", (e) => startEndDrag("to", e));
+    moveToCircle.on("dragmove", (e) => moveEnd("to", e));
+    moveToCircle.on("dragend", (e) => endEndDrag("to", e));
+
+    // the centre handle slides the dimension line across the measured line, to
+    // either side: the side it crosses to becomes the new orientation
+    const signedOffset = (pointer: Vector2d) => {
+      const attrs = node.getAttrs();
+      const from = attrs.fromPoint as Vector2d;
+      const to = attrs.toPoint as Vector2d;
+      const len = this.distanceBetweenPoints(from, to);
+      if (len === 0) return 0;
+      return (
+        ((pointer.x - from.x) * -(to.y - from.y) +
+          (pointer.y - from.y) * (to.x - from.x)) /
+        len
+      );
+    };
+    let grabDelta = 0;
+
+    moveSeparationRect.on("dragstart", (e) => {
+      e.cancelBubble = true;
+      const attrs = node.getAttrs();
+      const pointer = node.getRelativePointerPosition();
+      const line = (attrs.separation ?? 100) * (attrs.orientation ?? -1);
+      grabDelta = pointer ? signedOffset(pointer) - line : 0;
     });
 
-    moveSeparationRect.on("dragend", (e) => {
+    const slideSeparation = (e: Konva.KonvaEventObject<DragEvent>) => {
       e.cancelBubble = true;
 
-      const pos = e.target.position();
-      const realNode = e.target.getParent() as Konva.Group;
+      const pointer = node.getRelativePointerPosition();
+      if (!pointer) return;
 
-      const fromPoint = node.getAttrs().fromPoint as Konva.Vector2d;
-      const toPoint = node.getAttrs().toPoint as Konva.Vector2d;
-      const midPoint = this.midPoint(fromPoint, toPoint);
-
-      const multiplier = isTextBiggerThanMeasureSpace
-        ? this.config.style.handler.noSpaceSeparationMultiplier
-        : this.config.style.handler.spaceSeparationMultiplier;
-
-      const separatorPoint = this.perpendicularPoint(
-        fromPoint,
-        toPoint,
-        midPoint,
-        multiplier * (textSize?.height ?? 0) * orientation,
-      );
-
-      const pointInLine = this.projectPointToLine(
-        separatorPoint.left,
-        originalSeparationHandlerPosition,
-        pos,
-      );
-
-      moveSeparationRect.position(pointInLine);
-
-      const dx = originalSeparationHandlerPosition.x - separatorPoint.left.x;
-      const dy = originalSeparationHandlerPosition.y - separatorPoint.left.y;
-      const len = Math.hypot(dx, dy);
-
-      let newLength = pointInLine.t * len;
-
-      if (newLength < 0) {
-        newLength = 0;
-      }
-
-      realNode.setAttrs({
-        separation: newLength,
+      const offset = signedOffset(pointer) - grabDelta;
+      const current = (node.getAttrs().orientation ?? -1) as number;
+      node.setAttrs({
+        separation: Math.abs(offset),
+        orientation: offset === 0 ? current : Math.sign(offset),
       });
 
-      this.instance.updateNode(
-        this.serialize(realNode as WeaveElementInstance),
+      this.onUpdate(
+        node as WeaveElementInstance,
+        this.serialize(node as WeaveElementInstance).props,
       );
+    };
+
+    moveSeparationRect.on("dragmove", slideSeparation);
+    moveSeparationRect.on("dragend", (e) => {
+      slideSeparation(e);
+      this.updateSelectionHandlers(node);
+      this.instance.updateNode(this.serialize(node as WeaveElementInstance));
+      this.instance.emitEvent("onMeasureHandleMoved", { nodeId: node.id() });
     });
   }
 
@@ -969,6 +862,10 @@ export class MeasureNode extends WeaveNode {
     };
   }
 
+  getReference(): { unit: string; unitPerPixel: number } | undefined {
+    return this.reference;
+  }
+
   getDistance(node: Konva.Group): number {
     const fromPoint = node.getAttrs().fromPoint as { x: number; y: number };
     const toPoint = node.getAttrs().toPoint as { x: number; y: number };
@@ -1147,6 +1044,13 @@ export class MeasureNode extends WeaveNode {
       0,
       false,
     );
+
+    measure
+      .findOne(`#moveFromCircle-${measure.getAttrs().id}`)
+      ?.position({ x: fromPoint.x, y: fromPoint.y });
+    measure
+      .findOne(`#moveToCircle-${measure.getAttrs().id}`)
+      ?.position({ x: toPoint.x, y: toPoint.y });
 
     const crosshairFrom = measure.findOne(
       `#crosshairFrom-${measure.getAttrs().id}`,

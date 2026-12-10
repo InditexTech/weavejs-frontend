@@ -26,6 +26,9 @@ const hasMark = (name: string) => (payload: unknown) => {
   return state === "all" || state === "some";
 };
 
+/** True once the text has been finished once: only then does entering edit mode mean editing it again. */
+let finishedOnce = false;
+
 /** Rich text: bold, color and lists inside a single text node. */
 export const RICH_TEXT_ROOM: FeatureRoomDefinition = {
   id: "rich-text",
@@ -68,10 +71,28 @@ export const RICH_TEXT_ROOM: FeatureRoomDefinition = {
     {
       id: "finish",
       title: "Click away to finish",
-      hint: "Click an empty part of the canvas. Double-click the text to format it again.",
+      hint: "Click an empty part of the canvas. The text stays where it is, as one node.",
       event: "onExitTextNodeEditMode",
     },
+    {
+      id: "edit",
+      title: "Edit it again",
+      hint: "Double-click the text to get back into it. Change a word or format more, then click away.",
+      event: "onEnterTextNodeEditMode",
+      matches: () => finishedOnce,
+    },
   ],
+  onInstance: (instance) => {
+    finishedOnce = false;
+    const onExit = () => {
+      finishedOnce = true;
+    };
+    instance.addEventListener("onExitTextNodeEditMode", onExit);
+    return () => {
+      instance.removeEventListener("onExitTextNodeEditMode", onExit);
+      finishedOnce = false;
+    };
+  },
   tools: [
     SELECT_TOOL,
     MOVE_TOOL,
@@ -98,7 +119,7 @@ export const RICH_TEXT_ROOM: FeatureRoomDefinition = {
       'Formatting: get the handler with instance.getNodeHandler<WeaveTextV2Node>("text"). While the text is edited, handler.toggleMark(node, "bold" | "italic" | "underline"), handler.applyMark(node, "color", "#d32f2f") and handler.toggleList(node, "ul" | "ol") act on the selected words; when it is not, on the whole text. The buttons must not take the focus from the editor (preventDefault on mousedown).',
       "To react, listen to onTextFormatChange, with { node, format, reason }, and to onEnterTextNodeEditMode and onExitTextNodeEditMode on the instance.",
     ],
-    "I can write a text, make a word bold and colored, turn lines into a list, and finish",
+    "I can write a text, make a word bold and colored, turn lines into a list, finish, and edit it again",
   ),
   create: () => ({
     nodes: [...baseNodes(), new WeaveTextV2Node({ config: {} })],

@@ -119,6 +119,7 @@ import {
   WeaveStoreLocalPeer,
 } from "@/lib/feature-rooms/collab-store";
 import { PeerPane, PeopleBadge } from "./feature-peer";
+import { MeasureBase } from "./measure-base";
 import { FeatureControlPanel } from "./feature-control";
 import { FeatureInspector } from "./feature-inspector";
 import { FeatureLayers } from "./feature-layers";
@@ -654,6 +655,9 @@ const FeatureStage = ({
             }
           }}
         />
+      )}
+      {definition.baseDistance && running && (
+        <MeasureBase className="absolute left-3 top-3 z-10 border-[0.5px] border-[#c9c9c9] bg-white p-3 shadow-surface" />
       )}
       {definition.textBar && <TextBar />}
       {definition.penBar && <PenBar enabled footerHeight={DOCK_CLEARANCE} />}

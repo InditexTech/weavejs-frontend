@@ -225,6 +225,8 @@ export type FeatureRoomDefinition = {
   textBar?: boolean;
   /** Shows a bar at the top with the controls of the dock, and what the selection has now. */
   inspector?: boolean;
+  /** Shows the panel to set the base distance of the measures, at the top-left of the canvas. */
+  baseDistance?: boolean;
   /** Shows a list of the nodes with a lock and an eye each, to reach the ones that cannot be picked. */
   layers?: boolean;
   /** What the instance registers, listed so the visitor sees it is only what the feature needs. */

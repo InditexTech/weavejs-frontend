@@ -4,8 +4,6 @@
 
 import {
   WeaveEllipseNode,
-  WeaveMeasureNode,
-  WeaveMeasureToolAction,
   WeaveMoveToolAction,
   WeaveRectangleNode,
   WeaveSelectionToolAction,
@@ -19,21 +17,26 @@ import {
 } from "./common";
 import type { FeatureRoomDefinition } from "./types";
 import { MOVE_TOOL, SELECT_TOOL } from "./tools";
+import { MeasureNode } from "@/components/use-cases/standalone/nodes/measure/measure";
+import { MEASURE_NODE_TYPE } from "@/components/use-cases/standalone/nodes/measure/constants";
+import { MeasureToolAction } from "@/components/use-cases/standalone/actions/measure-tool/measure-tool";
+import { MEASURE_TOOL_ACTION_NAME } from "@/components/use-cases/standalone/actions/measure-tool/constants";
 
 /** Measure: a ruler between two points. */
 export const MEASURE_ROOM: FeatureRoomDefinition = {
   id: "measure",
   useCase: "Check the distance between two things",
   brief:
-    "A measure is a ruler you leave on the canvas. Click one point and then another, and it shows the distance between them, in the units of the canvas.",
+    "A measure is a ruler you leave on the canvas. Click one point and then another, and it shows the distance between them. Tell it how long one line really is and every line reads in that unit. Then drag the centre handle to slide the line, an end to move it, and an end with Shift held to carry the whole ruler.",
   fonts: true,
+  baseDistance: true,
   steps: [
     {
       id: "tool",
       title: "Pick the measure tool",
       hint: "Press K, or use the ruler of the dock.",
       event: "onActiveActionChange",
-      matches: (payload) => payload === "measureTool",
+      matches: (payload) => payload === MEASURE_TOOL_ACTION_NAME,
     },
     {
       id: "measure",
@@ -43,7 +46,23 @@ export const MEASURE_ROOM: FeatureRoomDefinition = {
       matches: (payload) =>
         typeof payload === "object" &&
         payload !== null &&
-        (payload as { type?: string }).type === "measure",
+        (payload as { type?: string }).type === MEASURE_NODE_TYPE,
+    },
+    {
+      id: "base",
+      title: "Set the base distance",
+      hint: "Type how long the line really is in the panel at the top-left, then press Set. Every line follows that scale.",
+      event: "onMeasureReferenceChange",
+      matches: (payload) =>
+        typeof payload === "object" &&
+        payload !== null &&
+        !!(payload as { unitPerPixel?: number }).unitPerPixel,
+    },
+    {
+      id: "handles",
+      title: "Drag its handles",
+      hint: "Click the line to select it. Drag an end to move it, the centre handle to slide the ruler, and an end with Shift held to carry it whole. The reading follows your scale.",
+      event: "onMeasureHandleMoved",
     },
   ],
   seed: [
@@ -53,7 +72,12 @@ export const MEASURE_ROOM: FeatureRoomDefinition = {
   tools: [
     SELECT_TOOL,
     MOVE_TOOL,
-    { action: "measureTool", label: "Measure", key: "K", icon: "Ruler" },
+    {
+      action: MEASURE_TOOL_ACTION_NAME,
+      label: "Measure",
+      key: "K",
+      icon: "Ruler",
+    },
   ],
   instance: {
     nodes: ["measure"],
@@ -75,12 +99,12 @@ export const MEASURE_ROOM: FeatureRoomDefinition = {
       ...baseNodes(),
       new WeaveRectangleNode(),
       new WeaveEllipseNode(),
-      new WeaveMeasureNode(),
+      new MeasureNode(),
     ],
     actions: [
       new WeaveMoveToolAction(),
       new WeaveSelectionToolAction(),
-      new WeaveMeasureToolAction(),
+      new MeasureToolAction(),
     ],
     plugins: basePlugins(),
   }),
