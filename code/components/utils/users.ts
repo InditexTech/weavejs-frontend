@@ -21,12 +21,35 @@ export const getUserShort = (userName: string) => {
   return `${firstLetter}${lastLetter}`;
 };
 
-export const getInitials = (name?: string) => {
-  const parts = (name ?? "").trim().split(/\s+/).filter(Boolean);
-  if (parts.length === 0) return "?";
-  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
-  return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
+const NAME_SUFFIX = /^(jr|sr|ii|iii|iv|v)\.?$/i;
+const CJK = /[\u3040-\u30ff\u3400-\u9fff\uac00-\ud7af]/;
+
+const firstGraphemes = (text: string, count: number) => {
+  const segmenter = new Intl.Segmenter(undefined, { granularity: "grapheme" });
+  return Array.from(segmenter.segment(text), (part) => part.segment)
+    .slice(0, count)
+    .join("");
 };
+
+export const getInitials = (name?: string) => {
+  const parts = (name ?? "")
+    .trim()
+    .split(/\s+/)
+    .filter(Boolean)
+    .filter((part, index) => index === 0 || !NAME_SUFFIX.test(part));
+  if (parts.length === 0) return "?";
+  if (parts.length === 1) {
+    const only = parts[0];
+    return firstGraphemes(only, CJK.test(only) ? 1 : 2).toUpperCase();
+  }
+  return (
+    firstGraphemes(parts[0], 1) + firstGraphemes(parts[parts.length - 1], 1)
+  ).toUpperCase();
+};
+
+/** The name to show for an author: a missing or blank name is "Unknown user". */
+export const getDisplayName = (user?: { name?: string }) =>
+  user?.name?.trim() || "Unknown user";
 
 export const isCommentOwner = (
   comment: { userId?: string; userMetadata?: { id?: string } } | undefined,

@@ -3,11 +3,8 @@
 // SPDX-License-Identifier: Apache-2.0
 
 import React from "react";
-import { format, formatDistanceToNow } from "date-fns";
-import { useMutation } from "@tanstack/react-query";
-import { toast } from "sonner";
+import { Ellipsis } from "lucide-react";
 import { CommentAvatar } from "./comment-avatar";
-import { Ellipsis, Pencil, X } from "lucide-react";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -15,384 +12,252 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { MENU_SURFACE } from "@/components/room/room.menu-style";
-import { WeaveElementInstance } from "@inditextech/weave-types";
-import { CommentTextarea } from "./comment-textarea";
 import { Button } from "@/components/ui/button";
-import { cn } from "@/lib/utils";
-import { useCollaborationRoom } from "@/store/store";
-import { delThreadAnswer } from "@/api/del-thread-answer";
+import { CommentComposer } from "./comment-composer";
+import { CommentText } from "./comment-text";
 import { ThreadAnswerEntity } from "../hooks/types";
-import { putThread } from "@/api/put-thread";
-import { putThreadAnswer } from "@/api/put-thread-answer";
-import { eventBus } from "@/components/utils/events-bus";
-import { useComment } from "./use-comment";
-import { WeaveCommentNodeViewAction } from "@inditextech/weave-sdk";
 import { useGetSession } from "../hooks/use-get-session";
-import { isCommentOwner } from "@/components/utils/users";
+import { useThreadActions } from "./use-thread-actions";
+import {
+  commentDateTitle,
+  formatCommentDate,
+} from "@/components/utils/comment-date";
+import { getDisplayName, isCommentOwner } from "@/components/utils/users";
 
 type CommentAnswerProps = {
-  node: WeaveElementInstance;
+  threadId: string;
   answer: ThreadAnswerEntity;
+  /** The first message of the thread, shown as the tinted block. */
   isMain: boolean;
-  finish: (
-    node: WeaveElementInstance,
-    content: string,
-    action: WeaveCommentNodeViewAction,
-  ) => void;
+  resolved: boolean;
+  /** Replies of the thread, to say what a delete takes with it. */
+  repliesCount?: number;
+  onThreadEdited?: (content: string) => void;
+  onThreadDeleted?: () => void;
 };
 
 export const CommentAnswer = ({
-  node,
+  threadId,
   answer,
-  finish,
   isMain,
+  resolved,
+  repliesCount = 0,
+  onThreadEdited,
+  onThreadDeleted,
 }: Readonly<CommentAnswerProps>) => {
-  const inputRef = React.useRef<HTMLTextAreaElement>(null);
-
   const [menuOpen, setMenuOpen] = React.useState(false);
   const [editing, setEditing] = React.useState(false);
-  const [content, setContent] = React.useState<string>("");
-  const [editPersisting, setEditPersisting] = React.useState<boolean>(false);
+  const [confirmingDelete, setConfirmingDelete] = React.useState(false);
 
   const { session } = useGetSession();
+  const actions = useThreadActions(threadId);
 
-  const clientId = useCollaborationRoom((state) => state.clientId);
-  const pageId = useCollaborationRoom((state) => state.pages.actualPageId);
+  const removal = isMain ? actions.removeThread : actions.removeAnswer;
+  const noun = isMain ? "comment" : "reply";
 
-  const {
-    commentId,
-    comment: { data: commentData },
-    handleRefreshComment,
-    handleRefreshCommentAnswers,
-  } = useComment({ node });
+  const name = getDisplayName(answer.userMetadata);
+  const canManage = isCommentOwner(answer, session?.user?.id) && !resolved;
 
-  const mutateEditThread = useMutation({
-    mutationFn: async ({
-      threadId,
-      content,
-    }: {
-      node: WeaveElementInstance;
-      threadId: string;
-      content: string;
-    }) => {
-      if (!session) {
-        return { answer: undefined };
-      }
-
-      return await putThread({
-        userId: session?.user.id ?? "",
-        clientId: clientId ?? "",
-        threadId,
-        roomId: pageId ?? "",
-        content,
-      });
-    },
-    onSettled() {
-      setEditPersisting(false);
-      setEditing(false);
-    },
-    onSuccess(data) {
-      finish(node, data.thread.content, "edit");
-
-      handleRefreshComment();
-
-      setContent("");
-    },
-    onError(error) {
-      console.error(error);
-      toast.error("Couldn't edit the thread. Try again.");
-    },
-  });
-
-  const mutateEditThreadAnswer = useMutation({
-    mutationFn: async ({
-      threadId,
-      answerId,
-      content,
-    }: {
-      node: WeaveElementInstance;
-      threadId: string;
-      answerId: string;
-      content: string;
-    }) => {
-      if (!session) {
-        return { answer: undefined };
-      }
-
-      return await putThreadAnswer({
-        userId: session?.user.id ?? "",
-        clientId: clientId ?? "",
-        threadId,
-        answerId,
-        roomId: pageId ?? "",
-        content,
-      });
-    },
-    onSettled() {
-      setEditPersisting(false);
-      setEditing(false);
-    },
-    onSuccess() {
-      eventBus.emit("onCommentsChanged");
-
-      handleRefreshCommentAnswers();
-    },
-    onError(error) {
-      console.error(error);
-      toast.error("Couldn't edit the reply. Try again.");
-    },
-  });
-
-  const mutateDeleteThreadAnswer = useMutation({
-    mutationFn: async ({
-      threadId,
-      answerId,
-    }: {
-      node: WeaveElementInstance;
-      threadId: string;
-      answerId: string;
-    }) => {
-      if (!session) {
-        return { answer: undefined };
-      }
-
-      return await delThreadAnswer({
-        userId: session?.user.id ?? "",
-        clientId: clientId ?? "",
-        threadId,
-        answerId,
-        roomId: pageId ?? "",
-      });
-    },
-    onSuccess() {
-      eventBus.emit("onCommentsChanged");
-
-      handleRefreshCommentAnswers();
-
-      setEditing(false);
-    },
-    onError(error) {
-      console.error(error);
-      toast.error("Couldn't delete the reply. Try again.");
-    },
-  });
-
-  const handleOnChange = React.useCallback(
-    (e: React.ChangeEvent<HTMLTextAreaElement>) => {
-      setContent(e.target.value);
-    },
-    [],
-  );
-  const handleKeyDown = React.useCallback(
-    (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
-      e.stopPropagation();
-
-      if (e.key === "Enter" && !e.shiftKey) {
-        e.preventDefault();
-        if (isMain) {
-          mutateEditThread.mutate({
-            node,
-            threadId: commentId ?? "",
-            content,
-          });
-        }
-        if (!isMain) {
-          mutateEditThreadAnswer.mutate({
-            node,
-            threadId: commentId ?? "",
-            answerId: answer.answerId,
-            content,
-          });
-        }
-        setContent("");
-      }
-    },
-    [
-      content,
-      node,
-      commentId,
-      mutateEditThread,
-      mutateEditThreadAnswer,
-      isMain,
-      answer,
-    ],
-  );
-
-  const handleEditThreadOrThreadAnswer = React.useCallback(
-    (e: React.MouseEvent<HTMLButtonElement, MouseEvent>) => {
-      e.preventDefault();
-
+  const handleEdit = React.useCallback(
+    async (content: string) => {
       if (isMain) {
-        mutateEditThread.mutate({
-          node,
-          threadId: commentId ?? "",
-          content,
-        });
-        setEditPersisting(true);
-      }
-      if (!isMain) {
-        mutateEditThreadAnswer.mutate({
-          node,
-          threadId: commentId ?? "",
+        await actions.editThread.mutateAsync(content);
+        onThreadEdited?.(content);
+      } else {
+        await actions.editAnswer.mutateAsync({
           answerId: answer.answerId,
           content,
         });
-        setEditPersisting(true);
       }
+      setEditing(false);
     },
     [
-      node,
-      commentId,
-      answer,
-      content,
       isMain,
-      mutateEditThread,
-      mutateEditThreadAnswer,
+      actions.editThread,
+      actions.editAnswer,
+      answer.answerId,
+      onThreadEdited,
     ],
   );
 
-  const answerDate = React.useMemo(() => {
-    return new Date(answer.updatedAt);
-  }, [answer.updatedAt]);
+  const handleDelete = () => {
+    if (isMain) {
+      actions.removeThread.mutate(undefined, {
+        onSuccess: () => onThreadDeleted?.(),
+      });
+      return;
+    }
+
+    actions.removeAnswer.mutate(answer.answerId, {
+      onSuccess: () => setConfirmingDelete(false),
+    });
+  };
+
+  const time = (
+    <time
+      className="shrink-0 whitespace-nowrap text-xs leading-4 text-[#595959] [unicode-bidi:plaintext]"
+      title={commentDateTitle(answer.updatedAt)}
+    >
+      {formatCommentDate(answer.updatedAt)}
+    </time>
+  );
+
+  const menu = canManage && (
+    <DropdownMenu modal={false} open={menuOpen}>
+      <DropdownMenuTrigger asChild>
+        <Button
+          type="button"
+          aria-label="More actions"
+          title="More"
+          className="rounded-none w-[24px] h-[24px] shrink-0 cursor-pointer"
+          variant="link"
+          onClick={() => setMenuOpen((prev) => !prev)}
+        >
+          <Ellipsis strokeWidth={1} className="size-4" />
+        </Button>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent
+        onCloseAutoFocus={(e) => {
+          e.preventDefault();
+        }}
+        onFocusOutside={() => {
+          setMenuOpen(false);
+        }}
+        align="end"
+        side="bottom"
+        alignOffset={0}
+        sideOffset={4}
+        className={MENU_SURFACE}
+      >
+        <DropdownMenuItem
+          className="cursor-pointer"
+          onPointerDown={(e) => {
+            e.preventDefault();
+            setMenuOpen(false);
+            setEditing(true);
+          }}
+        >
+          Edit
+        </DropdownMenuItem>
+        <DropdownMenuItem
+          className="cursor-pointer"
+          onPointerDown={(e) => {
+            e.preventDefault();
+            setMenuOpen(false);
+            removal.reset();
+            setConfirmingDelete(true);
+          }}
+        >
+          Delete…
+        </DropdownMenuItem>
+      </DropdownMenuContent>
+    </DropdownMenu>
+  );
+
+  const body = editing ? (
+    <CommentComposer
+      initialValue={answer.content}
+      placeholder={isMain ? "Comment" : "Reply"}
+      submitLabel="Save"
+      errorText={`Couldn't save the ${noun}.`}
+      clearOnSuccess={false}
+      autoFocus
+      onSubmit={handleEdit}
+      onCancel={() => setEditing(false)}
+    />
+  ) : (
+    <CommentText text={answer.content} collapsible={isMain} />
+  );
+
+  const confirmDelete = confirmingDelete && (
+    <div
+      role="alertdialog"
+      aria-label={`Delete ${noun}`}
+      className="mt-2 flex flex-col gap-1 border-[0.5px] border-[#c9c9c9] bg-white p-2 text-sm"
+    >
+      <span>
+        {isMain && repliesCount > 0
+          ? `Delete this comment and its ${repliesCount.toLocaleString("en-US")} ${repliesCount === 1 ? "reply" : "replies"}?`
+          : `Delete this ${noun}?`}
+      </span>
+      <span className="text-xs text-[#595959]">This can&apos;t be undone.</span>
+      {removal.isError && (
+        <span role="alert" className="text-xs text-red-600">
+          Couldn&apos;t delete the {noun}. Try again.
+        </span>
+      )}
+      <div className="flex justify-end gap-1">
+        <Button
+          type="button"
+          variant="secondary"
+          className="rounded-none h-8 text-xs font-normal cursor-pointer"
+          disabled={removal.isPending}
+          onClick={() => setConfirmingDelete(false)}
+        >
+          Cancel
+        </Button>
+        <Button
+          type="button"
+          variant="destructive"
+          className="rounded-none h-8 text-xs font-normal cursor-pointer"
+          disabled={removal.isPending}
+          onClick={handleDelete}
+        >
+          {removal.isPending ? "Deleting…" : "Delete"}
+        </Button>
+      </div>
+    </div>
+  );
+
+  if (isMain) {
+    return (
+      <div className="w-full bg-[#fafafa] border-b-[0.5px] border-[#c9c9c9] px-2 py-3 grid grid-cols-[32px_minmax(0,1fr)] gap-x-[10px]">
+        <CommentAvatar user={answer.userMetadata} />
+        <div className="min-w-0 flex flex-col gap-1">
+          {!editing && (
+            <div className="flex items-baseline justify-between gap-2">
+              <span
+                title={name}
+                className="min-w-0 text-sm leading-5 font-normal line-clamp-2 [overflow-wrap:anywhere] [unicode-bidi:plaintext]"
+              >
+                {name}
+              </span>
+              <span className="flex items-center gap-1 shrink-0">
+                {time}
+                {menu}
+              </span>
+            </div>
+          )}
+          {body}
+          {confirmDelete}
+        </div>
+      </div>
+    );
+  }
 
   return (
-    <div className="w-full flex gap-2">
-      <div className="flex justify-between items-start">
-        <CommentAvatar user={answer.userMetadata} />
-        <div></div>
+    <div className="relative w-full grid grid-cols-[24px_minmax(0,1fr)] gap-x-[10px]">
+      <CommentAvatar
+        user={answer.userMetadata}
+        className="size-[24px] text-[11px] shadow-[0_0_0_3px_#fff]"
+      />
+      <div className="min-w-0 flex flex-col gap-[2px]">
+        {!editing && (
+          <div className="flex items-baseline gap-[6px] min-w-0">
+            <span
+              title={name}
+              className="min-w-0 truncate text-xs leading-4 font-normal [unicode-bidi:plaintext]"
+            >
+              {name}
+            </span>
+            {time}
+            <span className="flex-1" />
+            {menu}
+          </div>
+        )}
+        {body}
+        {confirmDelete}
       </div>
-      {editing && (
-        <div
-          className={cn("w-full flex flex-col gap-1 mt-[6px]", {
-            ["mt-0"]: editing,
-            ["mt-[6px]"]: !editing,
-          })}
-        >
-          <div className="w-full p-0 flex flex-col gap-1">
-            <CommentTextarea
-              ref={inputRef}
-              className="w-full shadow-none font-inter !text-xs !py-[11px]"
-              value={content}
-              disabled={editPersisting}
-              minRows={1}
-              placeholder="Reply"
-              onChange={handleOnChange}
-              onClick={(e) => e.stopPropagation()}
-              onKeyDown={handleKeyDown}
-            />
-            <div className="flex justify-end items-center gap-1">
-              <Button
-                className="rounded-none h-[40px] cursor-pointer"
-                variant="destructive"
-                disabled={editPersisting}
-                onClick={(e) => {
-                  e.preventDefault();
-
-                  setEditing(false);
-                  setContent("");
-                }}
-              >
-                <X strokeWidth={1} size={16} />
-              </Button>
-              <Button
-                className="rounded-none h-[40px] cursor-pointer"
-                variant="secondary"
-                disabled={content.trim() === "" || editPersisting}
-                onClick={handleEditThreadOrThreadAnswer}
-              >
-                <Pencil strokeWidth={1} size={16} />
-              </Button>
-            </div>
-          </div>
-        </div>
-      )}
-      {!editing && (
-        <div className="w-full flex flex-col gap-1 mt-[6px]">
-          <div className="flex justify-between gap-3 items-center">
-            <div className="w-full flex justify-start items-center gap-2">
-              <div className="font-light text-xs truncate">
-                {answer.userMetadata.name ?? ""}
-              </div>
-              <div
-                className="font-inter text-xs text-[#757575] truncate"
-                title={format(answerDate, "yyyy-MM-dd'T'HH:mm:ssxxx")}
-              >
-                {formatDistanceToNow(answerDate.toISOString(), {
-                  addSuffix: true,
-                })}
-              </div>
-            </div>
-            {isCommentOwner(answer, session?.user.id) &&
-              commentData?.thread?.status !== "resolved" && (
-                <DropdownMenu modal={false} open={menuOpen}>
-                  <DropdownMenuTrigger
-                    className={cn(
-                      "rounded-none cursor-pointer h-[40px] hover:text-[#666666] focus:outline-none",
-                      {
-                        ["font-normal"]: menuOpen,
-                        ["font-extralight"]: !menuOpen,
-                      },
-                    )}
-                    asChild
-                  >
-                    <Button
-                      className="rounded-none w-[20px] h-[20px] cursor-pointer"
-                      variant="link"
-                      onClick={() => setMenuOpen((prev) => !prev)}
-                    >
-                      <Ellipsis strokeWidth={1} className="size-4" />
-                    </Button>
-                  </DropdownMenuTrigger>
-                  <DropdownMenuContent
-                    onCloseAutoFocus={(e) => {
-                      e.preventDefault();
-                    }}
-                    onFocusOutside={() => {
-                      setMenuOpen(false);
-                    }}
-                    align="end"
-                    side="bottom"
-                    alignOffset={0}
-                    sideOffset={4}
-                    className={MENU_SURFACE}
-                  >
-                    <DropdownMenuItem
-                      className="cursor-pointer"
-                      onPointerDown={(e) => {
-                        e.preventDefault();
-                        setMenuOpen(false);
-                        setContent(answer.content);
-                        setEditing(true);
-                      }}
-                    >
-                      Edit
-                    </DropdownMenuItem>
-                    {!isMain && (
-                      <DropdownMenuItem
-                        className="cursor-pointer"
-                        onPointerDown={(e) => {
-                          e.preventDefault();
-
-                          setMenuOpen(false);
-                          mutateDeleteThreadAnswer.mutate({
-                            node,
-                            threadId: node.getAttrs().threadId,
-                            answerId: answer.answerId,
-                          });
-                        }}
-                      >
-                        Delete
-                      </DropdownMenuItem>
-                    )}
-                  </DropdownMenuContent>
-                </DropdownMenu>
-              )}
-          </div>
-          <div className="font-inter text-xs text-left whitespace-pre-line">
-            {answer.content}
-          </div>
-        </div>
-      )}
     </div>
   );
 };

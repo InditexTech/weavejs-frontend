@@ -23,6 +23,7 @@ import { HeaderAction } from "../header-action";
 import { PanelFooter } from "../panel-footer";
 import { cn } from "@/lib/utils";
 import { CommentsComment } from "./comments.comment";
+import { CommentThreadView } from "./comment-thread-view";
 
 export const Comments = () => {
   const instance = useWeave((state) => state.instance);
@@ -35,6 +36,8 @@ export const Comments = () => {
   const setCommentsStatus = useCollaborationRoom(
     (state) => state.setCommentsStatus,
   );
+
+  const [openThreadId, setOpenThreadId] = React.useState<string | null>(null);
 
   const queryClient = useQueryClient();
 
@@ -124,77 +127,89 @@ export const Comments = () => {
           sidebarActive === SIDEBAR_ELEMENTS.comments,
       })}
     >
-      <SidebarHeader
-        actions={
-          <HeaderAction
-            icon={<CheckCheck />}
-            label={
-              commentsStatus === "all"
-                ? "Hide resolved comments"
-                : "Show resolved comments"
+      {openThreadId !== null ? (
+        <CommentThreadView
+          threadId={openThreadId}
+          onBack={() => setOpenThreadId(null)}
+        />
+      ) : (
+        <>
+          <SidebarHeader
+            actions={
+              <HeaderAction
+                icon={<CheckCheck />}
+                label={
+                  commentsStatus === "all"
+                    ? "Hide resolved comments"
+                    : "Show resolved comments"
+                }
+                pressed={commentsStatus === "all"}
+                onClick={handleToggleResolved}
+              />
             }
-            pressed={commentsStatus === "all"}
-            onClick={handleToggleResolved}
-          />
-        }
-      >
-        <SidebarSelector title="Comments" />
-      </SidebarHeader>
-      {isLoading && (
-        <div className="w-full flex-1 min-h-0 flex justify-center items-center">
-          Loading comments…
-        </div>
-      )}
-      {!isLoading && error && (
-        <div
-          role="alert"
-          className="w-full py-[32px] px-[24px] font-light flex flex-col justify-center items-center text-center gap-2"
-        >
-          <b className="font-normal text-sm">Couldn't load comments</b>
-          <button
-            type="button"
-            className="text-xs text-[#1a1aff] hover:underline cursor-pointer"
-            onClick={() => {
-              refetch();
-            }}
           >
-            Try again
-          </button>
-        </div>
+            <SidebarSelector title="Comments" />
+          </SidebarHeader>
+          {isLoading && (
+            <div className="w-full flex-1 min-h-0 flex justify-center items-center">
+              Loading comments…
+            </div>
+          )}
+          {!isLoading && error && (
+            <div
+              role="alert"
+              className="w-full py-[32px] px-[24px] font-light flex flex-col justify-center items-center text-center gap-2"
+            >
+              <b className="font-normal text-sm">Couldn't load comments</b>
+              <button
+                type="button"
+                className="text-xs text-[#1a1aff] hover:underline cursor-pointer"
+                onClick={() => {
+                  refetch();
+                }}
+              >
+                Try again
+              </button>
+            </div>
+          )}
+          {!isLoading && !error && (data?.items?.length ?? 0) === 0 && (
+            <div className="w-full py-[32px] px-[24px] font-light flex flex-col justify-center items-center text-center">
+              <b className="font-normal text-sm">No comments yet</b>
+              <span className="text-xs">
+                Comments added to the page show here
+              </span>
+            </div>
+          )}
+          {!isLoading && !error && (data?.items?.length ?? 0) > 0 && (
+            <ScrollArea className="w-full flex-1 min-h-0 overflow-auto">
+              <div className="flex flex-col w-full divide-y-[0.5px] divide-[#c9c9c9]">
+                {data?.items.map((thread: ThreadEntity, index: number) => {
+                  return (
+                    <CommentsComment
+                      key={thread.threadId}
+                      thread={thread}
+                      index={index}
+                      amountOfComments={data?.items.length ?? 0}
+                      onOpen={setOpenThreadId}
+                    />
+                  );
+                })}
+              </div>
+            </ScrollArea>
+          )}
+          <PanelFooter>
+            <span>{pendingCount.toLocaleString("en-US")} pending</span>
+            {commentsStatus === "all" && (
+              <>
+                <span aria-hidden="true" className="px-[6px]">
+                  ·
+                </span>
+                <span>{resolvedCount.toLocaleString("en-US")} resolved</span>
+              </>
+            )}
+          </PanelFooter>
+        </>
       )}
-      {!isLoading && !error && (data?.items?.length ?? 0) === 0 && (
-        <div className="w-full py-[32px] px-[24px] font-light flex flex-col justify-center items-center text-center">
-          <b className="font-normal text-sm">No comments yet</b>
-          <span className="text-xs">Comments added to the page show here</span>
-        </div>
-      )}
-      {!isLoading && !error && (data?.items?.length ?? 0) > 0 && (
-        <ScrollArea className="w-full flex-1 min-h-0 overflow-auto">
-          <div className="flex flex-col w-full divide-y-[0.5px] divide-[#c9c9c9]">
-            {data?.items.map((thread: ThreadEntity, index: number) => {
-              return (
-                <CommentsComment
-                  key={thread.threadId}
-                  thread={thread}
-                  index={index}
-                  amountOfComments={data?.items.length ?? 0}
-                />
-              );
-            })}
-          </div>
-        </ScrollArea>
-      )}
-      <PanelFooter>
-        <span>{pendingCount.toLocaleString("en-US")} pending</span>
-        {commentsStatus === "all" && (
-          <>
-            <span aria-hidden="true" className="px-[6px]">
-              ·
-            </span>
-            <span>{resolvedCount.toLocaleString("en-US")} resolved</span>
-          </>
-        )}
-      </PanelFooter>
     </div>
   );
 };

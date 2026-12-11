@@ -4,29 +4,16 @@
 
 import React from "react";
 import { motion } from "framer-motion";
-import { useMutation } from "@tanstack/react-query";
-import { toast } from "sonner";
-import { CircleCheckBig, Check, Trash, X } from "lucide-react";
+import { X } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
 import { WeaveElementInstance } from "@inditextech/weave-types";
 import { Button } from "@/components/ui/button";
-import { useCollaborationRoom } from "@/store/store";
-import { ThreadStatus } from "../hooks/types";
-import { putThread } from "@/api/put-thread";
 import { eventBus } from "@/components/utils/events-bus";
-import { delThread } from "@/api/del-thread";
 import { useWeave } from "@inditextech/weave-react";
-import { ScrollArea } from "@/components/ui/scroll-area";
 import { useComment } from "./use-comment";
-import { CommentAnswer } from "./comment.viewing.answer";
-import { CommentAnswers } from "./comment.viewing.answers";
-import { CommentReply } from "./comment.viewing.reply";
-import {
-  WEAVE_COMMENT_STATUS,
-  WeaveCommentNodeViewAction,
-} from "@inditextech/weave-sdk";
+import { CommentThread } from "./comment-thread";
+import { WeaveCommentNodeViewAction } from "@inditextech/weave-sdk";
 import { useGetSession } from "../hooks/use-get-session";
-import { isCommentOwner } from "@/components/utils/users";
 
 type CommentViewingProps = {
   node: WeaveElementInstance;
@@ -38,6 +25,8 @@ type CommentViewingProps = {
   close: () => void;
 };
 
+const NEAR_BOTTOM_PX = 40;
+
 export const CommentViewing = ({
   node,
   finish,
@@ -45,19 +34,22 @@ export const CommentViewing = ({
 }: Readonly<CommentViewingProps>) => {
   const ref = React.useRef<HTMLDivElement>(null);
   const scrollAreaRef = React.useRef<HTMLDivElement>(null);
-  const inputRef = React.useRef<HTMLTextAreaElement>(null);
+  const stickToBottom = React.useRef(false);
+  const answersCount = React.useRef<number | null>(null);
 
   const instance = useWeave((state) => state.instance);
 
   const { session } = useGetSession();
 
-  const clientId = useCollaborationRoom((state) => state.clientId);
-  const pageId = useCollaborationRoom((state) => state.pages.actualPageId);
-
   const {
     commentId,
-    comment: { data: commentData, isLoading: isLoadingComment },
-    answers: { data: answerData, isLoading: isLoadingAnswer },
+    comment: {
+      data: commentData,
+      isLoading: isLoadingComment,
+      isError,
+      refetch,
+    },
+    answers: { data: answersData, isLoading: isLoadingAnswers },
     handleRefreshComment,
     handleRefreshCommentAnswers,
   } = useComment({ node });
@@ -76,112 +68,51 @@ export const CommentViewing = ({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  React.useEffect(() => {
-    setTimeout(() => {
-      inputRef.current?.focus();
-    }, 100);
-  }, []);
-
-  const mutateMarkResolvedThread = useMutation({
-    mutationFn: async ({
-      threadId,
-      status,
-    }: {
-      node: WeaveElementInstance;
-      threadId: string;
-      status: ThreadStatus;
-    }) => {
-      if (!session) {
-        return { answer: undefined };
-      }
-
-      return await putThread({
-        userId: session?.user.id ?? "",
-        clientId: clientId ?? "",
-        threadId,
-        roomId: pageId ?? "",
-        status,
-      });
-    },
-    onSuccess(_, { node }) {
-      finish(node, "", "markResolved");
-
-      eventBus.emit("onCommentsChanged");
-
-      handleRefreshComment();
-    },
-    onError(error) {
-      console.error(error);
-      toast.error("Couldn't post the reply. Try again.");
-    },
-  });
-
-  const mutateDeleteThread = useMutation({
-    mutationFn: async ({
-      threadId,
-    }: {
-      node: WeaveElementInstance;
-      threadId: string;
-    }) => {
-      if (!session) {
-        return { status: "KO", message: "User not defined" };
-      }
-
-      return await delThread({
-        userId: session?.user.id ?? "",
-        clientId: clientId ?? "",
-        roomId: pageId ?? "",
-        threadId,
-      });
-    },
-    onSuccess(_, { node }) {
-      close();
-      finish(node, "", "delete");
-
-      eventBus.emit("onCommentsChanged");
-    },
-    onError(error) {
-      console.error(error);
-      toast.error("Couldn't delete the thread. Try again.");
-    },
-  });
-
-  const handleMarkResolvedComment = React.useCallback(() => {
-    mutateMarkResolvedThread.mutate({
-      node,
-      threadId: commentId ?? "",
-      status: WEAVE_COMMENT_STATUS.RESOLVED,
-    });
-  }, [node, commentId, mutateMarkResolvedThread]);
-
-  const handleDeleteComment = React.useCallback(() => {
-    mutateDeleteThread.mutate({
-      node,
-      threadId: commentId ?? "",
-    });
-  }, [node, commentId, mutateDeleteThread]);
-
   const handleCloseComment = React.useCallback(() => {
     close();
     finish(node, "", "close");
   }, [node, finish, close]);
 
+  // Open at the top, on the comment. Follow the end only after a new reply, and only
+  // when the reader is already at the end or the reply is their own.
   React.useEffect(() => {
-    if (scrollAreaRef.current && !isLoadingAnswer) {
-      scrollAreaRef.current.scrollTo({
+    const area = scrollAreaRef.current;
+    if (!area) return;
+
+    const onScroll = () => {
+      stickToBottom.current =
+        area.scrollHeight - area.scrollTop - area.clientHeight < NEAR_BOTTOM_PX;
+    };
+
+    area.addEventListener("scroll", onScroll);
+    return () => area.removeEventListener("scroll", onScroll);
+  }, [commentData]);
+
+  React.useEffect(() => {
+    if (isLoadingAnswers || !Array.isArray(answersData?.items)) return;
+
+    const items = answersData.items as { userId?: string }[];
+    const previous = answersCount.current;
+    answersCount.current = items.length;
+
+    if (previous === null || items.length <= previous) return;
+
+    const mine = items[items.length - 1]?.userId === session?.user?.id;
+    if (stickToBottom.current || mine) {
+      scrollAreaRef.current?.scrollTo({
         top: scrollAreaRef.current.scrollHeight,
         behavior: "smooth",
       });
     }
-  }, [answerData, isLoadingAnswer]);
+  }, [answersData, isLoadingAnswers, session?.user?.id]);
 
   React.useEffect(() => {
     const handleGlobalKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") {
-        e.preventDefault();
-        e.stopPropagation();
-        handleCloseComment();
-      }
+      if (e.key !== "Escape" || e.isComposing) return;
+
+      e.preventDefault();
+      e.stopPropagation();
+      handleCloseComment();
     };
 
     window.addEventListener("keydown", handleGlobalKeyDown);
@@ -216,8 +147,64 @@ export const CommentViewing = ({
     };
   }, [instance, node, commentId, handleCloseComment]);
 
-  if (!commentData) {
-    return null;
+  const thread = commentData?.thread;
+  const resolved = thread?.status === "resolved";
+
+  let content: React.ReactNode;
+
+  if (isLoadingComment) {
+    content = (
+      <div className="w-full p-3 flex flex-col gap-4" aria-busy="true">
+        <div className="grid grid-cols-[32px_minmax(0,1fr)] gap-x-[10px]">
+          <Skeleton className="size-[32px] rounded-full" />
+          <div className="flex flex-col gap-2 pt-1">
+            <Skeleton className="h-[10px] w-[46%]" />
+            <Skeleton className="h-[10px] w-full" />
+            <Skeleton className="h-[10px] w-full" />
+          </div>
+        </div>
+      </div>
+    );
+  } else if (isError) {
+    content = (
+      <div role="alert" className="w-full p-3 flex flex-col gap-1 items-start">
+        <span className="text-sm">Couldn&apos;t load this comment</span>
+        <span className="text-xs text-[#595959]">
+          Check your connection and try again.
+        </span>
+        <button
+          type="button"
+          className="text-xs text-[#1a1aff] cursor-pointer hover:underline"
+          onClick={() => refetch()}
+        >
+          Try again
+        </button>
+      </div>
+    );
+  } else if (!thread) {
+    content = (
+      <div role="status" className="w-full p-3 flex flex-col gap-1">
+        <span className="text-sm">This comment no longer exists</span>
+        <span className="text-xs text-[#595959]">
+          It was deleted by someone else.
+        </span>
+      </div>
+    );
+  } else {
+    content = (
+      <CommentThread
+        threadId={thread.threadId}
+        thread={thread}
+        scrollRef={scrollAreaRef}
+        scrollClassName="max-h-[calc(100dvh-40dvh-41px)]"
+        onResolved={() => finish(node, "", "markResolved")}
+        onThreadEdited={(text) => finish(node, text, "edit")}
+        onThreadDeleted={() => {
+          close();
+          finish(node, "", "delete");
+        }}
+      />
+    );
   }
 
   return (
@@ -227,106 +214,27 @@ export const CommentViewing = ({
       animate={{ opacity: 1, x: 0 }}
       transition={{ duration: 0.25, delay: 0 }}
       ref={ref}
-      className="w-[320px] max-h-[calc(100dvh-48px)] bg-white border border-[#C9C9C9] shadow pointer-events-auto cursor-default hover:cursor-default"
+      className="relative w-[320px] max-h-[calc(100dvh-48px)] flex flex-col bg-white border border-[#C9C9C9] shadow pointer-events-auto cursor-default hover:cursor-default"
     >
-      <div className="p-2 border-b border-[#C9C9C9] flex justify-between items-center min-h-[24px]">
-        <div className="font-inter text-xs min-h-[24px] flex justify-start items-center">
-          Comment
+      <span
+        aria-hidden="true"
+        className="absolute -left-[6px] top-[14px] size-[10px] rotate-45 bg-white border-l border-b border-[#C9C9C9]"
+      />
+      <div className="p-2 border-b border-[#C9C9C9] flex justify-between items-center gap-2 min-h-[41px]">
+        <div className="min-w-0 truncate font-inter text-xs text-[#595959]">
+          Comment{resolved ? " · Resolved" : ""}
         </div>
-        <div className="flex justify-end items-center gap-1">
-          {isCommentOwner(commentData?.thread, session?.user.id) &&
-            commentData?.thread?.status !== "resolved" && (
-              <Button
-                aria-label="Delete comment"
-                title="Delete comment"
-                className="rounded-none cursor-pointer w-[24px] h-[24px] text-red-600"
-                variant="link"
-                disabled={isLoadingComment}
-                onClick={handleDeleteComment}
-              >
-                <Trash strokeWidth={1} size={16} />
-              </Button>
-            )}
-          {!isLoadingComment && (
-            <Button
-              aria-label={
-                commentData?.thread?.status === "resolved"
-                  ? "Comment resolved"
-                  : "Mark comment as resolved"
-              }
-              title={
-                commentData?.thread?.status === "resolved"
-                  ? "Resolved"
-                  : "Mark as resolved"
-              }
-              className="rounded-none cursor-pointer w-[24px] h-[24px]"
-              variant="link"
-              disabled={commentData?.thread?.status === "resolved"}
-              onClick={handleMarkResolvedComment}
-            >
-              {commentData?.thread?.status === "resolved" ? (
-                <Check strokeWidth={1} size={16} />
-              ) : (
-                <CircleCheckBig strokeWidth={1} size={16} />
-              )}
-            </Button>
-          )}
-          <Button
-            aria-label="Close comment"
-            title="Close"
-            className="rounded-none cursor-pointer w-[24px] h-[24px]"
-            variant="link"
-            onClick={handleCloseComment}
-          >
-            <X strokeWidth={1} size={16} />
-          </Button>
-        </div>
-      </div>
-      <div className="w-full max-h-[calc(100dvh-40dvh-41px)]">
-        <ScrollArea
-          ref={scrollAreaRef}
-          className="w-full h-auto max-h-[calc(100dvh-40dvh-41px)] overflow-auto"
-          onWheel={(e) => {
-            if (e.currentTarget.scrollHeight > e.currentTarget.clientHeight) {
-              e.stopPropagation();
-            }
-          }}
+        <Button
+          aria-label="Close comment"
+          title="Close (Esc)"
+          className="rounded-none cursor-pointer w-[24px] h-[24px] shrink-0"
+          variant="link"
+          onClick={handleCloseComment}
         >
-          <div className="w-full p-2 flex flex-col gap-3">
-            {isLoadingComment && (
-              <div className="w-full flex items-center gap-2">
-                <Skeleton className="h-[32px] w-[32px] rounded-full" />
-                <div className="w-full flex flex-col gap-2">
-                  <Skeleton className="h-2 w-full mt-4" />
-                  <Skeleton className="h-2 w-full" />
-                </div>
-              </div>
-            )}
-            {!isLoadingComment && commentData.thread && (
-              <>
-                <CommentAnswer
-                  node={node}
-                  finish={finish}
-                  answer={{
-                    answerId: "main",
-                    threadId: commentData.thread.threadId,
-                    userId: commentData.thread.userMetadata.id,
-                    userMetadata: commentData.thread.userMetadata,
-                    content: commentData.thread.content,
-                    createdAt: commentData.thread.createdAt,
-                    updatedAt: commentData.thread.updatedAt,
-                  }}
-                  isMain
-                />
-                <CommentAnswers node={node} finish={finish} />
-              </>
-            )}
-          </div>
-          {commentData?.thread?.status === "pending" && (
-            <CommentReply node={node} />
-          )}
-        </ScrollArea>
+          <X strokeWidth={1} size={16} />
+        </Button>
       </div>
+      {content}
     </motion.div>
   );
 };
