@@ -14,6 +14,7 @@ describe("isAllowedPath", () => {
     "/down",
     "/fonts/inter-regular.ttf",
     "/favicon.ico",
+    "/og-image.png",
     "/cookies-policy",
     "/legal-notice",
     "/privacy-policy/",
