@@ -10,8 +10,8 @@ import { CommentAnswer } from "./comment.viewing.answer";
 import { CommentAnswers } from "./comment.viewing.answers";
 import { CommentComposer } from "./comment-composer";
 import { ThreadAnswerEntity, ThreadEntity, ThreadStatus } from "../hooks/types";
-import { useThread } from "./use-thread";
-import { useThreadActions } from "./use-thread-actions";
+import { COMMENT_ACTION } from "./comment-controls";
+import { useCommentData } from "./comment-data";
 
 type CommentThreadProps = {
   threadId: string;
@@ -20,13 +20,12 @@ type CommentThreadProps = {
   /** Height limit of the scrolling part, which differs in the popover and the sidebar. */
   scrollClassName?: string;
   className?: string;
+  /** Put the cursor in the reply box as soon as it shows. */
+  autoFocusComposer?: boolean;
   onResolved?: () => void;
   onThreadEdited?: (content: string) => void;
   onThreadDeleted?: () => void;
 };
-
-const FOOTER_ACTION =
-  "inline-flex items-center gap-[6px] h-8 px-2 text-xs cursor-pointer hover:bg-[#ededed99] focus-visible:outline-2 focus-visible:outline-[#1a1aff] disabled:cursor-default disabled:opacity-50";
 
 /** The comment, its replies and the box to answer: the same in the popover and in the sidebar. */
 export const CommentThread = ({
@@ -35,11 +34,13 @@ export const CommentThread = ({
   scrollRef,
   scrollClassName,
   className,
+  autoFocusComposer = false,
   onResolved,
   onThreadEdited,
   onThreadDeleted,
 }: Readonly<CommentThreadProps>) => {
-  const actions = useThreadActions(threadId);
+  const { useActions, useThread } = useCommentData();
+  const actions = useActions(threadId);
   const {
     answers: { data: answersData },
   } = useThread(threadId);
@@ -128,7 +129,7 @@ export const CommentThread = ({
             </span>
             <button
               type="button"
-              className={cn(FOOTER_ACTION, "-me-2")}
+              className={cn(COMMENT_ACTION, "-me-2")}
               disabled={actions.setStatus.isPending}
               onClick={() => changeStatus("pending")}
             >
@@ -139,13 +140,14 @@ export const CommentThread = ({
         ) : (
           <>
             <CommentComposer
+              autoFocus={autoFocusComposer}
               errorText="Couldn't send the reply."
               onSubmit={(content) => actions.reply.mutateAsync(content)}
             />
             <div className="flex items-center justify-between gap-2">
               <button
                 type="button"
-                className={cn(FOOTER_ACTION, "-ms-2")}
+                className={cn(COMMENT_ACTION, "-ms-2")}
                 disabled={actions.setStatus.isPending}
                 onClick={() => changeStatus("resolved")}
               >

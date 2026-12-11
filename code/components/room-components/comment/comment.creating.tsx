@@ -5,9 +5,15 @@
 import React from "react";
 import { WeaveElementInstance } from "@inditextech/weave-types";
 import { CommentTextarea } from "./comment-textarea";
-import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { CirclePlus } from "lucide-react";
+import {
+  COMMENT_BUTTON,
+  COMMENT_BUTTON_PRIMARY,
+  COMMENT_BUTTON_SECONDARY,
+  COMMENT_FIELD,
+} from "./comment-controls";
+import { MAX_COMMENT_LENGTH } from "./constants";
 import { WeaveCommentNodeCreateAction } from "@inditextech/weave-sdk";
 
 type CommentCreateProps = {
@@ -80,6 +86,12 @@ export const CommentCreating = ({
 
   const handleKeyDown = React.useCallback(
     (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
+      // Enter that confirms an IME candidate must not create the comment.
+      if (e.nativeEvent.isComposing || e.keyCode === 229) {
+        e.stopPropagation();
+        return;
+      }
+
       if (e.key === "Escape") {
         handleCloseComment();
       }
@@ -110,8 +122,10 @@ export const CommentCreating = ({
       >
         <CommentTextarea
           ref={inputRef}
-          className="w-full shadow-none font-inter !text-sm !py-[10px] max-h-[calc(100dvh-16px-40px)] border-0 border-black"
+          dir="auto"
+          className={cn(COMMENT_FIELD, "max-h-[calc(100dvh-16px-40px)]")}
           placeholder="Add a comment"
+          maxLength={MAX_COMMENT_LENGTH}
           minRows={1}
           value={content}
           onChange={handleOnChange}
@@ -119,13 +133,14 @@ export const CommentCreating = ({
           onKeyDown={handleKeyDown}
         />
         {content.trim() === "" && (
-          <Button
-            className="rounded-none h-[40px] cursor-pointer"
-            variant="secondary"
+          <button
+            type="button"
+            aria-label="Add comment"
+            className={cn(COMMENT_BUTTON, COMMENT_BUTTON_SECONDARY, "w-7 px-0")}
             disabled
           >
-            <CirclePlus strokeWidth={1} size={16} />
-          </Button>
+            <CirclePlus strokeWidth={1} />
+          </button>
         )}
       </div>
       {content.trim() !== "" && (
@@ -136,14 +151,15 @@ export const CommentCreating = ({
               content.trim() !== "",
           })}
         >
-          <Button
-            className="rounded-none h-[40px] cursor-pointer"
-            variant="secondary"
+          <button
+            type="button"
+            className={cn(COMMENT_BUTTON, COMMENT_BUTTON_PRIMARY)}
             disabled={content.trim() === ""}
             onClick={handleCreateComment}
           >
-            <CirclePlus strokeWidth={1} size={16} />
-          </Button>
+            <CirclePlus strokeWidth={1} />
+            Comment
+          </button>
         </div>
       )}
     </div>

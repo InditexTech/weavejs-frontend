@@ -3,10 +3,15 @@
 // SPDX-License-Identifier: Apache-2.0
 
 import React from "react";
-import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { CommentTextarea } from "./comment-textarea";
 import { COMMENT_COUNTER_FROM, MAX_COMMENT_LENGTH } from "./constants";
+import {
+  COMMENT_BUTTON,
+  COMMENT_BUTTON_PRIMARY,
+  COMMENT_BUTTON_SECONDARY,
+  COMMENT_FIELD,
+} from "./comment-controls";
 
 type CommentComposerProps = {
   /** Sends the text. The composer clears only when this resolves. */
@@ -92,7 +97,7 @@ export const CommentComposer = ({
         <CommentTextarea
           ref={inputRef}
           dir="auto"
-          className="w-full shadow-none font-inter font-light !text-sm !leading-[22px] !py-[9px] max-h-[120px] [unicode-bidi:plaintext]"
+          className={cn(COMMENT_FIELD, "max-h-[120px]")}
           value={value}
           disabled={pending}
           maxLength={MAX_COMMENT_LENGTH}
@@ -105,24 +110,23 @@ export const CommentComposer = ({
           onKeyDown={handleKeyDown}
         />
         {onCancel && (
-          <Button
+          <button
             type="button"
-            variant="secondary"
-            className="rounded-none h-[40px] cursor-pointer text-xs font-normal"
+            className={cn(COMMENT_BUTTON, COMMENT_BUTTON_SECONDARY)}
             disabled={pending}
             onClick={() => onCancel()}
           >
             Cancel
-          </Button>
+          </button>
         )}
-        <Button
+        <button
           type="button"
-          className="rounded-none h-[40px] cursor-pointer text-xs font-normal bg-[#1a1aff] text-white hover:bg-[#1a1aff]/90"
+          className={cn(COMMENT_BUTTON, COMMENT_BUTTON_PRIMARY)}
           disabled={!canSubmit}
           onClick={() => submit()}
         >
           {pending ? "Sending…" : submitLabel}
-        </Button>
+        </button>
       </div>
       {nearLimit && (
         <div

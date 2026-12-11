@@ -5,7 +5,7 @@
 import { Skeleton } from "@/components/ui/skeleton";
 import { CommentAnswer } from "./comment.viewing.answer";
 import { ThreadAnswerEntity } from "../hooks/types";
-import { useThread } from "./use-thread";
+import { useCommentData } from "./comment-data";
 
 type CommentAnswersProps = {
   threadId: string;
@@ -32,6 +32,7 @@ export const CommentAnswers = ({
   threadId,
   resolved,
 }: Readonly<CommentAnswersProps>) => {
+  const { useThread } = useCommentData();
   const {
     answers: { data, isLoading, isError },
     handleRefreshCommentAnswers,

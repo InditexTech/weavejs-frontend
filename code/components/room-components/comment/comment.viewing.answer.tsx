@@ -15,14 +15,19 @@ import { MENU_SURFACE } from "@/components/room/room.menu-style";
 import { Button } from "@/components/ui/button";
 import { CommentComposer } from "./comment-composer";
 import { CommentText } from "./comment-text";
+import {
+  COMMENT_BUTTON,
+  COMMENT_BUTTON_DANGER,
+  COMMENT_BUTTON_SECONDARY,
+} from "./comment-controls";
+import { cn } from "@/lib/utils";
 import { ThreadAnswerEntity } from "../hooks/types";
-import { useGetSession } from "../hooks/use-get-session";
-import { useThreadActions } from "./use-thread-actions";
+import { useCommentData } from "./comment-data";
 import {
   commentDateTitle,
   formatCommentDate,
 } from "@/components/utils/comment-date";
-import { getDisplayName, isCommentOwner } from "@/components/utils/users";
+import { getDisplayName } from "@/components/utils/users";
 
 type CommentAnswerProps = {
   threadId: string;
@@ -49,14 +54,15 @@ export const CommentAnswer = ({
   const [editing, setEditing] = React.useState(false);
   const [confirmingDelete, setConfirmingDelete] = React.useState(false);
 
-  const { session } = useGetSession();
-  const actions = useThreadActions(threadId);
+  const { useActions, useIsOwner } = useCommentData();
+  const isOwner = useIsOwner();
+  const actions = useActions(threadId);
 
   const removal = isMain ? actions.removeThread : actions.removeAnswer;
   const noun = isMain ? "comment" : "reply";
 
   const name = getDisplayName(answer.userMetadata);
-  const canManage = isCommentOwner(answer, session?.user?.id) && !resolved;
+  const canManage = isOwner(answer) && !resolved;
 
   const handleEdit = React.useCallback(
     async (content: string) => {
@@ -187,24 +193,22 @@ export const CommentAnswer = ({
         </span>
       )}
       <div className="flex justify-end gap-1">
-        <Button
+        <button
           type="button"
-          variant="secondary"
-          className="rounded-none h-8 text-xs font-normal cursor-pointer"
+          className={cn(COMMENT_BUTTON, COMMENT_BUTTON_SECONDARY)}
           disabled={removal.isPending}
           onClick={() => setConfirmingDelete(false)}
         >
           Cancel
-        </Button>
-        <Button
+        </button>
+        <button
           type="button"
-          variant="destructive"
-          className="rounded-none h-8 text-xs font-normal cursor-pointer"
+          className={cn(COMMENT_BUTTON, COMMENT_BUTTON_DANGER)}
           disabled={removal.isPending}
           onClick={handleDelete}
         >
           {removal.isPending ? "Deleting…" : "Delete"}
-        </Button>
+        </button>
       </div>
     </div>
   );

@@ -43,6 +43,14 @@ export const CommentThreadItem = ({
 }: Readonly<CommentThreadItemProps>) => {
   const [confirmDeleteOpen, setConfirmDeleteOpen] = React.useState(false);
 
+  const showResolve = thread.status === "pending";
+  const actionsCount = (showResolve ? 1 : 0) + (canDelete ? 1 : 0);
+  const hasActions = actionsCount > 0;
+  // 24px buttons with a 4px gap: the header keeps this room so nothing sits under them.
+  const actionsWidth = hasActions
+    ? actionsCount * 24 + (actionsCount - 1) * 4
+    : 0;
+
   const name = getDisplayName(thread.userMetadata);
   const resolved = thread.status === "resolved";
 
@@ -83,7 +91,14 @@ export const CommentThreadItem = ({
               {formatCommentDate(thread.updatedAt)}
             </span>
           </div>
-          <span className="self-start font-inter text-xs text-[#595959] tabular-nums">
+          <span
+            className={cn(
+              "self-start text-end font-inter text-xs leading-6 text-[#595959] tabular-nums",
+              hasActions &&
+                "group-hover:invisible group-focus-within:invisible [@media(hover:none)]:invisible",
+            )}
+            style={{ minWidth: actionsWidth }}
+          >
             #{amountOfComments - index}
           </span>
         </div>
@@ -122,9 +137,9 @@ export const CommentThreadItem = ({
           )}
         </div>
       )}
-      {(thread.status === "pending" || canDelete) && (
-        <div className="absolute top-[16px] right-3 flex gap-1 items-center opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 [@media(hover:none)]:opacity-100 transition-opacity duration-150">
-          {thread.status === "pending" && (
+      {hasActions && (
+        <div className="absolute top-[12px] right-3 flex gap-1 items-center opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 [@media(hover:none)]:opacity-100 transition-opacity duration-150">
+          {showResolve && (
             <Button
               type="button"
               aria-label="Mark comment as resolved"

@@ -8,12 +8,11 @@ import { X } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
 import { WeaveElementInstance } from "@inditextech/weave-types";
 import { Button } from "@/components/ui/button";
-import { eventBus } from "@/components/utils/events-bus";
 import { useWeave } from "@inditextech/weave-react";
 import { useComment } from "./use-comment";
+import { useCommentData } from "./comment-data";
 import { CommentThread } from "./comment-thread";
 import { WeaveCommentNodeViewAction } from "@inditextech/weave-sdk";
-import { useGetSession } from "../hooks/use-get-session";
 
 type CommentViewingProps = {
   node: WeaveElementInstance;
@@ -39,7 +38,8 @@ export const CommentViewing = ({
 
   const instance = useWeave((state) => state.instance);
 
-  const { session } = useGetSession();
+  const { subscribeChanged, useIsOwner } = useCommentData();
+  const isOwner = useIsOwner();
 
   const {
     commentId,
@@ -60,11 +60,7 @@ export const CommentViewing = ({
       handleRefreshCommentAnswers();
     };
 
-    eventBus.on("onCommentsChanged", handlerCommentsChanged);
-
-    return () => {
-      eventBus.off("onCommentsChanged", handlerCommentsChanged);
-    };
+    return subscribeChanged(handlerCommentsChanged);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -91,20 +87,21 @@ export const CommentViewing = ({
   React.useEffect(() => {
     if (isLoadingAnswers || !Array.isArray(answersData?.items)) return;
 
-    const items = answersData.items as { userId?: string }[];
+    const items = answersData.items;
     const previous = answersCount.current;
     answersCount.current = items.length;
 
     if (previous === null || items.length <= previous) return;
 
-    const mine = items[items.length - 1]?.userId === session?.user?.id;
+    const last = items[items.length - 1];
+    const mine = last ? isOwner(last) : false;
     if (stickToBottom.current || mine) {
       scrollAreaRef.current?.scrollTo({
         top: scrollAreaRef.current.scrollHeight,
         behavior: "smooth",
       });
     }
-  }, [answersData, isLoadingAnswers, session?.user?.id]);
+  }, [answersData, isLoadingAnswers, isOwner]);
 
   React.useEffect(() => {
     const handleGlobalKeyDown = (e: KeyboardEvent) => {
@@ -218,16 +215,16 @@ export const CommentViewing = ({
     >
       <span
         aria-hidden="true"
-        className="absolute -left-[6px] top-[14px] size-[10px] rotate-45 bg-white border-l border-b border-[#C9C9C9]"
+        className="absolute -left-[6px] top-[17px] size-[10px] rotate-45 bg-white border-l border-b border-[#C9C9C9]"
       />
-      <div className="p-2 border-b border-[#C9C9C9] flex justify-between items-center gap-2 min-h-[41px]">
+      <div className="h-[44px] shrink-0 px-2 border-b border-[#C9C9C9] flex justify-between items-center gap-2">
         <div className="min-w-0 truncate font-inter text-xs text-[#595959]">
           Comment{resolved ? " · Resolved" : ""}
         </div>
         <Button
           aria-label="Close comment"
           title="Close (Esc)"
-          className="rounded-none cursor-pointer w-[24px] h-[24px] shrink-0"
+          className="rounded-none cursor-pointer size-7 shrink-0"
           variant="link"
           onClick={handleCloseComment}
         >

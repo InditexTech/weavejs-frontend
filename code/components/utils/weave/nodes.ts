@@ -189,6 +189,9 @@ export const NODES = (
   new WeaveCommentNode<ThreadEntity>({
     config: {
       style: {
+        // The popup's header (or its input) is centred on the 40px pin.
+        creating: { paddingX: 12, paddingY: -3 },
+        viewing: { paddingX: 12, paddingY: -3 },
         contracted: {
           userName: {
             fontFamily: "'Inter', sans-serif",

@@ -11,7 +11,7 @@ import { SidebarHeader } from "../sidebar-header";
 import { HeaderAction } from "../header-action";
 import { CommentThread } from "./comment-thread";
 import { ThreadEntity } from "../hooks/types";
-import { useThread } from "./use-thread";
+import { useCommentData } from "./comment-data";
 
 type CommentThreadViewProps = {
   threadId: string;
@@ -24,10 +24,23 @@ export const CommentThreadView = ({
   onBack,
 }: Readonly<CommentThreadViewProps>) => {
   const instance = useWeave((state) => state.instance);
+  const { useThread, subscribeChanged } = useCommentData();
 
   const {
     comment: { data, isLoading, isError, refetch },
+    handleRefreshComment,
+    handleRefreshCommentAnswers,
   } = useThread(threadId);
+
+  // The popup on the canvas answers in another React tree: its changes arrive as events.
+  React.useEffect(
+    () =>
+      subscribeChanged(() => {
+        handleRefreshComment();
+        handleRefreshCommentAnswers();
+      }),
+    [subscribeChanged, handleRefreshComment, handleRefreshCommentAnswers],
+  );
 
   const thread = data?.thread as ThreadEntity | undefined;
 
@@ -87,6 +100,7 @@ export const CommentThreadView = ({
     content = (
       <CommentThread
         className="flex-1"
+        autoFocusComposer
         threadId={thread.threadId}
         thread={thread}
         scrollClassName="flex-1 min-h-0"
