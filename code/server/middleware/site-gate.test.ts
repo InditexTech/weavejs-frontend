@@ -40,6 +40,11 @@ describe("siteGateMiddleware", () => {
     expect(call("/privacy-policy").get("Cache-Control")).toBeNull();
   });
 
+  it("lets the social card image through", () => {
+    vi.stubEnv("VITE_COMING_SOON", "true");
+    expect(call("/og-image.png").get("Cache-Control")).toBeNull();
+  });
+
   it("marks the pages of the gates themselves", () => {
     vi.stubEnv("VITE_DOWN", "true");
     expect(call("/down").get("Cache-Control")).toBe("no-store");

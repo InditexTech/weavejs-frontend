@@ -25,6 +25,7 @@ const ALLOWED_EXACT = new Set([
   COMING_SOON_PATH,
   DOWN_PATH,
   "/favicon.ico",
+  "/og-image.png",
   ...LEGAL_PATHS,
 ]);
 

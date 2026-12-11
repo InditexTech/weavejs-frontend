@@ -17,6 +17,8 @@ import {
 } from "../../lib/coming-soon-preview-browser";
 import { activeGate, isAllowedPath } from "../../lib/coming-soon";
 import { VIEWPORT_CONTENT } from "../../lib/viewport";
+import { getRequestOrigin } from "../../lib/request-origin";
+import { socialMeta } from "../../lib/social-meta";
 import { getAppEnv } from "../../lib/onetrust";
 import { OneTrustScripts } from "@/components/consent/onetrust-scripts";
 import { ComingSoonPage } from "@/components/coming-soon/coming-soon-page";
@@ -27,20 +29,36 @@ import { IntroVideo } from "@/components/onboarding/intro-video";
 import { LegalGate } from "@/components/legal/legal-gate";
 import { SIDEBAR_BOOT_SCRIPT } from "@/store/sidebar";
 
+const SITE_TITLE = "Weave.js";
+const SITE_DESCRIPTION =
+  "Weave.js, an open source library to build collaborative visual canvas applications.";
+
 export const Route = createRootRoute({
-  head: () => ({
+  loader: async () => ({
+    origin:
+      typeof window === "undefined"
+        ? await getRequestOrigin()
+        : window.location.origin,
+  }),
+  head: ({ loaderData }) => ({
     meta: [
       { charSet: "utf-8" },
       {
         name: "viewport",
         content: VIEWPORT_CONTENT,
       },
-      { title: "Weave.js" },
+      { title: SITE_TITLE },
       {
         name: "description",
-        content:
-          "Weave.js, an open source library to build collaborative visual canvas applications.",
+        content: SITE_DESCRIPTION,
       },
+      ...(loaderData
+        ? socialMeta({
+            origin: loaderData.origin,
+            title: SITE_TITLE,
+            description: SITE_DESCRIPTION,
+          })
+        : []),
       ...(activeGate()
         ? [{ name: "robots", content: "noindex, nofollow" }]
         : []),
