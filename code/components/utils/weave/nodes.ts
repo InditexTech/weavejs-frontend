@@ -225,6 +225,9 @@ export const NODES = (
         getUserFullName: (comment: ThreadEntity) => {
           return comment.userMetadata.name;
         },
+        getUserImage: (comment: ThreadEntity) => {
+          return comment.userMetadata.image || undefined;
+        },
         canUserDrag: () => {
           return true;
         },
