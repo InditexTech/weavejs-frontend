@@ -33,6 +33,9 @@
     "upgrade": "remotion upgrade",
     "lint": "eslint src && tsc"
   },
+  "overrides": {
+    "ws": "^8.23.0"
+  },
   "allowScripts": {
     "esbuild": false
   }
