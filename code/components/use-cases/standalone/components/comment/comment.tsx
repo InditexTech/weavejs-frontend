@@ -5,8 +5,10 @@
 import React from "react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { WeaveElementInstance } from "@inditextech/weave-types";
-import { CommentCreating } from "./comment.creating";
-import { CommentViewing } from "./comment.viewing";
+import { CommentCreating } from "@/components/room-components/comment/comment.creating";
+import { CommentViewing } from "@/components/room-components/comment/comment.viewing";
+import { CommentDataProvider } from "@/components/room-components/comment/comment-data";
+import { standaloneCommentData } from "../../hooks/use-standalone-comment-data";
 import {
   WeaveCommentNodeCreateAction,
   WeaveCommentNodeViewAction,
@@ -50,7 +52,9 @@ export const Comment = ({
   if (action === "viewing") {
     return (
       <QueryClientProvider client={queryClient}>
-        <CommentViewing node={node} finish={finish} close={close} />
+        <CommentDataProvider source={standaloneCommentData}>
+          <CommentViewing node={node} finish={finish} close={close} />
+        </CommentDataProvider>
       </QueryClientProvider>
     );
   }

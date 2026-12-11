@@ -19,12 +19,14 @@ type CommentsCommentProps = {
   thread: ThreadEntity;
   index: number;
   amountOfComments: number;
+  onOpen: (threadId: string) => void;
 };
 
 export const CommentsComment = ({
   thread,
   index,
   amountOfComments,
+  onOpen,
 }: Readonly<CommentsCommentProps>) => {
   const instance = useWeave((state) => state.instance);
   const { session } = useGetSession();
@@ -132,6 +134,7 @@ export const CommentsComment = ({
       resolving={mutateMarkResolvedThread.isPending}
       deleting={mutateDeleteThread.isPending}
       onFocus={handleFocusOnNode}
+      onOpen={onOpen}
       onResolve={(threadId) =>
         mutateMarkResolvedThread.mutate({ threadId, status: "resolved" })
       }

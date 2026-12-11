@@ -264,6 +264,9 @@ const NODES = () => [
   new WeaveCommentNode<ThreadEntity>({
     config: {
       style: {
+        // The popup's header (or its input) is centred on the 40px pin.
+        creating: { paddingX: 12, paddingY: -3 },
+        viewing: { paddingX: 12, paddingY: -3 },
         contracted: {
           userName: {
             fontFamily: "'Inter', sans-serif",
@@ -299,6 +302,9 @@ const NODES = () => [
         },
         getUserFullName: (comment: ThreadEntity) => {
           return comment.userMetadata.name;
+        },
+        getUserImage: (comment: ThreadEntity) => {
+          return comment.userMetadata.image || undefined;
         },
         canUserDrag: () => {
           return true;

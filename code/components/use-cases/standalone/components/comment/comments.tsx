@@ -18,6 +18,9 @@ import { useStandaloneUseCase } from "../../store/store";
 import { useComment } from "../../hooks/use-comment";
 import { ThreadEntity } from "./types";
 import { CommentsComment } from "./comments.comment";
+import { CommentThreadView } from "@/components/room-components/comment/comment-thread-view";
+import { CommentDataProvider } from "@/components/room-components/comment/comment-data";
+import { standaloneCommentData } from "../../hooks/use-standalone-comment-data";
 
 export const Comments = () => {
   const instance = useWeave((state) => state.instance);
@@ -35,6 +38,8 @@ export const Comments = () => {
   );
 
   const { handleRefreshComments } = useComment({ node: null });
+
+  const [openThreadId, setOpenThreadId] = React.useState<string | null>(null);
 
   const { data, refetch, error, isLoading } = useQuery({
     queryKey: ["standaloneComments", instanceId, managingImageId],
@@ -106,6 +111,19 @@ export const Comments = () => {
   const pendingCount = items.filter((c) => c.status === "pending").length;
   const resolvedCount = items.filter((c) => c.status === "resolved").length;
 
+  if (openThreadId !== null) {
+    return (
+      <div className="w-full h-full flex flex-col">
+        <CommentDataProvider source={standaloneCommentData}>
+          <CommentThreadView
+            threadId={openThreadId}
+            onBack={() => setOpenThreadId(null)}
+          />
+        </CommentDataProvider>
+      </div>
+    );
+  }
+
   return (
     <div className="w-full h-full flex flex-col">
       <SidebarHeader
@@ -161,6 +179,7 @@ export const Comments = () => {
                 thread={thread}
                 index={index}
                 amountOfComments={items.length}
+                onOpen={setOpenThreadId}
               />
             ))}
           </div>
