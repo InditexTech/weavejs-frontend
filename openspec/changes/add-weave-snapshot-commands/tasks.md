@@ -23,6 +23,6 @@
 
 ## 4. Verification
 
-- [ ] 4.1 Against a local Verdaccio with a published snapshot: apply shows one `weave-sdk` version and app runs
-- [ ] 4.2 After reset, `git status` shows no changes to `package.json` or `package-lock.json`; `.npmrc` never modified
-- [ ] 4.3 `grep -c jfrog code/package-lock.json` prints 0; `npm run lint` and `npm run build` pass
+- [x] 4.1 Against a local Verdaccio with a published snapshot: apply shows one `weave-sdk` version and app runs
+- [x] 4.2 After reset, `git status` shows no changes to `package.json` or `package-lock.json`; `.npmrc` never modified
+- [x] 4.3 `grep -c jfrog code/package-lock.json` prints 0; `npm run lint` and `npm run build` pass

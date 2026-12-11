@@ -31,17 +31,23 @@ const fail = (message: string): never => {
   process.exit(1);
 };
 
-const run = (command: string, args: string[], capture = false) =>
+const run = (
+  command: string,
+  args: string[],
+  capture = false,
+  env: NodeJS.ProcessEnv = process.env,
+) =>
   spawnSync(command, args, {
     cwd: root,
+    env,
     encoding: "utf8",
     stdio: capture ? ["ignore", "pipe", "inherit"] : "inherit",
   });
 
-const registryFlags = [
-  `--registry=${PUBLIC_REGISTRY}`,
-  `--${SCOPE}registry=${VERDACCIO}`,
-];
+const snapshotEnv = {
+  ...process.env,
+  ["npm_config_@inditextech:registry"]: VERDACCIO,
+};
 
 const assertClean = () => {
   const result = run(
@@ -70,7 +76,9 @@ const assertVerdaccio = async () => {
 
 const apply = async (version: string | undefined) => {
   if (!version || !/^\d+\.\d+\.\d+[-.\w]*$/.test(version)) {
-    fail("usage: npm run weave:snapshot -- <version> (e.g. 5.14.0.1765432100)");
+    fail(
+      "usage: npm run weave:snapshot -- <version> (e.g. 5.14.0-SNAPSHOT.1796980110)",
+    );
   }
   assertClean();
   await assertVerdaccio();
@@ -89,10 +97,15 @@ const apply = async (version: string | undefined) => {
   writeFileSync(PACKAGE_JSON, `${JSON.stringify(manifest, null, 2)}\n`);
 
   const undo = "Run `npm run weave:snapshot:reset` to restore the files.";
-  const install = run("npm", ["install", ...registryFlags]);
+  const install = run(
+    "npm",
+    ["install", "--force", `--registry=${PUBLIC_REGISTRY}`],
+    false,
+    snapshotEnv,
+  );
   if (install.status !== 0) fail(`npm install failed. ${undo}`);
 
-  const list = run("npm", ["ls", SDK, "--all", "--json"], true);
+  const list = run("npm", ["ls", SDK, "--all", "--json"], true, snapshotEnv);
   const versions = new Set<string>();
   const collect = (node: {
     version?: string;
@@ -120,7 +133,11 @@ const apply = async (version: string | undefined) => {
 const reset = () => {
   const checkout = run("git", ["checkout", "--", PACKAGE_JSON, LOCKFILE]);
   if (checkout.status !== 0) fail("git checkout failed");
-  const install = run("npm", ["ci", `--registry=${PUBLIC_REGISTRY}`]);
+  const install = run("npm", [
+    "ci",
+    "--force",
+    `--registry=${PUBLIC_REGISTRY}`,
+  ]);
   if (install.status !== 0) fail("npm ci failed");
   console.log("weave-snapshot: package.json and package-lock.json restored.");
 };
