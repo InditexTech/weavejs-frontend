@@ -8,12 +8,23 @@ export const SOCIAL_IMAGE_HEIGHT = 630;
 const SOCIAL_IMAGE_ALT =
   "Weave.js: collaborative visual canvas applications, with a canvas showing shapes and live cursors.";
 
+// Hash of the image file, set at build time, so chat apps that cache the card by URL
+// fetch it again whenever the image changes.
+const BUILD_IMAGE_VERSION =
+  typeof __SOCIAL_IMAGE_VERSION__ === "undefined"
+    ? undefined
+    : __SOCIAL_IMAGE_VERSION__;
+
 export function socialMeta(opts: {
   origin: string;
   title: string;
   description: string;
+  imageVersion?: string;
 }) {
-  const image = `${opts.origin}${SOCIAL_IMAGE_PATH}`;
+  const version = opts.imageVersion ?? BUILD_IMAGE_VERSION;
+  const image = `${opts.origin}${SOCIAL_IMAGE_PATH}${
+    version ? `?v=${encodeURIComponent(version)}` : ""
+  }`;
   return [
     { property: "og:type", content: "website" },
     { property: "og:site_name", content: opts.title },
