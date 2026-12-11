@@ -22,6 +22,18 @@ describe("socialMeta", () => {
     expect(find(tags, "og:url")).toBe("https://weavejs-dev.cloud.inditex.com/");
   });
 
+  it("versions the image URL when a version is given", () => {
+    const versioned = socialMeta({
+      origin: "https://weavejs.cloud.inditex.com",
+      title: "Weave.js",
+      description: "A description",
+      imageVersion: "ab12cd34",
+    });
+    const image = "https://weavejs.cloud.inditex.com/og-image.png?v=ab12cd34";
+    expect(find(versioned, "og:image")).toBe(image);
+    expect(find(versioned, "twitter:image")).toBe(image);
+  });
+
   it("includes every required tag with a value", () => {
     for (const key of [
       "og:type",
