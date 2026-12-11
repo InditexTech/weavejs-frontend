@@ -6,6 +6,8 @@ import tailwindcss from "@tailwindcss/vite";
 import { nitro } from "nitro/vite";
 import mkcert from "vite-plugin-mkcert";
 import path from "path";
+import { createHash } from "node:crypto";
+import { existsSync, readFileSync } from "node:fs";
 
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), "");
@@ -19,6 +21,14 @@ export default defineConfig(({ mode }) => {
     logger.info(`REPO PATH: ${WEAVEJS_REPO_PATH}`);
   }
   logger.info("");
+
+  const socialImage = path.resolve(__dirname, "public/og-image.png");
+  const socialImageVersion = existsSync(socialImage)
+    ? createHash("sha256")
+        .update(readFileSync(socialImage))
+        .digest("hex")
+        .slice(0, 8)
+    : undefined;
 
   let weavejsAlias = {};
 
@@ -88,6 +98,7 @@ export default defineConfig(({ mode }) => {
       __GIT_SHA__: JSON.stringify(process.env.VITE_GITHUB_SHA),
       __GIT_RUN_ID__: JSON.stringify(process.env.VITE_GITHUB_RUN_ID),
       __GIT_RUN_ATTEMPT__: JSON.stringify(process.env.VITE_GITHUB_RUN_ATTEMPT),
+      __SOCIAL_IMAGE_VERSION__: JSON.stringify(socialImageVersion),
     },
     worker: {
       format: "es",

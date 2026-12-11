@@ -10,16 +10,16 @@
   "private": true,
   "dependencies": {
     "@paper-design/shaders-react": "^0.0.84",
-    "@remotion/cli": "4.0.548",
-    "@remotion/google-fonts": "^4.0.548",
+    "@remotion/cli": "4.0.549",
+    "@remotion/google-fonts": "^4.0.549",
     "culori": "^4.0.2",
     "opentype.js": "^2.0.0",
     "react": "19.3.1",
     "react-dom": "19.3.1",
-    "remotion": "4.0.548"
+    "remotion": "4.0.549"
   },
   "devDependencies": {
-    "@remotion/eslint-config-flat": "4.0.548",
+    "@remotion/eslint-config-flat": "4.0.549",
     "@types/culori": "^4.0.1",
     "@types/react": "19.3.0",
     "@types/web": "0.0.166",
