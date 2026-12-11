@@ -44,3 +44,13 @@ Rules that were broken before. Read them before changing the UI.
 - `npx tsc --noEmit`, `npx eslint components lib src store`, `npx prettier --write`,
   `npx vitest run`. The e2e suite runs only when asked.
 - A lockfile change must use the public registry (`--registry=https://registry.npmjs.org/`).
+
+## Unreleased Weave.js builds
+
+- `npm run weave:snapshot -- <version>` points every `@inditextech/*` dependency to a build
+  published in the local Verdaccio (`http://localhost:4873/`, scope only) and checks that
+  `@inditextech/weave-sdk` has a single version. It refuses to run with a dirty
+  `package.json` or `package-lock.json`.
+- `npm run weave:snapshot:reset` restores both files from git and reinstalls with `npm ci`.
+- Never edit `.npmrc` by hand for this, and never commit a lockfile with `localhost:4873`
+  (the pre-commit hook rejects it). Run the reset first.

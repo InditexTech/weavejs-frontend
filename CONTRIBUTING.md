@@ -74,6 +74,17 @@ All commands are launched from the `/code` folder.
 2. Run the project local development server.
 3. Make a change and validate on the frontend.
 
+### Testing an unreleased Weave.js build
+
+To try an unreleased `@inditextech/*` build from a local Verdaccio (published with `npm run publish:verdaccio` in the weavejs repo):
+
+1. Start Verdaccio (`docker start verdaccio`) and publish the snapshot from weavejs. It prints the version.
+2. From `/code`, with `package.json` and `package-lock.json` committed, run `npm run weave:snapshot -- <version>`. It sets every `@inditextech/*` dependency to that version, installs only that scope from `http://localhost:4873/` and checks that `@inditextech/weave-sdk` resolves to a single version. `.npmrc` is never edited.
+3. Run the app and test.
+4. Run `npm run weave:snapshot:reset` to restore `package.json` and `package-lock.json` and reinstall from the public registry.
+
+Do not commit while a snapshot is installed: the pre-commit hook rejects a `package-lock.json` that points to `localhost:4873`.
+
 ### Before Submitting
 
 - Lint your code with `npm run lint`.
