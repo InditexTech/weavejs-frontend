@@ -1,0 +1,29 @@
+code/components/use-cases/standalone/components/image-canvas/image-canvas.layout.tsx
+  s_483d62c6242f9c::t_2484612b6bfcba 182,189
+code/components/use-cases/standalone/components/image-canvas/image-canvas.tsx
+  s_483d62c6242f9c::t_a5ecda766c473e 57
+code/components/use-cases/standalone/components/images/images.tsx
+  s_483d62c6242f9c::t_18366f7b412fe4 68,141
+code/components/use-cases/standalone/components/measure/measures.tsx
+  s_483d62c6242f9c::t_33e2b19adb91b4 48,246
+code/components/use-cases/standalone/components/overlays/node-toolbar.tsx
+  s_483d62c6242f9c::t_57248372b44f67 609,615,710,716,812,818,1124,1330
+code/components/use-cases/standalone/components/page/page.tsx
+  s_483d62c6242f9c::t_a63f846570423c 108,182,205,223,315
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "2a0fbead6ac190625dcff27aa5c06401bbb951b1",
+  "prompts": {},
+  "sessions": {
+    "s_483d62c6242f9c": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_de7bdd257ffeKtKn6CqBjz79MN",
+        "model": "claude-sonnet-5.5"
+      },
+      "human_author": "Jesús Manuel Piñeiro Cid <jesusmpc@inditex.com>"
+    }
+  }
+}

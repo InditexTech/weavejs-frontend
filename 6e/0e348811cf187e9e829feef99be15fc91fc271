@@ -1,0 +1,19 @@
+code/.gitignore
+  s_4cbbcb9d552840::t_6e817b222d18f3 62-64
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "6e0e348811cf187e9e829feef99be15fc91fc271",
+  "prompts": {},
+  "sessions": {
+    "s_4cbbcb9d552840": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_dc4e574cfffe6JWUA3TnbYLvs5",
+        "model": "claude-sonnet-5.5"
+      },
+      "human_author": "Jesús Manuel Piñeiro Cid <jesusmpc@inditex.com>"
+    }
+  }
+}

@@ -1,0 +1,95 @@
+code/components/room-components/ai-components/chatbot.chat-info.tsx
+  s_483d62c6242f9c::t_bd863b058433c2 88,104,112
+code/components/room-components/ai-components/chatbot.image.tsx
+  s_483d62c6242f9c::t_4c3ff74f7dcb63 78
+code/components/room-components/elements-tree/elements-tree.tsx
+  s_483d62c6242f9c::t_3e17d251965bd7 410
+code/components/room-components/frames-library/frames-library.tsx
+  s_483d62c6242f9c::t_443d6501b4f58e 459-460
+code/components/room-components/hooks/use-tools-events.tsx
+  s_483d62c6242f9c::t_76041f382f6d42 135,170,196,274,280,320,327
+code/components/room-components/images-library/images-library.actions.tsx
+  s_483d62c6242f9c::t_6074ea48af7d5c 317,319
+code/components/room-components/images-library/images-library.tsx
+  s_483d62c6242f9c::t_fa3a9b9067af9d 448,471,479,671,682,696,715,748
+code/components/room-components/node-properties/align-properties.tsx
+  s_483d62c6242f9c::t_0b773fb0eb09a1 47
+code/components/room-components/node-properties/appearance-properties.tsx
+  s_483d62c6242f9c::t_55e8942695699a 75
+code/components/room-components/node-properties/arrow-properties.tsx
+  s_483d62c6242f9c::t_8522785ed0cf3a 173
+code/components/room-components/node-properties/color-token-properties.tsx
+  s_483d62c6242f9c::t_d0218be559068d 75-76
+code/components/room-components/node-properties/ellipse-properties.tsx
+  s_483d62c6242f9c::t_e91b8001594534 88
+code/components/room-components/node-properties/fill-properties.tsx
+  s_483d62c6242f9c::t_b3edf101145a16 106
+code/components/room-components/node-properties/frame-properties.tsx
+  s_483d62c6242f9c::t_61d9a1d9c190ad 76
+code/components/room-components/node-properties/image-properties.tsx
+  s_483d62c6242f9c::t_c1cbbb9862f87a 35-36
+code/components/room-components/node-properties/image-template-properties.tsx
+  s_483d62c6242f9c::t_ff0df83ce5f252 75-76
+code/components/room-components/node-properties/image-with-title-properties.tsx
+  s_483d62c6242f9c::t_5fe73ee745668c 78
+code/components/room-components/node-properties/meta-properties.tsx
+  s_483d62c6242f9c::t_0a682ab6d1a052 66
+code/components/room-components/node-properties/position-properties.tsx
+  s_483d62c6242f9c::t_77000931b713cf 119
+code/components/room-components/node-properties/regular-polygon-properties.tsx
+  s_483d62c6242f9c::t_6683bf51cea59c 79
+code/components/room-components/node-properties/size-properties.tsx
+  s_483d62c6242f9c::t_d1387b95a2562f 103,116,143,169,191
+code/components/room-components/node-properties/star-properties.tsx
+  s_483d62c6242f9c::t_63268578973f1c 86
+code/components/room-components/node-properties/sticky-note-properties.tsx
+  s_483d62c6242f9c::t_ac477d7687cf01 56
+code/components/room-components/node-properties/stroke-properties.tsx
+  s_483d62c6242f9c::t_0154aa16515d28 101
+code/components/room-components/overlay/connection-tests-overlay.tsx
+  s_483d62c6242f9c::t_833f34c3c9d612 109,120,128,139,150,160
+code/components/room-components/overlay/node-toolbar.tsx
+  s_483d62c6242f9c::t_2ff72e187fb7b4 1077,1118,1159,1200
+code/components/room-components/overlay/text-toolbar/text-toolbar.tsx
+  s_483d62c6242f9c::t_61835e4497b6da 644
+code/components/room-components/reference-area-size-selector.tsx
+  s_483d62c6242f9c::t_ac798199e1d0a8 63
+code/components/room-components/sidebar-header.tsx
+  s_483d62c6242f9c::t_44bcbc29c51a67 27
+code/components/room-components/sidebar-selector.footer.tsx
+  s_483d62c6242f9c::t_ce3ee10e8bfc4b 78
+code/components/room-components/sidebar-selector.tsx
+  s_483d62c6242f9c::t_3967ad91280753 91
+code/components/room-components/templates-library/templates-library.actions.tsx
+  s_483d62c6242f9c::t_bbe3660e14582a 131,137,143
+code/components/room-components/templates-library/templates-library.tsx
+  s_483d62c6242f9c::t_af5ad19a1668a6 271,294,302,342,465
+code/components/room-components/toolbars/presentation.toolbar.tsx
+  s_483d62c6242f9c::t_7fe02b21debc8e 135,148
+code/components/room-components/videos-library/videos-ibrary.actions.tsx
+  s_483d62c6242f9c::t_b959c9394cfebf 124
+code/components/room-components/videos-library/videos-library.tsx
+  s_483d62c6242f9c::t_3bedee43519718 260,283,291,408,419,433,456
+code/components/room/room.canvas.tsx
+  s_483d62c6242f9c::t_ad312ce3408377 113
+code/components/room/room.header.tsx
+  s_483d62c6242f9c::t_87bc2d17ab9b77 421,467
+code/components/room/room.page-selector.tsx
+  s_483d62c6242f9c::t_c8eb656307a7aa 52,89
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "5e9234684d7c3b938addf004e905e58eb34560d9",
+  "prompts": {},
+  "sessions": {
+    "s_483d62c6242f9c": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_de7bdd257ffeKtKn6CqBjz79MN",
+        "model": "claude-sonnet-5.5"
+      },
+      "human_author": "Jesus Manuel Piñeiro Cid <jesusmpc@inditex.com>"
+    }
+  }
+}

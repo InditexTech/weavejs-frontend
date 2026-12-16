@@ -1,0 +1,29 @@
+code/components/room-components/comment/comments.tsx
+  s_483d62c6242f9c::t_6df220b38a1b77 179-183
+code/components/room-components/frames-library/frames-library.tsx
+  s_483d62c6242f9c::t_c95ca6de3fedfa 301-303,307-309
+code/components/room-components/guides-library/guides-library.tsx
+  s_483d62c6242f9c::t_2de20211a59987 254-256
+code/components/room-components/images-library/images-library.tsx
+  s_483d62c6242f9c::t_ac8aec9d7424dd 477-479
+code/components/room-components/templates-library/templates-library.tsx
+  s_483d62c6242f9c::t_a5b3ab605aea03 302-304
+code/components/room-components/videos-library/videos-library.tsx
+  s_483d62c6242f9c::t_0ae8ee08fa9893 289-291
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "36c01d25b8e08f374adb1e1d2d3dc7765a603e54",
+  "prompts": {},
+  "sessions": {
+    "s_483d62c6242f9c": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_de7bdd257ffeKtKn6CqBjz79MN",
+        "model": "claude-sonnet-5.5"
+      },
+      "human_author": "Jesús Manuel Piñeiro Cid <jesusmpc@inditex.com>"
+    }
+  }
+}

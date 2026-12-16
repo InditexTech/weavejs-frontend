@@ -1,0 +1,27 @@
+code/components/room-components/ai-components/chatbot.prompt.tsx
+  s_483d62c6242f9c::t_8c994efff93ee0 40,89-91,107-113,231-237,241-248,252,279-280
+code/e2e/room-layout.e2e.ts
+  s_483d62c6242f9c::t_46f97a5b7d49ef 217-235
+code/lib/pens-eraser/placement.ts
+  s_483d62c6242f9c::t_4e2df24239ab87 7,35-39,41-43
+code/lib/room-layout.test.ts
+  s_483d62c6242f9c::t_f7298ecea30010 15,55-82
+code/lib/room-layout.ts
+  s_483d62c6242f9c::t_750c2e9e2698ed 29-53
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "569eb61b0fbde1fd00b1c54df234adf8432b33e6",
+  "prompts": {},
+  "sessions": {
+    "s_483d62c6242f9c": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_de7bdd257ffeKtKn6CqBjz79MN",
+        "model": "claude-sonnet-5.5"
+      },
+      "human_author": "Jesús Manuel Piñeiro Cid <jesusmpc@inditex.com>"
+    }
+  }
+}

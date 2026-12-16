@@ -1,0 +1,43 @@
+code/components/room-components/ai-components/chatbot.prompt.tsx
+  s_483d62c6242f9c::t_ecdf19d266556f 92,102,203-219,222
+code/components/room-components/overlay/mask-slider.test.tsx
+  s_483d62c6242f9c::t_df5a413c3f31e6 1-45
+code/components/room-components/overlay/mask-slider.tsx
+  s_483d62c6242f9c::t_b7c5da1b2816d5 8-12,18,23-26
+code/components/room-components/overlay/pen-bar.test.tsx
+  s_483d62c6242f9c::t_5cca532a08519b 123-128
+code/components/room-components/overlay/pen-bar.tsx
+  s_483d62c6242f9c::t_a262b8a81015f7 41-42,58,252
+code/components/room-components/overlay/tools-overlay.tsx
+  s_483d62c6242f9c::t_74fb7dc667c645 11,22-24,28-34
+code/e2e/room-fixtures.ts
+  s_483d62c6242f9c::t_07e572447087d8 301-302,309-315
+code/e2e/room-layout.e2e.ts
+  s_483d62c6242f9c::t_563dad0ff0744c 135-188
+code/lib/pens-eraser/placement.test.ts
+  s_483d62c6242f9c::t_1d3d1db9fddccd 8-9,12,15,17,20,25,28,32-64
+code/lib/pens-eraser/placement.ts
+  s_483d62c6242f9c::t_c5eb5d3d022c6f 7,11,16-39,41-45,48-51,53
+code/lib/room-layout.test.ts
+  s_483d62c6242f9c::t_736433e88f6351 10,15,35,44-53
+code/lib/room-layout.ts
+  s_483d62c6242f9c::t_37ce5796453f31 25-35
+code/store/ia-chat.ts
+  s_483d62c6242f9c::t_d52ce4ca916c8e 54-55,100,116,286-291
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "ad8eb8c1c5769e7ffa2f3808c158e43a2e992e26",
+  "prompts": {},
+  "sessions": {
+    "s_483d62c6242f9c": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_de7bdd257ffeKtKn6CqBjz79MN",
+        "model": "claude-sonnet-5.5"
+      },
+      "human_author": "Jesus Manuel Piñeiro Cid <jesusmpc@inditex.com>"
+    }
+  }
+}

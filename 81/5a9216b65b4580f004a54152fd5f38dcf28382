@@ -1,0 +1,23 @@
+code/components/room/room.layers-pages.tsx
+  s_483d62c6242f9c::t_389770322f2b1e 11,21,150,174-175,219-230,252-257,266-267,276
+code/e2e/room-layout.e2e.ts
+  s_483d62c6242f9c::t_d6e3fedb52a9fb 220,226-231
+code/store/room-sidebars.ts
+  s_483d62c6242f9c::t_f37f3900699a1a 18-19,22,30-31
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "815a9216b65b4580f004a54152fd5f38dcf28382",
+  "prompts": {},
+  "sessions": {
+    "s_483d62c6242f9c": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_de7bdd257ffeKtKn6CqBjz79MN",
+        "model": "claude-sonnet-5.5"
+      },
+      "human_author": "Jesús Manuel Piñeiro Cid <jesusmpc@inditex.com>"
+    }
+  }
+}

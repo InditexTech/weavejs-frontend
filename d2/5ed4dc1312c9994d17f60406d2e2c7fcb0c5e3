@@ -1,0 +1,25 @@
+code/components/room-components/hooks/use-load-room-user-config.tsx
+  s_483d62c6242f9c::t_86ddd1fe6933da 69
+code/components/room-components/toolbars/ai.toolbar.tsx
+  s_483d62c6242f9c::t_78a8439be867a6 50-51,54
+code/components/utils/session-config.test.ts
+  s_483d62c6242f9c::t_e60be02875532c 42-61
+code/components/utils/session-config.ts
+  s_483d62c6242f9c::t_7d2f03487cb01d 12-13,42
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "d25ed4dc1312c9994d17f60406d2e2c7fcb0c5e3",
+  "prompts": {},
+  "sessions": {
+    "s_483d62c6242f9c": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_de7bdd257ffeKtKn6CqBjz79MN",
+        "model": "claude-sonnet-5.5"
+      },
+      "human_author": "Jesús Manuel Piñeiro Cid <jesusmpc@inditex.com>"
+    }
+  }
+}

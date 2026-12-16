@@ -1,0 +1,19 @@
+code/components/room-components/color-tokens-library/color-token.tsx
+  s_7e04838e377ddd::t_ef80d5d1f6c1e6 14,17,19-23
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "ea6723dac2cedd43bb15383b9d3742a66bb236a1",
+  "prompts": {},
+  "sessions": {
+    "s_7e04838e377ddd": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_dc4f71471ffef5YG1Jpkx3AVe2",
+        "model": "claude-sonnet-5.5"
+      },
+      "human_author": "Jesús Manuel Piñeiro Cid <jesusmpc@inditex.com>"
+    }
+  }
+}

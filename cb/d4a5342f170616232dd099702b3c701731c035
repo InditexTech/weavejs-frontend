@@ -1,0 +1,67 @@
+code/components/room-components/ai-components/chatbot.prompt.tsx
+  s_483d62c6242f9c::t_941d8df2e605e9 231,233
+code/components/room-components/context-bar/context-bar.tsx
+  s_483d62c6242f9c::t_d2a0b474408b60 54-55,58,90-92
+code/components/room-components/hooks/use-inspector-on-selection.tsx
+  s_483d62c6242f9c::t_497239e48393d8 15,28-34,48
+code/components/room-components/hooks/use-load-room-user-config.tsx
+  s_5ebee654ad00be::t_7a26ecfbd03da0 39,57-58,119
+code/components/room-components/overlay/tools-overlay.main.tsx
+  s_483d62c6242f9c::t_4251a27585a606 50,247-249
+code/components/room-components/overlay/tools-overlay.tsx
+  s_483d62c6242f9c::t_73345741f80386 28,30
+code/components/room-components/toolbars/layout.toolbar.tsx
+  s_483d62c6242f9c::t_1d666b46d1c40e 1-58
+code/components/room/room.canvas.tsx
+  s_483d62c6242f9c::t_455553d27a2f14 40,83-84,91-92,94-95
+code/components/room/room.footer.tsx
+  s_5ebee654ad00be::t_fb4919f95fd40c 8,49
+code/components/room/room.left-sidebar.tsx
+  s_483d62c6242f9c::t_e459b26d056cd6 17,51-53
+code/components/room/room.right-layout.tsx
+  s_483d62c6242f9c::t_bd49403d0d32f8 27,61-64,66-69
+code/components/utils/session-config.ts
+  s_483d62c6242f9c::t_bc83c451cdbd37 6,9,39
+code/e2e/room-layout.e2e.ts
+  s_483d62c6242f9c::t_9b558fc6c8dfbf 76-97,127-128
+code/lib/context-bar-placement.test.ts
+  s_483d62c6242f9c::t_a01fffd153b08e 34-54
+code/lib/context-bar-placement.ts
+  s_483d62c6242f9c::t_5c4161e976401e 5-11,28-31,40-55
+code/lib/pens-eraser/placement.test.ts
+  s_483d62c6242f9c::t_9a6ffbc73ce405 33-42
+code/lib/pens-eraser/placement.ts
+  s_483d62c6242f9c::t_81825e087fd0a1 14,26,36
+code/lib/room-layout.test.ts
+  s_483d62c6242f9c::t_354741eb573ed0 10,36-39,60-73
+code/lib/room-layout.ts
+  s_483d62c6242f9c::t_b82a482ce60d7a 23-25,30-31,35,39,43-51
+code/src/routes/globals.css
+  s_5ebee654ad00be::t_a3fcd9dad7f3d8 116-117
+code/store/store.ts
+  s_483d62c6242f9c::t_8befed69760ebb 48-50,62,351,438,1043-1047
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "cbd4a5342f170616232dd099702b3c701731c035",
+  "prompts": {},
+  "sessions": {
+    "s_483d62c6242f9c": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_de7bdd257ffeKtKn6CqBjz79MN",
+        "model": "claude-sonnet-5.5"
+      },
+      "human_author": "Jesús Manuel Piñeiro Cid <jesusmpc@inditex.com>"
+    },
+    "s_5ebee654ad00be": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_dcefe213dffe15NyL8IgdN2mVX",
+        "model": "claude-sonnet-5.5"
+      },
+      "human_author": "Jesús Manuel Piñeiro Cid <jesusmpc@inditex.com>"
+    }
+  }
+}

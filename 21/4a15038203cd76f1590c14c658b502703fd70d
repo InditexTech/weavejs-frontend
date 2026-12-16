@@ -1,0 +1,23 @@
+code/components/room-components/hooks/use-reset-room-on-leave.test.tsx
+  s_483d62c6242f9c::t_e6b9ddcf1c6b6d 5,8,10-17,19-28,32-35,37-44,46-51,53-54
+code/components/room-components/hooks/use-reset-room-on-leave.ts
+  s_483d62c6242f9c::t_63df0a8a96c451 1-56
+code/components/room/room.tsx
+  s_483d62c6242f9c::t_3b4f8b8efdae4c 21,115
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "214a15038203cd76f1590c14c658b502703fd70d",
+  "prompts": {},
+  "sessions": {
+    "s_483d62c6242f9c": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_de7bdd257ffeKtKn6CqBjz79MN",
+        "model": "claude-sonnet-5.5"
+      },
+      "human_author": "Jesus Manuel Piñeiro Cid <jesusmpc@inditex.com>"
+    }
+  }
+}

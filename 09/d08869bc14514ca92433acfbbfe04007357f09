@@ -1,0 +1,29 @@
+code/components/room-components/no-ssr.tsx
+  s_483d62c6242f9c::t_7025945b7bdbb7 8-14,16
+code/components/room-components/rooms/room.variants.tsx
+  s_483d62c6242f9c::t_a7b2e5e6744c14 11,23-34,49,166-191,196,201,203-204,211-215,217,228-232
+code/components/room-components/rooms/rooms.skeleton.tsx
+  s_483d62c6242f9c::t_5c7d7a6a4132a6 21-22,28,36-40,42,44
+code/components/room-components/rooms/rooms.tsx
+  s_483d62c6242f9c::t_c74e85c8ffdcd6 118-119,284-285,315,449,510
+code/src/routes/globals.css
+  s_483d62c6242f9c::t_765cec06f00bf8 525,654
+code/src/routes/rooms/$roomId.tsx
+  s_483d62c6242f9c::t_41b5e4769d782f 37,39
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "09d08869bc14514ca92433acfbbfe04007357f09",
+  "prompts": {},
+  "sessions": {
+    "s_483d62c6242f9c": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_de7bdd257ffeKtKn6CqBjz79MN",
+        "model": "claude-sonnet-5.5"
+      },
+      "human_author": "Jesus Manuel Piñeiro Cid <jesusmpc@inditex.com>"
+    }
+  }
+}

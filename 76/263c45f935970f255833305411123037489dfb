@@ -1,0 +1,18 @@
+code/components/error/error.tsx
+  h_60dbdffd2379c6 54-58
+code/components/error/errors.ts
+  h_60dbdffd2379c6 18,20,25,27,31,33,41
+code/src/routes/error/index.tsx
+  h_60dbdffd2379c6 23
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "76263c45f935970f255833305411123037489dfb",
+  "prompts": {},
+  "humans": {
+    "h_60dbdffd2379c6": {
+      "author": "Jesús Manuel Piñeiro Cid <jesusmpc@inditex.com>"
+    }
+  }
+}

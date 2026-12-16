@@ -1,0 +1,21 @@
+code/components/room-components/hooks/use-handle-route-params.test.tsx
+  s_483d62c6242f9c::t_d5955b62be9748 1-43
+code/components/room-components/hooks/use-handle-route-params.ts
+  s_483d62c6242f9c::t_dce8b4f362505d 23-64
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "a9083081813bd3a6a9499439447178861363089d",
+  "prompts": {},
+  "sessions": {
+    "s_483d62c6242f9c": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_de7bdd257ffeKtKn6CqBjz79MN",
+        "model": "claude-sonnet-5.5"
+      },
+      "human_author": "Jesus Manuel Piñeiro Cid <jesusmpc@inditex.com>"
+    }
+  }
+}

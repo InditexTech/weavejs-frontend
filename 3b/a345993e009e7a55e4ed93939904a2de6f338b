@@ -1,0 +1,37 @@
+code/components/room-components/color-tokens-library/color-tokens-library.tsx
+  s_483d62c6242f9c::t_109e2ee7792bcf 51,58-59
+code/components/room-components/comment/comments.tsx
+  s_483d62c6242f9c::t_2f2c32b1dcb289 108,175,188-189,203
+code/components/room-components/frames-library/frames-library.tsx
+  s_483d62c6242f9c::t_273e56e315e4a4 232,313,315,319
+code/components/room-components/guides-library/guides-library.tsx
+  s_483d62c6242f9c::t_8c23eafd3b0fc7 201-250,297,303-327,351-352
+code/components/room-components/sidebar-selector.tsx
+  s_483d62c6242f9c::t_3f61613f4c3e0b 69-70
+code/components/room-components/templates-library/templates-library.tsx
+  s_483d62c6242f9c::t_a6266e0e5eae70 251,313,324,442-448
+code/components/room/room.rail.tsx
+  s_483d62c6242f9c::t_72e57e398d1961 15,38-39,60
+code/e2e/room-layout.e2e.ts
+  s_483d62c6242f9c::t_4a625a9711cdb8 125,167,372,379-380,405,409-413,424-425,448,458
+code/lib/left-tabs.test.ts
+  s_483d62c6242f9c::t_dfee35c9cc3def 11-12,32-34,54-55
+code/lib/left-tabs.ts
+  s_483d62c6242f9c::t_b4e0129108c0e2 9-10,21-22,42-43
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "3ba345993e009e7a55e4ed93939904a2de6f338b",
+  "prompts": {},
+  "sessions": {
+    "s_483d62c6242f9c": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_de7bdd257ffeKtKn6CqBjz79MN",
+        "model": "claude-sonnet-5.5"
+      },
+      "human_author": "Jesús Manuel Piñeiro Cid <jesusmpc@inditex.com>"
+    }
+  }
+}
