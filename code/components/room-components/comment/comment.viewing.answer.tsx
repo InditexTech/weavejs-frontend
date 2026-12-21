@@ -15,6 +15,7 @@ import { MENU_SURFACE } from "@/components/room/room.menu-style";
 import { Button } from "@/components/ui/button";
 import { CommentComposer } from "./comment-composer";
 import { CommentText } from "./comment-text";
+import { deleteQuestion } from "./comment-labels";
 import {
   COMMENT_BUTTON,
   COMMENT_BUTTON_DANGER,
@@ -181,11 +182,7 @@ export const CommentAnswer = ({
       aria-label={`Delete ${noun}`}
       className="mt-2 flex flex-col gap-1 border-[0.5px] border-[#c9c9c9] bg-white p-2 text-sm"
     >
-      <span>
-        {isMain && repliesCount > 0
-          ? `Delete this comment and its ${repliesCount.toLocaleString("en-US")} ${repliesCount === 1 ? "reply" : "replies"}?`
-          : `Delete this ${noun}?`}
-      </span>
+      <span>{deleteQuestion(noun, repliesCount)}</span>
       <span className="text-xs text-[#595959]">This can&apos;t be undone.</span>
       {removal.isError && (
         <span role="alert" className="text-xs text-red-600">

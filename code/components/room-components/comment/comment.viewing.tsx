@@ -5,13 +5,17 @@
 import React from "react";
 import { motion } from "framer-motion";
 import { X } from "lucide-react";
-import { Skeleton } from "@/components/ui/skeleton";
 import { WeaveElementInstance } from "@inditextech/weave-types";
 import { Button } from "@/components/ui/button";
 import { useWeave } from "@inditextech/weave-react";
 import { useComment } from "./use-comment";
 import { useCommentData } from "./comment-data";
 import { CommentThread } from "./comment-thread";
+import {
+  CommentThreadLoadError,
+  CommentThreadLoading,
+  CommentThreadMissing,
+} from "./comment-thread-states";
 import { WeaveCommentNodeViewAction } from "@inditextech/weave-sdk";
 
 type CommentViewingProps = {
@@ -150,44 +154,10 @@ export const CommentViewing = ({
   let content: React.ReactNode;
 
   if (isLoadingComment) {
-    content = (
-      <div className="w-full p-3 flex flex-col gap-4" aria-busy="true">
-        <div className="grid grid-cols-[32px_minmax(0,1fr)] gap-x-[10px]">
-          <Skeleton className="size-[32px] rounded-full" />
-          <div className="flex flex-col gap-2 pt-1">
-            <Skeleton className="h-[10px] w-[46%]" />
-            <Skeleton className="h-[10px] w-full" />
-            <Skeleton className="h-[10px] w-full" />
-          </div>
-        </div>
-      </div>
-    );
+    content = <CommentThreadLoading />;
   } else if (isError) {
-    content = (
-      <div role="alert" className="w-full p-3 flex flex-col gap-1 items-start">
-        <span className="text-sm">Couldn&apos;t load this comment</span>
-        <span className="text-xs text-[#595959]">
-          Check your connection and try again.
-        </span>
-        <button
-          type="button"
-          className="text-xs text-[#1a1aff] cursor-pointer hover:underline"
-          onClick={() => refetch()}
-        >
-          Try again
-        </button>
-      </div>
-    );
-  } else if (!thread) {
-    content = (
-      <div role="status" className="w-full p-3 flex flex-col gap-1">
-        <span className="text-sm">This comment no longer exists</span>
-        <span className="text-xs text-[#595959]">
-          It was deleted by someone else.
-        </span>
-      </div>
-    );
-  } else {
+    content = <CommentThreadLoadError onRetry={() => refetch()} />;
+  } else if (thread) {
     content = (
       <CommentThread
         threadId={thread.threadId}
@@ -202,6 +172,8 @@ export const CommentViewing = ({
         }}
       />
     );
+  } else {
+    content = <CommentThreadMissing />;
   }
 
   return (

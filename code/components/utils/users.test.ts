@@ -23,39 +23,36 @@ describe("isCommentOwner", () => {
 });
 
 describe("getInitials", () => {
-  it("uses first and last initial, or two letters of one name", () => {
-    expect(getInitials("Jesus Perez")).toBe("JP");
-    expect(getInitials("Jesus")).toBe("JE");
-    expect(getInitials("")).toBe("?");
-  });
-
-  it("skips a generational suffix", () => {
-    expect(getInitials("Christopher Alexander Montgomery III")).toBe("CM");
-    expect(getInitials("Martin Luther King Jr.")).toBe("MK");
-  });
-
-  it("does not split an emoji or a ZWJ sequence", () => {
-    expect(getInitials("🦊 Fox")).toBe("🦊F");
-    expect(getInitials("👩🏽‍💻 Priya")).toBe("👩🏽‍💻P");
-  });
-
-  it("takes one character of a name without spaces in CJK", () => {
-    expect(getInitials("王秀英")).toBe("王");
-  });
-
-  it("ignores extra spaces and keeps accents", () => {
-    expect(getInitials("  Sam   Lee ")).toBe("SL");
-    expect(getInitials("Ólafur Darri Ólafsson")).toBe("ÓÓ");
-    expect(getInitials("dana")).toBe("DA");
-    expect(getInitials("J")).toBe("J");
+  it.each([
+    // first and last initial, or two letters of one name
+    ["Jesus Perez", "JP"],
+    ["Jesus", "JE"],
+    ["", "?"],
+    // a generational suffix is skipped
+    ["Christopher Alexander Montgomery III", "CM"],
+    ["Martin Luther King Jr.", "MK"],
+    // an emoji or a ZWJ sequence is not split
+    ["🦊 Fox", "🦊F"],
+    ["👩🏽‍💻 Priya", "👩🏽‍💻P"],
+    // one character of a name without spaces in CJK
+    ["王秀英", "王"],
+    // extra spaces are ignored and accents are kept
+    ["  Sam   Lee ", "SL"],
+    ["Ólafur Darri Ólafsson", "ÓÓ"],
+    ["dana", "DA"],
+    ["J", "J"],
+  ])("gives %j the initials %j", (name, initials) => {
+    expect(getInitials(name)).toBe(initials);
   });
 });
 
 describe("getDisplayName", () => {
-  it("falls back to Unknown user for a missing or blank name", () => {
-    expect(getDisplayName({ name: "  Ana  " })).toBe("Ana");
-    expect(getDisplayName({ name: "" })).toBe("Unknown user");
-    expect(getDisplayName({ name: "   " })).toBe("Unknown user");
-    expect(getDisplayName(undefined)).toBe("Unknown user");
+  it.each([
+    [{ name: "  Ana  " }, "Ana"],
+    [{ name: "" }, "Unknown user"],
+    [{ name: "   " }, "Unknown user"],
+    [undefined, "Unknown user"],
+  ])("shows %j as %j", (user, shown) => {
+    expect(getDisplayName(user)).toBe(shown);
   });
 });

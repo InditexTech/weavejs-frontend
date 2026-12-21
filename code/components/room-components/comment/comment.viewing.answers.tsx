@@ -4,6 +4,7 @@
 
 import { Skeleton } from "@/components/ui/skeleton";
 import { CommentAnswer } from "./comment.viewing.answer";
+import { repliesLabel } from "./comment-labels";
 import { ThreadAnswerEntity } from "../hooks/types";
 import { useCommentData } from "./comment-data";
 
@@ -22,11 +23,8 @@ const AnswerSkeleton = () => (
   </div>
 );
 
-export const countLabel = (count: number) => {
-  if (count === 0) return "No replies yet";
-  if (count === 1) return "1 reply";
-  return `${count.toLocaleString("en-US")} replies`;
-};
+export const countLabel = (count: number) =>
+  count === 0 ? "No replies yet" : repliesLabel(count);
 
 export const CommentAnswers = ({
   threadId,

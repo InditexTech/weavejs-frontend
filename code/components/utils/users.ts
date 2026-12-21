@@ -43,7 +43,7 @@ export const getInitials = (name?: string) => {
     return firstGraphemes(only, CJK.test(only) ? 1 : 2).toUpperCase();
   }
   return (
-    firstGraphemes(parts[0], 1) + firstGraphemes(parts[parts.length - 1], 1)
+    firstGraphemes(parts[0], 1) + firstGraphemes(parts.at(-1) ?? "", 1)
   ).toUpperCase();
 };
 

@@ -8,6 +8,7 @@ import { Trash, CircleCheckBig, Check } from "lucide-react";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { cn } from "@/lib/utils";
 import { CommentAvatar } from "./comment-avatar";
+import { repliesLabel } from "./comment-labels";
 import type { ThreadEntity } from "../hooks/types";
 import {
   commentDateTitle,
@@ -29,6 +30,89 @@ type CommentThreadItemProps = {
   onDelete: (threadId: string) => void;
 };
 
+const LINK =
+  "font-inter text-xs text-[#1a1aff] cursor-pointer hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1a1aff]";
+
+// 24px buttons with a 4px gap: the header keeps this room so nothing sits under them.
+const actionsWidth = (count: number) =>
+  count > 0 ? count * 24 + (count - 1) * 4 : 0;
+
+/** The link that opens the thread, or the plain count where it cannot be opened. */
+const RepliesLink = ({
+  thread,
+  onOpen,
+}: Readonly<{
+  thread: ThreadEntity;
+  onOpen?: (threadId: string) => void;
+}>) => {
+  const resolved = thread.status === "resolved";
+
+  if (thread.replies === 0 && (resolved || !onOpen)) {
+    return <span />;
+  }
+
+  const label = thread.replies > 0 ? repliesLabel(thread.replies) : "Reply";
+
+  if (!onOpen) {
+    return <span className="font-inter text-xs text-[#1a1aff]">{label}</span>;
+  }
+
+  return (
+    <button
+      type="button"
+      className={LINK}
+      onClick={() => onOpen(thread.threadId)}
+    >
+      {label}
+    </button>
+  );
+};
+
+const HoverActions = ({
+  showResolve,
+  canDelete,
+  resolving,
+  deleting,
+  onResolve,
+  onDelete,
+}: Readonly<{
+  showResolve: boolean;
+  canDelete: boolean;
+  resolving: boolean;
+  deleting: boolean;
+  onResolve: () => void;
+  onDelete: () => void;
+}>) => (
+  <div className="absolute top-[12px] right-3 flex gap-1 items-center opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 [@media(hover:none)]:opacity-100 transition-opacity duration-150">
+    {showResolve && (
+      <Button
+        type="button"
+        aria-label="Mark comment as resolved"
+        title="Mark as resolved"
+        className="rounded-none w-[24px] h-[24px] cursor-pointer disabled:cursor-default"
+        variant="link"
+        disabled={resolving}
+        onClick={onResolve}
+      >
+        <CircleCheckBig strokeWidth={1} size={16} />
+      </Button>
+    )}
+    {canDelete && (
+      <Button
+        type="button"
+        aria-label="Delete comment"
+        title="Delete comment"
+        className="rounded-none w-[24px] h-[24px] cursor-pointer disabled:cursor-default"
+        variant="link"
+        disabled={deleting}
+        onClick={onDelete}
+      >
+        <Trash strokeWidth={1} size={16} className="text-red-600" />
+      </Button>
+    )}
+  </div>
+);
+
 export const CommentThreadItem = ({
   thread,
   index,
@@ -43,23 +127,12 @@ export const CommentThreadItem = ({
 }: Readonly<CommentThreadItemProps>) => {
   const [confirmDeleteOpen, setConfirmDeleteOpen] = React.useState(false);
 
-  const showResolve = thread.status === "pending";
-  const actionsCount = (showResolve ? 1 : 0) + (canDelete ? 1 : 0);
-  const hasActions = actionsCount > 0;
-  // 24px buttons with a 4px gap: the header keeps this room so nothing sits under them.
-  const actionsWidth = hasActions
-    ? actionsCount * 24 + (actionsCount - 1) * 4
-    : 0;
-
-  const name = getDisplayName(thread.userMetadata);
   const resolved = thread.status === "resolved";
-
-  let opener: string | null = null;
-  if (thread.replies > 0) {
-    opener = `${thread.replies.toLocaleString("en-US")} ${thread.replies === 1 ? "reply" : "replies"}`;
-  } else if (!resolved) {
-    opener = "Reply";
-  }
+  const showResolve = !resolved;
+  const actionsCount = Number(showResolve) + Number(canDelete);
+  const hasActions = actionsCount > 0;
+  const name = getDisplayName(thread.userMetadata);
+  const showFooter = resolved || thread.replies > 0 || (!!onOpen && !resolved);
 
   return (
     <div
@@ -97,7 +170,7 @@ export const CommentThreadItem = ({
               hasActions &&
                 "group-hover:invisible group-focus-within:invisible [@media(hover:none)]:invisible",
             )}
-            style={{ minWidth: actionsWidth }}
+            style={{ minWidth: actionsWidth(actionsCount) }}
           >
             #{amountOfComments - index}
           </span>
@@ -113,23 +186,9 @@ export const CommentThreadItem = ({
           )}
         </div>
       </button>
-      {((opener && (onOpen || thread.replies > 0)) || resolved) && (
+      {showFooter && (
         <div className="w-full px-3 pb-3 flex items-center justify-between gap-2">
-          {opener && onOpen ? (
-            <button
-              type="button"
-              className="font-inter text-xs text-[#1a1aff] cursor-pointer hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1a1aff]"
-              onClick={() => {
-                onOpen(thread.threadId);
-              }}
-            >
-              {opener}
-            </button>
-          ) : opener && thread.replies > 0 ? (
-            <span className="font-inter text-xs text-[#1a1aff]">{opener}</span>
-          ) : (
-            <span />
-          )}
+          <RepliesLink thread={thread} onOpen={onOpen} />
           {resolved && (
             <span className="flex items-center gap-1 font-inter text-xs text-[#1a6b26]">
               <Check strokeWidth={1} size={16} /> resolved
@@ -138,38 +197,14 @@ export const CommentThreadItem = ({
         </div>
       )}
       {hasActions && (
-        <div className="absolute top-[12px] right-3 flex gap-1 items-center opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 [@media(hover:none)]:opacity-100 transition-opacity duration-150">
-          {showResolve && (
-            <Button
-              type="button"
-              aria-label="Mark comment as resolved"
-              title="Mark as resolved"
-              className="rounded-none w-[24px] h-[24px] cursor-pointer disabled:cursor-default"
-              variant="link"
-              disabled={resolving}
-              onClick={() => {
-                onResolve(thread.threadId);
-              }}
-            >
-              <CircleCheckBig strokeWidth={1} size={16} />
-            </Button>
-          )}
-          {canDelete && (
-            <Button
-              type="button"
-              aria-label="Delete comment"
-              title="Delete comment"
-              className="rounded-none w-[24px] h-[24px] cursor-pointer disabled:cursor-default"
-              variant="link"
-              disabled={deleting}
-              onClick={() => {
-                setConfirmDeleteOpen(true);
-              }}
-            >
-              <Trash strokeWidth={1} size={16} className="text-red-600" />
-            </Button>
-          )}
-        </div>
+        <HoverActions
+          showResolve={showResolve}
+          canDelete={canDelete}
+          resolving={resolving}
+          deleting={deleting}
+          onResolve={() => onResolve(thread.threadId)}
+          onDelete={() => setConfirmDeleteOpen(true)}
+        />
       )}
       <ConfirmDialog
         open={confirmDeleteOpen}

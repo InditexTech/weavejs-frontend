@@ -6,7 +6,10 @@ import { differenceInDays, format, formatDistance, isValid } from "date-fns";
 
 const UNKNOWN_DATE = "Unknown date";
 
-const parseDate = (value: Date | string | null | undefined) => {
+/** What a comment can carry as a date: a Date, an ISO string, or nothing. */
+type CommentDate = Date | string | null | undefined;
+
+const parseDate = (value: CommentDate) => {
   if (value === null || value === undefined || value === "") return null;
   const date = value instanceof Date ? value : new Date(value);
   return isValid(date) ? date : null;
@@ -14,7 +17,7 @@ const parseDate = (value: Date | string | null | undefined) => {
 
 /** A relative time up to a week, an absolute date after it, and never a throw. */
 export const formatCommentDate = (
-  value: Date | string | null | undefined,
+  value: CommentDate,
   now: Date = new Date(),
 ) => {
   const date = parseDate(value);
@@ -25,7 +28,7 @@ export const formatCommentDate = (
 };
 
 /** The full timestamp for a tooltip, or undefined when the date is not valid. */
-export const commentDateTitle = (value: Date | string | null | undefined) => {
+export const commentDateTitle = (value: CommentDate) => {
   const date = parseDate(value);
   return date ? format(date, "yyyy-MM-dd'T'HH:mm:ssxxx") : undefined;
 };
