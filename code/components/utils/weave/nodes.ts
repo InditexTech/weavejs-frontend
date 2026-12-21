@@ -179,6 +179,7 @@ export const NODES = (
       borderColor: "#757575",
       fontColor: "#757575",
       titleMargin: 5,
+      titleSizing: "screen",
       transform: {
         rotateEnabled: false,
         resizeEnabled: false,
