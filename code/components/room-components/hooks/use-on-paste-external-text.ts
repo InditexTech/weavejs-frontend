@@ -63,12 +63,6 @@ export function useOnPasteExternalText() {
         if (selectionPlugin) {
           selectionPlugin.setSelectedNodes([node]);
         }
-
-        instance?.triggerAction("fitToSelectionTool", {
-          previousAction: "selectionTool",
-          smartZoom: true,
-          overrideZoom: false,
-        });
       }
     };
 

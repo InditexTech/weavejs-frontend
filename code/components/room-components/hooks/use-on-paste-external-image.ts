@@ -87,12 +87,6 @@ export function useOnPasteExternalImage() {
         if (selectionPlugin) {
           selectionPlugin.setSelectedNodes([node]);
         }
-
-        instance?.triggerAction("fitToSelectionTool", {
-          previousAction: "selectionTool",
-          smartZoom: true,
-          overrideZoom: false,
-        });
       }
     };
 

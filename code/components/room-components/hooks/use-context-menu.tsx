@@ -3,6 +3,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 import { Hotkey } from "@/components/ui/hotkey";
+import { pasteKeepingCamera } from "@/lib/paste-at-pointer";
 import { toast } from "sonner";
 import {
   containerOverCursor,
@@ -409,7 +410,12 @@ function useContextMenu() {
           const weaveCopyPasteNodesPlugin =
             instance.getPlugin<WeaveCopyPasteNodesPlugin>("copyPasteNodes");
           if (weaveCopyPasteNodesPlugin) {
-            weaveCopyPasteNodesPlugin.paste(clickPoint, stageClickPoint);
+            pasteKeepingCamera(
+              instance,
+              weaveCopyPasteNodesPlugin,
+              clickPoint,
+              stageClickPoint,
+            );
             setContextMenuShow(false);
           }
         },
