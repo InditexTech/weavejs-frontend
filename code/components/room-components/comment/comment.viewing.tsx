@@ -36,7 +36,7 @@ export const CommentViewing = ({
   close,
 }: Readonly<CommentViewingProps>) => {
   const ref = React.useRef<HTMLDivElement>(null);
-  const scrollAreaRef = React.useRef<HTMLDivElement>(null);
+  const scrollAreaRef = React.useRef<HTMLDivElement | null>(null);
   const stickToBottom = React.useRef(false);
   const answersCount = React.useRef<number | null>(null);
 

@@ -16,7 +16,8 @@ import { useCommentData } from "./comment-data";
 type CommentThreadProps = {
   threadId: string;
   thread: ThreadEntity;
-  scrollRef?: React.Ref<HTMLDivElement>;
+  /** The element that scrolls, for the popup to follow new replies. */
+  scrollRef?: React.MutableRefObject<HTMLDivElement | null>;
   /** Height limit of the scrolling part, which differs in the popover and the sidebar. */
   scrollClassName?: string;
   className?: string;
@@ -44,6 +45,15 @@ export const CommentThread = ({
   const {
     answers: { data: answersData },
   } = useThread(threadId);
+
+  const viewportRef = React.useRef<HTMLDivElement | null>(null);
+  const setViewport = React.useCallback(
+    (element: HTMLDivElement | null) => {
+      viewportRef.current = element;
+      if (scrollRef) scrollRef.current = element;
+    },
+    [scrollRef],
+  );
 
   const [lastStatus, setLastStatus] = React.useState<ThreadStatus>("resolved");
 
@@ -101,10 +111,13 @@ export const CommentThread = ({
         </div>
       )}
       <ScrollArea
-        ref={scrollRef}
-        className={cn("w-full h-auto overflow-auto", scrollClassName)}
+        viewportRef={setViewport}
+        viewportClassName="max-h-[inherit]"
+        className={cn("w-full h-auto", scrollClassName)}
         onWheel={(e) => {
-          if (e.currentTarget.scrollHeight > e.currentTarget.clientHeight) {
+          // Scrolling the list must not zoom or pan the canvas behind it.
+          const viewport = viewportRef.current;
+          if (viewport && viewport.scrollHeight > viewport.clientHeight) {
             e.stopPropagation();
           }
         }}
