@@ -415,7 +415,7 @@ function useContextMenu() {
               weaveCopyPasteNodesPlugin,
               clickPoint,
               stageClickPoint,
-            );
+            ).catch((error) => console.error("onPaste", error));
             setContextMenuShow(false);
           }
         },
