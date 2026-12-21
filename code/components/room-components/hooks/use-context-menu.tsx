@@ -400,7 +400,7 @@ function useContextMenu() {
         label: (
           <div className="w-full flex justify-between items-center">
             <div>Paste clipboard here</div>
-            <Hotkey keys={"Mod+P"} />
+            <Hotkey keys={"Mod+Alt+V"} />
           </div>
         ),
         icon: <ClipboardPaste size={16} />,
@@ -546,7 +546,7 @@ function useContextMenu() {
           label: (
             <div className="w-full flex justify-between items-center">
               <div>Paste guides from clipboard</div>
-              <Hotkey keys={["G", "Mod+P"]} />
+              <Hotkey keys={["G", "Mod+V"]} />
             </div>
           ),
           icon: <ClipboardPaste size={16} />,
