@@ -57,6 +57,8 @@ export function useOnPasteExternalImage() {
         return;
       }
 
+      addImageRef.current = null;
+
       if (pastingToastIdRef.current) {
         toast.dismiss(pastingToastIdRef.current);
         pastingToastIdRef.current = null;
@@ -85,12 +87,6 @@ export function useOnPasteExternalImage() {
         if (selectionPlugin) {
           selectionPlugin.setSelectedNodes([node]);
         }
-
-        instance?.triggerAction("fitToSelectionTool", {
-          previousAction: "selectionTool",
-          smartZoom: true,
-          overrideZoom: false,
-        });
       }
     };
 
@@ -172,6 +168,7 @@ export function useOnPasteExternalImage() {
         const resourceId = uuidv4();
 
         pastingToastIdRef.current = toast.loading("Pasting…");
+        addImageRef.current = resourceId;
 
         const imageSize = await getImageSizeFromFile(files[0]);
         const downscaleRatio = getDownscaleRatio(
@@ -194,6 +191,11 @@ export function useOnPasteExternalImage() {
               },
               onError: (ex) => {
                 toast.dismiss(toastId);
+                if (pastingToastIdRef.current) {
+                  toast.dismiss(pastingToastIdRef.current);
+                  pastingToastIdRef.current = null;
+                }
+                addImageRef.current = null;
                 toast.error("Couldn't upload the image. Try again.");
 
                 console.error(ex);
