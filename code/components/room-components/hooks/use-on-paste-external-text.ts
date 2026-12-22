@@ -7,7 +7,7 @@ import { toast } from "sonner";
 import { v4 as uuidv4 } from "uuid";
 import { Vector2d } from "konva/lib/types";
 import { useWeave } from "@inditextech/weave-react";
-import { isClipboardAPIAvailable } from "@/lib/utils";
+import { readPasteContent } from "@/lib/paste-content";
 import {
   TEXT_LAYOUT,
   WeaveNode,
@@ -92,59 +92,53 @@ export function useOnPasteExternalText() {
       positionCalculated,
       position,
       items,
-      dataList,
+      text,
+      files,
     }: {
       positionCalculated: boolean;
       position: Vector2d;
       items?: ClipboardItems;
-      dataList?: DataTransferItemList;
+      text?: string;
+      files?: File[];
     }) => {
       if (!instance) {
         return;
       }
 
-      if (items?.length === 0 && dataList?.length === 0) {
+      const content = await readPasteContent({ text, files, items });
+      if (content.kind !== "text") {
         return;
       }
 
-      if (isClipboardAPIAvailable() && items?.length === 1) {
-        const item = items[0];
-        if (item.types.includes("text/plain")) {
-          pastingToastIdRef.current = toast.loading("Pasting…");
+      pastingToastIdRef.current = toast.loading("Pasting…");
 
-          const blob = await item.getType("text/plain");
-          const text = await blob.text();
+      const textNodeHandler = instance.getNodeHandler<WeaveTextV2Node>("text");
 
-          const textNodeHandler =
-            instance.getNodeHandler<WeaveTextV2Node>("text");
-
-          if (!textNodeHandler) {
-            return;
-          }
-
-          const textNodeId = uuidv4();
-          const textNode = textNodeHandler.create(textNodeId, {
-            x: position.x,
-            y: position.y,
-            width: 800,
-            smartFixedWidth: true,
-            layout: TEXT_LAYOUT.SMART,
-            fontSize: 20,
-            fontFamily: "Arial, sans-serif",
-            fill: "#000000",
-            align: "left",
-            verticalAlign: "top",
-            strokeEnabled: false,
-            richText: false,
-            text: text.trim(),
-          });
-
-          instance.addNode(textNode);
-
-          addTextRef.current = textNodeId;
-          positionCalculatedRef.current = positionCalculated;
-        }
+      if (!textNodeHandler) {
+        return;
       }
+
+      const textNodeId = uuidv4();
+      const textNode = textNodeHandler.create(textNodeId, {
+        x: position.x,
+        y: position.y,
+        width: 800,
+        smartFixedWidth: true,
+        layout: TEXT_LAYOUT.SMART,
+        fontSize: 20,
+        fontFamily: "Arial, sans-serif",
+        fill: "#000000",
+        align: "left",
+        verticalAlign: "top",
+        strokeEnabled: false,
+        richText: false,
+        text: content.text,
+      });
+
+      instance.addNode(textNode);
+
+      addTextRef.current = textNodeId;
+      positionCalculatedRef.current = positionCalculated;
     };
 
     if (instance) {

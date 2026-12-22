@@ -24,10 +24,6 @@ export function colorIsLight(bgColor: string) {
   return a < 0.5;
 }
 
-export function isClipboardAPIAvailable() {
-  return !!navigator.clipboard;
-}
-
 export function getContrastTextColor(hex: string): "white" | "black" {
   // Remove "#" if present
   const cleaned = hex.replace(/^#/, "");

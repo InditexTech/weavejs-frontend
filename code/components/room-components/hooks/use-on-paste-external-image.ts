@@ -23,7 +23,7 @@ import { postImage } from "@/api/post-image";
 import { postImage as postImageV2 } from "@/api/v2/post-image";
 import { useWeave } from "@inditextech/weave-react";
 import { useCollaborationRoom } from "@/store/store";
-import { isClipboardAPIAvailable } from "@/lib/utils";
+import { readPasteContent } from "@/lib/paste-content";
 
 export function useOnPasteExternalImage() {
   const addImageRef = React.useRef<string | null>(null);
@@ -135,61 +135,24 @@ export function useOnPasteExternalImage() {
       positionCalculated,
       position,
       items,
-      dataList,
+      text,
+      files: pastedFiles,
     }: {
       positionCalculated: boolean;
       position: Vector2d;
       items?: ClipboardItems;
-      dataList?: DataTransferItemList;
+      text?: string;
+      files?: File[];
     }) => {
-      if (items?.length === 0 && dataList?.length === 0) {
+      const content = await readPasteContent({
+        text,
+        files: pastedFiles,
+        items,
+      });
+      if (content.kind !== "images") {
         return;
       }
-
-      const files: File[] = [];
-      if (dataList) {
-        for (const item of dataList) {
-          if (item.type === "image/png" || item.type === "image/jpeg") {
-            const file = await item.getAsFile();
-            if (file) {
-              files.push(file);
-            }
-          }
-        }
-      }
-
-      if (files.length === 0 && isClipboardAPIAvailable() && items) {
-        for (const item of items) {
-          if (
-            item.types.includes("image/png") &&
-            !item.types.includes("text/plain")
-          ) {
-            const blob = await item.getType("image/png");
-            const file = new File([blob], "external.image");
-            files.push(file);
-          }
-          if (
-            item.types.includes("image/jpeg") &&
-            !item.types.includes("text/plain")
-          ) {
-            const blob = await item.getType("image/jpeg");
-            const file = new File([blob], "external.image");
-            files.push(file);
-          }
-          if (
-            item.types.includes("image/gif") &&
-            !item.types.includes("text/plain")
-          ) {
-            const blob = await item.getType("image/gif");
-            const file = new File([blob], "external.image");
-            files.push(file);
-          }
-        }
-      }
-
-      if (files.length === 0) {
-        return;
-      }
+      const files = content.files;
 
       if (!instance) {
         return;
