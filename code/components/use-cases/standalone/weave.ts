@@ -341,6 +341,7 @@ const PLUGINS = (getUser: () => WeaveUser) => [
         8, 10,
       ],
       zoomInertia: {
+        enabled: false,
         friction: 0.9,
         mouseWheelStep: 0.01,
       },

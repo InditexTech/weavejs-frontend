@@ -59,7 +59,8 @@ export const PLUGINS = (getUser: () => WeaveUser) => [
         8, 10,
       ],
       zoomInertia: {
-        friction: 0,
+        enabled: false,
+        friction: 0.9,
         mouseWheelStep: 0.01,
       },
     },
