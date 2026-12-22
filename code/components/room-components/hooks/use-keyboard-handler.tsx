@@ -21,7 +21,7 @@ import {
   WeavePolygonToolAction,
   WeaveCopyPasteNodesPlugin,
 } from "@inditextech/weave-sdk";
-import { getPastePoints, pasteKeepingCamera } from "@/lib/paste-at-pointer";
+import { getPastePoints, pasteAtPoint } from "@/lib/paste-at-pointer";
 import { SIDEBAR_ELEMENTS } from "@/lib/constants";
 import { useHandleGuides } from "./use-handle-guides";
 import Konva from "konva";
@@ -260,7 +260,7 @@ export function useKeyboardHandler() {
       }
 
       const { pointer, stagePoint } = getPastePoints(stage);
-      await pasteKeepingCamera(instance, plugin, pointer, stagePoint);
+      await pasteAtPoint(plugin, pointer, stagePoint);
     },
     {
       enabled: keysEnabled,

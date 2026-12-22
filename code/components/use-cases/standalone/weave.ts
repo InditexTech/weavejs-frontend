@@ -253,6 +253,8 @@ const NODES = () => [
       borderColor: "#757575",
       fontColor: "#757575",
       titleMargin: 5,
+      titleEdit: { enabled: true },
+      titleSizing: "screen",
       transform: {
         rotateEnabled: false,
         resizeEnabled: false,
@@ -339,6 +341,7 @@ const PLUGINS = (getUser: () => WeaveUser) => [
         8, 10,
       ],
       zoomInertia: {
+        enabled: false,
         friction: 0.9,
         mouseWheelStep: 0.01,
       },

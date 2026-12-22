@@ -2,11 +2,7 @@
 //
 // SPDX-License-Identifier: Apache-2.0
 
-import type {
-  Weave,
-  WeaveCopyPasteNodesPlugin,
-  WeaveStageZoomPlugin,
-} from "@inditextech/weave-sdk";
+import type { WeaveCopyPasteNodesPlugin } from "@inditextech/weave-sdk";
 
 export type Point = { x: number; y: number };
 
@@ -52,32 +48,13 @@ export function getPastePoints(stage: PasteStage): PastePoints {
 }
 
 /**
- * Pastes at a point without moving the camera. The SDK fits the view to the pasted nodes
- * right before it emits onPaste, so the camera is put back when that event arrives.
+ * Pastes at a point. The SDK puts the nodes on the point, on the canvas or inside a
+ * frame, and `fit: false` keeps the camera where it is.
  */
-export async function pasteKeepingCamera(
-  instance: Weave,
+export async function pasteAtPoint(
   plugin: WeaveCopyPasteNodesPlugin,
   pointer: Point,
   stagePoint: Point,
 ): Promise<void> {
-  const stage = instance.getStage();
-  const scale = stage.scaleX();
-  const position = { x: stage.x(), y: stage.y() };
-
-  const restore = () => {
-    instance.removeEventListener("onPaste", restore);
-    instance
-      .getPlugin<WeaveStageZoomPlugin>("stageZoom")
-      ?.setZoom(scale, false);
-    stage.position(position);
-  };
-
-  instance.addEventListener("onPaste", restore);
-  try {
-    await plugin.paste(pointer, stagePoint);
-  } catch (error) {
-    instance.removeEventListener("onPaste", restore);
-    throw error;
-  }
+  await plugin.paste(pointer, stagePoint, { fit: false });
 }

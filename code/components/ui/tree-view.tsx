@@ -334,22 +334,22 @@ const TreeNode = ({
       onValueChange={(s) => setValue(s)}
     >
       <AccordionPrimitive.Item value={item.id}>
-        <AccordionTrigger
+        <div
           className={cn(
             treeVariants(),
             selectedItems?.includes(item.id) ? selectedTreeVariants() : "",
             isDragOver && dragOverVariants(),
-            "relative",
+            "relative flex flex-1 w-full items-center py-2",
           )}
-          disabled={item.disabled}
           draggable={!!item.draggable}
           onDragStart={onDragStart}
           onDragOver={onDragOver}
           onDragLeave={onDragLeave}
           onDrop={onDrop}
         >
+          <AccordionTrigger disabled={item.disabled} />
           <div
-            className="grid grid-cols-[auto_1fr_auto] gap-2 w-full text-left"
+            className="grid grid-cols-[auto_1fr_auto] gap-2 w-full text-left cursor-pointer"
             onClick={(e) => {
               e.stopPropagation();
               handleSelectChange(e, item);
@@ -378,7 +378,7 @@ const TreeNode = ({
               </div>
             )}
           </div>
-        </AccordionTrigger>
+        </div>
         <AccordionContent className="ml-4 pl-1 border-l">
           <TreeItem
             data={item.children ? item.children : item}
@@ -511,19 +511,22 @@ TreeLeaf.displayName = "TreeLeaf";
 
 const AccordionTrigger = React.forwardRef<
   React.ElementRef<typeof AccordionPrimitive.Trigger>,
-  React.ComponentPropsWithoutRef<typeof AccordionPrimitive.Trigger>
->(({ className, children, ...props }, ref) => (
-  <AccordionPrimitive.Header>
+  Omit<
+    React.ComponentPropsWithoutRef<typeof AccordionPrimitive.Trigger>,
+    "children"
+  >
+>(({ className, ...props }, ref) => (
+  <AccordionPrimitive.Header className="flex">
     <AccordionPrimitive.Trigger
       ref={ref}
+      aria-label="Expand or collapse"
       className={cn(
-        "cursor-pointer flex flex-1 w-full items-center py-2 transition-all first:[&[data-state=open]>svg]:rotate-90",
+        "cursor-pointer flex items-center transition-all [&[data-state=open]>svg]:rotate-90",
         className,
       )}
       {...props}
     >
       <ChevronRight className="ml-1 h-3 w-3 shrink-0 stroke-[1.5] transition-transform duration-200 text-[#1a1a1a] mr-1" />
-      {children}
     </AccordionPrimitive.Trigger>
   </AccordionPrimitive.Header>
 ));
