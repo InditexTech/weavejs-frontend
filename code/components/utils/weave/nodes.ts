@@ -27,7 +27,6 @@ import {
   WeaveCommentNodeCreateAction,
   WeaveCommentNodeViewAction,
   WeavePolygonNode,
-  WEAVE_COMMENT_STATUS,
 } from "@inditextech/weave-sdk";
 import type { WeaveTextProperties } from "@inditextech/weave-sdk";
 import {
@@ -44,8 +43,8 @@ import {
   createCommentDOM,
   viewCommentDOM,
 } from "../../room-components/comment/comment-dom";
-import { getInitials } from "./../users";
 import { ThreadEntity } from "../../room-components/hooks/types";
+import { commentNodeModel } from "@/components/utils/weave/comment-model";
 import { BACKGROUND_COLOR } from "@/store/store";
 
 const ENABLED_RESOURCES = false;
@@ -189,6 +188,9 @@ export const NODES = (
   new WeaveCommentNode<ThreadEntity>({
     config: {
       style: {
+        // The popup's header (or its input) is centred on the 40px pin.
+        creating: { paddingX: 12, paddingY: -3 },
+        viewing: { paddingX: 12, paddingY: -3 },
         contracted: {
           userName: {
             fontFamily: "'Inter', sans-serif",
@@ -206,38 +208,7 @@ export const NODES = (
           },
         },
       },
-      model: {
-        getDate: (comment: ThreadEntity) => {
-          return (comment.updatedAt as unknown as string) ?? "";
-        },
-        getId: (comment: ThreadEntity) => {
-          return comment.threadId;
-        },
-        getUserId: (comment: ThreadEntity) => {
-          return comment.userMetadata.name;
-        },
-        getStatus: (comment: ThreadEntity) => {
-          return comment.status;
-        },
-        getUserShortName: (comment: ThreadEntity) => {
-          return getInitials(comment.userMetadata.name);
-        },
-        getUserFullName: (comment: ThreadEntity) => {
-          return comment.userMetadata.name;
-        },
-        canUserDrag: () => {
-          return true;
-        },
-        getContent: (comment: ThreadEntity) => {
-          return comment.content;
-        },
-        setMarkResolved: (comment: ThreadEntity) => {
-          return { ...comment, status: WEAVE_COMMENT_STATUS.RESOLVED };
-        },
-        setContent: (comment: ThreadEntity, content: string) => {
-          return { ...comment, content };
-        },
-      },
+      model: commentNodeModel,
       formatDate: (date: string) => {
         return formatDistanceToNow(new Date(date).toISOString(), {
           addSuffix: true,

@@ -3,7 +3,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 import { describe, expect, it } from "vitest";
-import { getInitials, isCommentOwner } from "./users";
+import { getDisplayName, getInitials, isCommentOwner } from "./users";
 
 describe("isCommentOwner", () => {
   it("matches the author by user id, not by name", () => {
@@ -23,9 +23,36 @@ describe("isCommentOwner", () => {
 });
 
 describe("getInitials", () => {
-  it("uses first and last initial, or two letters of one name", () => {
-    expect(getInitials("Jesus Perez")).toBe("JP");
-    expect(getInitials("Jesus")).toBe("JE");
-    expect(getInitials("")).toBe("?");
+  it.each([
+    // first and last initial, or two letters of one name
+    ["Jesus Perez", "JP"],
+    ["Jesus", "JE"],
+    ["", "?"],
+    // a generational suffix is skipped
+    ["Christopher Alexander Montgomery III", "CM"],
+    ["Martin Luther King Jr.", "MK"],
+    // an emoji or a ZWJ sequence is not split
+    ["🦊 Fox", "🦊F"],
+    ["👩🏽‍💻 Priya", "👩🏽‍💻P"],
+    // one character of a name without spaces in CJK
+    ["王秀英", "王"],
+    // extra spaces are ignored and accents are kept
+    ["  Sam   Lee ", "SL"],
+    ["Ólafur Darri Ólafsson", "ÓÓ"],
+    ["dana", "DA"],
+    ["J", "J"],
+  ])("gives %j the initials %j", (name, initials) => {
+    expect(getInitials(name)).toBe(initials);
+  });
+});
+
+describe("getDisplayName", () => {
+  it.each([
+    [{ name: "  Ana  " }, "Ana"],
+    [{ name: "" }, "Unknown user"],
+    [{ name: "   " }, "Unknown user"],
+    [undefined, "Unknown user"],
+  ])("shows %j as %j", (user, shown) => {
+    expect(getDisplayName(user)).toBe(shown);
   });
 });
