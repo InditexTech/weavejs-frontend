@@ -3,12 +3,13 @@
 // SPDX-License-Identifier: Apache-2.0
 
 import React from "react";
-import { MemoryStick, Presentation } from "lucide-react";
+import { Images, MemoryStick, Presentation } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
 import { useWeave } from "@inditextech/weave-react";
 import { useCollaborationRoom } from "@/store/store";
 import { cn } from "@/lib/utils";
 import { getAllPages } from "@/api/pages/get-all-pages";
+import { useImageDisplayProgress } from "../room-components/hooks/use-image-display-progress";
 import { useIsRoomReady } from "../room-components/hooks/use-is-room-ready";
 import { readHeapMemory } from "../room-components/toolbars/memory.toolbar";
 
@@ -124,14 +125,30 @@ export const RoomRailStatus = ({
       ? Math.min(100, Math.round((loadedPages / totalPages) * 100))
       : null;
 
+  const { ready: imagesReady, total: imagesTotal } = useImageDisplayProgress();
+  const loadingAssets = imagesTotal > 0 && imagesReady < imagesTotal;
+  const assetsPercent = Math.min(
+    99,
+    Math.floor((imagesReady / Math.max(imagesTotal, 1)) * 100),
+  );
+
   const busy = isRoomReady && !isRoomSwitching;
 
-  if (!(building || diagnostics)) {
+  if (!(building || diagnostics || loadingAssets)) {
     return null;
   }
 
   return (
     <div className="w-full flex flex-col items-center gap-[8px] mb-[8px]">
+      {loadingAssets && (
+        <StatusItem
+          label="Loading images"
+          icon={<Images strokeWidth={1.25} />}
+          caption={`${assetsPercent}%`}
+          detail={`Loading images: ${imagesReady} of ${imagesTotal} ready`}
+          percent={assetsPercent}
+        />
+      )}
       {busy && building && (
         <StatusItem
           label="Building the presentation"
