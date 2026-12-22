@@ -34,6 +34,8 @@ export function useOnPasteExternalText() {
         return;
       }
 
+      addTextRef.current = null;
+
       if (pastingToastIdRef.current) {
         toast.dismiss(pastingToastIdRef.current);
         pastingToastIdRef.current = null;

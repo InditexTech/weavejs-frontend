@@ -90,10 +90,13 @@ import { useIAChat } from "@/store/ia-chat";
 import { SelectionBar } from "../context-bar/selection-bar";
 import { useGetSession } from "../hooks/use-get-session";
 
+const ZOOM_IDLE_MS = 150;
+
 export const NodeToolbar = () => {
   const actualNodeRef = React.useRef<WeaveStateElement | undefined>(undefined);
 
   const [dontRender, setDontRender] = React.useState(false);
+  const [isNavigating, setIsNavigating] = React.useState(false);
   const [movingImageTemplate, setMovingImageTemplate] =
     React.useState<Konva.Group | null>(null);
 
@@ -173,6 +176,39 @@ export const NodeToolbar = () => {
     return () => {
       instance.addEventListener("onDrag", handleOnDrag);
       instance.addEventListener("onTransform", handleOnTransform);
+    };
+  }, [instance]);
+
+  React.useEffect(() => {
+    if (!instance) return;
+
+    let zoomTimeout: ReturnType<typeof setTimeout> | undefined;
+
+    function handlePanStart() {
+      setActualMenusOpen([]);
+      setIsNavigating(true);
+    }
+
+    function handlePanEnd() {
+      setIsNavigating(false);
+    }
+
+    function handleZoomChange() {
+      setActualMenusOpen([]);
+      setIsNavigating(true);
+      clearTimeout(zoomTimeout);
+      zoomTimeout = setTimeout(() => setIsNavigating(false), ZOOM_IDLE_MS);
+    }
+
+    instance.addEventListener("onPanStart", handlePanStart);
+    instance.addEventListener("onPanEnd", handlePanEnd);
+    instance.addEventListener("onZoomChange", handleZoomChange);
+
+    return () => {
+      clearTimeout(zoomTimeout);
+      instance.removeEventListener("onPanStart", handlePanStart);
+      instance.removeEventListener("onPanEnd", handlePanEnd);
+      instance.removeEventListener("onZoomChange", handleZoomChange);
     };
   }, [instance]);
 
@@ -479,7 +515,7 @@ export const NodeToolbar = () => {
     return actualNode.props.fit;
   }, [isImageTemplate, actualNode]);
 
-  if (dontRender) {
+  if (dontRender || isNavigating) {
     return null;
   }
 

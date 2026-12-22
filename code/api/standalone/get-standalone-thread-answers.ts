@@ -16,6 +16,10 @@ export const getStandaloneThreadAnswers = async (
   const endpoint = `${apiEndpoint}/${hubName}/standalone/${instanceId}/images/${imageId}/threads/${threadId}/answers?offset=${offset}&limit=${limit}&paginated=${paginated}`;
 
   const response = await fetch(endpoint);
+
+  if (!response.ok) {
+    throw new Error(`Error getting the thread answers: ${response.statusText}`);
+  }
   const data = await response.json();
   return data;
 };

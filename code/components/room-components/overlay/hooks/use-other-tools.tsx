@@ -78,7 +78,10 @@ export const useOtherTools = () => {
           </div>
         ),
         onClick: () => {
-          triggerTool("frameTool", nodeCreateProps);
+          triggerTool("frameTool", {
+            ...nodeCreateProps,
+            editTitleOnCreate: true,
+          });
         },
         active: () => actualAction === "frameTool",
       },

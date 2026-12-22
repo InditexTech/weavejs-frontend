@@ -19,7 +19,9 @@ import {
   WEAVE_IMAGE_NODE_TYPE,
   WeaveImageNode,
   WeavePolygonToolAction,
+  WeaveCopyPasteNodesPlugin,
 } from "@inditextech/weave-sdk";
+import { getPastePoints, pasteAtPoint } from "@/lib/paste-at-pointer";
 import { SIDEBAR_ELEMENTS } from "@/lib/constants";
 import { useHandleGuides } from "./use-handle-guides";
 import Konva from "konva";
@@ -232,6 +234,40 @@ export function useKeyboardHandler() {
 
     setGuidesSequence(false);
   });
+
+  // PASTE AT POINTER
+
+  // Listens on document, so it stops the SDK's own Ctrl+V (window) and the browser paste.
+  useHotkey(
+    { key: "V", mod: true, alt: true },
+    async (e) => {
+      if (!instance || guidesSequence) {
+        return;
+      }
+
+      const stage = instance.getStage();
+      if (!stage.isFocused()) {
+        return;
+      }
+
+      e.preventDefault();
+      e.stopPropagation();
+
+      const plugin =
+        instance.getPlugin<WeaveCopyPasteNodesPlugin>("copyPasteNodes");
+      if (!plugin) {
+        return;
+      }
+
+      const { pointer, stagePoint } = getPastePoints(stage);
+      await pasteAtPoint(plugin, pointer, stagePoint);
+    },
+    {
+      enabled: keysEnabled,
+      preventDefault: false,
+      stopPropagation: false,
+    },
+  );
 
   // TOOLBAR HOTKEYS
 
