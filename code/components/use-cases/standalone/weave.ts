@@ -253,6 +253,8 @@ const NODES = () => [
       borderColor: "#757575",
       fontColor: "#757575",
       titleMargin: 5,
+      titleEdit: { enabled: true },
+      titleSizing: "screen",
       transform: {
         rotateEnabled: false,
         resizeEnabled: false,
