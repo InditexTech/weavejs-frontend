@@ -130,15 +130,13 @@ jobs:
           azcliversion: latest
           inlineScript: |
             # The bypass key is a runtime secret: it is not written to the image.
-            az containerapp secret set \
-              --name $AZURE_CONTAINER_NAME \
-              --resource-group $AZURE_RESOURCE_GROUP \
-              --secrets "coming-soon-bypass-key=$COMING_SOON_BYPASS_KEY" > /dev/null
-
+            # Single update call: a separate `secret set` rewrites the whole app and
+            # requires identity assign permission for the pipeline principal.
             az containerapp update \
             --name $AZURE_CONTAINER_NAME \
             --resource-group $AZURE_RESOURCE_GROUP \
             --image $AZURE_ACR_NAME.azurecr.io/$AZURE_CONTAINER_NAME:$GITHUB_BUILD \
             --revision-suffix $GITHUB_BUILD \
+            --secrets "coming-soon-bypass-key=$COMING_SOON_BYPASS_KEY" \
             --set-env-vars "COMING_SOON_BYPASS_KEY=secretref:coming-soon-bypass-key" \
             --query properties.configuration.ingress.fqdn
