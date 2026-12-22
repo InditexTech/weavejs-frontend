@@ -34,6 +34,8 @@ export function useOnPasteExternalText() {
         return;
       }
 
+      addTextRef.current = null;
+
       if (pastingToastIdRef.current) {
         toast.dismiss(pastingToastIdRef.current);
         pastingToastIdRef.current = null;
@@ -63,6 +65,12 @@ export function useOnPasteExternalText() {
         if (selectionPlugin) {
           selectionPlugin.setSelectedNodes([node]);
         }
+
+        instance?.triggerAction("fitToSelectionTool", {
+          previousAction: "selectionTool",
+          smartZoom: true,
+          overrideZoom: false,
+        });
       }
     };
 
