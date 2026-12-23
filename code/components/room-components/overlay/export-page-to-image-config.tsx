@@ -154,15 +154,13 @@ export function ExportPageToImageConfigDialog({
       onOpenChange={(open) => setExportConfigVisible(open)}
     >
       <form>
-        <DialogContent className="sm:max-w-[640px] gap-6 top-5 translate-y-0">
+        <DialogContent size="lg" className="gap-4">
           <DialogHeader>
             <div className="w-full flex gap-5 justify-between items-center">
-              <DialogTitle className="font-inter text-2xl font-normal uppercase">
-                Export page
-              </DialogTitle>
+              <DialogTitle>Export page</DialogTitle>
               <DialogClose asChild>
                 <button
-                  className="cursor-pointer bg-transparent hover:bg-accent p-[2px]"
+                  className="cursor-pointer bg-transparent text-white/60 transition-colors hover:bg-[#0d99ff] hover:text-white p-[2px]"
                   onClick={() => {
                     setExportConfigVisible(false);
                   }}
@@ -183,8 +181,8 @@ export function ExportPageToImageConfigDialog({
               {(roomState !== "loaded" ||
                 (roomState === "loaded" &&
                   generationState !== "generated")) && (
-                <div className="object-cover h-full rounded-lg border-[0.5px] border-[#c9c9c9] flex justify-center items-center">
-                  <div className="flex flex-col gap-1 justify-center items-center text-sm text-[#757575]">
+                <div className="object-cover h-full rounded-lg border-[0.5px] border-white/15 flex justify-center items-center">
+                  <div className="flex flex-col gap-1 justify-center items-center text-sm text-white/60">
                     <Image size={20} />
                     loading page thumbnail
                   </div>
@@ -193,11 +191,11 @@ export function ExportPageToImageConfigDialog({
               {generationState === "generated" && pageThumbnail && (
                 <img
                   src={URL.createObjectURL(pageThumbnail)}
-                  className="w-full h-full object-cover rounded-lg border-[0.5px] border-[#c9c9c9]"
+                  className="w-full h-full object-cover rounded-lg border-[0.5px] border-white/15"
                 />
               )}
             </div>
-            <div className="w-full min-h-[0.5px] h-[0.5px] bg-[#c9c9c9]"></div>
+            <div className="w-full min-h-[0.5px] h-[0.5px] bg-white/15"></div>
             <div className="flex flex-col justify-center items-right gap-1">
               <div className="grid grid-cols-2 gap-3">
                 <div className="flex justify-start items-center inter text-sm">
@@ -209,11 +207,11 @@ export function ExportPageToImageConfigDialog({
                     onValueChange={setFormat}
                     disabled={isExporting}
                   >
-                    <SelectTrigger className="font-inter text-xs rounded-none !h-[30px] !border-black !shadow-none">
+                    <SelectTrigger className="font-inter text-xs rounded-none !h-[30px] !border-white/30 !shadow-none">
                       <SelectValue placeholder="Amount" />
                     </SelectTrigger>
                     <SelectContent
-                      className="rounded-none p-0 w-[var(--radix-popover-trigger-width)] border-black"
+                      className="rounded-none w-[var(--radix-popover-trigger-width)]"
                       align="end"
                     >
                       <SelectGroup>
@@ -240,7 +238,7 @@ export function ExportPageToImageConfigDialog({
                 </div>
                 <div className="flex justify-end items-center">
                   <Input
-                    className="w-[100px] font-inter !py-1 !pt-[2px] text-right text-xs rounded-none !h-[30px] !border-black !shadow-none"
+                    className="w-[100px] font-inter !py-1 !pt-[2px] text-right text-xs rounded-none !h-[30px] !border-white/30 !shadow-none"
                     value={padding}
                     disabled={isExporting}
                     onFocus={() => {
@@ -264,11 +262,11 @@ export function ExportPageToImageConfigDialog({
                     onValueChange={setBackgroundColor}
                     disabled={isExporting}
                   >
-                    <SelectTrigger className="font-inter text-xs rounded-none !h-[30px] !border-black !shadow-none">
+                    <SelectTrigger className="font-inter text-xs rounded-none !h-[30px] !border-white/30 !shadow-none">
                       <SelectValue placeholder="Amount" />
                     </SelectTrigger>
                     <SelectContent
-                      className="rounded-none p-0 w-[var(--radix-popover-trigger-width)] border-black"
+                      className="rounded-none w-[var(--radix-popover-trigger-width)]"
                       align="end"
                     >
                       <SelectGroup>
@@ -311,11 +309,11 @@ export function ExportPageToImageConfigDialog({
                     onValueChange={setPixelRatio}
                     disabled={isExporting}
                   >
-                    <SelectTrigger className="font-inter text-xs rounded-none !h-[30px] !border-black !shadow-none">
+                    <SelectTrigger className="font-inter text-xs rounded-none !h-[30px] !border-white/30 !shadow-none">
                       <SelectValue placeholder="Amount" />
                     </SelectTrigger>
                     <SelectContent
-                      className="rounded-none p-0 w-[var(--radix-popover-trigger-width)] border-black"
+                      className="rounded-none w-[var(--radix-popover-trigger-width)]"
                       align="end"
                     >
                       <SelectGroup>
@@ -337,7 +335,7 @@ export function ExportPageToImageConfigDialog({
               </div>
             </div>
           </div>
-          <div className="w-full min-h-[0.5px] h-[0.5px] bg-[#c9c9c9]"></div>
+          <div className="w-full min-h-[0.5px] h-[0.5px] bg-white/15"></div>
           <DialogFooter>
             <Button
               ref={buttonRef}

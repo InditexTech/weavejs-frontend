@@ -2,46 +2,45 @@
 //
 // SPDX-License-Identifier: Apache-2.0
 
-const errors = {
+export type ErrorInfo = {
+  title: string;
+  description: string;
+  action: string;
+  href: string;
+  // a new try only helps when the failure can pass: not when there was nothing to open
+  canRetry: boolean;
+};
+
+const BACK_HOME = { action: "Back to home", href: "/", canRetry: true };
+
+const COMMON_ERRORS: Record<string, ErrorInfo> = {
   "room-required-parameters": {
+    title: "No room to open",
     description:
-      "No room defined, please provide the required parameters to access a room",
-    action: "BACK TO HOME",
-    href: "/",
+      "This link doesn't point to a room. Go home to open or create one, or use the full link you were sent.",
+    ...BACK_HOME,
+    canRetry: false,
   },
   "room-failed-connection": {
-    description: "A connection error has raised when connecting to the room",
-    action: "BACK TO HOME",
-    href: "/",
+    title: "Couldn't connect to the room",
+    description:
+      "The connection to the room failed. Check your internet connection and try again.",
+    ...BACK_HOME,
   },
   "room-connection-url": {
+    title: "Couldn't connect to the room",
     description:
-      "Failed to obtain the room connection endpoint, please contact the support team if the problem persists",
-    action: "BACK TO HOME",
-    href: "/",
+      "We couldn't get the address needed to join this room. Try again in a moment. If it keeps failing, contact the support team.",
+    ...BACK_HOME,
   },
 };
 
-type CommonErrors = {
-  [key: string]: {
-    description: string;
-    action: string;
-    href: string;
-  };
+const UNKNOWN: ErrorInfo = {
+  title: "Something went wrong",
+  description:
+    "An unexpected error stopped this page. Try again, or go home. If it keeps happening, contact the support team.",
+  ...BACK_HOME,
 };
 
-const COMMON_ERRORS: CommonErrors = {
-  "room-required-parameters": errors["room-required-parameters"],
-  "room-failed-connection": errors["room-failed-connection"],
-};
-
-export const getError = (errorCode: string) => {
-  return (
-    COMMON_ERRORS[errorCode] || {
-      description:
-        "An unknown error has occurred, please contact the support team if the problem persists",
-      action: "BACK TO HOME",
-      href: "/",
-    }
-  );
-};
+export const getError = (errorCode: string): ErrorInfo =>
+  COMMON_ERRORS[errorCode] ?? UNKNOWN;

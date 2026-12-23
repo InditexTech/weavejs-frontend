@@ -3,6 +3,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 import React from "react";
+import { PropertySection } from "./property-section";
 import { WeaveStateElement } from "@inditextech/weave-types";
 import { Hexagon, Slash, Spline, Tally1, Tally2, Tally3 } from "lucide-react";
 import { InputColor } from "../inputs/input-color";
@@ -11,6 +12,8 @@ import { useWeave } from "@inditextech/weave-react";
 import { useCollaborationRoom } from "@/store/store";
 import { InputNumber } from "../inputs/input-number";
 import InputSelect from "../inputs/input-select";
+import { PenSection } from "./pen-section";
+import { PENS_AND_ERASER_AVAILABLE } from "@/lib/pens-eraser/availability";
 
 export function StrokeProperties() {
   const instance = useWeave((state) => state.instance);
@@ -63,10 +66,17 @@ export function StrokeProperties() {
 
   if (!actualAction && !actualNode) return null;
 
+  // A line or an arrow, while drawn, has the fields it has once created:
+  // they are in the appearance section.
   if (
-    ["colorTokenTool", "frameTool", "textTool", "richTextTool"].includes(
-      actualAction,
-    )
+    [
+      "colorTokenTool",
+      "frameTool",
+      "textTool",
+      "richTextTool",
+      "strokeTool",
+      "arrowTool",
+    ].includes(actualAction)
   )
     return null;
 
@@ -83,16 +93,24 @@ export function StrokeProperties() {
       "text",
       "color-token",
       "frame",
+      "sticky-note",
     ].includes(actualNode.type)
   ) {
     return null;
   }
 
+  // The pen section carries the size, colour and opacity of the brush.
+  const penSection = PENS_AND_ERASER_AVAILABLE && actualAction === "brushTool";
+
+  const lineStyling =
+    ["stroke-single", "connector"].includes(actualNode.type) ||
+    ["strokeTool", "arrowTool"].includes(actualAction);
+
   return (
-    <div className="p-[24px] pt-[16px] pb-0 flex flex-col gap-[16px]">
+    <PropertySection title="Stroke">
       {/* <div className="w-full flex justify-between items-center gap-3">
         <div className="cursor-pointer hover:no-underline items-center py-0">
-          <span className="text-[13px] font-inter font-light uppercase">
+          <span className="text-[13px] font-inter font-light">
             Stroke
           </span>
         </div>
@@ -114,26 +132,29 @@ export function StrokeProperties() {
           }}
         />
       </div> */}
-      <div className="grid grid-cols-2 gap-3 w-full">
-        <InputColor
-          label="Stroke color (#RGBA)"
-          value={actualNode.props.stroke}
-          onChange={(value) => {
-            const updatedNode: WeaveStateElement = {
-              ...actualNode,
-              props: {
-                ...actualNode.props,
-                stroke: value,
-              },
-            };
-            updateElement(updatedNode);
-          }}
-        />
-        {(["stroke-single", "connector"].includes(actualNode.type) ||
-          ["strokeTool", "arrowTool"].includes(actualAction)) && (
+      <div className="grid grid-cols-2 gap-2 w-full">
+        {!penSection && (
+          <div className={lineStyling ? "col-span-2" : "col-span-1"}>
+            <InputColor
+              label="Color"
+              value={actualNode.props.stroke}
+              onChange={(value) => {
+                const updatedNode: WeaveStateElement = {
+                  ...actualNode,
+                  props: {
+                    ...actualNode.props,
+                    stroke: value,
+                  },
+                };
+                updateElement(updatedNode);
+              }}
+            />
+          </div>
+        )}
+        {lineStyling && (
           <>
             <InputNumber
-              label="Width (px)"
+              label="Width"
               value={actualNode.props.strokeWidth ?? 1}
               onChange={(value) => {
                 const updatedNode: WeaveStateElement = {
@@ -146,7 +167,7 @@ export function StrokeProperties() {
                 updateElement(updatedNode);
               }}
             />
-            <div className="col-span-2">
+            <div className="col-span-1">
               <InputSelect
                 hideSearch
                 label="Style"
@@ -180,12 +201,24 @@ export function StrokeProperties() {
             </div>
           </>
         )}
-        {(actualNode.type === "stroke" || actualAction === "brushTool") && (
+        {([
+          "rectangle",
+          "ellipse",
+          "regular-polygon",
+          "polygon",
+          "star",
+        ].includes(actualNode.type) ||
+          [
+            "rectangleTool",
+            "ellipseTool",
+            "regularPolygonTool",
+            "polygonTool",
+            "starTool",
+          ].includes(actualAction)) && (
           <InputNumber
-            label="Brush size"
+            label="Width"
             value={actualNode.props.strokeWidth ?? 1}
-            min={1}
-            max={50}
+            min={0}
             onChange={(value) => {
               const updatedNode: WeaveStateElement = {
                 ...actualNode,
@@ -198,6 +231,26 @@ export function StrokeProperties() {
             }}
           />
         )}
+        {actualAction === "brushTool" && <PenSection />}
+        {(actualNode.type === "stroke" || actualAction === "brushTool") &&
+          !penSection && (
+            <InputNumber
+              label="Brush size"
+              value={actualNode.props.strokeWidth ?? 1}
+              min={1}
+              max={50}
+              onChange={(value) => {
+                const updatedNode: WeaveStateElement = {
+                  ...actualNode,
+                  props: {
+                    ...actualNode.props,
+                    strokeWidth: value,
+                  },
+                };
+                updateElement(updatedNode);
+              }}
+            />
+          )}
         {(["stroke-single"].includes(actualNode.type) ||
           ["strokeTool", "arrowTool"].includes(actualAction)) && (
           <>
@@ -218,7 +271,7 @@ export function StrokeProperties() {
               />
             </div>
             <div className="w-full flex justify-between items-center gap-4 col-span-2">
-              <div className="text-[12px] text-[#757575] font-inter font-light text-nowrap">
+              <div className="text-xs text-[#757575] font-inter font-light text-nowrap">
                 Line join
               </div>
               <div className="w-full flex justify-end items-center gap-1">
@@ -270,7 +323,7 @@ export function StrokeProperties() {
               </div>
             </div>
             <div className="w-full flex justify-between items-center gap-4 col-span-2">
-              <div className="text-[12px] text-[#757575] font-inter font-light text-nowrap">
+              <div className="text-xs text-[#757575] font-inter font-light text-nowrap">
                 Line cap
               </div>
               <div className="w-full flex justify-end items-center gap-1">
@@ -322,7 +375,7 @@ export function StrokeProperties() {
               </div>
             </div>
             <div className="w-full flex justify-between items-center gap-4 col-span-2">
-              <div className="text-[12px] text-[#757575] font-inter font-light text-nowrap">
+              <div className="text-xs text-[#757575] font-inter font-light text-nowrap">
                 Open / Closed
               </div>
               <div className="w-full flex justify-end items-center gap-1">
@@ -359,7 +412,7 @@ export function StrokeProperties() {
               </div>
             </div>
             <div className="w-full flex justify-between items-center gap-4 col-span-2">
-              <div className="text-[12px] text-[#757575] font-inter font-light text-nowrap">
+              <div className="text-xs text-[#757575] font-inter font-light text-nowrap">
                 Bezier
               </div>
               <div className="w-full flex justify-end items-center gap-1">
@@ -383,6 +436,6 @@ export function StrokeProperties() {
           </>
         )}
       </div>
-    </div>
+    </PropertySection>
   );
 }

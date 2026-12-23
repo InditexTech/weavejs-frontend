@@ -29,7 +29,7 @@ export const createCommentDOM = async ({
   finish: (
     node: WeaveElementInstance,
     content: string,
-    action: WeaveCommentNodeCreateAction
+    action: WeaveCommentNodeCreateAction,
   ) => void;
 }) => {
   closeCommentDom();
@@ -42,7 +42,7 @@ export const createCommentDOM = async ({
         finish(node, content, action);
       }}
       close={closeCommentDom}
-    />
+    />,
   );
 
   return Promise.resolve(true);
@@ -58,7 +58,7 @@ export const viewCommentDOM = async ({
   finish: (
     node: WeaveElementInstance,
     content: string,
-    action: WeaveCommentNodeViewAction
+    action: WeaveCommentNodeViewAction,
   ) => void;
 }) => {
   closeCommentDom();
@@ -71,7 +71,7 @@ export const viewCommentDOM = async ({
         finish(node, content, action);
       }}
       close={closeCommentDom}
-    />
+    />,
   );
 
   return Promise.resolve(true);

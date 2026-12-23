@@ -4,7 +4,6 @@
 
 import React from "react";
 import { Progress } from "@/components/ui/progress";
-import { Divider } from "../overlay/divider";
 import { BookImage } from "lucide-react";
 import { useWeave } from "@inditextech/weave-react";
 import { useIsRoomReady } from "../hooks/use-is-room-ready";
@@ -24,7 +23,6 @@ export const AsyncAssetsToolbar = () => {
 
   return (
     <>
-      <Divider className="h-[20px]" />
       <BookImage strokeWidth={1} size={20} />
       <div className="flex gap-3 justify-center items-center">
         <div className="flex justify-between items-center">

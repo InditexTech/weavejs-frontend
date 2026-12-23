@@ -77,8 +77,7 @@ export const useExportPageToImageServerSide = () => {
     onError(error) {
       console.error(error);
       toast.error("Export page to image", {
-        description:
-          "An error occurred while requesting the export. Please try again.",
+        description: "Couldn't start the export. Try again.",
       });
     },
   });

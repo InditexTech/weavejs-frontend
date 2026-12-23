@@ -7,8 +7,10 @@ import { NumericFormat, NumericFormatProps } from "react-number-format";
 import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
 
-export interface NumberInputProps
-  extends Omit<NumericFormatProps, "value" | "onValueChange"> {
+export interface NumberInputProps extends Omit<
+  NumericFormatProps,
+  "value" | "onValueChange"
+> {
   label?: string;
   stepper?: number;
   thousandSeparator?: string;
@@ -22,7 +24,24 @@ export interface NumberInputProps
   onValueChange?: (value: number | undefined) => void;
   fixedDecimalScale?: boolean;
   decimalScale?: number;
+  tone?: "light" | "dark";
 }
+
+const INPUT_CLASS =
+  "h-full flex-1 min-w-0 px-2 py-0 rounded-none !border-0 !ring-0 !text-xs font-normal tabular-nums text-right bg-transparent shadow-none focus:outline-none";
+
+const TONES = {
+  light: {
+    box: "bg-[#f5f5f5] hover:border-[#e0e0e0] focus-within:bg-white",
+    label: "text-[#8c8c8c]",
+    input: "text-[#1a1a1a]",
+  },
+  dark: {
+    box: "bg-white/10 hover:border-white/25 focus-within:bg-white/5",
+    label: "text-white/50",
+    input: "text-white",
+  },
+} as const;
 
 export const NumberInput = React.forwardRef<HTMLInputElement, NumberInputProps>(
   (
@@ -37,14 +56,16 @@ export const NumberInput = React.forwardRef<HTMLInputElement, NumberInputProps>(
       fixedDecimalScale = false,
       decimalScale = 0,
       value,
+      tone = "light",
       ...props
     },
-    ref
+    ref,
   ) => {
+    const t = TONES[tone];
     const editingRef = React.useRef<HTMLInputElement>(null);
     const [editing, setEditing] = React.useState<boolean>(false);
     const [editedValue, setEditedValue] = React.useState<number | undefined>(
-      defaultValue
+      defaultValue,
     );
 
     const handleChange = React.useCallback(
@@ -54,7 +75,7 @@ export const NumberInput = React.forwardRef<HTMLInputElement, NumberInputProps>(
 
         setEditedValue(newValue);
       },
-      []
+      [],
     );
 
     const handleBlur = React.useCallback(() => {
@@ -80,17 +101,31 @@ export const NumberInput = React.forwardRef<HTMLInputElement, NumberInputProps>(
     React.useEffect(() => {
       if (editingRef.current) {
         editingRef.current.focus();
+        editingRef.current.select();
       }
     }, [editing]);
 
     return (
-      <div className="flex flex-col items-start justify-start relative">
+      <div
+        className={cn(
+          "w-full h-7 flex items-center rounded-none border border-transparent transition-colors",
+          "focus-within:!border-[#0d99ff]",
+          t.box,
+          props.disabled && "opacity-50 pointer-events-none",
+        )}
+        title={label}
+      >
         {label && (
-          <div className="text-[#757575] mb-1 text-[12px] font-inter font-light">
+          <div
+            className={cn(
+              "pl-2 shrink-0 whitespace-nowrap text-[11px] leading-none font-inter select-none",
+              t.label,
+            )}
+          >
             {label}
           </div>
         )}
-        <div className="w-full flex items-center relative">
+        <div className="h-full flex-1 min-w-0 flex items-center">
           {!editing && (
             <NumericFormat
               value={value}
@@ -111,10 +146,7 @@ export const NumberInput = React.forwardRef<HTMLInputElement, NumberInputProps>(
               placeholder={placeholder}
               getInputRef={ref}
               {...props}
-              className={cn(
-                "w-full py-0 h-[40px] rounded-none !text-[14px] !border-black font-normal text-black text-right focus:outline-none bg-transparent shadow-none",
-                props.className
-              )}
+              className={cn(INPUT_CLASS, t.input, props.className)}
             />
           )}
           {editing && (
@@ -137,16 +169,13 @@ export const NumberInput = React.forwardRef<HTMLInputElement, NumberInputProps>(
               placeholder={placeholder}
               getInputRef={editingRef}
               {...props}
-              className={cn(
-                "w-full py-0 h-[40px] rounded-none !text-[14px] !border-black font-normal text-black text-right focus:outline-none bg-transparent shadow-none",
-                props.className
-              )}
+              className={cn(INPUT_CLASS, t.input, props.className)}
             />
           )}
         </div>
       </div>
     );
-  }
+  },
 );
 
 NumberInput.displayName = "NumberInput";

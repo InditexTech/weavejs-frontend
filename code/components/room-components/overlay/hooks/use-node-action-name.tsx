@@ -8,7 +8,12 @@ import { WeaveSelection } from "@inditextech/weave-types";
 import { useCollaborationRoom } from "@/store/store";
 import { MEASURE_NODE_TYPE } from "@/components/use-cases/standalone/nodes/measure/constants";
 import { isRichTextNode } from "../text-toolbar/types";
+import { useTextNodeEditing } from "../text-toolbar/use-text-node-editing";
 import { WEAVE_IMAGE_TOOL_ACTION_NAME } from "@inditextech/weave-sdk";
+import {
+  STROKE_ERASER_LABEL,
+  STROKE_ERASER_TOOL,
+} from "@/lib/pens-eraser/tool";
 
 export const useNodeActionName = () => {
   const instance = useWeave((state) => state.instance);
@@ -20,6 +25,7 @@ export const useNodeActionName = () => {
   const nodePropertiesAction = useCollaborationRoom(
     (state) => state.nodeProperties.action,
   );
+  const editingText = useTextNodeEditing();
 
   const nodeType = React.useMemo(() => {
     switch (node?.type) {
@@ -33,6 +39,8 @@ export const useNodeActionName = () => {
         return "Rectangle";
       case "ellipse":
         return "Ellipse";
+      case "sticky-note":
+        return "Sticky note";
       case "regular-polygon":
         return "Regular Polygon";
       case "polygon":
@@ -85,6 +93,8 @@ export const useNodeActionName = () => {
         return "Rectangle";
       case "ellipseTool":
         return "Ellipse";
+      case "stickyNoteTool":
+        return "Sticky note";
       case "regularPolygonTool":
         return "Regular Polygon";
       case "polygonTool":
@@ -115,6 +125,8 @@ export const useNodeActionName = () => {
         return "Move";
       case "maskEraserTool":
         return "Eraser";
+      case STROKE_ERASER_TOOL:
+        return STROKE_ERASER_LABEL;
       default:
         return "Unknown";
     }
@@ -142,8 +154,12 @@ export const useNodeActionName = () => {
     if (nodePropertiesAction === "create") {
       return actionType;
     }
+    // a text that has just been made is edited before the selection knows of it
+    if (!node && editingText) {
+      return "Text";
+    }
     return nodeType;
-  }, [nodes, nodeType, actionType, nodePropertiesAction]);
+  }, [nodes, node, nodeType, actionType, nodePropertiesAction, editingText]);
 
   return name;
 };

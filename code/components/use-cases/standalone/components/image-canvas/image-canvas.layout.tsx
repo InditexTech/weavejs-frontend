@@ -2,6 +2,7 @@
 //
 // SPDX-License-Identifier: Apache-2.0
 
+import { PenBar } from "@/components/room-components/overlay/pen-bar";
 import React from "react";
 import { cn } from "@/lib/utils";
 import { useWeave, useWeaveEvents } from "@inditextech/weave-react";
@@ -12,9 +13,7 @@ import {
 import { Tools } from "../overlays/tools";
 import { WeaveStageZoomPlugin } from "@inditextech/weave-sdk";
 import { useStandaloneUseCase } from "../../store/store";
-import { ConfigurationDialog } from "../overlays/configuration";
 import { NodeToolbar } from "../overlays/node-toolbar";
-import { ExportPageToImageConfigDialog } from "@/components/room-components/overlay/export-page-to-image-config";
 import { MeasureDefinitionDialog } from "../overlays/measure-definition";
 import { MeasureNode } from "../../nodes/measure/measure";
 import { useMeasuresInfo } from "../../hooks/use-measures-info";
@@ -32,7 +31,6 @@ export const ImageCanvasLayout = () => {
   const managingImageId = useStandaloneUseCase(
     (state) => state.managing.imageId,
   );
-  const setExporting = useStandaloneUseCase((state) => state.setExporting);
   const setMeasureUnit = useStandaloneUseCase((state) => state.setMeasureUnit);
   const setMeasureId = useStandaloneUseCase((state) => state.setMeasureId);
   const setMeasurementDefinitionOpen = useStandaloneUseCase(
@@ -167,29 +165,27 @@ export const ImageCanvasLayout = () => {
           ["pointer-events-auto"]:
             status === WEAVE_INSTANCE_STATUS.RUNNING && roomLoaded,
         })}
-      >
-        <NodeToolbar />
-      </div>
+      ></div>
+      <NodeToolbar />
       <div className="absolute top-0 left-0 right-0 bottom-0 shadow-[inset_0_2px_6px_rgba(0,0,0,0.10)] pointer-events-none"></div>
       {weaveConnectionStatus === WEAVE_STORE_CONNECTION_STATUS.CONNECTED && (
         <>
           <Tools />
+          <PenBar />
           {exporting && (
             <div className="absolute top-0 left-0 right-0 bottom-0 w-full h-full bg-black/20 flex flex-col justify-center items-center">
               <div className="flex flex-col gap-1 justify-center items-center bg-white p-5">
-                <div className="font-inter text-xl uppercase">exporting</div>
+                <div className="font-inter text-xl">Exporting</div>
               </div>
             </div>
           )}
           {saving && (
             <div className="absolute top-0 left-0 right-0 bottom-0 w-full h-full bg-black/20 flex flex-col justify-center items-center">
               <div className="flex flex-col gap-1 justify-center items-center bg-white p-5">
-                <div className="font-inter text-xl uppercase">saving</div>
+                <div className="font-inter text-xl">Saving</div>
               </div>
             </div>
           )}
-          <ExportPageToImageConfigDialog onIsExportingChange={setExporting} />
-          <ConfigurationDialog />
           <MeasureDefinitionDialog />
         </>
       )}

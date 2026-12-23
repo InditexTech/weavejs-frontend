@@ -2,7 +2,9 @@
 //
 // SPDX-License-Identifier: Apache-2.0
 
+import { createStrokeNode } from "@/lib/pens-eraser/stroke-node";
 import Konva from "konva";
+import { STICKY_NOTE_ENABLED } from "@/lib/sticky-note";
 import { formatDistanceToNow } from "date-fns";
 import {
   WeaveStageNode,
@@ -10,13 +12,13 @@ import {
   WeaveGroupNode,
   WeaveRectangleNode,
   WeaveEllipseNode,
+  WeaveStickyNoteNode,
   WeaveTextV2Node,
   WeaveImageNode,
   WeaveStarNode,
   WeaveLineNode,
   WeaveRegularPolygonNode,
   WeaveFrameNode,
-  WeaveStrokeNode,
   WeaveStrokeSingleNode,
   WeaveCommentNode,
   WeaveVideoNode,
@@ -25,7 +27,6 @@ import {
   WeaveCommentNodeCreateAction,
   WeaveCommentNodeViewAction,
   WeavePolygonNode,
-  WEAVE_COMMENT_STATUS,
 } from "@inditextech/weave-sdk";
 import type { WeaveTextProperties } from "@inditextech/weave-sdk";
 import {
@@ -42,8 +43,8 @@ import {
   createCommentDOM,
   viewCommentDOM,
 } from "../../room-components/comment/comment-dom";
-import { getUserShort } from "./../users";
 import { ThreadEntity } from "../../room-components/hooks/types";
+import { commentNodeModel } from "@/components/utils/weave/comment-model";
 import { BACKGROUND_COLOR } from "@/store/store";
 
 const ENABLED_RESOURCES = false;
@@ -57,8 +58,11 @@ export const NODES = (
   new WeaveGroupNode(),
   new WeaveRectangleNode({ config: { label: { engine: "native" } } }),
   new WeaveEllipseNode({ config: { label: { engine: "native" } } }),
+  ...(STICKY_NOTE_ENABLED
+    ? [new WeaveStickyNoteNode({ config: { label: { engine: "native" } } })]
+    : []),
   new WeaveLineNode(),
-  new WeaveStrokeNode(),
+  createStrokeNode(),
   new WeaveStrokeSingleNode(),
   new WeaveTextV2Node({
     config: {
@@ -174,6 +178,8 @@ export const NODES = (
       borderColor: "#757575",
       fontColor: "#757575",
       titleMargin: 5,
+      titleEdit: { enabled: true },
+      titleSizing: "screen",
       transform: {
         rotateEnabled: false,
         resizeEnabled: false,
@@ -184,6 +190,9 @@ export const NODES = (
   new WeaveCommentNode<ThreadEntity>({
     config: {
       style: {
+        // The popup's header (or its input) is centred on the 40px pin.
+        creating: { paddingX: 12, paddingY: -3 },
+        viewing: { paddingX: 12, paddingY: -3 },
         contracted: {
           userName: {
             fontFamily: "'Inter', sans-serif",
@@ -201,38 +210,7 @@ export const NODES = (
           },
         },
       },
-      model: {
-        getDate: (comment: ThreadEntity) => {
-          return (comment.updatedAt as unknown as string) ?? "";
-        },
-        getId: (comment: ThreadEntity) => {
-          return comment.threadId;
-        },
-        getUserId: (comment: ThreadEntity) => {
-          return comment.userMetadata.name;
-        },
-        getStatus: (comment: ThreadEntity) => {
-          return comment.status;
-        },
-        getUserShortName: (comment: ThreadEntity) => {
-          return getUserShort(comment.userMetadata.name).toUpperCase();
-        },
-        getUserFullName: (comment: ThreadEntity) => {
-          return comment.userMetadata.name;
-        },
-        canUserDrag: () => {
-          return true;
-        },
-        getContent: (comment: ThreadEntity) => {
-          return comment.content;
-        },
-        setMarkResolved: (comment: ThreadEntity) => {
-          return { ...comment, status: WEAVE_COMMENT_STATUS.RESOLVED };
-        },
-        setContent: (comment: ThreadEntity, content: string) => {
-          return { ...comment, content };
-        },
-      },
+      model: commentNodeModel,
       formatDate: (date: string) => {
         return formatDistanceToNow(new Date(date).toISOString(), {
           addSuffix: true,

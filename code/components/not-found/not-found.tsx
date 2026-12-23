@@ -18,7 +18,7 @@ export const NotFound = () => {
             <Logo kind="landscape" variant="no-text" />
           </div>
         </div>
-        <h1 className="font-light text-xl2">Oops we couldn't find this page</h1>
+        <h1 className="font-light text-xl2">We couldn't find this page</h1>
         <Divider className="h-[0.5px] w-full" />
         <div className="flex justify-center items-center">
           <Button

@@ -49,7 +49,7 @@ export const useExportRoomToPDFServerSide = () => {
     },
     onError(error) {
       console.error(error);
-      toast.error("Error requesting export of room to PDF, please try again");
+      toast.error("Couldn't start the PDF export. Try again.");
     },
   });
 

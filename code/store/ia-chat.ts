@@ -11,22 +11,14 @@ export type ImageSizeGemini = "1K" | "2K" | "4K";
 export type ImageSizeChatGTP = "1024x1024" | "1024x1536" | "1536x1024";
 
 export type ImageAspectRatioGemini =
-  | "1:1"
-  | "2:3"
-  | "3:2"
-  | "3:4"
-  | "4:3"
-  | "9:16"
-  | "16:9"
-  | "21:9";
+  "1:1" | "2:3" | "3:2" | "3:4" | "4:3" | "9:16" | "16:9" | "21:9";
 
 export type ImageAspectRatioChatGTP = "1:1" | "1:5" | "5:1";
 
 export type ImageQualityChatGTP = "low" | "medium" | "high";
 
 export type AvailableImageModels =
-  | "openai/gpt-image-1"
-  | "gemini-3.1-flash-image-preview";
+  "openai/gpt-image-1" | "gemini-3.1-flash-image-preview";
 
 export type ImageOptions =
   | {
@@ -51,6 +43,8 @@ interface IAChatState {
     visible: boolean;
   };
   hidden: boolean;
+  /** Height of the prompt at the bottom of the room, 0 while it is not there. */
+  promptHeight: number;
   status: ChatStatus | undefined;
   defined: boolean;
   threadId: string;
@@ -95,6 +89,7 @@ interface IAChatState {
   setSetupState: (newState: "idle" | "validating") => void;
   setSetupVisible: (newVisible: boolean) => void;
   setHidden: (newHidden: boolean) => void;
+  setPromptHeight: (newHeight: number) => void;
 }
 
 export const useIAChat = create<IAChatState>()((set) => {
@@ -110,6 +105,7 @@ export const useIAChat = create<IAChatState>()((set) => {
       visible: false,
     },
     hidden: false,
+    promptHeight: 0,
     status: undefined,
     sendMessage: null,
     scrollToBottom: null,
@@ -279,5 +275,11 @@ export const useIAChat = create<IAChatState>()((set) => {
         ...state,
         hidden: newHidden,
       })),
+    setPromptHeight: (newHeight) =>
+      set((state) =>
+        state.promptHeight === newHeight
+          ? state
+          : { ...state, promptHeight: newHeight },
+      ),
   };
 });

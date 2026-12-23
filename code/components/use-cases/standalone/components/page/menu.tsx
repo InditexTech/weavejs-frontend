@@ -2,6 +2,7 @@
 //
 // SPDX-License-Identifier: Apache-2.0
 
+import { Hotkey } from "@/components/ui/hotkey";
 import React from "react";
 import { cn } from "@/lib/utils";
 import { useNavigate } from "@tanstack/react-router";
@@ -10,22 +11,40 @@ import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
+  DropdownMenuCheckboxItem,
+  DropdownMenuSub,
+  DropdownMenuSubTrigger,
+  DropdownMenuSubContent,
+  DropdownMenuPortal,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
   DropdownMenuShortcut,
 } from "@/components/ui/dropdown-menu";
 import { Logo } from "@/components/utils/logo";
-import { ChevronDown, ChevronUp } from "lucide-react";
 import { WEAVE_STORE_CONNECTION_STATUS } from "@inditextech/weave-types";
 import { useStandaloneUseCase } from "../../store/store";
 import { useCollaborationRoom } from "@/store/store";
-import { formatForDisplay } from "@tanstack/react-hotkeys";
+import {
+  WEAVE_NODES_SELECTION_KEY,
+  type WeaveNodesSelectionPlugin,
+} from "@inditextech/weave-sdk";
+import { DOCUMENTATION_URL, GITHUB_URL } from "@/lib/constants";
+import { LEGAL_PAGES } from "@/lib/legal-pages";
+import { openCookieSettings } from "@/lib/onetrust";
+import { useRoomView } from "@/components/room-components/hooks/use-room-view";
+import { HelpDrawerTrigger } from "@/components/room-components/help/help-drawer";
+import { MENU_ITEM, MENU_SURFACE } from "@/components/room/room.menu-style";
 
+/** The menu of the logo, at the top of the strip: the same trigger as the room's. */
 export function Menu() {
   const navigate = useNavigate();
 
   const instance = useWeave((state) => state.instance);
   const weaveConnectionStatus = useWeave((state) => state.connection.status);
+
+  const canUndo = useWeave((state) => state.undoRedo.canUndo);
+  const canRedo = useWeave((state) => state.undoRedo.canRedo);
+  const view = useRoomView();
 
   const instanceId = useStandaloneUseCase((state) => state.instanceId);
   const setUser = useStandaloneUseCase((state) => state.setUser);
@@ -45,12 +64,15 @@ export function Menu() {
 
   const handleExitRoom = React.useCallback(async () => {
     sessionStorage.removeItem(`weave.js_standalone_${instanceId}`);
-    await instance?.getStore().disconnect();
     setMenuOpen(false);
+    await instance?.getStore().disconnect();
     setUser(undefined);
     setInstanceId("undefined");
     setManagingImageId(null);
-    navigate({ to: "/use-cases/standalone" });
+    navigate({
+      to: "/use-cases/design-review",
+      viewTransition: { types: ["back-to-rooms"] },
+    });
   }, [
     instance,
     instanceId,
@@ -60,7 +82,7 @@ export function Menu() {
     setUser,
   ]);
 
-  const handleArchiveRoom = React.useCallback(async () => {
+  const handleDeleteRoom = React.useCallback(() => {
     setMenuOpen(false);
     setRoomsRoomId(room ?? "");
     setRoomsDeleteVisible(true);
@@ -76,74 +98,159 @@ export function Menu() {
     setMenuOpen(false);
   }, [instance]);
 
+  const handleSelectAll = React.useCallback(() => {
+    instance
+      ?.getPlugin<WeaveNodesSelectionPlugin>(WEAVE_NODES_SELECTION_KEY)
+      ?.selectAll();
+  }, [instance]);
+
+  const connected =
+    weaveConnectionStatus === WEAVE_STORE_CONNECTION_STATUS.CONNECTED;
+
   return (
-    <>
-      <DropdownMenu
-        open={menuOpen}
-        onOpenChange={(open: boolean) => {
-          setMenuOpen(open);
-        }}
+    <DropdownMenu open={menuOpen} onOpenChange={setMenuOpen}>
+      <DropdownMenuTrigger
+        aria-label="Image menu"
+        className={cn(
+          "group rounded-none cursor-pointer outline-none",
+          "transition-[background-color,transform] duration-100 motion-reduce:transition-none hover:bg-[#f2f2f2] aria-expanded:bg-[#e5e5e5] active:scale-[0.96]",
+          "focus-visible:ring-2 focus-visible:ring-[#0d99ff] focus-visible:ring-offset-1",
+        )}
       >
-        <DropdownMenuTrigger
-          className={cn("rounded-none cursor-pointer focus:outline-none", {
-            ["font-normal"]: menuOpen,
-            ["font-extralight"]: !menuOpen,
-          })}
+        <div className="flex gap-[2px] justify-center items-center size-[40px]">
+          <span className="[&_img]:!w-[26px] [&_img]:!h-[19px] block origin-center">
+            <Logo kind="only-logo" variant="no-text" />
+          </span>
+        </div>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent
+        onCloseAutoFocus={(e) => {
+          e.preventDefault();
+        }}
+        align="start"
+        side="bottom"
+        alignOffset={0}
+        sideOffset={4}
+        className={MENU_SURFACE}
+      >
+        <DropdownMenuItem className={MENU_ITEM} onSelect={handleExitRoom}>
+          Back to rooms
+        </DropdownMenuItem>
+        <DropdownMenuSeparator />
+        {roomInfo?.roomUser?.role === "owner" &&
+          roomInfo?.room.status !== "archived" && (
+            <>
+              <DropdownMenuItem
+                variant="destructive"
+                className={MENU_ITEM}
+                onSelect={handleDeleteRoom}
+              >
+                Delete room
+              </DropdownMenuItem>
+              <DropdownMenuSeparator />
+            </>
+          )}
+        <DropdownMenuSub>
+          <DropdownMenuSubTrigger className={MENU_ITEM}>
+            Edit
+          </DropdownMenuSubTrigger>
+          <DropdownMenuPortal>
+            <DropdownMenuSubContent className={MENU_SURFACE}>
+              <DropdownMenuItem
+                className={MENU_ITEM}
+                disabled={!connected || !canUndo}
+                onSelect={() => instance?.getStore().undoStateStep()}
+              >
+                Undo
+              </DropdownMenuItem>
+              <DropdownMenuItem
+                className={MENU_ITEM}
+                disabled={!connected || !canRedo}
+                onSelect={() => instance?.getStore().redoStateStep()}
+              >
+                Redo
+              </DropdownMenuItem>
+              <DropdownMenuSeparator />
+              <DropdownMenuItem
+                className={MENU_ITEM}
+                disabled={!connected}
+                onSelect={handleSelectAll}
+              >
+                Select all
+                <DropdownMenuShortcut>
+                  <Hotkey keys={"Mod+Shift+A"} />
+                </DropdownMenuShortcut>
+              </DropdownMenuItem>
+            </DropdownMenuSubContent>
+          </DropdownMenuPortal>
+        </DropdownMenuSub>
+        <DropdownMenuSub>
+          <DropdownMenuSubTrigger className={MENU_ITEM}>
+            View
+          </DropdownMenuSubTrigger>
+          <DropdownMenuPortal>
+            <DropdownMenuSubContent className={MENU_SURFACE}>
+              <DropdownMenuCheckboxItem
+                className={MENU_ITEM}
+                disabled={!connected}
+                checked={view.commentsVisible}
+                onCheckedChange={() => view.toggleComments()}
+              >
+                Comments
+              </DropdownMenuCheckboxItem>
+            </DropdownMenuSubContent>
+          </DropdownMenuPortal>
+        </DropdownMenuSub>
+        <DropdownMenuSub>
+          <DropdownMenuSubTrigger className={MENU_ITEM}>
+            Extra
+          </DropdownMenuSubTrigger>
+          <DropdownMenuPortal>
+            <DropdownMenuSubContent className={MENU_SURFACE}>
+              <DropdownMenuItem
+                className={MENU_ITEM}
+                disabled={!connected}
+                onSelect={handlePrintToConsoleState}
+              >
+                Print state to console
+                <DropdownMenuShortcut>
+                  <Hotkey keys={"Alt+Mod+C"} />
+                </DropdownMenuShortcut>
+              </DropdownMenuItem>
+            </DropdownMenuSubContent>
+          </DropdownMenuPortal>
+        </DropdownMenuSub>
+        <DropdownMenuSeparator />
+        <HelpDrawerTrigger onClick={() => setMenuOpen(false)} />
+        <DropdownMenuSeparator />
+        <DropdownMenuItem
+          className={MENU_ITEM}
+          onSelect={() =>
+            window.open(GITHUB_URL, "_blank", "noopener,noreferrer")
+          }
         >
-          <div className="flex gap-1 justify-start items-center min-w-[50px]">
-            <div className="h-[54px] flex justify-start items-center">
-              <Logo kind="only-logo" variant="no-text" />
-            </div>
-            {menuOpen ? (
-              <ChevronUp size={16} strokeWidth={1} />
-            ) : (
-              <ChevronDown size={16} strokeWidth={1} />
-            )}
-          </div>
-        </DropdownMenuTrigger>
-        <DropdownMenuContent
-          onCloseAutoFocus={(e) => {
-            e.preventDefault();
-          }}
-          align="start"
-          side="bottom"
-          alignOffset={-8}
-          sideOffset={8}
-          className="font-inter rounded-none !shadow-none !drop-shadow"
+          Github repo
+        </DropdownMenuItem>
+        <DropdownMenuItem
+          className={MENU_ITEM}
+          onSelect={() =>
+            window.open(DOCUMENTATION_URL, "_blank", "noopener,noreferrer")
+          }
         >
-          {roomInfo?.roomUser?.role === "owner" &&
-            roomInfo?.room.status !== "archived" && (
-              <>
-                <DropdownMenuItem
-                  className="text-foreground cursor-pointer text-[#ff2c2c] hover:rounded-none"
-                  onPointerDown={handleArchiveRoom}
-                >
-                  Archive
-                </DropdownMenuItem>
-                <DropdownMenuSeparator />
-              </>
-            )}
-          <DropdownMenuItem
-            className="text-foreground cursor-pointer hover:rounded-none w-full"
-            disabled={
-              weaveConnectionStatus !== WEAVE_STORE_CONNECTION_STATUS.CONNECTED
-            }
-            onPointerDown={handlePrintToConsoleState}
-          >
-            Print state to console
-            <DropdownMenuShortcut>
-              {formatForDisplay("Alt+Mod+C")}
-            </DropdownMenuShortcut>
+          Documentation
+        </DropdownMenuItem>
+        <DropdownMenuSeparator />
+        {LEGAL_PAGES.map((page) => (
+          <DropdownMenuItem key={page.to} asChild className={MENU_ITEM}>
+            <a href={page.to} target="_blank" rel="noopener noreferrer">
+              {page.title}
+            </a>
           </DropdownMenuItem>
-          <DropdownMenuSeparator />
-          <DropdownMenuItem
-            className="text-foreground cursor-pointer hover:rounded-none"
-            onPointerDown={handleExitRoom}
-          >
-            Exit
-          </DropdownMenuItem>
-        </DropdownMenuContent>
-      </DropdownMenu>
-    </>
+        ))}
+        <DropdownMenuItem className={MENU_ITEM} onSelect={openCookieSettings}>
+          Cookie settings
+        </DropdownMenuItem>
+      </DropdownMenuContent>
+    </DropdownMenu>
   );
 }

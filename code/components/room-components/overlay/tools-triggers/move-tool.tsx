@@ -2,12 +2,12 @@
 //
 // SPDX-License-Identifier: Apache-2.0
 
+import { Hotkey } from "@/components/ui/hotkey";
 import React from "react";
 import { useWeave } from "@inditextech/weave-react";
 import { ToolbarButton } from "../../toolbar/toolbar-button";
 import { Hand } from "lucide-react";
 import { WEAVE_STORE_CONNECTION_STATUS } from "@inditextech/weave-types";
-import { formatForDisplay } from "@tanstack/react-hotkeys";
 
 type MoveToolTriggerProps = {
   tooltipSide?: "top" | "bottom" | "left" | "right";
@@ -38,25 +38,26 @@ export const MoveToolTrigger = ({
 
   return (
     <ToolbarButton
-      className="rounded-none !w-[40px]"
-      icon={<Hand className="px-2" size={40} strokeWidth={1} />}
+      className="rounded-none !w-[44px]"
+      icon={<Hand className="px-2" size={44} strokeWidth={1} />}
       disabled={
         weaveConnectionStatus !== WEAVE_STORE_CONNECTION_STATUS.CONNECTED ||
         isSwitchingRoom
       }
       active={actualAction === "moveTool"}
+      pressed={actualAction === "moveTool"}
       onClick={() => {
         triggerTool("moveTool");
       }}
       label={
         <div className="flex gap-3 justify-start items-center">
-          <p>Move tool</p>
-          {formatForDisplay("M")}
+          <p>Move</p>
+          <Hotkey keys={"M"} />
         </div>
       }
       tooltipSide={tooltipSide}
       tooltipAlign={tooltipAlign}
-      size="medium"
+      size="compact"
     />
   );
 };

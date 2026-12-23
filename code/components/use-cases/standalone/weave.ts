@@ -2,6 +2,7 @@
 //
 // SPDX-License-Identifier: Apache-2.0
 
+import { createStrokeNode } from "@/lib/pens-eraser/stroke-node";
 import Konva from "konva";
 import { formatDistanceToNow } from "date-fns";
 import {
@@ -27,13 +28,12 @@ import {
   WeaveEllipseNode,
   WeaveLineNode,
   WeaveStrokeSingleNode,
-  WeaveTextNode,
+  WeaveTextV2Node,
   WeaveImageNode,
   WeaveStarNode,
   WeaveArrowNode,
   WeaveRegularPolygonNode,
   WeaveFrameNode,
-  WeaveStrokeNode,
   WeaveCommentNode,
   WeaveVideoNode,
   WeaveNodesSelectionPlugin,
@@ -46,7 +46,6 @@ import {
   WeaveStageKeyboardMovePlugin,
   WeaveCommentNodeCreateAction,
   WeaveCommentNodeViewAction,
-  WEAVE_COMMENT_STATUS,
 } from "@inditextech/weave-sdk";
 import {
   WEAVE_EXPORT_RETURN_FORMAT,
@@ -59,13 +58,14 @@ import { ColorTokenNode } from "@/components/nodes/color-token/color-token";
 import { ImageTemplateNode } from "@/components/nodes/image-template/image-template";
 import { WEAVE_TRANSFORMER_ANCHORS } from "@inditextech/weave-types";
 import { getContrastTextColor, stringToColor } from "@/lib/utils";
-import { getUserShort } from "@/components/utils/users";
 import { ThreadEntity } from "@/components/room-components/hooks/types";
+import { commentNodeModel } from "@/components/utils/weave/comment-model";
 import {
   createCommentDOM,
   viewCommentDOM,
 } from "./components/comment/comment-dom";
 import { MeasureNode } from "./nodes/measure/measure";
+import { strokeEraserActions } from "@/lib/pens-eraser/actions";
 import { MeasureToolAction } from "./actions/measure-tool/measure-tool";
 
 const FONTS = async (): Promise<WeaveFont[]> => {
@@ -221,9 +221,11 @@ const NODES = () => [
   new WeaveRectangleNode({ config: { label: { engine: "native" } } }),
   new WeaveEllipseNode({ config: { label: { engine: "native" } } }),
   new WeaveLineNode(),
-  new WeaveStrokeNode(),
+  createStrokeNode(),
   new WeaveStrokeSingleNode(),
-  new WeaveTextNode(),
+  new WeaveTextV2Node({
+    config: { richText: { enabled: false, indentStep: 1.5 } },
+  } as ConstructorParameters<typeof WeaveTextV2Node>[0]),
   new WeaveImageNode({
     config: {
       transform: {
@@ -251,6 +253,8 @@ const NODES = () => [
       borderColor: "#757575",
       fontColor: "#757575",
       titleMargin: 5,
+      titleEdit: { enabled: true },
+      titleSizing: "screen",
       transform: {
         rotateEnabled: false,
         resizeEnabled: false,
@@ -261,6 +265,9 @@ const NODES = () => [
   new WeaveCommentNode<ThreadEntity>({
     config: {
       style: {
+        // The popup's header (or its input) is centred on the 40px pin.
+        creating: { paddingX: 12, paddingY: -3 },
+        viewing: { paddingX: 12, paddingY: -3 },
         contracted: {
           userName: {
             fontFamily: "'Inter', sans-serif",
@@ -278,38 +285,7 @@ const NODES = () => [
           },
         },
       },
-      model: {
-        getDate: (comment: ThreadEntity) => {
-          return (comment.updatedAt as unknown as string) ?? "";
-        },
-        getId: (comment: ThreadEntity) => {
-          return comment.threadId;
-        },
-        getUserId: (comment: ThreadEntity) => {
-          return comment.userMetadata.name;
-        },
-        getStatus: (comment: ThreadEntity) => {
-          return comment.status;
-        },
-        getUserShortName: (comment: ThreadEntity) => {
-          return getUserShort(comment.userMetadata.name).toUpperCase();
-        },
-        getUserFullName: (comment: ThreadEntity) => {
-          return comment.userMetadata.name;
-        },
-        canUserDrag: () => {
-          return true;
-        },
-        getContent: (comment: ThreadEntity) => {
-          return comment.content;
-        },
-        setMarkResolved: (comment: ThreadEntity) => {
-          return { ...comment, status: WEAVE_COMMENT_STATUS.RESOLVED };
-        },
-        setContent: (comment: ThreadEntity, content: string) => {
-          return { ...comment, content };
-        },
-      },
+      model: commentNodeModel,
       formatDate: (date: string) => {
         return formatDistanceToNow(new Date(date).toISOString(), {
           addSuffix: true,
@@ -365,6 +341,7 @@ const PLUGINS = (getUser: () => WeaveUser) => [
         8, 10,
       ],
       zoomInertia: {
+        enabled: false,
         friction: 0.9,
         mouseWheelStep: 0.01,
       },
@@ -527,12 +504,14 @@ const ACTIONS = (getUser: () => WeaveUser) => [
   new WeaveMoveToolAction(),
   new WeaveSelectionToolAction(),
   new WeaveEraserToolAction(),
+  ...strokeEraserActions(),
   new WeaveRectangleToolAction(),
   new WeaveEllipseToolAction(),
   new WeaveStrokeToolAction(),
   new WeaveBrushToolAction(),
   new WeaveImageToolAction(),
-  new WeaveTextToolAction(),
+  new WeaveTextToolAction({ props: { richText: false } }),
+  new WeaveTextToolAction({ name: "richTextTool", props: { richText: true } }),
   new WeaveZoomOutToolAction(),
   new WeaveZoomInToolAction(),
   new WeaveFitToScreenToolAction(),

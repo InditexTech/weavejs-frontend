@@ -7,7 +7,6 @@ import { ToolbarButton } from "../toolbar/toolbar-button";
 import { useIAChat } from "@/store/ia-chat";
 import { useHotkey } from "@tanstack/react-hotkeys";
 import { useWeave } from "@inditextech/weave-react";
-import { Divider } from "../overlay/divider";
 import {
   getSessionConfig,
   setSessionConfig,
@@ -47,10 +46,11 @@ export const AIToolbar = () => {
           const room = roomInfo.room.roomId;
 
           const sessionConfig = getSessionConfig(room);
-          sessionConfig.ai.prompt.visible = !aiChatHidden;
+          const hidden = !aiChatHidden;
+          sessionConfig.ai.prompt.hidden = hidden;
           setSessionConfig(room, sessionConfig);
 
-          setAiChatHidden(sessionConfig.ai.prompt.visible);
+          setAiChatHidden(hidden);
         }}
         label={
           <div className="flex gap-3 justify-start items-center">
@@ -63,7 +63,6 @@ export const AIToolbar = () => {
         tooltipSide="top"
         tooltipAlign="center"
       />
-      <Divider className="h-[20px]" />
     </>
   );
 };

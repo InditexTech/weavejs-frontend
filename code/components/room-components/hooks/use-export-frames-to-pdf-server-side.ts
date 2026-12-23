@@ -47,7 +47,7 @@ export const useExportFramesToPDFServerSide = () => {
     },
     onError(error) {
       console.error(error);
-      toast.error("Error exporting to PDF.");
+      toast.error("Couldn't export to PDF. Try again.");
     },
   });
 

@@ -24,16 +24,14 @@ export function AddToRoomDialog() {
   return (
     <Dialog open={visible} onOpenChange={(open) => setVisible(open)}>
       <form>
-        <DialogContent className="w-full rounded-none min-w-4/12 max-w-4/12 min-h-[calc(100dvh-48px)] max-h-[calc(100dvh-48px)]">
+        <DialogContent size="lg" className="min-h-[calc(100dvh-2.5rem)]">
           <div className="w-full h-full flex flex-col gap-5">
             <DialogHeader>
               <div className="w-full flex gap-5 justify-between items-center">
-                <DialogTitle className="font-inter text-2xl font-normal uppercase">
-                  Add Images from Template
-                </DialogTitle>
+                <DialogTitle>Add Images from Template</DialogTitle>
                 <DialogClose asChild>
                   <button
-                    className="cursor-pointer bg-transparent hover:bg-accent p-[2px]"
+                    className="cursor-pointer bg-transparent text-white/60 transition-colors hover:bg-[#0d99ff] hover:text-white p-[2px]"
                     onClick={() => {
                       setVisible(false);
                     }}

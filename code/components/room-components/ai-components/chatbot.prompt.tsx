@@ -37,6 +37,7 @@ import { SIDEBAR_ELEMENTS } from "@/lib/constants";
 import { Label } from "@/components/ui/label";
 import { CheckIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { useSidebarsLayout } from "@/components/room-components/hooks/use-sidebars-layout";
 import { useWeave } from "@inditextech/weave-react";
 import {
   Attachment,
@@ -85,10 +86,14 @@ const MODELS = [
   },
 ];
 
+/** The least space between the prompt and the edge of the window. */
+const PROMPT_MARGIN = 16;
+
 const ChatBotPrompt = () => {
   const [open, setOpen] = React.useState(false);
 
   const textareaRef = React.useRef<HTMLTextAreaElement>(null);
+  const promptRef = React.useRef<HTMLDivElement>(null);
 
   const selectionActive = useWeave((state) => state.selection.active);
 
@@ -98,6 +103,8 @@ const ChatBotPrompt = () => {
   );
   const threadId = useIAChat((state) => state.threadId);
   const hidden = useIAChat((state) => state.hidden);
+  const setPromptHeight = useIAChat((state) => state.setPromptHeight);
+  const { insets } = useSidebarsLayout();
   const imageModel = useIAChat((state) => state.imageOptions.model);
   const imagesSamples = useIAChat((state) => state.imageOptions.samples);
   const imageAspectRatio = useIAChat((state) => state.imageOptions.aspectRatio);
@@ -123,8 +130,8 @@ const ChatBotPrompt = () => {
   const setSidebarActive = useCollaborationRoom(
     (state) => state.setSidebarActive,
   );
-  const setShowRightSidebarFloating = useCollaborationRoom(
-    (state) => state.setShowRightSidebarFloating,
+  const setShowRightSidebar = useCollaborationRoom(
+    (state) => state.setShowRightSidebar,
   );
 
   const AI_AVAILABLE = import.meta.env.VITE_AI_AVAILABLE === "true";
@@ -150,7 +157,7 @@ const ChatBotPrompt = () => {
 
       if (!room || !actualPageId) {
         console.error("Room or actualPageId is not available.");
-        toast.error("No active room or page available, please try again.");
+        toast.error("No active room or page. Try again.");
         return;
       }
 
@@ -177,7 +184,7 @@ const ChatBotPrompt = () => {
       });
       setAiView("chat");
       setSidebarActive(SIDEBAR_ELEMENTS.aiChat);
-      setShowRightSidebarFloating(true);
+      setShowRightSidebar(true);
     },
     [
       room,
@@ -193,24 +200,45 @@ const ChatBotPrompt = () => {
       sendMessage,
       setAiView,
       setSidebarActive,
-      setShowRightSidebarFloating,
+      setShowRightSidebar,
       scrollToBottom,
     ],
   );
 
+  // What else stands at the bottom centre (the pen bar, the mask size) keeps
+  // above the prompt, so it has to know how tall it is. Hidden, it is 0.
+  React.useEffect(() => {
+    const element = promptRef.current;
+    if (!element) return;
+
+    const publish = () => setPromptHeight(element.offsetHeight);
+    publish();
+
+    const observer = new ResizeObserver(publish);
+    observer.observe(element);
+    return () => {
+      observer.disconnect();
+      setPromptHeight(0);
+    };
+  }, [setPromptHeight]);
+
+  // It stands between the sidebars that are open, not under them.
+
   return (
     <div
-      className={cn(
-        "pointer-events-none fixed left-[16px] right-[16px] justify-center items-center",
-        {
-          ["hidden"]: hidden,
-          ["flex drop-shadow bottom-[48px]"]: !hidden,
-        },
-      )}
+      ref={promptRef}
+      style={{
+        left: Math.max(PROMPT_MARGIN, insets.left),
+        right: Math.max(PROMPT_MARGIN, insets.right),
+      }}
+      className={cn("pointer-events-none fixed justify-center items-center", {
+        ["hidden"]: hidden,
+        ["flex drop-shadow bottom-[66px]"]: !hidden,
+      })}
     >
       <div
         className={cn(
-          "relative w-[800px] pointer-events-auto border-[0.5px] border-[#c9c9c9]",
+          "relative w-[800px] max-w-full pointer-events-auto border-[0.5px] border-[#c9c9c9]",
           {
             ["pointer-events-none"]: selectionActive,
             ["pointer-events-auto"]: !selectionActive,
@@ -237,8 +265,8 @@ const ChatBotPrompt = () => {
               }}
             />
           </PromptInputBody>
-          <PromptInputFooter>
-            <PromptInputTools className="gap-1">
+          <PromptInputFooter className="flex-wrap">
+            <PromptInputTools className="flex-wrap gap-1">
               <ModelSelector onOpenChange={setOpen} open={open}>
                 <ModelSelectorTrigger asChild>
                   <Button

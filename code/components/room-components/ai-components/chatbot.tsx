@@ -7,14 +7,9 @@ import { v4 as uuidv4 } from "uuid";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { SidebarSelector } from "../sidebar-selector";
 import { SidebarHeader } from "../sidebar-header";
+import { HeaderAction } from "../header-action";
 import { ChatBotConversation } from "./chatbot.conversation";
 import { getChat } from "@/api/get-chat";
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipProvider,
-  TooltipTrigger,
-} from "@/components/ui/tooltip";
 import { MessageCirclePlus } from "lucide-react";
 import { useIAChat } from "@/store/ia-chat";
 import { ChatBotChats } from "./chatbot.chats";
@@ -157,57 +152,39 @@ export const ChatBot = () => {
         className={cn("w-full h-full", {
           ["hidden pointer-events-none"]:
             activeSidebar !== SIDEBAR_ELEMENTS.aiChat,
-          ["block pointer-events-auto"]:
+          ["flex flex-col pointer-events-auto"]:
             activeSidebar === SIDEBAR_ELEMENTS.aiChat,
         })}
       >
         <SidebarHeader
           actions={
             AI_AVAILABLE && (
-              <TooltipProvider delayDuration={300}>
-                <Tooltip>
-                  <TooltipTrigger asChild>
-                    <button
-                      className="group cursor-pointer bg-transparent disabled:cursor-default hover:disabled:bg-transparent w-[20px] h-[20px] hover:text-[#c9c9c9]"
-                      onClick={async () => {
-                        if (!room) return;
+              <HeaderAction
+                icon={<MessageCirclePlus />}
+                ariaLabel="New chat"
+                label="New chat"
+                onClick={async () => {
+                  if (!room) return;
 
-                        const queryKey = ["getChats", resourceId];
-                        await queryClient.invalidateQueries({ queryKey });
+                  const queryKey = ["getChats", resourceId];
+                  await queryClient.invalidateQueries({ queryKey });
 
-                        const newTreadId = uuidv4();
+                  const newTreadId = uuidv4();
 
-                        sessionStorage.setItem(
-                          `weave.js_${room}_${session?.user.id}_ai_thread_id`,
-                          newTreadId,
-                        );
+                  sessionStorage.setItem(
+                    `weave.js_${room}_${session?.user.id}_ai_thread_id`,
+                    newTreadId,
+                  );
 
-                        await postChat(room, newTreadId, resourceId, {
-                          status: "active",
-                          title: "Untitled chat",
-                        });
+                  await postChat(room, newTreadId, resourceId, {
+                    status: "active",
+                    title: "Untitled chat",
+                  });
 
-                        setThreadId(newTreadId);
-                        setAiView("chat");
-                      }}
-                    >
-                      <MessageCirclePlus
-                        className="group-disabled:text-[#cccccc]"
-                        size={20}
-                        strokeWidth={1}
-                      />
-                    </button>
-                  </TooltipTrigger>
-                  <TooltipContent
-                    sideOffset={8}
-                    side="bottom"
-                    align="end"
-                    className="rounded-none"
-                  >
-                    New chat
-                  </TooltipContent>
-                </Tooltip>
-              </TooltipProvider>
+                  setThreadId(newTreadId);
+                  setAiView("chat");
+                }}
+              />
             )
           }
         >
@@ -216,12 +193,7 @@ export const ChatBot = () => {
         {AI_AVAILABLE && (
           <>
             <ChatBotChatInfo chat={chatData?.chat} />
-            <div
-              className={cn("", {
-                ["h-[calc(100%-57px-67px)]"]: aiView === "chat",
-                ["h-[calc(100%-57px)]"]: aiView === "chats",
-              })}
-            >
+            <div className="flex-1 min-h-0">
               {isFetching && aiView === "chat" && (
                 <div className="w-full h-full flex flex-col justify-center items-center">
                   <OrbitProgress

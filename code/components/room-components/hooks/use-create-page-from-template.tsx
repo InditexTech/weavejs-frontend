@@ -3,7 +3,6 @@
 // SPDX-License-Identifier: Apache-2.0
 
 import React from "react";
-import { v4 as uuidv4 } from "uuid";
 import { WeaveStateManipulation } from "@inditextech/weave-sdk";
 import { useWeave } from "@inditextech/weave-react";
 import { toast } from "sonner";
@@ -52,6 +51,9 @@ export const useCreatePageFromTemplate = (
 
       const queryKey = ["getPagesInfinite", hookParams.roomId];
       queryClient.invalidateQueries({ queryKey });
+      await queryClient.invalidateQueries({
+        queryKey: ["getAllPages", hookParams.roomId],
+      });
 
       const store = instance.getStore() as WeaveStoreAzureWebPubsub;
 
@@ -91,7 +93,6 @@ export const useCreatePageFromTemplate = (
 
   const createPage = useMutation({
     mutationFn: async (params: {
-      pageId: string;
       name: string;
       thumbnail: string;
       templateId: string;
@@ -104,7 +105,6 @@ export const useCreatePageFromTemplate = (
       );
 
       const payloadParams = {
-        pageId: params.pageId,
         name: params.name,
         thumbnail: params.thumbnail,
         templateId: params.templateId,
@@ -123,23 +123,22 @@ export const useCreatePageFromTemplate = (
         toast.dismiss(createToastRef.current);
       }
     },
-    onSuccess: async (_, { pageId }) => {
-      await handleSwitchPage(pagesAmount + 1, pageId);
-      toast.success("Template materialized on the page successfully");
+    onSuccess: async (page) => {
+      await handleSwitchPage(pagesAmount + 1, page.pageId);
+      toast.success("Template added to the page");
     },
     onError: () => {
-      toast.error("Error creating page");
+      toast.error("Couldn't create the page. Try again.");
     },
   });
 
   const createPageFromTemplate = React.useCallback(
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     async (templateId: string, templateData: any) => {
-      createToastRef.current = toast.loading("Creating page...", {
+      createToastRef.current = toast.loading("Creating page…", {
         duration: Infinity,
       });
       createPage.mutate({
-        pageId: `${hookParams.roomId}-${uuidv4()}`,
         name: "New page",
         thumbnail: "",
         templateId,

@@ -9,7 +9,8 @@ import { Lock, LockOpen } from "lucide-react";
 import { useWeave } from "@inditextech/weave-react";
 import { Toolbar } from "../toolbar/toolbar";
 import { motion } from "framer-motion";
-import { rightElementVariants } from "./variants";
+import { bottomElementVariants } from "./variants";
+import { ContextBarSlot } from "../context-bar/context-bar-slot";
 import { useCollaborationRoom } from "@/store/store";
 import {
   WEAVE_STORE_CONNECTION_STATUS,
@@ -29,6 +30,9 @@ export function ToolsNodeOverlayV2() {
 
   const nodePropertiesAction: "create" | "update" | undefined =
     useCollaborationRoom((state) => state.nodeProperties.action);
+  const imageCroppingEnabled = useCollaborationRoom(
+    (state) => state.images.cropping.enabled,
+  );
 
   React.useEffect(() => {
     if (!instance) return;
@@ -134,7 +138,7 @@ export function ToolsNodeOverlayV2() {
                 <p>Move image</p>
               </div>
             }
-            tooltipSide="left"
+            tooltipSide="bottom"
             tooltipAlign="center"
           />
         </React.Fragment>,
@@ -202,7 +206,7 @@ export function ToolsNodeOverlayV2() {
                 <p>Lock image</p>
               </div>
             }
-            tooltipSide="left"
+            tooltipSide="bottom"
             tooltipAlign="center"
           />
         </React.Fragment>,
@@ -216,27 +220,34 @@ export function ToolsNodeOverlayV2() {
     return null;
   }
 
+  // While an image is cropped the bar has Apply and Cancel, and nothing else.
+  if (imageCroppingEnabled) {
+    return null;
+  }
+
   if (nodes.length >= 2) {
     return null;
   }
 
   return (
-    <motion.div
-      initial="hidden"
-      animate="visible"
-      exit="hidden"
-      variants={rightElementVariants}
-      className="pointer-events-none absolute right-[16px] top-[16px] bottom-[16px] flex flex-col gap-5 justify-center items-center"
-    >
-      {(imageTemplateTools.length > 0 || imageTools.length > 0) && (
-        <Toolbar
-          orientation="vertical"
-          className="grid grid-cols-1 w-auto justify-start items-center rounded-none"
-        >
-          {imageTemplateTools}
-          {imageTools}
-        </Toolbar>
-      )}
-    </motion.div>
+    <ContextBarSlot row="main">
+      <motion.div
+        initial="hidden"
+        animate="visible"
+        exit="hidden"
+        variants={bottomElementVariants}
+        className="pointer-events-none flex flex-col gap-5 justify-center items-center"
+      >
+        {(imageTemplateTools.length > 0 || imageTools.length > 0) && (
+          <Toolbar
+            orientation="horizontal"
+            className="min-h-[50px] items-center !border border-zinc-200 drop-shadow"
+          >
+            {imageTemplateTools}
+            {imageTools}
+          </Toolbar>
+        )}
+      </motion.div>
+    </ContextBarSlot>
   );
 }

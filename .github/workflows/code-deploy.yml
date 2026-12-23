@@ -49,6 +49,8 @@ jobs:
       VITE_API_V2_ENDPOINT: ${{ vars.VITE_API_V2_ENDPOINT }}
       VITE_API_V3_ENDPOINT: ${{ vars.VITE_API_V3_ENDPOINT }}
       VITE_COMING_SOON: ${{ vars.VITE_COMING_SOON }}
+      VITE_DOWN: ${{ vars.VITE_DOWN }}
+      VITE_APP_ENV: ${{ vars.VITE_APP_ENV }}
       COMING_SOON_BYPASS_KEY: ${{ secrets.COMING_SOON_BYPASS_KEY }}
       CDN_IP_LIST: ${{ secrets.CDN_IP_LIST }}
     steps:
@@ -70,14 +72,13 @@ jobs:
           BACKEND_ENDPOINT=https://$(az containerapp show -g ${{ env.AZURE_RESOURCE_GROUP }} -n ${{ env.AZURE_CONTAINER_NAME_BACKEND }} --query properties.configuration.ingress.fqdn --output tsv)
           echo "BACKEND_ENDPOINT=$(echo $BACKEND_ENDPOINT)" >> $GITHUB_ENV
 
-      - name: Create .env.production file
+      - name: Create .env.production file (public build-time values only)
         working-directory: code
         env:
           NEXT_PUBLIC_API_ENDPOINT: ${{ vars.NEXT_PUBLIC_API_ENDPOINT }}
           NEXT_PUBLIC_API_ENDPOINT_HUB_NAME: ${{ vars.NEXT_PUBLIC_API_ENDPOINT_HUB_NAME }}
         run: |
           touch .env.production
-          echo AZURE_STORAGE_ACCOUNT_NAME="${{ env.AZURE_STORAGE_ACCOUNT_NAME }}" >> .env
           echo VITE_APP_HOST=${{ env.VITE_APP_HOST }} >> .env.production
           echo VITE_API_ENDPOINT_HUB_NAME=${{ env.VITE_API_ENDPOINT_HUB_NAME }} >> .env.production
           echo VITE_API_ENDPOINT=${{ env.VITE_API_ENDPOINT }} >> .env.production
@@ -85,8 +86,8 @@ jobs:
           echo VITE_API_V3_ENDPOINT=${{ env.VITE_API_V3_ENDPOINT }} >> .env.production
           echo VITE_BACKEND_ENDPOINT=${{ env.BACKEND_ENDPOINT }} >> .env.production
           echo VITE_COMING_SOON=${{ env.VITE_COMING_SOON }} >> .env.production
-          echo COMING_SOON_BYPASS_KEY=${{ env.COMING_SOON_BYPASS_KEY }} >> .env.production
-          echo BETTER_AUTH_SECRET=${{ env.BACKEND_ENDPOINT }} >> .env.production
+          echo VITE_DOWN=${{ env.VITE_DOWN }} >> .env.production
+          echo VITE_APP_ENV=${{ env.VITE_APP_ENV }} >> .env.production
           echo BETTER_AUTH_URL=${{ env.BACKEND_ENDPOINT }} >> .env.production
 
       - name: ACR Login
@@ -128,9 +129,12 @@ jobs:
         with:
           azcliversion: latest
           inlineScript: |
+            # Runtime env var, not baked into the image. A containerapp secret would
+            # need identity assign permission for the pipeline principal.
             az containerapp update \
             --name $AZURE_CONTAINER_NAME \
             --resource-group $AZURE_RESOURCE_GROUP \
             --image $AZURE_ACR_NAME.azurecr.io/$AZURE_CONTAINER_NAME:$GITHUB_BUILD \
             --revision-suffix $GITHUB_BUILD \
+            --set-env-vars "COMING_SOON_BYPASS_KEY=$COMING_SOON_BYPASS_KEY" \
             --query properties.configuration.ingress.fqdn

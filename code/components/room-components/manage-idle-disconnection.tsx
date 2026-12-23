@@ -4,14 +4,7 @@
 
 import React from "react";
 import { useNavigate } from "@tanstack/react-router";
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
+import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { Button } from "@/components/ui/button";
 import { useWeave } from "@inditextech/weave-react";
 import { useIdleDetectionUser } from "./hooks/use-idle-detection-user";
@@ -52,7 +45,7 @@ export const ManageIdleDisconnection = () => {
         sessionStorage.removeItem(`weave.js_${room}`);
         console.log("Idle disconnect");
         await instance?.getStore().disconnect();
-        navigate({ to: "/" });
+        navigate({ to: "/rooms" });
       }, TIME_UNTIL_DISCONNECTION_SECONDS * 1000);
       timeElapsedIntervalRef.current = setInterval(() => {
         setDisconnectionCounter((prev) => prev - 1);
@@ -64,46 +57,50 @@ export const ManageIdleDisconnection = () => {
     return null;
   }
 
+  const stayConnected = () => {
+    clearTimeout(timeoutRef.current);
+    clearInterval(timeElapsedIntervalRef.current);
+    setDisconnectionStarted(false);
+    setDisconnectionCounter(0);
+    setShowIdleWarning(false);
+  };
+
   return (
-    <Dialog
+    <ConfirmDialog
       open={showIdleWarning}
-      onOpenChange={(open) => setShowIdleWarning(open)}
+      onOpenChange={(open) => !open && stayConnected()}
+      tone="warning"
+      title="Still there?"
+      description="You've been inactive, so we'll disconnect you from the room soon."
+      confirmLabel="STAY CONNECTED"
+      onConfirm={stayConnected}
+      footer={
+        <>
+          <div
+            className="font-inter text-sm text-[#5b606b] tabular-nums self-center sm:mr-auto"
+            role="timer"
+          >
+            Disconnecting in {disconnectionCounter}s
+          </div>
+          <Button
+            type="button"
+            autoFocus
+            className="cursor-pointer font-inter rounded-none bg-[#1b1d22] text-white hover:bg-black"
+            onClick={stayConnected}
+          >
+            STAY CONNECTED
+          </Button>
+        </>
+      }
     >
-      <DialogContent className="sm:max-w-[425px]">
-        <DialogHeader>
-          <div className="w-full flex gap-5 justify-between items-center">
-            <DialogTitle className="font-inter text-2xl font-normal uppercase">
-              Inactivity Detected
-            </DialogTitle>
-          </div>
-          <DialogDescription className="font-inter text-sm mt-5">
-            We&apos;ve detected inactivity on the room, you will be disconnected
-            in 20 seconds. Press the button to cancel.
-          </DialogDescription>
-        </DialogHeader>
-        <DialogFooter>
-          <div className="w-full flex justify-between items-center">
-            <div className="font-inter text-sm">
-              {disconnectionCounter} seconds remaining...
-            </div>
-            <Button
-              type="button"
-              size="sm"
-              variant="default"
-              className="cursor-pointer font-inter rounded-none"
-              onClick={() => {
-                clearTimeout(timeoutRef.current);
-                clearInterval(timeElapsedIntervalRef.current);
-                setDisconnectionStarted(false);
-                setDisconnectionCounter(0);
-                setShowIdleWarning(false);
-              }}
-            >
-              CANCEL
-            </Button>
-          </div>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
+      <div className="h-0.5 w-full bg-[#e4e6eb]" aria-hidden="true">
+        <div
+          className="confirm-drain h-full bg-[#ffb224]"
+          style={{
+            animationDuration: `${TIME_UNTIL_DISCONNECTION_SECONDS}s`,
+          }}
+        />
+      </div>
+    </ConfirmDialog>
   );
 };

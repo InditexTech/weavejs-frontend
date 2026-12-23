@@ -101,7 +101,7 @@ export const useCommentsHandler = () => {
     },
     onError(error) {
       console.error(error);
-      toast.error("Failed to create thread");
+      toast.error("Couldn't create the thread. Try again.");
     },
   });
 
@@ -133,7 +133,7 @@ export const useCommentsHandler = () => {
     },
     onError(error) {
       console.error(error);
-      toast.error("Failed to save thread drag");
+      toast.error("Couldn't move the thread. Try again.");
     },
   });
 

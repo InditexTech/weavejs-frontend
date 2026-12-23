@@ -54,8 +54,8 @@ export const ChatBotImage = ({ image }: ChatBotImageProps) => {
     return (
       <div className="max-h-64 w-64 h-64 p-5 font-light text-sm border-[0.5px] border-[#ff2c2c] flex flex-col justify-center items-center text-center gap-2">
         <Bug size={32} strokeWidth={1} className="text-[#ff2c2c]" />
-        Failed to generate image,
-        <br /> please try again.
+        Couldn't generate the image.
+        <br /> Try again.
       </div>
     );
   }
@@ -75,7 +75,7 @@ export const ChatBotImage = ({ image }: ChatBotImageProps) => {
         <Button
           variant="secondary"
           size="sm"
-          className="rounded-none !cursor-pointer uppercase !text-xs w-[40px]"
+          className="rounded-none !cursor-pointer !text-xs w-[40px]"
           onClick={async () => {
             const blob = await fetch(image.url).then((res) => res.blob());
 

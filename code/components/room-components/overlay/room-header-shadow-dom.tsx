@@ -2,6 +2,7 @@
 //
 // SPDX-License-Identifier: Apache-2.0
 
+import { Hotkey } from "@/components/ui/hotkey";
 import { v4 as uuidv4 } from "uuid";
 import React from "react";
 import { cn } from "@/lib/utils";
@@ -43,7 +44,6 @@ import {
   WeaveStageGridType,
   WeaveUsersPointersPlugin,
 } from "@inditextech/weave-sdk";
-import { ConnectionStatus } from "../connection-status";
 import { bottomElementVariants, topElementVariants } from "./variants";
 import { ConnectedUsers } from "../connected-users";
 import { Divider } from "./divider";
@@ -55,7 +55,6 @@ import { LlmSetupDialog } from "./llm-setup";
 import { WeaveStoreAzureWebPubsub } from "@inditextech/weave-store-azure-web-pubsub/client";
 import { useIAChat } from "@/store/ia-chat";
 import { ZoomToolbar } from "../toolbars/zoom.toolbar";
-import { formatForDisplay } from "@tanstack/react-hotkeys";
 
 export function RoomHeaderShadowDom() {
   const instance = useWeave((state) => state.instance);
@@ -242,10 +241,10 @@ export function RoomHeaderShadowDom() {
                 align="start"
                 side="bottom"
                 alignOffset={-12}
-                sideOffset={9}
+                sideOffset={4}
                 className="font-inter rounded-none"
               >
-                <DropdownMenuItem className="text-foreground cursor-pointer hover:rounded-none w-full">
+                <DropdownMenuItem className="cursor-pointer w-full">
                   <IdCard />
                   <span className="text-xs font-inter font-light">
                     {(
@@ -254,23 +253,23 @@ export function RoomHeaderShadowDom() {
                   </span>
                 </DropdownMenuItem>
                 <DropdownMenuSeparator />
-                <DropdownMenuLabel className="block md:hidden px-2 py-1 pt-2 text-zinc-600 text-xs">
+                <DropdownMenuLabel className="block md:hidden">
                   Room
                 </DropdownMenuLabel>
                 <DropdownMenuItem
                   disabled={aiChatEnabled}
-                  className="block md:hidden text-foreground cursor-pointer hover:rounded-none"
+                  className="block md:hidden cursor-pointer"
                 >
                   {room}
                 </DropdownMenuItem>
-                <DropdownMenuSeparator className="block md:hidden " />
-                <DropdownMenuLabel className="px-2 py-1 pt-2 text-zinc-600 text-xs">
+                <DropdownMenuSeparator className="block md:hidden" />
+                <DropdownMenuLabel className="font-inter">
                   IA Capabilities
                 </DropdownMenuLabel>
                 <DropdownMenuGroup>
                   <DropdownMenuItem
                     disabled={aiChatEnabled}
-                    className="text-foreground cursor-pointer hover:rounded-none"
+                    className="cursor-pointer"
                     onPointerDown={() => {
                       setAiChatSetupVisible(true);
                       setMenuOpen(false);
@@ -299,12 +298,12 @@ export function RoomHeaderShadowDom() {
                   </DropdownMenuItem>
                 </DropdownMenuGroup>
                 <DropdownMenuSeparator />
-                <DropdownMenuLabel className="px-2 py-1 pt-2 text-zinc-600 text-xs">
+                <DropdownMenuLabel className="font-inter">
                   Interface
                 </DropdownMenuLabel>
                 <DropdownMenuGroup>
                   <DropdownMenuItem
-                    className="text-foreground cursor-pointer hover:rounded-none"
+                    className="cursor-pointer"
                     disabled={
                       weaveConnectionStatus !==
                       WEAVE_STORE_CONNECTION_STATUS.CONNECTED
@@ -317,14 +316,12 @@ export function RoomHeaderShadowDom() {
                         <MousePointer2 size={16} />
                         Show users pointers
                       </div>
-                      {pointersEnabled && (
-                        <Check size={16} className="text-foreground" />
-                      )}
+                      {pointersEnabled && <Check size={16} />}
                     </div>
                   </DropdownMenuItem>
 
                   <DropdownMenuItem
-                    className="text-foreground cursor-pointer hover:rounded-none"
+                    className="cursor-pointer"
                     disabled={
                       instance?.isEmpty() ??
                       weaveConnectionStatus !==
@@ -337,12 +334,12 @@ export function RoomHeaderShadowDom() {
                   </DropdownMenuItem>
                 </DropdownMenuGroup>
                 <DropdownMenuSeparator />
-                <DropdownMenuLabel className="px-2 py-1 pt-2 text-zinc-600 text-xs">
+                <DropdownMenuLabel className="font-inter">
                   Grid
                 </DropdownMenuLabel>
                 <DropdownMenuGroup>
                   <DropdownMenuItem
-                    className="text-foreground cursor-pointer hover:rounded-none"
+                    className="cursor-pointer"
                     disabled={
                       weaveConnectionStatus !==
                       WEAVE_STORE_CONNECTION_STATUS.CONNECTED
@@ -373,7 +370,7 @@ export function RoomHeaderShadowDom() {
                       weaveConnectionStatus !==
                         WEAVE_STORE_CONNECTION_STATUS.CONNECTED
                     }
-                    className="text-foreground cursor-pointer hover:rounded-none"
+                    className="cursor-pointer"
                     onPointerDown={() => {
                       handleSetGridType(WEAVE_GRID_TYPES.DOTS);
                       setMenuOpen(false);
@@ -399,7 +396,7 @@ export function RoomHeaderShadowDom() {
                       weaveConnectionStatus !==
                         WEAVE_STORE_CONNECTION_STATUS.CONNECTED
                     }
-                    className="text-foreground cursor-pointer hover:rounded-none"
+                    className="cursor-pointer"
                     onPointerDown={() => {
                       handleSetGridType(WEAVE_GRID_TYPES.LINES);
                       setMenuOpen(false);
@@ -420,12 +417,12 @@ export function RoomHeaderShadowDom() {
                   </DropdownMenuItem>
                 </DropdownMenuGroup>
                 <DropdownMenuSeparator />
-                <DropdownMenuLabel className="px-2 py-1 pt-2 text-zinc-600 text-xs">
+                <DropdownMenuLabel className="font-inter">
                   Other
                 </DropdownMenuLabel>
                 <DropdownMenuGroup>
                   <DropdownMenuItem
-                    className="text-foreground cursor-pointer hover:rounded-none"
+                    className="cursor-pointer"
                     onPointerDown={() => {
                       window.open(GITHUB_URL, "_blank", "noopener,noreferrer");
                     }}
@@ -436,7 +433,7 @@ export function RoomHeaderShadowDom() {
                     <ExternalLink /> GitHub
                   </DropdownMenuItem>
                   <DropdownMenuItem
-                    className="text-foreground cursor-pointer hover:rounded-none"
+                    className="cursor-pointer"
                     onPointerDown={() => {
                       window.open(
                         DOCUMENTATION_URL,
@@ -463,17 +460,17 @@ export function RoomHeaderShadowDom() {
                     }}
                   />
                   <DropdownMenuItem
-                    className="text-foreground cursor-pointer hover:rounded-none w-full"
+                    className="cursor-pointer w-full"
                     onPointerDown={handlePrintToConsoleState}
                     onClick={handlePrintToConsoleState}
                   >
                     <Braces /> Print state to console
                     <DropdownMenuShortcut>
-                      {formatForDisplay("Alt+Mod+C")}
+                      <Hotkey keys={"Alt+Mod+C"} />
                     </DropdownMenuShortcut>
                   </DropdownMenuItem>
                   <DropdownMenuItem
-                    className="text-foreground cursor-pointer hover:rounded-none"
+                    className="cursor-pointer"
                     onPointerDown={handleExitRoom}
                     onClick={handleExitRoom}
                   >
@@ -507,7 +504,6 @@ export function RoomHeaderShadowDom() {
         <div className="w-auto h-[48px] 2xl:h-[72px] bg-white flex justify-between items-center gap-0 p-[5px] px-[12px] 2xl:py-[5px] 2xl:px-[32px] border-[0.5px] border-[#c9c9c9]">
           <div className="flex justify-end items-center gap-[16px]">
             <div className="flex justify-end items-center gap-[16px]">
-              <ConnectionStatus />
               <div className="max-w-[320px]">
                 <ConnectedUsers />
               </div>

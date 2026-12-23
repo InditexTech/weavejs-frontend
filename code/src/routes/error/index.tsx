@@ -13,13 +13,14 @@ export const Route = createFileRoute("/error/")({
       {
         title: "Error | Weave.js",
       },
+      { name: "robots", content: "noindex, nofollow" },
     ],
   }),
 });
 
 function ErrorPage() {
   return (
-    <React.Suspense fallback={<div>Loading...</div>}>
+    <React.Suspense fallback={<div role="status">Loading error details…</div>}>
       <Error />
     </React.Suspense>
   );

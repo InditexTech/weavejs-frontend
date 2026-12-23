@@ -2,6 +2,7 @@
 //
 // SPDX-License-Identifier: Apache-2.0
 
+import { PenBar } from "./pen-bar";
 import React from "react";
 import Konva from "konva";
 import { useWeave } from "@inditextech/weave-react";
@@ -56,6 +57,7 @@ export function ToolsOverlay() {
   return (
     <>
       <ToolsOverlayMain />
+      <PenBar />
       <ToolsNodeOverlay />
       <ToolsNodeOverlayV2 />
     </>

@@ -60,3 +60,5 @@ _chats
 mastra.db*
 
 .output
+# tanstack router cache
+.tanstack/

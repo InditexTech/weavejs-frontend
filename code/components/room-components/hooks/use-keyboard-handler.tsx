@@ -4,6 +4,8 @@
 
 import React from "react";
 import { toast } from "sonner";
+import { LEFT_TABS, LEFT_TAB_ORDER, type LeftTab } from "@/lib/left-tabs";
+import { useChooseLayout } from "./use-choose-layout";
 import { useHotkey } from "@tanstack/react-hotkeys";
 import { useWeave } from "@inditextech/weave-react";
 import { SidebarActive, useCollaborationRoom } from "@/store/store";
@@ -16,10 +18,28 @@ import {
   GUIDE_ORIENTATION,
   WEAVE_IMAGE_NODE_TYPE,
   WeaveImageNode,
+  WeavePolygonToolAction,
+  WeaveCopyPasteNodesPlugin,
 } from "@inditextech/weave-sdk";
+import { getPastePoints, pasteAtPoint } from "@/lib/paste-at-pointer";
 import { SIDEBAR_ELEMENTS } from "@/lib/constants";
 import { useHandleGuides } from "./use-handle-guides";
 import Konva from "konva";
+import type { WeaveElementInstance } from "@inditextech/weave-types";
+import { STICKY_NOTE_ENABLED } from "@/lib/sticky-note";
+import { isZoomingAllowed as isZoomingAllowedFor } from "@/lib/pens-eraser/tool";
+import { useStrokeEraserHotkey } from "@/lib/pens-eraser/use-stroke-eraser-hotkey";
+
+/** Opens a tab of the strip with Alt and a number, when the sidebars are docked. */
+function useTabHotkey(key: string, tab: LeftTab) {
+  useHotkey({ key, alt: true } as Parameters<typeof useHotkey>[0], (e) => {
+    e.preventDefault();
+    const { layoutMode, sidebar, setSidebarActive } =
+      useCollaborationRoom.getState();
+    if (layoutMode !== "docked") return;
+    setSidebarActive(LEFT_TABS[tab].open(sidebar.active));
+  });
+}
 
 export function useKeyboardHandler() {
   const instance = useWeave((state) => state.instance);
@@ -28,15 +48,19 @@ export function useKeyboardHandler() {
 
   const [guidesSequence, setGuidesSequence] = React.useState<boolean>(false);
 
-  const viewType = useCollaborationRoom((state) => state.viewType);
-  const setShowRightSidebarFloating = useCollaborationRoom(
-    (state) => state.setShowRightSidebarFloating,
+  const setShowRightSidebar = useCollaborationRoom(
+    (state) => state.setShowRightSidebar,
   );
+  const chooseLayout = useChooseLayout();
   const setSidebarActive = useCollaborationRoom(
     (state) => state.setSidebarActive,
   );
   const setShowSelectFileImage = useCollaborationRoom(
     (state) => state.setShowSelectFileImage,
+  );
+  const setExportNodes = useCollaborationRoom((state) => state.setExportNodes);
+  const setExportConfigVisible = useCollaborationRoom(
+    (state) => state.setExportPageToImageConfigVisible,
   );
   const threadsEnabled = useCollaborationRoom(
     (state) => state.features.threads,
@@ -60,12 +84,10 @@ export function useKeyboardHandler() {
 
   const sidebarToggle = React.useCallback(
     (element: SidebarActive) => {
-      if (viewType === "floating") {
-        setShowRightSidebarFloating(true);
-      }
+      setShowRightSidebar(true);
       setSidebarActive(element);
     },
-    [setSidebarActive, viewType, setShowRightSidebarFloating],
+    [setSidebarActive, setShowRightSidebar],
   );
 
   const handleTriggerAction = React.useCallback(
@@ -91,19 +113,31 @@ export function useKeyboardHandler() {
   }, [instance]);
 
   const isZoomingAllowed = React.useMemo(() => {
-    const allowedZoomActions = ["selectionTool", "moveTool", "eraserTool"];
-    if (typeof actualAction === "undefined") {
-      return true;
-    }
-    if (allowedZoomActions.includes(actualAction)) {
-      return true;
-    }
-    return false;
+    return isZoomingAllowedFor(actualAction);
   }, [actualAction]);
 
   const { copyGuides, pasteGuides, toggleContainerGuides } = useHandleGuides();
 
   // GUIDES HOTKEYS
+
+  // The tabs of the strip, as in Figma: Alt 1 is the room, 2 the assets, and so on in its order.
+  LEFT_TAB_ORDER.forEach((tab, index) => {
+    // eslint-disable-next-line react-hooks/rules-of-hooks
+    useTabHotkey(`${index + 1}`, tab);
+  });
+
+  // Hides every bar and panel, or brings them back, to leave the canvas alone.
+  useHotkey({ key: "\\", mod: true }, (e) => {
+    e.preventDefault();
+    const { uiHidden, setUiHidden } = useCollaborationRoom.getState();
+    setUiHidden(!uiHidden);
+  });
+
+  // Minimizes the interface to the canvas and what floats over it, or expands it.
+  useHotkey({ key: "\\", mod: true, shift: true }, (e) => {
+    e.preventDefault();
+    chooseLayout();
+  });
 
   useHotkey({ key: "G" }, () => {
     setGuidesSequence(true);
@@ -201,6 +235,40 @@ export function useKeyboardHandler() {
     setGuidesSequence(false);
   });
 
+  // PASTE AT POINTER
+
+  // Listens on document, so it stops the SDK's own Ctrl+V (window) and the browser paste.
+  useHotkey(
+    { key: "V", mod: true, alt: true },
+    async (e) => {
+      if (!instance || guidesSequence) {
+        return;
+      }
+
+      const stage = instance.getStage();
+      if (!stage.isFocused()) {
+        return;
+      }
+
+      e.preventDefault();
+      e.stopPropagation();
+
+      const plugin =
+        instance.getPlugin<WeaveCopyPasteNodesPlugin>("copyPasteNodes");
+      if (!plugin) {
+        return;
+      }
+
+      const { pointer, stagePoint } = getPastePoints(stage);
+      await pasteAtPoint(plugin, pointer, stagePoint);
+    },
+    {
+      enabled: keysEnabled,
+      preventDefault: false,
+      stopPropagation: false,
+    },
+  );
+
   // TOOLBAR HOTKEYS
 
   // MOVE, SELECTION AND DELETE TOOLS
@@ -240,6 +308,16 @@ export function useKeyboardHandler() {
 
   // SHAPES TOOLS
 
+  useStrokeEraserHotkey(
+    (toolName) => {
+      if (guidesSequence) {
+        return;
+      }
+      triggerTool(toolName);
+    },
+    { enabled: keysEnabled },
+  );
+
   useHotkey(
     { key: "R", mod: false, shift: false },
     () => {
@@ -267,11 +345,22 @@ export function useKeyboardHandler() {
   useHotkey(
     { key: "P", mod: false, shift: false },
     () => {
-      triggerTool("regularPolygonTool");
+      triggerTool("polygonTool");
+
+      // the scale the tool of the bar starts with
+      instance
+        ?.getActionHandler<WeavePolygonToolAction>("polygonTool")
+        ?.updateProps({ scaleFactor: 2 });
     },
     {
       enabled: keysEnabled,
     },
+  );
+
+  useHotkey(
+    { key: "N", mod: false, shift: false },
+    () => triggerTool("stickyNoteTool"),
+    { enabled: keysEnabled && STICKY_NOTE_ENABLED },
   );
 
   useHotkey(
@@ -452,10 +541,34 @@ export function useKeyboardHandler() {
     },
   );
 
+  useHotkey(
+    { key: ",", mod: true, shift: true },
+    () => instance?.getStore().undoStateStep(),
+    { enabled: keysEnabled },
+  );
+
+  useHotkey(
+    { key: ".", mod: true, shift: true },
+    () => instance?.getStore().redoStateStep(),
+    { enabled: keysEnabled },
+  );
+
+  useHotkey(
+    { key: "E", mod: true, shift: true },
+    () => {
+      if (selectedNodes.length === 0) {
+        return;
+      }
+      setExportNodes(selectedNodes.map((n) => n.node?.key ?? ""));
+      setExportConfigVisible(true);
+    },
+    { enabled: keysEnabled },
+  );
+
   // VISIBILITY HOTKEYS
 
   useHotkey(
-    { key: "U", mod: true, shift: true },
+    { key: "U", mod: true, alt: true },
     () => {
       if (!instance) {
         return;
@@ -527,123 +640,80 @@ export function useKeyboardHandler() {
 
   // Z-INDEX HOTKEYS
 
+  const arrange = (action: (node: WeaveElementInstance) => void) => () => {
+    if (!instance || selectedNodes.length !== 1) {
+      return;
+    }
+    action(selectedNodes[0].instance);
+  };
+
   useHotkey(
-    { key: "BracketRight", mod: false, shift: false },
-    () => {
-      if (!instance) {
-        return;
-      }
-
-      if (selectedNodes.length !== 1) {
-        return;
-      }
-
-      instance.bringToFront(selectedNodes[0].instance);
-    },
-    {
-      enabled: keysEnabled,
-    },
+    { key: "]", mod: false, shift: false },
+    arrange((node) => instance?.bringToFront(node)),
+    { enabled: keysEnabled },
   );
 
   useHotkey(
-    { key: "BracketRight", mod: false, shift: true },
-    () => {
-      if (!instance) {
-        return;
-      }
-
-      if (selectedNodes.length !== 1) {
-        return;
-      }
-
-      instance.moveUp(selectedNodes[0].instance);
-    },
-    {
-      enabled: keysEnabled,
-    },
+    { key: "]", mod: true, shift: false },
+    arrange((node) => instance?.moveUp(node)),
+    { enabled: keysEnabled },
   );
 
   useHotkey(
-    { key: "BracketLeft", mod: false, shift: true },
-    () => {
-      if (!instance) {
-        return;
-      }
-
-      if (selectedNodes.length !== 1) {
-        return;
-      }
-
-      instance.moveDown(selectedNodes[0].instance);
-    },
-    {
-      enabled: keysEnabled,
-    },
+    { key: "[", mod: true, shift: false },
+    arrange((node) => instance?.moveDown(node)),
+    { enabled: keysEnabled },
   );
 
   useHotkey(
-    { key: "BracketLeft", mod: false, shift: false },
-    () => {
-      if (!instance) {
-        return;
-      }
-
-      if (selectedNodes.length !== 1) {
-        return;
-      }
-
-      instance.sendToBack(selectedNodes[0].instance);
-    },
-    {
-      enabled: keysEnabled,
-    },
+    { key: "[", mod: false, shift: false },
+    arrange((node) => instance?.sendToBack(node)),
+    { enabled: keysEnabled },
   );
 
   // GROUPING HOTKEYS
 
-  useHotkey(
-    { key: "G", mod: true, shift: false },
-    () => {
-      if (!instance) {
-        return;
-      }
+  const groupSelection = () => {
+    if (!instance || selectedNodes.length <= 1) {
+      return;
+    }
 
-      if (selectedNodes.length <= 1) {
-        return;
-      }
+    instance.group(
+      selectedNodes
+        .map((n) => n?.node)
+        .filter((node) => typeof node !== "undefined"),
+    );
+  };
 
-      instance.group(
-        selectedNodes
-          .map((n) => n?.node)
-          .filter((node) => typeof node !== "undefined"),
-      );
-    },
-    {
-      enabled: keysEnabled,
-      conflictBehavior: "allow",
-    },
-  );
+  const ungroupSelection = () => {
+    if (
+      !instance ||
+      selectedNodes.length !== 1 ||
+      selectedNodes[0].node?.type !== "group"
+    ) {
+      return;
+    }
 
-  useHotkey(
-    { key: "U", mod: true, shift: false },
-    () => {
-      if (!instance) {
-        return;
-      }
+    instance.unGroup(selectedNodes[0].node);
+  };
 
-      if (
-        selectedNodes.length !== 1 ||
-        selectedNodes[0].node?.type !== "group"
-      ) {
-        return;
-      }
+  useHotkey({ key: "G", mod: true, shift: false }, groupSelection, {
+    enabled: keysEnabled,
+    conflictBehavior: "allow",
+  });
 
-      instance.unGroup(selectedNodes[0].node);
-    },
-    {
-      enabled: keysEnabled,
-    },
-  );
+  useHotkey({ key: "G", mod: true, shift: true }, groupSelection, {
+    enabled: keysEnabled,
+    conflictBehavior: "allow",
+  });
+
+  useHotkey({ key: "U", mod: true, shift: false }, ungroupSelection, {
+    enabled: keysEnabled,
+  });
+
+  useHotkey({ key: "U", mod: true, shift: true }, ungroupSelection, {
+    enabled: keysEnabled,
+  });
 
   // SIDEBARS HOTKEYS
 
@@ -759,6 +829,31 @@ export function useKeyboardHandler() {
     },
   );
 
+  const zoomIn = () => {
+    if (!isZoomingAllowed) {
+      return;
+    }
+    handleTriggerAction("zoomInTool", { previousAction: actualAction });
+  };
+
+  const zoomOut = () => {
+    if (!isZoomingAllowed) {
+      return;
+    }
+    handleTriggerAction("zoomOutTool", { previousAction: actualAction });
+  };
+
+  // Mod and plus is Mod, Shift and equals: the plus key shares its key with the equals sign.
+  useHotkey({ key: "=", mod: true, shift: false }, zoomIn, {
+    enabled: keysEnabled,
+  });
+  useHotkey({ key: "=", mod: true, shift: true }, zoomIn, {
+    enabled: keysEnabled,
+  });
+  useHotkey({ key: "-", mod: true, shift: false }, zoomOut, {
+    enabled: keysEnabled,
+  });
+
   useHotkey(
     { key: "1", mod: false, shift: true },
     () => {
@@ -807,6 +902,8 @@ export function useKeyboardHandler() {
     },
     {
       enabled: keysEnabled,
+      // the zoom bar has the same key to fit an image, and is on only when there is one
+      conflictBehavior: "allow",
     },
   );
 
@@ -851,24 +948,22 @@ export function useKeyboardHandler() {
             } catch (e) {
               if (e instanceof Error && e.cause === "RotationNotAligned") {
                 toast.error(
-                  "The selected image cannot be cropped. Check that both elements, image and reference, have the same rotation angle and try again.",
+                  "Can't crop this image. The image and its reference must have the same rotation angle.",
                 );
               }
               if (e instanceof Error && e.cause === "InvalidImageNode") {
-                toast.error(
-                  "The provided element defined as an Image is not valid.",
-                );
+                toast.error("The selected element isn't a valid image.");
               }
             }
           }
         } else {
           toast.error(
-            "To crop an image with reference to another element, select both the image and the reference element and try again.",
+            "To crop with a reference, select the image and the reference element.",
           );
         }
       } else {
         toast.error(
-          "To crop an image with reference to another element, select both the image and the reference element and try again.",
+          "To crop with a reference, select the image and the reference element.",
         );
       }
     },

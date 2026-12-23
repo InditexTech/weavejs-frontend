@@ -3,26 +3,24 @@
 // SPDX-License-Identifier: Apache-2.0
 
 import React from "react";
-import { colorIsLight } from "@/lib/utils";
 
 type ColorTokenProps = {
   color: string;
 };
 
 export const ColorToken = ({ color }: Readonly<ColorTokenProps>) => {
-  let forefrontColor = "#ffffff";
-  if (colorIsLight(color)) {
-    forefrontColor = "#000000";
-  }
-
   return (
     <div
-      className="cursor-pointer w-full h-full p-3"
+      className="group flex w-full cursor-grab flex-col border-[0.5px] border-[#c9c9c9] bg-white transition-colors duration-100 hover:border-black active:cursor-grabbing motion-reduce:transition-none"
       draggable="true"
       data-colortoken={color}
-      style={{ background: color }}
+      title={`Drag to apply ${color}`}
     >
-      <div style={{ color: forefrontColor }} className="font-inter text-base">
+      <div
+        className="pointer-events-none aspect-[4/3] w-full border-b-[0.5px] border-[#c9c9c9]"
+        style={{ background: color }}
+      />
+      <div className="pointer-events-none flex h-[28px] items-center px-2 font-mono text-[11px] uppercase tracking-wide text-[#1a1a1a]">
         {color}
       </div>
     </div>

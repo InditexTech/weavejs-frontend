@@ -47,10 +47,11 @@ function ContextMenuButton({
   return (
     <button
       className={cn(
-        "!cursor-pointer w-[calc(100%-8px)] flex justify-between items-center gap-2 font-light text-xs text-left whitespace-nowrap m-1 text-foreground px-2 py-1.5",
+        "!cursor-pointer w-full min-h-[28px] flex justify-between items-center gap-2 font-inter text-xs text-left whitespace-nowrap text-white px-2 py-1",
         {
-          ["hover:bg-accent"]: !disabled,
-          ["!cursor-default hover:bg-white text-muted-foreground"]: disabled,
+          ["hover:bg-[#0d99ff] focus-visible:bg-[#0d99ff] focus-visible:outline-none"]:
+            !disabled,
+          ["!cursor-default opacity-40"]: disabled,
         },
       )}
       style={{
@@ -64,8 +65,8 @@ function ContextMenuButton({
       {icon &&
         // eslint-disable-next-line @typescript-eslint/no-explicit-any
         React.cloneElement(icon as any, {
-          className: "mr-2",
-          strokeWidth: 1,
+          className: "size-4 shrink-0",
+          strokeWidth: 1.25,
         })}
       <div className="w-full">{label}</div>
     </button>
@@ -82,25 +83,23 @@ export const ContextMenuRender = ({
 
   const instance = useWeave((state) => state.instance);
 
-  React.useEffect(() => {
-    if (ref.current && show) {
-      const boundingRect = ref.current.getBoundingClientRect();
-      let X = boundingRect.x;
-      let Y = boundingRect.y;
+  const [clamped, setClamped] = React.useState(position);
 
-      X = Math.max(
-        20,
-        Math.min(X, window.innerWidth - boundingRect.width - 20),
-      );
-      Y = Math.max(
-        20,
-        Math.min(Y, window.innerHeight - boundingRect.height - 20),
-      );
-
-      ref.current.style.top = `${Y}px`;
-      ref.current.style.left = `${X}px`;
-    }
-  }, [show]);
+  React.useLayoutEffect(() => {
+    if (!ref.current || !show) return;
+    const { width, height } = ref.current.getBoundingClientRect();
+    const margin = 8;
+    setClamped({
+      x: Math.max(
+        margin,
+        Math.min(position.x, window.innerWidth - width - margin),
+      ),
+      y: Math.max(
+        margin,
+        Math.min(position.y, window.innerHeight - height - margin),
+      ),
+    });
+  }, [show, position.x, position.y, options]);
 
   React.useEffect(() => {
     function checkIfClickedOutside(e: PointerEvent) {
@@ -141,12 +140,12 @@ export const ContextMenuRender = ({
   return (
     <div
       ref={ref}
-      className="fixed w-[300px] bg-white flex flex-col border border-[#c9c9c9] drop-shadow shadow-none"
+      className="fixed w-[300px] bg-[#1e1e1e] text-white p-2 flex flex-col shadow-surface"
       style={{
         pointerEvents: show && options.length > 0 ? "auto" : "none",
         display: show && options.length > 0 ? "block" : "none",
-        top: `${position.y}px`,
-        left: `${position.x}px`,
+        top: `${clamped.y}px`,
+        left: `${clamped.x}px`,
         zIndex: 10,
       }}
     >
@@ -164,7 +163,10 @@ export const ContextMenuRender = ({
         }
         if (option.type === "divider") {
           return (
-            <div key={option.id} className="w-full h-[1px] bg-accent"></div>
+            <div
+              key={option.id}
+              className="-mx-2 my-2 w-[calc(100%+16px)] h-px bg-white/25"
+            ></div>
           );
         }
       })}

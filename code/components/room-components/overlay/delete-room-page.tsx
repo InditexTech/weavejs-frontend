@@ -2,21 +2,12 @@
 //
 // SPDX-License-Identifier: Apache-2.0
 
-import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
-import {
-  Dialog,
-  DialogContent,
-  DialogClose,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
 import React from "react";
-import { X } from "lucide-react";
+import { Trash2 } from "lucide-react";
+import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { useCollaborationRoom } from "@/store/store";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { DialogDescription } from "@radix-ui/react-dialog";
 import { useLoadPageInfo } from "../hooks/use-load-page-info";
 import { delPage } from "@/api/pages/del-page";
 
@@ -24,7 +15,7 @@ export function DeleteRoomPageDialog() {
   const nameRef = React.useRef<HTMLInputElement>(null);
   const loadingRef = React.useRef<string | number | null>(null);
 
-  const [archiving, setArchiving] = React.useState<boolean>(false);
+  const [deleting, setDeleting] = React.useState<boolean>(false);
 
   const roomId = useCollaborationRoom((state) => state.rooms.roomId);
   const pageId = useCollaborationRoom((state) => state.rooms.pageId);
@@ -50,7 +41,7 @@ export function DeleteRoomPageDialog() {
 
   const queryClient = useQueryClient();
 
-  const archivePage = useMutation({
+  const deletePageMutation = useMutation({
     mutationFn: async ({
       roomId,
       pageId,
@@ -59,38 +50,39 @@ export function DeleteRoomPageDialog() {
       pageId: string;
     }) => {
       setRoomPageRemoving(true);
-      setArchiving(true);
+      setDeleting(true);
       setRoomsPageDeleteVisible(false);
-      loadingRef.current = toast.loading(`Archiving the page, please wait...`);
+      loadingRef.current = toast.loading(`Deleting page…`);
 
       return await delPage(roomId, pageId);
     },
     onSettled: () => {
-      setArchiving(false);
+      setDeleting(false);
       if (loadingRef.current) {
         toast.dismiss(loadingRef.current);
       }
     },
     onSuccess: (_, { roomId: rid }) => {
-      toast.success(`Page archived successfully`);
+      toast.success(`Page deleted`);
       queryClient.invalidateQueries({
         queryKey: ["getPagesInfiniteGrid", rid],
       });
       queryClient.invalidateQueries({
         queryKey: ["getPagesInfiniteList", rid],
       });
+      queryClient.invalidateQueries({ queryKey: ["getAllPages", rid] });
     },
     onError() {
-      toast.error(`Failed to archive the page. Please check and try again`);
+      toast.error(`Couldn't delete the page. Try again.`);
     },
   });
 
-  const handleArchivePage = React.useCallback(() => {
-    archivePage.mutate({
+  const handleDeletePage = React.useCallback(() => {
+    deletePageMutation.mutate({
       roomId: roomId ?? "",
       pageId: pageId ?? "",
     });
-  }, [roomId, pageId, archivePage]);
+  }, [roomId, pageId, deletePageMutation]);
 
   const onKeyDown = React.useCallback(
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -100,10 +92,10 @@ export function DeleteRoomPageDialog() {
       if (e.key === "Enter") {
         e.preventDefault();
         e.stopPropagation();
-        handleArchivePage();
+        handleDeletePage();
       }
     },
-    [deleteRoomPageVisible, handleArchivePage],
+    [deleteRoomPageVisible, handleDeletePage],
   );
 
   React.useEffect(() => {
@@ -114,59 +106,22 @@ export function DeleteRoomPageDialog() {
   }, [onKeyDown]);
 
   return (
-    <Dialog
+    <ConfirmDialog
       open={deleteRoomPageVisible}
       onOpenChange={(open) => setRoomsPageDeleteVisible(open)}
-    >
-      <form>
-        <DialogContent className="w-full rounded-none top-5 min-w-3/12 max-w-3/12 translate-y-0">
-          <DialogHeader>
-            <div className="w-full flex gap-5 justify-between items-center">
-              <DialogTitle className="font-inter text-2xl font-normal uppercase">
-                Archive page
-              </DialogTitle>
-              <DialogClose>
-                <div
-                  role="button"
-                  className="cursor-pointer bg-transparent hover:bg-accent p-[2px]"
-                  onClick={() => {
-                    setRoomsPageDeleteVisible(false);
-                  }}
-                >
-                  <X size={16} strokeWidth={1} />
-                </div>
-              </DialogClose>
-            </div>
-          </DialogHeader>
-          <DialogDescription>
-            Are you sure you want to archive the page:{" "}
-            <b>{pageInfo?.name ?? "loading"}</b>?
-          </DialogDescription>
-          <div className="w-full min-h-[0.5px] h-[0.5px] bg-[#c9c9c9] my-2"></div>
-          <DialogFooter>
-            <Button
-              type="button"
-              disabled={archiving}
-              className="cursor-pointer font-inter rounded-none"
-              onClick={() => {
-                setRoomsPageDeleteVisible(false);
-              }}
-              variant="secondary"
-            >
-              CANCEL
-            </Button>
-            <Button
-              type="button"
-              disabled={archiving}
-              variant="destructive"
-              className="cursor-pointer font-inter rounded-none"
-              onClick={handleArchivePage}
-            >
-              ARCHIVE
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </form>
-    </Dialog>
+      tone="danger"
+      icon={Trash2}
+      title="Delete page"
+      description={
+        <>
+          You are about to delete the page{" "}
+          <span className="text-[#1b1d22]">{pageInfo?.name ?? "loading"}</span>?
+        </>
+      }
+      confirmLabel="DELETE"
+      pendingLabel="DELETING"
+      pending={deleting}
+      onConfirm={handleDeletePage}
+    />
   );
 }

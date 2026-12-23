@@ -3,21 +3,42 @@
 // SPDX-License-Identifier: Apache-2.0
 
 import React from "react";
+import { selectMeasure } from "@/components/room-components/measures/select-measure";
+import Konva from "konva";
+import { PencilRuler, Ruler, X } from "lucide-react";
 import { useWeave } from "@inditextech/weave-react";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { useStandaloneUseCase } from "../../store/store";
+import {
+  ACTION,
+  ANCHOR_ACTION,
+  MeasureRow,
+  MeasuresListLabel,
+  MeasuresSteps,
+  ReferenceBlock,
+  ReferenceCard,
+  ReferenceNotSet,
+} from "@/components/room-components/measures/measures-parts";
+import { HeaderAction } from "@/components/room-components/header-action";
 import { RightSidebarTitle } from "../page/right-sidebar-title";
 import { MeasureNode } from "../../nodes/measure/measure";
-import {
-  Calculator,
-  CircleX,
-  PencilRuler,
-  Ruler,
-  RulerDimensionLine,
-} from "lucide-react";
 import { useMeasuresInfo } from "../../hooks/use-measures-info";
 import { MEASURE_NODE_TYPE } from "../../nodes/measure/constants";
 
+type Kind = "reference" | "derived" | "pending";
+
+const kindOf = (measure: Konva.Group): Kind => {
+  if (measure.getAttr("realMeasure") !== undefined) return "reference";
+  return Number.isNaN(parseFloat(measure.getAttr("unitPerPixel")))
+    ? "pending"
+    : "derived";
+};
+
+/**
+ * The measures of the image. The line that gave the scale is at the top, and it
+ * is the scale: its real length against its pixels. The others are listed under
+ * it, edge to edge, with their length in the unit of the scale.
+ */
 export const Measures = () => {
   const instance = useWeave((state) => state.instance);
   const instanceId = useStandaloneUseCase((state) => state.instanceId);
@@ -33,229 +54,151 @@ export const Measures = () => {
 
   const { scale, measures } = useMeasuresInfo();
 
+  const references = measures.filter((m) => kindOf(m) === "reference");
+  const others = measures.filter((m) => kindOf(m) !== "reference");
+  const scaleSet = references.length > 0 && !!scale && !Number.isNaN(scale);
+
+  // the lengths that turn from pixels into units flash once, when the scale locks in
+  const wasSet = React.useRef(scaleSet);
+  const [flash, setFlash] = React.useState(false);
+  React.useEffect(() => {
+    if (scaleSet && !wasSet.current) {
+      setFlash(true);
+      const timeout = setTimeout(() => setFlash(false), 700);
+      wasSet.current = true;
+      return () => clearTimeout(timeout);
+    }
+    wasSet.current = scaleSet;
+  }, [scaleSet]);
+
   if (activeSidebar !== "measures") {
     return null;
   }
 
+  const handler = instance?.getNodeHandler<MeasureNode>(MEASURE_NODE_TYPE);
+
+  const define = (measure: Konva.Group) => {
+    setMeasureId(measure.getAttr("id") as string);
+    setMeasurementDefinitionOpen(true);
+  };
+
+  const clear = (measure: Konva.Group) => {
+    if (!instance) return;
+    const config = JSON.parse(
+      sessionStorage.getItem(
+        `weave.js_standalone_${instanceId}_${managingImageId}_config`,
+      ) || "{}",
+    );
+    instance.emitEvent("onMeasureChange", {
+      nodeId: measure.getAttr("id"),
+      unit: config.measurement?.unit,
+    });
+  };
+
+  const select = (measure: Konva.Group) =>
+    selectMeasure(instance, measure.getAttr("id") as string);
+
+  const startMeasuring = () => instance?.triggerAction("customMeasureTool", {});
+
+  const px = (measure: Konva.Group) =>
+    handler ? handler.getDistance(measure) : 0;
+
+  const header = (
+    <div className="flex h-[44px] shrink-0 items-center border-b border-[#e5e5e5] px-[12px]">
+      <RightSidebarTitle />
+    </div>
+  );
+
+  if (measures.length === 0) {
+    return (
+      <MeasuresSteps
+        header={header}
+        secondStep="Enter its length"
+        onStart={startMeasuring}
+      />
+    );
+  }
+
   return (
-    <div className="w-full h-full">
-      <div className="w-full p-5 py-3 border-b border-[#c9c9c9] flex justify-between items-center">
-        <RightSidebarTitle />
-        <div className="w-full flex flex-col justify-start items-start gap-0">
-          <div className="w-full text-right font-inter text-sm">
-            {!scale || Number.isNaN(scale) ? "-" : scale.toFixed(4)}
-          </div>{" "}
-          <div className="w-full text-right font-inter text-xs text-[#666666] uppercase">
-            scale (px/{measureUnit})
-          </div>
-        </div>
-      </div>
-      {measures.length === 0 && (
-        <div className="w-full h-[calc(100%-65px)] font-inter text-sm flex justify-center items-center">
-          No measures defined.
-        </div>
-      )}
-      {measures.length > 0 && (
-        <ScrollArea className="w-full h-[calc(100%-65px-40px)] overflow-auto">
-          <div className="flex flex-col gap-3 w-full p-5">
-            {measures.map((measure) => {
-              if (!instance) {
-                return null;
+    <div className="flex h-full w-full flex-col">
+      {header}
+      <ScrollArea className="min-h-0 flex-1">
+        {scaleSet ? (
+          <ReferenceBlock
+            scaleLabel={`${scale?.toFixed(2)} px / ${measureUnit}`}
+          >
+            {references.map((measure, index) => (
+              <ReferenceCard
+                key={measure.getAttr("id")}
+                first={index === 0}
+                onSelect={() => select(measure)}
+                value={String(measure.getAttr("realMeasure"))}
+                unit={measureUnit ?? ""}
+                pixels={px(measure)}
+                actions={
+                  <>
+                    <HeaderAction
+                      ariaLabel="Change its length"
+                      label="Change its length"
+                      tooltipAlign="center"
+                      className={ANCHOR_ACTION}
+                      icon={<PencilRuler size={16} strokeWidth={1.25} />}
+                      onClick={() => define(measure)}
+                    />
+                    <HeaderAction
+                      ariaLabel="Stop using it as the reference"
+                      label="Stop using it as the reference"
+                      tooltipAlign="center"
+                      className={ANCHOR_ACTION}
+                      icon={<X size={16} strokeWidth={1.25} />}
+                      onClick={() => clear(measure)}
+                    />
+                  </>
+                }
+              />
+            ))}
+          </ReferenceBlock>
+        ) : (
+          <ReferenceNotSet
+            hint="Pick one line and give it a real length. Every other line follows."
+            primaryLabel="Set length"
+            onPrimary={() => define(others[0])}
+            onDraw={startMeasuring}
+          />
+        )}
+        {others.length > 0 && (
+          <MeasuresListLabel>{scaleSet ? "Others" : "Lines"}</MeasuresListLabel>
+        )}
+        {others.map((measure) => {
+          const derived = kindOf(measure) === "derived";
+          const unitPerPixel = parseFloat(measure.getAttr("unitPerPixel"));
+          return (
+            <MeasureRow
+              key={measure.getAttr("id")}
+              onSelect={() => select(measure)}
+              value={
+                derived
+                  ? (px(measure) / unitPerPixel).toFixed(2)
+                  : px(measure).toFixed(2)
               }
-
-              const measureHandler =
-                instance.getNodeHandler<MeasureNode>(MEASURE_NODE_TYPE);
-
-              if (!measureHandler) {
-                return null;
+              unit={derived ? (measureUnit ?? "") : "px"}
+              note={derived ? "From the scale" : "Waiting for the scale"}
+              flashing={derived && flash}
+              pixels={derived ? px(measure) : undefined}
+              actions={
+                <HeaderAction
+                  ariaLabel="Give it a real length"
+                  label="Give it a real length"
+                  tooltipAlign="center"
+                  className={ACTION}
+                  icon={<Ruler size={16} strokeWidth={1.25} />}
+                  onClick={() => define(measure)}
+                />
               }
-
-              const useRealMeasure =
-                measure.getAttr("realMeasure") !== undefined;
-
-              const distance = measureHandler.getDistance(measure);
-              const unitPerPixel = measure.getAttr("unitPerPixel");
-              const unitPerPixelNumber = parseFloat(unitPerPixel);
-
-              return (
-                <div
-                  key={measure.getAttr("id")}
-                  className="w-full flex flex-col gap-3 p-3 border border-[#e0e0e0] rounded-none cursor-pointer"
-                  onClick={() => {
-                    if (!instance) {
-                      return;
-                    }
-
-                    instance.selectNodesByKey([measure.getAttr("id")]);
-                  }}
-                >
-                  {!useRealMeasure && Number.isNaN(unitPerPixelNumber) && (
-                    <div className="w-full flex justify-between items-center text-right font-inter text-xl">
-                      <div className="w-full flex justify-start items-center gap-1">
-                        <button
-                          className="cursor-pointer hover:bg-[#f0f0f0] rounded-full p-2"
-                          onClick={() => {
-                            if (!instance) {
-                              return;
-                            }
-
-                            const nodeInstance = instance
-                              .getStage()
-                              .findOne(`#${measure.getAttr("id")}`);
-
-                            const measureHandler =
-                              instance.getNodeHandler<MeasureNode>(
-                                MEASURE_NODE_TYPE,
-                              );
-
-                            if (nodeInstance && measureHandler) {
-                              setMeasureId(
-                                nodeInstance.getAttrs().id as string,
-                              );
-                              setMeasurementDefinitionOpen(true);
-                            }
-                          }}
-                        >
-                          <Ruler size={20} strokeWidth={1} />
-                        </button>
-                      </div>
-                      <div className="flex gap-3 justify-end items-center">
-                        <span className="whitespace-nowrap">
-                          {`${distance.toFixed(2)} px`}
-                        </span>
-                        <Calculator strokeWidth={1} />
-                      </div>
-                    </div>
-                  )}
-                  {useRealMeasure && (
-                    <div className="w-full flex justify-between items-center text-right font-inter text-xl">
-                      <div className="w-full flex justify-start items-center gap-1">
-                        <button
-                          className="cursor-pointer hover:bg-[#f0f0f0] rounded-full p-2"
-                          onClick={() => {
-                            if (!instance) {
-                              return;
-                            }
-
-                            const nodeInstance = instance
-                              .getStage()
-                              .findOne(`#${measure.getAttr("id")}`);
-
-                            const measureHandler =
-                              instance.getNodeHandler<MeasureNode>(
-                                MEASURE_NODE_TYPE,
-                              );
-
-                            if (nodeInstance && measureHandler) {
-                              setMeasureId(
-                                nodeInstance.getAttrs().id as string,
-                              );
-                              setMeasurementDefinitionOpen(true);
-                            }
-                          }}
-                        >
-                          <PencilRuler size={20} strokeWidth={1} />
-                        </button>
-                        <button
-                          className="cursor-pointer hover:bg-[#f0f0f0] rounded-full p-2"
-                          onClick={() => {
-                            if (!instance) {
-                              return;
-                            }
-
-                            const nodeInstance = instance
-                              .getStage()
-                              .findOne(`#${measure.getAttr("id")}`);
-
-                            const measureHandler =
-                              instance.getNodeHandler<MeasureNode>(
-                                MEASURE_NODE_TYPE,
-                              );
-
-                            if (nodeInstance && measureHandler) {
-                              const actualSavedConfig = JSON.parse(
-                                sessionStorage.getItem(
-                                  `weave.js_standalone_${instanceId}_${managingImageId}_config`,
-                                ) || "{}",
-                              );
-
-                              instance.emitEvent("onMeasureChange", {
-                                nodeId: nodeInstance.getAttrs().id,
-                                unit: actualSavedConfig.measurement.unit,
-                              });
-                            }
-                          }}
-                        >
-                          <CircleX size={20} strokeWidth={1} />
-                        </button>
-                      </div>
-                      <div className="flex gap-3 justify-end items-center">
-                        <span className="whitespace-nowrap">
-                          {measure.getAttr("realMeasure")
-                            ? `${measure.getAttr("realMeasure")} ${measureUnit}`
-                            : "-"}
-                        </span>
-                        <RulerDimensionLine strokeWidth={1} />
-                      </div>
-                    </div>
-                  )}
-                  {!useRealMeasure && !Number.isNaN(unitPerPixelNumber) && (
-                    <>
-                      <div className="w-full flex justify-between items-center text-right font-inter text-xl">
-                        <div className="w-full flex justify-start items-center gap-1">
-                          <button
-                            className="cursor-pointer hover:bg-[#f0f0f0] rounded-full p-2"
-                            onClick={() => {
-                              if (!instance) {
-                                return;
-                              }
-
-                              const nodeInstance = instance
-                                .getStage()
-                                .findOne(`#${measure.getAttr("id")}`);
-
-                              const measureHandler =
-                                instance.getNodeHandler<MeasureNode>(
-                                  MEASURE_NODE_TYPE,
-                                );
-
-                              if (nodeInstance && measureHandler) {
-                                setMeasureId(
-                                  nodeInstance.getAttrs().id as string,
-                                );
-                                setMeasurementDefinitionOpen(true);
-                              }
-                            }}
-                          >
-                            <Ruler size={20} strokeWidth={1} />
-                          </button>
-                        </div>
-                        <div className="flex gap-3 justify-end items-center">
-                          <span className="whitespace-nowrap">
-                            {`${(distance / unitPerPixelNumber).toFixed(2)} ${measureUnit}`}
-                          </span>
-                          <Calculator strokeWidth={1} />
-                        </div>
-                      </div>
-                      <div className="w-full h-[1px] bg-[#c9c9c9]"></div>
-                      <div className="w-full">
-                        <div className="w-full flex flex-col justify-start items-start gap-0">
-                          <div className="w-full text-right font-inter text-sm">
-                            {distance.toFixed(4)}
-                          </div>
-                          <div className="w-full text-right font-inter text-xs text-[#666666] uppercase">
-                            distance (px)
-                          </div>
-                        </div>
-                      </div>
-                    </>
-                  )}
-                </div>
-              );
-            })}
-          </div>
-        </ScrollArea>
-      )}
+            />
+          );
+        })}
+      </ScrollArea>
     </div>
   );
 };

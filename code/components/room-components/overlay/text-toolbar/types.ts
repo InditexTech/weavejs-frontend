@@ -35,6 +35,7 @@ export type SelectionFormat = {
   lineHeight: MarkQuery;
   align: { state: "all" | "none" | "some"; value?: BlockAlign };
   list: { kind: "ul" | "ol" | "none" | "mixed"; depth?: number };
+  indent?: { state: "all" | "none" | "some"; depth?: number };
 };
 
 export interface TextHandler {
@@ -128,6 +129,7 @@ export const SHAPE_LABEL_TYPES = [
   "ellipse",
   "polygon",
   "regular-polygon",
+  "sticky-note",
 ];
 
 export function labelPropsToTextProps(

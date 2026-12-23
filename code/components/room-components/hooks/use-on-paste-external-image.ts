@@ -28,6 +28,11 @@ import { isClipboardAPIAvailable } from "@/lib/utils";
 export function useOnPasteExternalImage() {
   const addImageRef = React.useRef<string | null>(null);
   const pastingToastIdRef = React.useRef<string | number | null>(null);
+  const positionCalculatedRef = React.useRef(false);
+  const placementRef = React.useRef<{
+    nodeId: string;
+    centered: boolean;
+  } | null>(null);
 
   const instance = useWeave((state) => state.instance);
 
@@ -57,35 +62,47 @@ export function useOnPasteExternalImage() {
         return;
       }
 
+      addImageRef.current = null;
+
       if (pastingToastIdRef.current) {
         toast.dismiss(pastingToastIdRef.current);
         pastingToastIdRef.current = null;
       }
 
-      toast.success("Paste successful");
+      toast.success("Pasted");
 
-      const node = instance?.getStage().findOne(`#${nodeId}`);
+      placementRef.current = {
+        nodeId,
+        centered: positionCalculatedRef.current,
+      };
+    };
 
-      if (node) {
-        node?.x(node.x() - node.width() / 2);
-        node?.y(node.y() - node.height() / 2);
+    const onNodeRenderedAddedHandler = (node: WeaveElementInstance) => {
+      const placement = placementRef.current;
+      if (!placement || placement.nodeId !== node.getAttrs().id) {
+        return;
+      }
+      placementRef.current = null;
+
+      // without a point of the user the image goes to the centre of the view and the
+      // view fits it, with a point it stays where it was dropped and the view stays
+      if (placement.centered) {
+        node.x(node.x() - node.width() / 2);
+        node.y(node.y() - node.height() / 2);
 
         const nodeHandle = instance?.getNodeHandler<WeaveNode>(
           node.getAttrs().nodeType,
         );
-
         if (nodeHandle) {
-          instance?.updateNode(
-            nodeHandle.serialize(node as WeaveElementInstance),
-          );
+          instance?.updateNode(nodeHandle.serialize(node));
         }
+      }
 
-        const selectionPlugin =
-          instance?.getPlugin<WeaveNodesSelectionPlugin>("nodesSelection");
-        if (selectionPlugin) {
-          selectionPlugin.setSelectedNodes([node]);
-        }
+      instance
+        ?.getPlugin<WeaveNodesSelectionPlugin>("nodesSelection")
+        ?.setSelectedNodes([node]);
 
+      if (placement.centered) {
         instance?.triggerAction("fitToSelectionTool", {
           previousAction: "selectionTool",
           smartZoom: true,
@@ -99,13 +116,23 @@ export function useOnPasteExternalImage() {
       onAddedImageHandler,
     );
 
+    instance?.addEventListener(
+      "onNodeRenderedAdded",
+      onNodeRenderedAddedHandler,
+    );
+
     return () => {
       instance?.removeEventListener("onAddedImage", onAddedImageHandler);
+      instance?.removeEventListener(
+        "onNodeRenderedAdded",
+        onNodeRenderedAddedHandler,
+      );
     };
   }, [instance]);
 
   React.useEffect(() => {
     const onPasteExternalImage = async ({
+      positionCalculated,
       position,
       items,
       dataList,
@@ -171,7 +198,9 @@ export function useOnPasteExternalImage() {
       if (files.length === 1) {
         const resourceId = uuidv4();
 
-        pastingToastIdRef.current = toast.loading("Pasting...");
+        pastingToastIdRef.current = toast.loading("Pasting…");
+        addImageRef.current = resourceId;
+        positionCalculatedRef.current = positionCalculated;
 
         const imageSize = await getImageSizeFromFile(files[0]);
         const downscaleRatio = getDownscaleRatio(
@@ -180,7 +209,7 @@ export function useOnPasteExternalImage() {
         );
 
         const uploadImageFunction = async (file: File, resourceId: string) => {
-          const toastId = toast.loading("Uploading image...", {
+          const toastId = toast.loading("Uploading image…", {
             duration: Infinity,
             dismissible: false,
           });
@@ -190,14 +219,19 @@ export function useOnPasteExternalImage() {
             {
               onSuccess: async () => {
                 toast.dismiss(toastId);
-                toast.success("Image uploaded successfully");
+                toast.success("Image uploaded");
               },
               onError: (ex) => {
                 toast.dismiss(toastId);
-                toast.error("Error uploading image");
+                if (pastingToastIdRef.current) {
+                  toast.dismiss(pastingToastIdRef.current);
+                  pastingToastIdRef.current = null;
+                }
+                addImageRef.current = null;
+                toast.error("Couldn't upload the image. Try again.");
 
                 console.error(ex);
-                console.error("Error uploading image");
+                console.error("Couldn't upload the image. Try again.");
               },
             },
           );

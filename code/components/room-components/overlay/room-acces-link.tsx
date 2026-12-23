@@ -153,7 +153,7 @@ export function RoomAccessLinkDialog() {
     >
       <form>
         <DialogContent
-          className="w-full rounded-none top-5 min-w-3/12 max-w-3/12 translate-y-0"
+          size="sm"
           onInteractOutside={(e) => {
             if (generating) {
               e.preventDefault();
@@ -162,13 +162,11 @@ export function RoomAccessLinkDialog() {
         >
           <DialogHeader>
             <div className="w-full flex gap-5 justify-between items-center">
-              <DialogTitle className="font-inter text-2xl font-normal uppercase">
-                Room access link
-              </DialogTitle>
+              <DialogTitle>Room access link</DialogTitle>
               <DialogClose asChild>
                 <button
                   disabled={generating}
-                  className="cursor-pointer bg-transparent hover:bg-accent p-[2px]"
+                  className="cursor-pointer bg-transparent text-white/60 transition-colors hover:bg-[#0d99ff] hover:text-white p-[2px]"
                   onClick={() => {
                     setRoomsAccessVisible(false);
                   }}
@@ -186,10 +184,10 @@ export function RoomAccessLinkDialog() {
                 className="animate-spin"
               />
               <div className="flex flex-col justify-center items-center gap-1">
-                <p className="font-light text-xl text-[#757575]">
+                <p className="font-light text-xl text-white/60">
                   GENERATING ROOM ACCESS LINK
                 </p>
-                <p className="font-light text-base">Please wait...</p>
+                <p className="font-light text-base">Loading…</p>
               </div>
             </div>
           )}
@@ -199,7 +197,7 @@ export function RoomAccessLinkDialog() {
                 <FieldLabel htmlFor="input-demo-api-key">
                   <span>Room to share</span>
                 </FieldLabel>
-                <span className="text-[#757575] text-base">
+                <span className="text-white/60 text-base">
                   {data?.room?.name ?? "-"}
                 </span>
               </Field>
@@ -214,7 +212,10 @@ export function RoomAccessLinkDialog() {
                   >
                     {accessCode}
                   </Badge>
-                  <button className="cursor-pointer hover:text-[#c9c9c9]">
+                  <button
+                    type="button"
+                    className="cursor-pointer hover:text-white/60"
+                  >
                     <Copy
                       size={16}
                       strokeWidth={1}
@@ -230,7 +231,7 @@ export function RoomAccessLinkDialog() {
                 <FieldLabel htmlFor="input-demo-api-key">
                   <span>Valid until</span>
                 </FieldLabel>
-                <span className="text-[#757575] text-base">
+                <span className="text-white/60 text-base">
                   {dayjs(generatedData?.validUntilUTC).format(
                     "dddd, MMMM D, YYYY h:mm A",
                   )}
@@ -244,9 +245,7 @@ export function RoomAccessLinkDialog() {
                 <FieldLabel htmlFor="input-demo-api-key">
                   <span>Room to share</span>
                 </FieldLabel>
-                <span className="text-[#757575]">
-                  {data?.room?.name ?? "-"}
-                </span>
+                <span className="text-white/60">{data?.room?.name ?? "-"}</span>
               </Field>
               <Field className="col-span-2">
                 <FieldLabel htmlFor="input-demo-api-key">
@@ -256,11 +255,11 @@ export function RoomAccessLinkDialog() {
                   value={validForSeconds}
                   onValueChange={setValidForSeconds}
                 >
-                  <SelectTrigger className="cursor-pointer font-inter text-sm rounded-none w-[200px] !h-[40px] !shadow-none">
+                  <SelectTrigger className="cursor-pointer rounded-none w-[200px] !h-[40px] !shadow-none">
                     <SelectValue placeholder="Amount" />
                   </SelectTrigger>
                   <SelectContent
-                    className="rounded-none p-0 w-[var(--radix-popover-trigger-width)] !shadow-none"
+                    className="rounded-none w-[var(--radix-popover-trigger-width)]"
                     align="end"
                   >
                     <SelectGroup>
@@ -305,7 +304,7 @@ export function RoomAccessLinkDialog() {
               </Field>
             </div>
           )}
-          <div className="w-full min-h-[1px] h-[1px] bg-[#c9c9c9] my-3"></div>
+          <div className="w-full min-h-[1px] h-[1px] bg-white/15 my-3"></div>
           <DialogFooter>
             {!generated && (
               <>

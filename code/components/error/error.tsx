@@ -3,54 +3,65 @@
 // SPDX-License-Identifier: Apache-2.0
 
 import React from "react";
-import { Button } from "@/components/ui/button";
-import { Bug } from "lucide-react";
-import { Logo } from "@/components/utils/logo";
+import { ArrowLeft } from "lucide-react";
 import { useNavigate, useSearch } from "@tanstack/react-router";
+import { Button } from "@/components/ui/button";
+import {
+  Eyebrow,
+  UnavailableScreen,
+} from "@/components/room-components/room-loader/room-unavailable";
 import { getError } from "./errors";
-import { Divider } from "../room-components/overlay/divider";
 
+/** The page of an error, as the page of a room that is not there: the same screen and the same way out. */
 export const Error = () => {
   const navigate = useNavigate();
 
-  const searchParams: { error: string | undefined } = useSearch({
+  // the rooms send `errorCode`; `error` is the name it had before
+  const search: { error?: string; errorCode?: string } = useSearch({
     strict: false,
   });
+  const code = search.errorCode ?? search.error ?? "";
 
-  const errorCode = searchParams.error as string | undefined;
+  const { title, description, action, href, canRetry } = getError(code);
 
-  const { description, action, href } = getError(errorCode || "");
+  React.useEffect(() => {
+    document.title = `${title} | Weave.js`;
+  }, [title]);
 
   return (
-    <div className="flex min-h-screen flex-col items-center justify-center bg-transparent relative gap-5">
-      <div className="max-w-lg flex flex-col items-center justify-center w-full shadow-none">
-        <div className="w-full flex flex-col gap-2 justify-center items-center">
-          <Logo kind="landscape" variant="no-text" />
-          <h1 className="text-4xl font-inter font-light text-muted-foreground uppercase">
-            SHOWCASE
-          </h1>
-        </div>
-        <div className="w-full flex flex-col justify-center items-center text-black gap-8 mt-8">
-          <Bug size={48} strokeWidth={1} />
-          <div className="w-full flex flex-col gap-2 justify-center items-center">
-            <div className="text-center text-base text-[#757575]">
-              <p className="uppercase">Oops an error has occurred</p>
-            </div>
-            <div className="text-center text-base text-[#757575]">
-              <p>{description}</p>
-            </div>
-          </div>
-          <Divider className="h-[0.5px] w-full" />
+    <div role="alert" className="h-dvh w-full">
+      <UnavailableScreen
+        eyebrow={code ? <Eyebrow label="Error" value={code} /> : undefined}
+        title={title}
+        body={description}
+      >
+        <div className="flex flex-wrap items-center gap-3">
           <Button
-            className="cursor-pointer font-inter font-light rounded-none uppercase"
-            onClick={async () => {
-              navigate({ to: href });
-            }}
+            className="h-[40px] cursor-pointer gap-2 rounded-none px-5 font-light uppercase tracking-wider"
+            onClick={() => navigate({ to: href })}
           >
+            <ArrowLeft
+              aria-hidden="true"
+              strokeWidth={1.5}
+              className="size-4"
+            />
             {action}
           </Button>
+          {canRetry && (
+            <Button
+              variant="outline"
+              className="h-[40px] cursor-pointer rounded-none px-5 font-light uppercase tracking-wider"
+              onClick={() =>
+                window.history.length > 1
+                  ? window.history.back()
+                  : window.location.reload()
+              }
+            >
+              Try again
+            </Button>
+          )}
         </div>
-      </div>
+      </UnavailableScreen>
     </div>
   );
 };

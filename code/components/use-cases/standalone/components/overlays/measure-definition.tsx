@@ -7,14 +7,12 @@ import {
   Dialog,
   DialogContent,
   DialogDescription,
-  DialogClose,
   DialogFooter,
-  DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import React from "react";
-import { X } from "lucide-react";
+import { Ruler } from "lucide-react";
 import { useWeave } from "@inditextech/weave-react";
 import { useStandaloneUseCase } from "../../store/store";
 import Konva from "konva";
@@ -76,6 +74,21 @@ export function MeasureDefinitionDialog() {
     }
   }, [instance, instanceId, managingImageId, measureId, measureDefinitionOpen]);
 
+  const canClose = !!scale && !Number.isNaN(scale);
+
+  const save = () => {
+    if (!instance || !measureId || !(Number.parseFloat(inputMeasure) > 0)) {
+      return;
+    }
+
+    instance.emitEvent("onMeasureChange", {
+      nodeId: measureId,
+      realMeasure: Number.parseFloat(inputMeasure),
+    });
+
+    setMeasurementDefinitionOpen(false);
+  };
+
   return (
     <Dialog
       modal={false}
@@ -87,97 +100,89 @@ export function MeasureDefinitionDialog() {
         clickedOutsideRef.current = false;
       }}
     >
-      <form>
-        <DialogContent
-          className="w-full rounded-none min-w-2/12 max-w-2/12"
-          onPointerDownOutside={(e) => {
+      <DialogContent
+        size="sm"
+        light
+        className="gap-0 border border-[#e4e6eb] p-0"
+        onPointerDownOutside={(e) => {
+          e.preventDefault();
+          clickedOutsideRef.current = true;
+        }}
+        onEscapeKeyDown={(e) => {
+          if (!canClose) {
             e.preventDefault();
-            clickedOutsideRef.current = true;
-          }}
-          onEscapeKeyDown={(e) => {
-            if (!scale || Number.isNaN(scale)) {
-              e.preventDefault();
-            }
-          }}
-        >
-          <div className="w-full h-full flex flex-col gap-5">
-            <DialogHeader>
-              <div className="w-full flex gap-5 justify-between items-center">
-                <DialogTitle className="font-inter text-2xl font-normal uppercase">
-                  Explicit Measure
-                </DialogTitle>
-                {scale && !Number.isNaN(scale) && (
-                  <DialogClose asChild>
-                    <button
-                      className="cursor-pointer bg-transparent hover:bg-accent p-[2px]"
-                      onClick={() => {
-                        setMeasurementDefinitionOpen(false);
-                      }}
-                    >
-                      <X size={16} strokeWidth={1} />
-                    </button>
-                  </DialogClose>
-                )}
-              </div>
-            </DialogHeader>
-            <DialogDescription className="font-inter text-sm my-5">
-              Define the explicit measurement for the selected measure.
-            </DialogDescription>
-            <div className="grid grid-cols-1 gap-5">
-              <div className="flex flex-col justify-center items-start gap-0">
-                <div className="w-full flex gap-2 justify-center items-center">
-                  <Input
-                    type="text"
-                    className="w-[200px] !text-right py-0 h-[40px] rounded-none !text-[14px] !border-black font-normal text-black text-left focus:outline-none bg-transparent shadow-none"
-                    value={inputMeasure}
-                    onChange={(e) => {
-                      setInputMeasure(e.target.value);
-                    }}
-                    onFocus={() => {
-                      window.weaveOnFieldFocus = true;
-                    }}
-                    onBlurCapture={() => {
-                      window.weaveOnFieldFocus = false;
-                    }}
-                  />
-                  <div>{unit}</div>
-                </div>
-              </div>
-            </div>
-            <div className="w-full min-h-[1px] h-[1px] bg-[#c9c9c9] my-3"></div>
-            <DialogFooter>
-              <Button
-                type="button"
-                className="cursor-pointer font-inter rounded-none"
-                disabled={inputMeasure === ""}
-                onClick={() => {
-                  if (!instance) {
-                    return;
-                  }
-
-                  if (!measureId) {
-                    return;
-                  }
-
-                  const realMeasure =
-                    inputMeasure === ""
-                      ? undefined
-                      : Number.parseFloat(inputMeasure);
-
-                  instance.emitEvent("onMeasureChange", {
-                    nodeId: measureId,
-                    realMeasure,
-                  });
-
-                  setMeasurementDefinitionOpen(false);
-                }}
-              >
-                SAVE
-              </Button>
-            </DialogFooter>
+          }
+        }}
+      >
+        <div className="flex gap-3 p-4">
+          <div
+            aria-hidden="true"
+            className="confirm-icon flex size-8 shrink-0 items-center justify-center border border-[#0d99ff]/30 bg-[#e6f4ff] text-[#0a6fb8]"
+          >
+            <Ruler size={16} strokeWidth={1.5} />
           </div>
-        </DialogContent>
-      </form>
+          <div className="flex min-w-0 flex-col gap-1">
+            <DialogTitle className="text-lg font-normal leading-6 tracking-[-0.01em]">
+              Set the real length
+            </DialogTitle>
+            <DialogDescription className="break-words text-[12.5px] leading-[1.55] text-[#5b606b]">
+              {`How long is this line${unit ? `, in ${unit}` : ""}?`}
+            </DialogDescription>
+          </div>
+        </div>
+        <div className="flex items-center gap-2 px-4 pb-4">
+          <Input
+            autoFocus
+            type="number"
+            min={0}
+            step="any"
+            inputMode="decimal"
+            aria-label="Real length"
+            className="h-[32px] rounded-none bg-white font-inter text-sm tabular-nums"
+            value={inputMeasure}
+            onChange={(e) => {
+              setInputMeasure(e.target.value);
+            }}
+            onKeyDown={(e) => {
+              if (e.key === "Enter") {
+                e.preventDefault();
+                save();
+              }
+            }}
+            onFocus={() => {
+              window.weaveOnFieldFocus = true;
+            }}
+            onBlurCapture={() => {
+              window.weaveOnFieldFocus = false;
+            }}
+          />
+          {unit && (
+            <span className="font-inter text-sm text-[#757575]">{unit}</span>
+          )}
+        </div>
+        <DialogFooter className="gap-2 border-t border-[#e4e6eb] bg-white px-4 py-2.5">
+          {canClose && (
+            <Button
+              type="button"
+              variant="secondary"
+              size="sm"
+              className="cursor-pointer font-inter rounded-none bg-white text-xs text-[#1b1d22] shadow-[inset_0_0_0_1px_#e4e6eb] hover:bg-[#eceef2]"
+              onClick={() => setMeasurementDefinitionOpen(false)}
+            >
+              CANCEL
+            </Button>
+          )}
+          <Button
+            type="button"
+            size="sm"
+            disabled={!(Number.parseFloat(inputMeasure) > 0)}
+            className="cursor-pointer font-inter rounded-none bg-[#1b1d22] text-xs text-white hover:bg-black"
+            onClick={save}
+          >
+            SAVE
+          </Button>
+        </DialogFooter>
+      </DialogContent>
     </Dialog>
   );
 }

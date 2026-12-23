@@ -6,14 +6,14 @@ import React from "react";
 import { v4 as uuidv4 } from "uuid";
 import { toast } from "sonner";
 import { useMutation } from "@tanstack/react-query";
-import { LayoutPanelTop, Trash } from "lucide-react";
+import { BrushCleaning, LayoutPanelTop, Trash } from "lucide-react";
 import { WeaveStateElement } from "@inditextech/weave-types";
 import { delImage } from "@/api/v2/del-image";
 import { useWeave } from "@inditextech/weave-react";
 import { useCollaborationRoom } from "@/store/store";
 import { postRemoveBackground as postRemoveBackgroundV2 } from "@/api/v2/post-remove-background";
+import { HeaderAction } from "../header-action";
 import { ImageEntity } from "./types";
-import { cn } from "@/lib/utils";
 import { useGetSession } from "../hooks/use-get-session";
 import { ImageInfo, useAddTemplateToRoom } from "@/store/add-template-to-room";
 
@@ -22,7 +22,6 @@ type ImagesLibraryActions = {
   appImages: WeaveStateElement[];
   selectedImages: ImageEntity[];
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  setShowSelection: any;
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   setSelectedImages: any;
   onOptimisticDelete: (imageId: string) => void;
@@ -33,7 +32,6 @@ export const ImagesLibraryActions = ({
   images,
   appImages,
   selectedImages,
-  setShowSelection,
   setSelectedImages,
   onOptimisticDelete,
   onRollbackDelete,
@@ -100,7 +98,7 @@ export const ImagesLibraryActions = ({
       );
     },
     onMutate: () => {
-      const toastId = toast.loading("Requesting images background removal...");
+      const toastId = toast.loading("Removing image backgrounds…");
       return { toastId };
     },
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -110,7 +108,7 @@ export const ImagesLibraryActions = ({
       }
     },
     onError() {
-      toast.error("Error requesting images background removal.");
+      toast.error("Couldn't remove the image backgrounds. Try again.");
     },
   });
 
@@ -124,7 +122,7 @@ export const ImagesLibraryActions = ({
       );
     },
     onMutate: (imageId: string) => {
-      const toastId = toast.loading("Requesting images deletion...");
+      const toastId = toast.loading("Deleting images…");
       onOptimisticDelete(imageId);
       return { toastId, imageId };
     },
@@ -139,7 +137,7 @@ export const ImagesLibraryActions = ({
       if (context?.imageId) {
         onRollbackDelete(context.imageId);
       }
-      toast.error("Error requesting images deletion.");
+      toast.error("Couldn't delete the template. Try again.");
     },
   });
 
@@ -224,71 +222,96 @@ export const ImagesLibraryActions = ({
   const actions = React.useMemo(() => {
     const selectionActions = [];
 
-    if (realSelectedImages.length > 0 && inUseSelectedImages.length === 0) {
-      selectionActions.push(
-        <button
-          key="delete-selected"
-          className="cursor-pointer flex gap-2 justify-center items-center h-[40px] font-inter text-xs text-center bg-transparent hover:text-[#c9c9c9]"
-          onClick={() => {
-            for (const image of realSelectedImages) {
-              handleDeleteImage(image);
-            }
-            setShowSelection(false);
+    const hasSelection = realSelectedImages.length > 0;
 
-            setSelectedImages([]);
-          }}
-        >
-          <Trash strokeWidth={1} size={16} stroke="red" />
-        </button>,
-      );
-    }
+    selectionActions.push(
+      <HeaderAction
+        key="template-selected"
+        ariaLabel="Create a page from a template"
+        label="Create a page from a template"
+        disabled={!hasSelection || !allRealImages}
+        icon={<LayoutPanelTop />}
+        onClick={() => {
+          if (!room) return;
 
-    if (realSelectedImages.length > 0 && allRealImages) {
-      selectionActions.push(
-        <button
-          key="remove-background-selected"
-          className="cursor-pointer flex gap-2 justify-center items-center h-[40px] font-inter text-xs text-center bg-transparent hover:text-[#c9c9c9]"
-          onClick={() => {
-            if (!room) return;
+          if (!actualPageId) return;
 
-            if (!actualPageId) return;
+          setRoomAddTemplateToPageDialog({
+            id: room,
+            name: "",
+            create: false,
+          });
+          setPageAddTemplateToPageDialog({
+            id: actualPageId,
+            name: "",
+          });
+          setStepAddTemplateToPageDialog("select-template");
+          setTemplateAddTemplateToPageDialog(undefined);
+          setTemplateParametersAddTemplateToPageDialog({});
 
-            setRoomAddTemplateToPageDialog({
-              id: room,
-              name: "",
-              create: false,
-            });
-            setPageAddTemplateToPageDialog({
-              id: actualPageId,
-              name: "",
-            });
-            setStepAddTemplateToPageDialog("select-template");
-            setTemplateAddTemplateToPageDialog(undefined);
-            setTemplateParametersAddTemplateToPageDialog({});
+          const selectedImagesInfo: ImageInfo[] = selectedImages.map(
+            (image) => ({
+              id: image.imageId,
+              url: `${apiEndpoint}/${hubName}/rooms/${room}/images/${image.imageId}`,
+              size: {
+                width: image.width ?? 0,
+                height: image.height ?? 0,
+              },
+            }),
+          );
+          const sortedSelectedImagesInfo = selectedImagesInfo.sort((a, b) =>
+            a.id.localeCompare(b.id),
+          );
 
-            const selectedImagesInfo: ImageInfo[] = selectedImages.map(
-              (image) => ({
-                id: image.imageId,
-                url: `${apiEndpoint}/${hubName}/rooms/${room}/images/${image.imageId}`,
-                size: {
-                  width: image.width ?? 0,
-                  height: image.height ?? 0,
-                },
-              }),
-            );
-            const sortedSelectedImagesInfo = selectedImagesInfo.sort((a, b) =>
-              a.id.localeCompare(b.id),
-            );
+          setImagesAddTemplateToPageDialog(sortedSelectedImagesInfo);
+          setVisibleAddTemplateToPageDialog(true);
+          setInitializedAddTemplateToPageDialog(false);
+        }}
+      />,
+    );
 
-            setImagesAddTemplateToPageDialog(sortedSelectedImagesInfo);
-            setVisibleAddTemplateToPageDialog(true);
-            setInitializedAddTemplateToPageDialog(false);
-          }}
-        >
-          <LayoutPanelTop strokeWidth={1} size={16} />
-        </button>,
-      );
-    }
+    selectionActions.push(
+      <div
+        key="template-separator"
+        role="separator"
+        className="mx-[4px] h-[16px] w-[1px] shrink-0 bg-[#c9c9c9]"
+      />,
+    );
+
+    selectionActions.push(
+      <HeaderAction
+        key="remove-background-selected-images"
+        ariaLabel="Remove the background of the selected"
+        label="Remove the background of the selected"
+        icon={<BrushCleaning />}
+        disabled={!hasSelection || !allRealImages}
+        onClick={() => {
+          for (const image of realSelectedImages) {
+            handleRemoveBackground(image);
+          }
+        }}
+      />,
+    );
+
+    selectionActions.push(
+      <HeaderAction
+        key="delete-selected"
+        ariaLabel="Delete selected"
+        label={
+          inUseSelectedImages.length > 0
+            ? "Some are in use, they cannot be deleted"
+            : "Delete selected"
+        }
+        disabled={!hasSelection || inUseSelectedImages.length > 0}
+        icon={<Trash className="text-[#c62828]" />}
+        onClick={() => {
+          for (const image of realSelectedImages) {
+            handleDeleteImage(image);
+          }
+          setSelectedImages([]);
+        }}
+      />,
+    );
 
     return selectionActions;
   }, [
@@ -298,7 +321,6 @@ export const ImagesLibraryActions = ({
     realSelectedImages,
     allRealImages,
     setSelectedImages,
-    setShowSelection,
   ]);
 
   if (!instance) {
@@ -306,20 +328,14 @@ export const ImagesLibraryActions = ({
   }
 
   return (
-    <div className="w-full h-[40px] p-3 px-6 bg-white flex justify-between items-center border-t-[0.5px] border-[#c9c9c9]">
-      <div
-        className={cn("flex gap-2 items-center font-inter font-light text-xs", {
-          ["justify-start"]: actions.length > 0,
-          ["w-full justify-center"]: actions.length === 0,
-        })}
-      >
-        {actions.length > 0 ? (
-          "SELECTION ACTIONS"
-        ) : (
-          <span>select an image</span>
-        )}
-      </div>
-      <div className="flex gap-2 justify-end items-center">{actions}</div>
-    </div>
+    <>
+      {actions}
+      {actions.length > 0 && (
+        <div
+          role="separator"
+          className="mx-[4px] h-[16px] w-[1px] shrink-0 bg-[#c9c9c9]"
+        />
+      )}
+    </>
   );
 };

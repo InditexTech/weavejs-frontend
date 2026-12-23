@@ -69,7 +69,7 @@ export class MeasureToolAction extends WeaveAction {
   initProps() {
     return {
       orientation: -1,
-      separation: 0,
+      separation: 40,
       unit: "cm",
     };
   }
@@ -252,12 +252,7 @@ export class MeasureToolAction extends WeaveAction {
     if (nodeHandler && this.firstPoint) {
       this.measureId = uuidv4();
 
-      const measures = stage.find<Konva.Group>(`.${MEASURE_NODE_TYPE}`);
-
-      let unitPerPixel = undefined;
-      if (measures.length > 0) {
-        unitPerPixel = measures[0].getAttr("unitPerPixel");
-      }
+      const reference = nodeHandler.getReference();
 
       const node = nodeHandler.create(this.measureId, {
         ...this.props,
@@ -272,7 +267,9 @@ export class MeasureToolAction extends WeaveAction {
           x: this.clickPoint?.x ?? 0,
           y: this.clickPoint?.y ?? 0,
         },
-        unitPerPixel,
+        ...(reference
+          ? { unit: reference.unit, unitPerPixel: reference.unitPerPixel }
+          : {}),
         draggable: true,
       });
 

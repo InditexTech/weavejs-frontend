@@ -77,7 +77,7 @@ export function AddToRoomConfirmation() {
       setVisible(false);
     },
     onError() {
-      toast.error("Failed to create template, please try again");
+      toast.error("Couldn't create the template. Try again.");
     },
   });
 
@@ -106,7 +106,7 @@ export function AddToRoomConfirmation() {
   return (
     <>
       <div className="grid grid-cols gir-rows-[auto_1fr_auto_auto] gap-5">
-        <DialogDescription className="font-inter text-sm my-0">
+        <DialogDescription className="my-0">
           Check the selection and confirm to add the template. The template will
           be added on the center of the page.
         </DialogDescription>
@@ -140,7 +140,7 @@ export function AddToRoomConfirmation() {
                 <SelectValue placeholder="Target container" />
               </SelectTrigger>
               <SelectContent
-                className="rounded-none p-0 w-[var(--radix-popover-trigger-width)] border-black"
+                className="rounded-none w-[var(--radix-popover-trigger-width)]"
                 align="end"
               >
                 <SelectGroup>
@@ -233,7 +233,7 @@ export function AddToRoomConfirmation() {
                 <SelectValue placeholder="Position" />
               </SelectTrigger>
               <SelectContent
-                className="rounded-none p-0 w-[var(--radix-popover-trigger-width)] border-black"
+                className="rounded-none w-[var(--radix-popover-trigger-width)]"
                 align="end"
               >
                 <SelectGroup>

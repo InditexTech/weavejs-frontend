@@ -59,8 +59,7 @@ export class ExportAreaReferencePlugin extends WeavePlugin {
     const stage = this.instance.getStage();
 
     const renderAreaNode = stage.findOne("#export-area-reference-rect") as
-      | Konva.Rect
-      | undefined;
+      Konva.Rect | undefined;
 
     if (!renderAreaNode) {
       return null;
@@ -78,8 +77,7 @@ export class ExportAreaReferencePlugin extends WeavePlugin {
     const stage = this.instance.getStage();
 
     const renderAreaNode = stage.findOne("#export-area-reference-rect") as
-      | Konva.Rect
-      | undefined;
+      Konva.Rect | undefined;
 
     if (!renderAreaNode) {
       throw new Error("Render area node not found");
@@ -259,8 +257,7 @@ export class ExportAreaReferencePlugin extends WeavePlugin {
   getExportAreaGuides(relativeTo?: Konva.Node | null): Guide[] {
     const stage = this.instance.getStage();
     const renderAreaNode = stage.findOne("#export-area-reference-rect") as
-      | Konva.Rect
-      | undefined;
+      Konva.Rect | undefined;
 
     if (!renderAreaNode) {
       return [];

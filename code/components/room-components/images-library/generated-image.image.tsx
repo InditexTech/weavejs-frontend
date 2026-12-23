@@ -85,7 +85,9 @@ export const GeneratedImage = React.memo(
             <img
               className="w-full block border border-[#c9c9c9] object-cover relative transition-transform duration-500 group-hover:opacity-60"
               style={
-                image.aspectRatio ? { aspectRatio: image.aspectRatio } : undefined
+                image.aspectRatio
+                  ? { aspectRatio: image.aspectRatio }
+                  : undefined
               }
               key={image.imageId}
               id={image.imageId}

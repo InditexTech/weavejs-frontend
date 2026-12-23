@@ -17,9 +17,8 @@ import { SIDEBAR_ELEMENTS } from "@/lib/constants";
 export const useHandleGuides = () => {
   const instance = useWeave((state) => state.instance);
 
-  const viewType = useCollaborationRoom((state) => state.viewType);
-  const setShowRightSidebarFloating = useCollaborationRoom(
-    (state) => state.setShowRightSidebarFloating,
+  const setShowRightSidebar = useCollaborationRoom(
+    (state) => state.setShowRightSidebar,
   );
   const setSidebarActive = useCollaborationRoom(
     (state) => state.setSidebarActive,
@@ -27,12 +26,10 @@ export const useHandleGuides = () => {
 
   const sidebarToggle = React.useCallback(
     (element: SidebarActive) => {
-      if (viewType === "floating") {
-        setShowRightSidebarFloating(true);
-      }
+      setShowRightSidebar(true);
       setSidebarActive(element);
     },
-    [setSidebarActive, viewType, setShowRightSidebarFloating],
+    [setSidebarActive, setShowRightSidebar],
   );
 
   const copyGuides = React.useCallback(
@@ -64,7 +61,7 @@ export const useHandleGuides = () => {
         const selectedNodes = nodesSelectionPlugin.getSelectedNodes();
 
         if (selectedNodes.length > 1) {
-          toast.error("Please select a single container to copy guides from");
+          toast.error("Select only one container to copy its guides");
           return;
         }
 
@@ -72,7 +69,7 @@ export const useHandleGuides = () => {
           selectedNodes.length === 1 &&
           selectedNodes[0].getAttrs().nodeType !== "frame"
         ) {
-          toast.error("Please select a container to copy guides from");
+          toast.error("Select a container to copy its guides");
           return;
         }
 
@@ -83,7 +80,7 @@ export const useHandleGuides = () => {
         const container = instance.getStage().findOne(`#${containerId}`);
 
         if (!container) {
-          toast.error("Container not found, please select another container");
+          toast.error("Container not found. Select another one.");
           return;
         }
 
@@ -91,7 +88,7 @@ export const useHandleGuides = () => {
           container.id() !== instance.getMainLayer()?.id() &&
           container.getAttrs().nodeType !== "frame"
         ) {
-          toast.error("Please select a container to copy guides from");
+          toast.error("Select a container to copy its guides");
           return;
         }
 
@@ -102,18 +99,18 @@ export const useHandleGuides = () => {
         await snappingManagerPlugin.copyContainerGuidesToClipboard(
           selectedContainerId,
         );
-        toast.success("Guides copied to clipboard");
+        toast.success("Guides copied");
       } catch (err) {
         const e = err as Error;
-        if (e.message === "No guides to copy") {
-          toast.error("No guides to copy, please select another container");
+        if (e.message === "There are no guides to copy") {
+          toast.error("This container has no guides. Select another one.");
           return;
         }
         if (e.message === "Container not found") {
-          toast.error("Container not found, please select another container");
+          toast.error("Container not found. Select another one.");
           return;
         }
-        toast.error("Failed to copy guides to clipboard, please try again");
+        toast.error("Couldn't copy guides. Try again.");
         return;
       }
     },
@@ -149,7 +146,7 @@ export const useHandleGuides = () => {
         const selectedNodes = nodesSelectionPlugin.getSelectedNodes();
 
         if (selectedNodes.length > 1) {
-          toast.error("Please select a single container to copy guides from");
+          toast.error("Select only one container to copy its guides");
           return;
         }
 
@@ -157,7 +154,7 @@ export const useHandleGuides = () => {
           selectedNodes.length === 1 &&
           selectedNodes[0].getAttrs().nodeType !== "frame"
         ) {
-          toast.error("Please select a container to copy guides from");
+          toast.error("Select a container to copy its guides");
           return;
         }
 
@@ -168,7 +165,7 @@ export const useHandleGuides = () => {
         const container = instance.getStage().findOne(`#${containerId}`);
 
         if (!container) {
-          toast.error("Container not found, please select another container");
+          toast.error("Container not found. Select another one.");
           return;
         }
 
@@ -176,7 +173,7 @@ export const useHandleGuides = () => {
           container.id() !== instance.getMainLayer()?.id() &&
           container.getAttrs().nodeType !== "frame"
         ) {
-          toast.error("Please select a container to copy guides from");
+          toast.error("Select a container to copy its guides");
           return;
         }
 
@@ -188,7 +185,7 @@ export const useHandleGuides = () => {
           selectedContainerId,
         );
 
-        toast.success("Guides pasted from clipboard");
+        toast.success("Guides pasted");
 
         if (
           !snappingManagerPlugin
@@ -205,17 +202,15 @@ export const useHandleGuides = () => {
         const e = err as Error;
         if (e.message === "Clipboard does not contain valid guides data") {
           toast.error(
-            "No guides data found in clipboard, please copy guides from a container first",
+            "No guides in the clipboard. Copy guides from a container first.",
           );
           return;
         }
         if (e.message === "Cannot parse clipboard data as guides") {
-          toast.error(
-            "Failed to read guides data from clipboard, please try again",
-          );
+          toast.error("Couldn't read guides from the clipboard. Try again.");
           return;
         }
-        toast.error("Failed to paste guides from clipboard, please try again");
+        toast.error("Couldn't paste guides. Try again.");
       }
     },
     [sidebarToggle, instance],
@@ -247,7 +242,7 @@ export const useHandleGuides = () => {
       const container = instance.getStage().findOne(`#${containerId}`);
 
       if (!container) {
-        toast.error("Container not found, please select another container");
+        toast.error("Container not found. Select another one.");
         return;
       }
 
@@ -255,7 +250,7 @@ export const useHandleGuides = () => {
         container.id() !== instance.getMainLayer()?.id() &&
         container.getAttrs().nodeType !== "frame"
       ) {
-        toast.error("Please select a container to toggle guides from");
+        toast.error("Select a container to toggle its guides");
         return;
       }
 

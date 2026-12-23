@@ -143,8 +143,7 @@ export const useUpdatePageThumbnail = () => {
 
       const clonedStage = stage.clone();
       const mainLayer = clonedStage.findOne("#mainLayer") as
-        | Konva.Layer
-        | undefined;
+        Konva.Layer | undefined;
       clonedStage.getLayers().forEach((layer) => {
         layer.visible(layer === mainLayer);
       });

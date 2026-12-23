@@ -59,7 +59,11 @@ export const UploadedImage = React.memo(function UploadedImage({
     return (
       <div
         className="w-full bg-zinc-100 animate-pulse"
-        style={image.aspectRatio ? { aspectRatio: image.aspectRatio } : { minHeight: "100px" }}
+        style={
+          image.aspectRatio
+            ? { aspectRatio: image.aspectRatio }
+            : { minHeight: "100px" }
+        }
       />
     );
   }

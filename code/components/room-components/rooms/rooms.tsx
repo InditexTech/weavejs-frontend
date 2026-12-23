@@ -2,33 +2,47 @@
 //
 // SPDX-License-Identifier: Apache-2.0
 
+import { Hotkey } from "@/components/ui/hotkey";
 import React from "react";
+import { nextRoomsOffset } from "./next-rooms-offset";
 import { useOnInView } from "react-intersection-observer";
-import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
+import {
+  keepPreviousData,
+  useInfiniteQuery,
+  useQuery,
+} from "@tanstack/react-query";
 import { useCollaborationRoom } from "@/store/store";
 import * as ScrollArea from "@radix-ui/react-scroll-area";
 import { getRooms } from "@/api/rooms/get-rooms";
 import { Button } from "@/components/ui/button";
-import { FilePlus, LoaderCircle, Search, UserPlus, X } from "lucide-react";
-import { Divider } from "../overlay/divider";
+import { LayoutGrid, List, Search, X } from "lucide-react";
 import { useGetSession } from "../hooks/use-get-session";
-import {
-  Select,
-  SelectContent,
-  SelectGroup,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
 import {
   InputGroup,
   InputGroupAddon,
   InputGroupInput,
 } from "@/components/ui/input-group";
-import { RoomPage } from "./room.page";
+import { RoomCaptionCard, RoomRow } from "./room.variants";
+import { useRoomsView, type RoomsView } from "./use-rooms-view";
+import { RoomsListSkeleton } from "./rooms.skeleton";
+import { PAGE_TITLE, PAGE_TITLE_TOP } from "@/lib/page-title";
 import { useDebounce } from "../hooks/use-debounce";
 import { RoomKind } from "../overlay/create-room";
 import { cn } from "@/lib/utils";
+import { Link } from "@tanstack/react-router";
+import { EmptyCanvas } from "./rooms.empty";
+import { pluralize, timeAgo } from "@/lib/room-format";
+
+const STATUS_TABS = [
+  ["all", "All"],
+  ["active", "Active"],
+  ["archived", "Archived"],
+] as const;
+
+const VIEW_OPTIONS = [
+  ["captions", "Grid", LayoutGrid],
+  ["list", "List", List],
+] as const;
 
 const ROOMS_LIMIT = 20;
 
@@ -36,15 +50,48 @@ type RoomsProps = {
   kind: RoomKind;
 };
 
+const DESCRIPTIONS: Record<RoomKind, string> = {
+  showcase:
+    "Rooms where you and others draw, design and build on the same canvas, in real time.",
+  standalone:
+    "Rooms to review images: upload them, comment on details and take measurements.",
+  templates: "Rooms to start from a template.",
+};
+
+/** The name of the page; for the standalone ones it also leads back to the use cases. */
+const PageHeading = ({
+  kind,
+  title,
+  compact = false,
+}: Readonly<{ kind: RoomKind; title: string; compact?: boolean }>) => {
+  const text = compact
+    ? "font-light leading-[20px] tracking-normal"
+    : PAGE_TITLE;
+  if (kind === "showcase") return <h1 className={text}>{title}</h1>;
+  return (
+    <nav aria-label="Breadcrumb" className="flex items-baseline gap-2">
+      <Link
+        to="/use-cases"
+        className={cn(
+          text,
+          "text-[#757575] transition-colors duration-150 hover:text-foreground focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-black",
+        )}
+      >
+        Use cases
+      </Link>
+      <span aria-hidden="true" className={cn(text, "text-[#c9c9c9]")}>
+        /
+      </span>
+      <h1 className={text}>{title}</h1>
+    </nav>
+  );
+};
+
 export const Rooms = ({ kind }: Readonly<RoomsProps>) => {
   const searchInputRef = React.useRef<HTMLInputElement>(null);
   const viewportRef = React.useRef<HTMLDivElement>(null);
 
   const [root, setRoot] = React.useState<Element | null>(null);
-
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const roomsStoreRef = React.useRef(new Map<string, any>());
-  const [forceRender, setForceRender] = React.useState(0);
 
   const searchText = useCollaborationRoom(
     (state) => state.rooms.filters.searchText,
@@ -65,23 +112,33 @@ export const Rooms = ({ kind }: Readonly<RoomsProps>) => {
     (state) => state.setRoomsJoinVisible,
   );
 
+  const [view, setView] = useRoomsView();
+  const [scrolled, setScrolled] = React.useState(false);
+  // Cards settle in once, when the list first shows; later swaps (tabs,
+  // search) change in place so they do not flash.
+  const [entered, setEntered] = React.useState(false);
+  // The standalone rooms are always a list; the rooms of the showcase have a choice.
+  const listView = kind !== "showcase" || view === "list";
+
   const { session, isPending } = useGetSession();
 
-  const { data: availableRooms, isFetching: availableRoomsFetching } = useQuery(
-    {
-      queryKey: ["availableRooms", kind],
-      queryFn: async () => {
-        return await getRooms(0, ROOMS_LIMIT, { kind });
-      },
-      initialData: undefined,
-      staleTime: 0,
-      gcTime: 0,
-      retry: false,
-      refetchOnMount: false,
-      refetchOnWindowFocus: false,
-      enabled: !isPending && !!session?.user,
+  const {
+    data: availableRooms,
+    isFetching: availableRoomsFetching,
+    isError: availableRoomsError,
+  } = useQuery({
+    queryKey: ["availableRooms", kind],
+    queryFn: async () => {
+      return await getRooms(0, ROOMS_LIMIT, { kind });
     },
-  );
+    initialData: undefined,
+    staleTime: 0,
+    gcTime: 0,
+    retry: false,
+    refetchOnMount: false,
+    refetchOnWindowFocus: false,
+    enabled: !isPending && !!session?.user,
+  });
 
   const amountOfRooms = React.useMemo(() => {
     return availableRooms?.total ?? 0;
@@ -99,65 +156,29 @@ export const Rooms = ({ kind }: Readonly<RoomsProps>) => {
       });
     },
     initialPageParam: 0,
-    getNextPageParam: (lastPage, allPages) => {
-      const loadedSoFar = allPages.reduce(
-        (sum, page) => sum + page?.items?.length,
-        0,
-      );
-      if (loadedSoFar < lastPage.total) {
-        return loadedSoFar; // next offset
-      }
-      return undefined; // no more pages
-    },
+    getNextPageParam: nextRoomsOffset,
+    // Changing the tab or the search keeps the rooms on screen until the new
+    // ones arrive, instead of blanking the list.
+    placeholderData: keepPreviousData,
     refetchOnWindowFocus: false,
     enabled: !isPending && !!session?.user,
   });
 
-  React.useEffect(() => {
-    if (!query.data) return;
-
-    const store = roomsStoreRef.current;
-    const nextIds = new Set<string>();
-
-    for (const page of query.data.pages) {
-      for (const room of page?.items ?? []) {
-        const roomId = room.roomId;
-
-        nextIds.add(roomId);
-
-        const existing = store.get(roomId);
-
-        // ADD
-        if (!existing) {
-          store.set(roomId, room);
-          continue;
-        }
-
-        // UPDATE (only if something changed)
-        if (existing.status !== roomId.status) {
-          store.set(roomId, room);
-        }
-      }
-    }
-
-    // REMOVE
-    for (const id of store.keys()) {
-      if (!nextIds.has(id)) {
-        store.delete(id);
-      }
-    }
-
-    setForceRender((v) => v + 1);
-  }, [query.data]);
-
+  // Straight from the query, so a new result replaces the old one in a single
+  // render: no frame where the list shows something in between.
   const roomsToRender = React.useMemo(() => {
-    const unsortedRooms = [...Array.from(roomsStoreRef.current.values())];
-    const sortedRooms = unsortedRooms.toSorted((a, b) => {
-      return new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime();
-    });
-    return sortedRooms;
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [forceRender]);
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const byId = new Map<string, any>();
+    for (const page of query.data?.pages ?? []) {
+      for (const room of page?.items ?? []) {
+        byId.set(room.roomId, room);
+      }
+    }
+    return [...byId.values()].toSorted(
+      (a, b) =>
+        new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime(),
+    );
+  }, [query.data]);
 
   React.useEffect(() => {
     if (viewportRef.current && !query.isFetching) {
@@ -181,281 +202,331 @@ export const Rooms = ({ kind }: Readonly<RoomsProps>) => {
     },
   );
 
-  return (
-    <div className="w-full h-full block pointer-events-auto">
-      {availableRoomsFetching && (
-        <div className="w-full h-full flex flex-col justify-center items-center gap-3">
-          <LoaderCircle strokeWidth={1} size={48} className="animate-spin" />
-          <p className="font-light text-lg text-[#757575]">LOADING ROOMS</p>
-        </div>
-      )}
-      {!availableRoomsFetching && amountOfRooms === 0 && (
-        <div className="w-full h-full flex flex-col gap-3 justify-center items-center text-sm text-center font-inter font-light">
-          <div className="max-w-lg w-96 h-full flex flex-col gap-8 justify-center items-center font-light">
-            <div className="w-full flex flex-col gap-5 justify-center items-center">
-              <FilePlus size={48} strokeWidth={1} />
-              <b className="font-normal text-base text-[#757575]">
-                {kind === "showcase" && (
-                  <>
-                    The easiest way to start the <b>showcase</b> example
-                    <br />
-                    is by <u>creating a room</u>, just define a name for it.
-                  </>
-                )}
-                {kind === "standalone" && (
-                  <>
-                    The easiest way to start the <b>standalone</b> example
-                    <br />
-                    is by <u>creating a room</u>, just define a name for it.
-                  </>
-                )}
-                {kind === "templates" && (
-                  <>
-                    The easiest way to start the <b>templates</b> example
-                    <br />
-                    is by <u>creating a room</u>, just define a name for it.
-                  </>
-                )}
-              </b>
-              <Button
-                className="cursor-pointer font-inter font-light rounded-none"
-                onClick={async () => {
-                  setRoomsCreateVisible(true);
-                }}
-              >
-                CREATE A ROOM
-              </Button>
-            </div>
-            <Divider className="h-[0.5px] w-full" />
-            <div className="w-full flex flex-col gap-5 justify-center items-center">
-              <UserPlus size={48} strokeWidth={1} />
-              <b className="font-normal text-base text-[#757575]">
-                {kind === "showcase" && (
-                  <>
-                    Enter to another user <b>showcase</b> example
-                    <br />
-                    by <u>joining a room</u>, the owner or any participant of
-                    the room must share a code with you that will allow you to
-                    join it.
-                  </>
-                )}
-                {kind === "standalone" && (
-                  <>
-                    Enter to another user <b>standalone</b> example
-                    <br />
-                    by <u>joining a room</u>, the owner or any participant of
-                    the room must share a code with you that will allow you to
-                    join it.
-                  </>
-                )}
-                {kind === "templates" && (
-                  <>
-                    Enter to another user <b>templates</b> example
-                    <br />
-                    by <u>joining a room</u>, the owner or any participant of
-                    the room must share a code with you that will allow you to
-                    join it.
-                  </>
-                )}
-              </b>
-              <Button
-                className="cursor-pointer font-inter font-light rounded-none"
-                onClick={async () => {
-                  setRoomsJoinVisible(true);
-                }}
-              >
-                JOIN A ROOM
-              </Button>
-            </div>
-          </div>
-        </div>
-      )}
-      {!availableRoomsFetching && amountOfRooms > 0 && (
-        <>
-          <div className="bg-white flex gap-5">
-            <div className="w-full flex gap-2 p-5 border-b-[0.5px] border-[#c9c9c9]">
-              <InputGroup className="w-full flex gap-0 rounded-none h-[40px] !shadow-none">
-                <InputGroupAddon align="inline-start">
-                  <Search size={20} strokeWidth={1} />
-                </InputGroupAddon>
-                <InputGroupInput
-                  ref={searchInputRef}
-                  id="room-search"
-                  type="text"
-                  placeholder="Type to search..."
-                  value={searchText}
-                  onChange={(e) => setSearchText(e.target.value)}
-                />
-                {searchText !== "" && (
-                  <InputGroupAddon align="inline-end">
-                    <button
-                      className="cursor-pointer"
-                      onClick={() => {
-                        setSearchText("");
-                        searchInputRef.current?.focus();
-                      }}
-                    >
-                      <X size={20} strokeWidth={1} />
-                    </button>
-                  </InputGroupAddon>
-                )}
-              </InputGroup>
-              <Select value={statusFilter} onValueChange={setStatusFilter}>
-                <SelectTrigger className="cursor-pointer font-inter text-sm rounded-none w-[200px] !h-[40px] !shadow-none">
-                  <SelectValue placeholder="Amount" />
-                </SelectTrigger>
-                <SelectContent
-                  className="rounded-none p-0 w-[var(--radix-popover-trigger-width)] !shadow-none"
-                  align="end"
-                >
-                  <SelectGroup>
-                    <SelectItem
-                      value="all"
-                      className="cursor-pointer font-inter text-xs rounded-none"
-                    >
-                      All rooms
-                    </SelectItem>
-                    <SelectItem
-                      value="active"
-                      className="cursor-pointer font-inter text-xs rounded-none"
-                    >
-                      Active rooms
-                    </SelectItem>
-                    <SelectItem
-                      value="archived"
-                      className="cursor-pointer font-inter text-xs rounded-none"
-                    >
-                      Archived rooms
-                    </SelectItem>
-                  </SelectGroup>
-                </SelectContent>
-              </Select>
-            </div>
-          </div>
-          {query.isFetching && (
-            <div className="w-full h-[calc(100%-80px-80px-2px)] flex flex-col justify-center items-center gap-3">
-              <LoaderCircle
-                strokeWidth={1}
-                size={48}
-                className="animate-spin"
-              />
-              <p className="font-light text-lg text-[#757575]">LOADING ROOMS</p>
-            </div>
-          )}
-          {!query.isFetching && roomsToRender.length === 0 && (
-            <div className="w-full h-[calc(100%-80px-1px)] flex flex-col justify-center items-center gap-8">
-              <div className="flex flex-col justify-center items-center gap-3">
-                <Search size={48} strokeWidth={1} className="text-[#757575]" />
-                <p className="font-light text-lg text-[#757575]">
-                  NO ROOMS CREATED
-                </p>
-              </div>
-              <Divider className="h-[0.5px] w-[320px]" />
-              <div className="flex justify-between items-center">
-                <div className="flex gap-2">
-                  <Button
-                    className="cursor-pointer rounded-none"
-                    size="sm"
-                    onClick={() => {
-                      setRoomsCreateVisible(true);
-                    }}
-                  >
-                    CREATE A ROOM
-                  </Button>
-                  <Button
-                    className="cursor-pointer rounded-none"
-                    size="sm"
-                    onClick={() => {
-                      setRoomsJoinVisible(true);
-                    }}
-                  >
-                    JOIN A ROOM
-                  </Button>
-                </div>
-              </div>
-            </div>
-          )}
-          {!query.isFetching && roomsToRender.length > 0 && (
-            <ScrollArea.Root className="w-full h-[calc(100%-80px-80px-2px)] overflow-hidden">
-              <ScrollArea.Viewport className="h-full" ref={viewportRef}>
-                <div className="@container w-full p-0">
-                  <div
-                    className={cn("w-full grid p-5", {
-                      ["grid-cols-1 @min-[800px]:grid-cols-2 @min-[1200px]:grid-cols-3 @min-[1600px]:grid-cols-4 gap-5"]:
-                        kind === "showcase",
-                      ["grid-cols-1 gap-3"]: [
-                        "standalone",
-                        "templates",
-                      ].includes(kind),
-                    })}
-                  >
-                    {/* <button
-                    className="aspect-video border-[0.5px] border-[#c9c9c9] flex justify-center items-center hover:bg-[#f0f0f0]/50 transition-colors cursor-pointer"
-                    onClick={() => {
-                      setRoomsCreateVisible(true);
-                    }}
-                  >
-                    <Plus strokeWidth={1} size={40} />
-                  </button> */}
-                    {roomsToRender.map((room) => {
-                      return (
-                        <RoomPage
-                          key={`${room.roomId}`}
-                          room={room}
-                          kind={kind}
-                        />
-                      );
-                    })}
-                  </div>
-                </div>
-                {!query.isFetching &&
-                  !query.isFetchingNextPage &&
-                  query.hasNextPage && (
-                    <div
-                      ref={(el) => {
-                        ref(el);
-                      }}
-                      className="w-full h-[1px]"
-                    />
-                  )}
-                {query.isFetchingNextPage && (
-                  <p className="font-inter text-xs uppercase text-center py-4">
-                    loading more...
-                  </p>
-                )}
-              </ScrollArea.Viewport>
+  const total = query.data?.pages?.[0]?.total ?? 0;
+  // The count describes the rooms on screen, so it keeps the wording of the
+  // tab they came from until the new ones arrive, and then changes once.
+  const [shownStatus, setShownStatus] = React.useState(statusFilter);
+  if (!query.isPlaceholderData && shownStatus !== statusFilter) {
+    setShownStatus(statusFilter);
+  }
+  const statusNoun = shownStatus === "all" ? "" : `${shownStatus} `;
+  const hasRooms = amountOfRooms > 0;
+  // Until the count of rooms is known, or has failed, nothing is said about
+  // there being none: no empty screen while the session or the count is on its way.
+  const settled = availableRooms !== undefined || availableRoomsError;
+  const loading = availableRoomsFetching || !settled;
+  // The header keeps its controls, visible or not, so it never changes height.
+  // Known only once the count of rooms is: nothing is promised before that.
+  const showControls = hasRooms;
+  const empty = !hasRooms && !loading && !availableRoomsFetching;
+  const title = kind === "showcase" ? "Collaborate" : "Design review";
+  const lastCreated = roomsToRender[0]
+    ? timeAgo(roomsToRender[0].createdAt)
+    : "";
 
-              <ScrollArea.Scrollbar orientation="vertical" />
-            </ScrollArea.Root>
-          )}
-          <div className="w-full p-5 flex justify-between items-center border-t-[0.5px] border-[#c9c9c9]">
-            <div className="flex gap-2">
-              <Button
-                className="cursor-pointer rounded-none"
-                size="sm"
-                onClick={() => {
-                  setRoomsCreateVisible(true);
-                }}
-              >
-                CREATE A ROOM
-              </Button>
-              <Button
-                className="cursor-pointer rounded-none"
-                size="sm"
-                onClick={() => {
-                  setRoomsJoinVisible(true);
-                }}
-              >
-                JOIN A ROOM
-              </Button>
-            </div>
-            <div className="font-light text-sm">
-              {!query.isFetching && (
-                <span>{query.data?.pages?.[0]?.total} room(s)</span>
+  React.useEffect(() => {
+    if (entered || roomsToRender.length === 0) return;
+    const timer = setTimeout(() => setEntered(true), 900);
+    return () => clearTimeout(timer);
+  }, [entered, roomsToRender.length]);
+
+  // "/" jumps to the search, as in the tools people already use.
+  React.useEffect(() => {
+    if (!hasRooms) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key !== "/" || e.metaKey || e.ctrlKey || e.altKey) return;
+      const el = e.target as HTMLElement | null;
+      if (el?.closest("input, textarea, select, [contenteditable='true']"))
+        return;
+      e.preventDefault();
+      searchInputRef.current?.focus();
+    };
+    document.addEventListener("keydown", onKeyDown);
+    return () => document.removeEventListener("keydown", onKeyDown);
+  }, [hasRooms]);
+
+  const createButton = (
+    <Button
+      className="cursor-pointer rounded-none font-light tracking-wide !h-[40px]"
+      onClick={() => setRoomsCreateVisible(true)}
+    >
+      CREATE A ROOM
+    </Button>
+  );
+  const joinButton = (
+    <Button
+      variant="outline"
+      className="cursor-pointer rounded-none font-light tracking-wide !h-[40px]"
+      onClick={() => setRoomsJoinVisible(true)}
+    >
+      JOIN A ROOM
+    </Button>
+  );
+
+  return (
+    <div className="relative w-full h-full flex flex-col pointer-events-auto">
+      <header
+        className={cn(
+          "relative z-10 shrink-0 flex flex-col gap-4 px-8 pb-6 border-b-[0.5px] transition-colors duration-200",
+          empty ? "bg-transparent" : "bg-white",
+          PAGE_TITLE_TOP,
+          scrolled ? "border-[#c9c9c9]" : "border-transparent",
+        )}
+      >
+        <div className="flex items-center justify-between gap-4">
+          <div className="flex min-w-0 items-center">
+            <div className="flex min-w-0 flex-col gap-1">
+              {/* The title says nothing until the count of rooms is known: with
+                  none it moves into the empty screen, and showing it first
+                  would make it jump. */}
+              {hasRooms ? (
+                <div className="room-fade-in">
+                  <PageHeading kind={kind} title={title} />
+                </div>
+              ) : (
+                <div aria-hidden="true" className="h-[32px]" />
               )}
+              <p
+                aria-live="polite"
+                className="h-5 truncate font-light text-[#757575]"
+              >
+                {hasRooms && (
+                  <span className="room-fade-in">{DESCRIPTIONS[kind]}</span>
+                )}
+                {hasRooms && !loading && (
+                  <span className="text-[#a3a3a3]">
+                    {" · "}
+                    {pluralize(total, `${statusNoun}room`)}
+                    {lastCreated && ` · last created ${lastCreated}`}
+                  </span>
+                )}
+              </p>
             </div>
           </div>
-        </>
+          <div
+            className={cn(
+              "flex shrink-0 gap-2 transition-opacity duration-200",
+              !showControls && "invisible opacity-0",
+            )}
+          >
+            {joinButton}
+            {createButton}
+          </div>
+        </div>
+        <div
+          className={cn(
+            "flex items-center gap-2 transition-opacity duration-200",
+            !showControls && "invisible opacity-0",
+          )}
+        >
+          <fieldset
+            aria-label="Room status"
+            className="m-0 flex h-[40px] shrink-0 border border-input p-0"
+          >
+            {STATUS_TABS.map(([id, label]) => (
+              <button
+                key={id}
+                type="button"
+                aria-pressed={statusFilter === id}
+                disabled={loading}
+                onClick={() => setStatusFilter(id)}
+                className={cn(
+                  "cursor-pointer px-4 disabled:cursor-default disabled:opacity-50 transition-colors duration-150 focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-black",
+                  statusFilter === id
+                    ? "bg-[#1a1a1a] text-white"
+                    : "font-light text-[#757575] hover:bg-neutral-100 hover:text-black",
+                )}
+              >
+                {label}
+              </button>
+            ))}
+          </fieldset>
+          <InputGroup className="w-full flex gap-0 rounded-none h-[40px] !shadow-none">
+            <InputGroupAddon align="inline-start">
+              <Search size={20} strokeWidth={1} />
+            </InputGroupAddon>
+            <InputGroupInput
+              ref={searchInputRef}
+              id="room-search"
+              type="text"
+              aria-label="Search rooms"
+              disabled={loading}
+              placeholder="Search rooms..."
+              value={searchText}
+              onChange={(e) => setSearchText(e.target.value)}
+            />
+            {searchText === "" && (
+              <InputGroupAddon align="inline-end">
+                <span aria-hidden="true" title='Press "/" to search'>
+                  <Hotkey keys="/" />
+                </span>
+              </InputGroupAddon>
+            )}
+            {searchText !== "" && (
+              <InputGroupAddon align="inline-end">
+                <button
+                  type="button"
+                  aria-label="Clear search"
+                  className="cursor-pointer"
+                  onClick={() => {
+                    setSearchText("");
+                    searchInputRef.current?.focus();
+                  }}
+                >
+                  <X size={20} strokeWidth={1} />
+                </button>
+              </InputGroupAddon>
+            )}
+          </InputGroup>
+          {kind === "showcase" && (
+            <fieldset
+              aria-label="Rooms layout"
+              className="m-0 flex h-[40px] shrink-0 border border-input p-0"
+            >
+              {VIEW_OPTIONS.map(([id, label, Icon]) => (
+                <button
+                  key={id}
+                  type="button"
+                  aria-label={`${label} view`}
+                  title={`${label} view`}
+                  aria-pressed={view === id}
+                  disabled={loading}
+                  onClick={() => setView(id as RoomsView)}
+                  className={cn(
+                    "flex w-[40px] cursor-pointer items-center justify-center disabled:cursor-default disabled:opacity-50 transition-colors duration-150 focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-black",
+                    view === id
+                      ? "bg-[#1a1a1a] text-white"
+                      : "text-[#757575] hover:bg-neutral-100 hover:text-black",
+                  )}
+                >
+                  <Icon strokeWidth={1} size={20} />
+                </button>
+              ))}
+            </fieldset>
+          )}
+        </div>
+      </header>
+
+      {settled && !availableRoomsFetching && !hasRooms && (
+        <div className="room-fade-in absolute inset-0 z-0 overflow-y-auto">
+          <EmptyCanvas
+            heading={<PageHeading kind={kind} title={title} compact />}
+            onCreate={() => setRoomsCreateVisible(true)}
+            onJoin={() => setRoomsJoinVisible(true)}
+          />
+        </div>
+      )}
+
+      {/* Until the count of rooms is known there is nothing to draw: a grid of
+          placeholders here would turn into the empty screen. */}
+      {loading && !hasRooms && (
+        <div
+          role="status"
+          aria-busy="true"
+          aria-label="Loading rooms"
+          className="flex-1 min-h-0"
+        />
+      )}
+
+      {hasRooms && query.isFetching && roomsToRender.length === 0 && (
+        <div
+          role="status"
+          aria-busy="true"
+          aria-label="Loading rooms"
+          className="@container flex-1 min-h-0 overflow-hidden"
+        >
+          <RoomsListSkeleton list={listView} detailed={kind === "showcase"} />
+        </div>
+      )}
+
+      {!availableRoomsFetching &&
+        hasRooms &&
+        !query.isFetching &&
+        roomsToRender.length === 0 && (
+          <div className="room-fade-in flex-1 min-h-0 flex flex-col justify-center items-center gap-3">
+            <Search size={48} strokeWidth={1} className="text-[#757575]" />
+            <p className="font-light text-lg text-[#757575]">
+              {searchText === ""
+                ? `NO ${statusNoun.toUpperCase()}ROOMS HERE`
+                : `NOTHING MATCHES "${searchText}"`}
+            </p>
+            {searchText !== "" && (
+              <button
+                type="button"
+                className="cursor-pointer font-inter font-light text-sm underline underline-offset-4 hover:text-[#757575]"
+                onClick={() => {
+                  setSearchText("");
+                  searchInputRef.current?.focus();
+                }}
+              >
+                Clear search
+              </button>
+            )}
+          </div>
+        )}
+
+      {!availableRoomsFetching && hasRooms && roomsToRender.length > 0 && (
+        <ScrollArea.Root
+          aria-busy={query.isPlaceholderData}
+          className={cn(
+            "room-fade-in flex-1 min-h-0 w-full overflow-hidden transition-opacity duration-200",
+            query.isPlaceholderData
+              ? "opacity-60 delay-150 pointer-events-none"
+              : "opacity-100",
+          )}
+        >
+          <ScrollArea.Viewport
+            className="h-full"
+            ref={viewportRef}
+            onScroll={(e) => setScrolled(e.currentTarget.scrollTop > 0)}
+          >
+            <div className="@container w-full p-0">
+              <div
+                className={cn("w-full grid", {
+                  "grid-cols-1": listView,
+                  "px-8 pt-6 pb-10 grid-cols-1 @min-[800px]:grid-cols-2 @min-[1200px]:grid-cols-3 @min-[1600px]:grid-cols-4 gap-x-5 gap-y-8":
+                    kind === "showcase" && !listView,
+                })}
+              >
+                {roomsToRender.map((room, index) => {
+                  if (listView)
+                    return (
+                      <RoomRow
+                        key={room.roomId}
+                        room={room}
+                        index={index}
+                        animate={!entered}
+                        kind={kind}
+                      />
+                    );
+                  if (kind === "showcase")
+                    return (
+                      <RoomCaptionCard
+                        key={room.roomId}
+                        room={room}
+                        index={index}
+                        animate={!entered}
+                      />
+                    );
+                })}
+              </div>
+            </div>
+            {!query.isFetchingNextPage && query.hasNextPage && (
+              <div
+                ref={(el) => {
+                  ref(el);
+                }}
+                className="w-full h-[1px]"
+              />
+            )}
+            {query.isFetchingNextPage && (
+              <p className="font-inter text-xs uppercase text-center py-4">
+                loading more...
+              </p>
+            )}
+          </ScrollArea.Viewport>
+          <ScrollArea.Scrollbar orientation="vertical" />
+        </ScrollArea.Root>
       )}
     </div>
   );

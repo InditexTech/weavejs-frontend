@@ -6,6 +6,8 @@ import tailwindcss from "@tailwindcss/vite";
 import { nitro } from "nitro/vite";
 import mkcert from "vite-plugin-mkcert";
 import path from "path";
+import { createHash } from "node:crypto";
+import { existsSync, readFileSync } from "node:fs";
 
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), "");
@@ -20,6 +22,14 @@ export default defineConfig(({ mode }) => {
   }
   logger.info("");
 
+  const socialImage = path.resolve(__dirname, "public/og-image.png");
+  const socialImageVersion = existsSync(socialImage)
+    ? createHash("sha256")
+        .update(readFileSync(socialImage))
+        .digest("hex")
+        .slice(0, 8)
+    : undefined;
+
   let weavejsAlias = {};
 
   if (WEAVEJS_REPO_PATH) {
@@ -32,6 +42,10 @@ export default defineConfig(({ mode }) => {
       "@inditextech/weave-renderer-konva-react-reconciler": path.resolve(
         WEAVEJS_REPO_PATH,
         "renderer-konva-react-reconciler/src",
+      ),
+      "@inditextech/weave-sdk/lab": path.resolve(
+        WEAVEJS_REPO_PATH,
+        "sdk/src/index.lab.ts",
       ),
       "@inditextech/weave-sdk": path.resolve(WEAVEJS_REPO_PATH, "sdk/src"),
       "@inditextech/weave-store-azure-web-pubsub/client": path.resolve(
@@ -54,6 +68,11 @@ export default defineConfig(({ mode }) => {
     server: {
       host: "0.0.0.0",
       port: 3000,
+      // A local weavejs checkout lives outside this project, so Vite must be
+      // allowed to serve its sources (dev only, when DEV_WEAVEJS_REPO_PATH is set).
+      ...(WEAVEJS_REPO_PATH
+        ? { fs: { allow: [process.cwd(), WEAVEJS_REPO_PATH] } }
+        : {}),
       // Nitro's dev-mode route-rules proxy (nitro.config.ts) skips any
       // request whose `Sec-Fetch-Dest` isn't document/iframe/frame/empty
       // (see nitro/dist/_build/vite.dev.mjs's nitroDevMiddlewarePre), so
@@ -79,6 +98,7 @@ export default defineConfig(({ mode }) => {
       __GIT_SHA__: JSON.stringify(process.env.VITE_GITHUB_SHA),
       __GIT_RUN_ID__: JSON.stringify(process.env.VITE_GITHUB_RUN_ID),
       __GIT_RUN_ATTEMPT__: JSON.stringify(process.env.VITE_GITHUB_RUN_ATTEMPT),
+      __SOCIAL_IMAGE_VERSION__: JSON.stringify(socialImageVersion),
     },
     worker: {
       format: "es",

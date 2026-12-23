@@ -90,9 +90,9 @@ export function UploadVideo() {
           instance?.cancelAction("videoTool");
 
           console.error(ex);
-          console.error("Error uploading video");
+          console.error("Couldn't upload the video. Try again.");
 
-          toast.error("Error uploading video");
+          toast.error("Couldn't upload the video. Try again.");
         },
         onSettled: () => {
           setUploadingVideo(false);
