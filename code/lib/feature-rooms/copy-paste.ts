@@ -84,7 +84,7 @@ export const COPY_PASTE_ROOM: FeatureRoomDefinition = {
       'Plugin: register WeaveCopyPasteNodesPlugin with { config: { paddingOnPaste: { enabled: true, paddingX: 20, paddingY: 20 } }, getImageBase64: async () => "" }. It listens to Ctrl or Cmd with C and V on its own, and uses the clipboard of the system.',
       "Selection: WeaveNodesSelectionPlugin, since what is copied is what is selected.",
       'Buttons: const plugin = instance.getPlugin<WeaveCopyPasteNodesPlugin>("copyPasteNodes"); then await plugin.copy() and await plugin.paste(). The copy button is disabled when nothing is selected.',
-      "To react, listen to the events onCopy and onPaste on the instance; a failure comes with an error in the payload.",
+      'To react, listen to the events onCopy and onPaste on the instance; a failure comes with an error in the payload. When the browser blocks the clipboard, error.cause is "ClipboardAccessBlocked" (or "ClipboardApiUnavailable" without the API); Ctrl or Cmd with C and V keep working then.',
     ],
     "I can pick a node, copy it, paste it, and see the copy next to the original",
   ),
