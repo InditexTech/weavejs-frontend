@@ -2,6 +2,7 @@
 //
 // SPDX-License-Identifier: Apache-2.0
 
+import { IMAGE_LOADING_STYLE } from "@/lib/image-loading-style";
 import { createStrokeNode } from "@/lib/pens-eraser/stroke-node";
 import Konva from "konva";
 import { formatDistanceToNow } from "date-fns";
@@ -228,6 +229,9 @@ const NODES = () => [
   } as ConstructorParameters<typeof WeaveTextV2Node>[0]),
   new WeaveImageNode({
     config: {
+      style: {
+        loading: IMAGE_LOADING_STYLE,
+      },
       transform: {
         enabledAnchors: [
           WEAVE_TRANSFORMER_ANCHORS.TOP_LEFT,
