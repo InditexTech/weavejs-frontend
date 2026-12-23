@@ -21,9 +21,12 @@ import {
   withDefaults,
 } from "@/lib/image-adjustments/adjustments";
 import { uploadTo } from "@/lib/image-adjustments/upload";
+import {
+  holdEditLock,
+  IMAGE_ADJUST_OPERATION,
+  releaseEditLock,
+} from "@/lib/image-adjustments/edit-locks";
 import { NEUTRAL_ADJUSTMENTS } from "@/lib/image-adjustments/constants";
-
-export const IMAGE_ADJUST_OPERATION = "image-adjust";
 
 const reportApplyError = (error: unknown, retry: () => void) => {
   if (error instanceof Error && error.cause === "ImageTooLarge") {
@@ -104,7 +107,8 @@ export const useImageAdjustments = ({
     };
   }, [preview]);
 
-  const locking = changed || applying;
+  // while saving, the image is busy instead
+  const locking = changed && !applying;
 
   React.useEffect(() => {
     if (!instance || !locking) return;
@@ -112,14 +116,9 @@ export const useImageAdjustments = ({
     getAdjustTarget(instance, nodeId)?.imageNode.closeCrop?.(
       WEAVE_IMAGE_CROP_END_TYPE.CANCEL,
     );
-    instance.setMutexLock({
-      nodeIds: [nodeId],
-      operation: IMAGE_ADJUST_OPERATION,
-    });
+    holdEditLock(instance, nodeId);
 
-    return () => {
-      if (!applyingRef.current) instance.releaseMutexLock();
-    };
+    return () => releaseEditLock(nodeId);
   }, [instance, nodeId, locking]);
 
   React.useEffect(() => {
@@ -148,10 +147,23 @@ export const useImageAdjustments = ({
       const job = {
         nodeId,
         label: "Saving…",
-        operation: IMAGE_ADJUST_OPERATION,
-        ...(copy ? { copy: {} } : { preview: values }),
+        ...(copy && { copy: {} }),
       };
       if (!start(key, job)) return;
+
+      releaseEditLock(nodeId);
+      // nobody can touch it until it is saved; it stays selected for the panel
+      const busy = copy
+        ? undefined
+        : instance.setNodesBusy([nodeId], {
+            operation: IMAGE_ADJUST_OPERATION,
+            keepSelected: true,
+          });
+      if (busy === null) {
+        finish(key);
+        toast.error("Someone else is working on this image.");
+        return;
+      }
 
       applyingRef.current = true;
       setApplying(true);
@@ -189,13 +201,13 @@ export const useImageAdjustments = ({
         });
       } finally {
         finish(key);
+        busy?.release();
         if (src) URL.revokeObjectURL(src);
         applyingRef.current = false;
         if (mountedRef.current) {
           setApplying(false);
-        } else {
-          instance.releaseMutexLock();
-          if (!copy && !saved) preview(null);
+        } else if (!copy && !saved) {
+          preview(null);
         }
       }
     },

@@ -45,6 +45,7 @@ export const useImageShortcuts = () => {
       }
 
       const nodeId = node.getAttrs().id ?? "";
+      if (instance.isNodeBusy(nodeId)) return;
       if (e.code === "KeyA") {
         if (e.altKey) return;
         openImageAdjust(nodeId);

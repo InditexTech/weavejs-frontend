@@ -11,9 +11,9 @@ let status = "connected";
 let workloads = true;
 
 const previewAdjustments = vi.fn();
+const release = vi.fn();
 const instance = {
-  setMutexLock: vi.fn(),
-  releaseMutexLock: vi.fn(),
+  acquireNodesLock: vi.fn(() => ({ release })),
   getNodeMutexLock: () => lock,
   addEventListener: vi.fn(),
   removeEventListener: vi.fn(),
@@ -129,17 +129,16 @@ describe("adjust session", () => {
 
   it("locks only while there are changes", () => {
     const { result, unmount } = session();
-    expect(instance.setMutexLock).not.toHaveBeenCalled();
+    expect(instance.acquireNodesLock).not.toHaveBeenCalled();
 
     act(() => result.current.setValues({ brightness: 20 }));
 
-    expect(instance.setMutexLock).toHaveBeenCalledWith({
-      nodeIds: ["n1"],
+    expect(instance.acquireNodesLock).toHaveBeenCalledWith(["n1"], {
       operation: "image-adjust",
     });
 
     unmount();
-    expect(instance.releaseMutexLock).toHaveBeenCalled();
+    expect(release).toHaveBeenCalled();
     expect(previewAdjustments).toHaveBeenLastCalledWith(
       expect.anything(),
       null,

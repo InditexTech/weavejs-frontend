@@ -3,21 +3,16 @@
 // SPDX-License-Identifier: Apache-2.0
 
 import { create } from "zustand";
-import type { WeaveImageAdjustments } from "@inditextech/weave-sdk";
 
 export type ProcessingJob = {
   /** The image; for a copy still to be made, the image it comes from. */
   nodeId: string;
   label: string;
-  /** What collaborators are told is happening. */
-  operation: string;
-  /** Keeps showing the new look while it is saved. */
-  preview?: WeaveImageAdjustments;
-  /** Drawn beside the image, which stays free; `src` is the result so far. */
+  /** Drawn beside the image; `src` is the result so far. */
   copy?: { src?: string };
 };
 
-/** Images being worked on for this user; unless a copy, they are blocked. */
+/** Images being worked on for this user, to draw their progress. */
 export const useProcessingImages = create<{
   jobs: Record<string, ProcessingJob>;
   start: (key: string, job: ProcessingJob) => boolean;

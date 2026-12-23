@@ -11,6 +11,7 @@ import { WEAVE_IMAGE_CROP_END_TYPE } from "@inditextech/weave-sdk";
 import { useCollaborationRoom } from "@/store/store";
 import { useGetSession } from "./use-get-session";
 import { removeImageBackground } from "@/lib/image-adjustments/remove-background";
+import { releaseEditLock } from "@/lib/image-adjustments/edit-locks";
 import { isCopying } from "./use-copy-mode";
 import { useProcessingImages } from "./use-processing-images";
 import { flipImage } from "@/lib/image-adjustments/copy";
@@ -60,18 +61,18 @@ export const useImageOperations = () => {
     async (nodeId: string, copy: boolean) => {
       if (!instance || !room) return;
 
-      const lock = instance.getNodeMutexLock(nodeId);
-      if (lock && lock.user.id !== instance.getStore().getUser().id) {
+      const { start, finish } = useProcessingImages.getState();
+      if (!start(nodeId, { nodeId, label: "Removing background…" })) return;
+
+      releaseEditLock(nodeId);
+      const busy = instance.setNodesBusy([nodeId], {
+        operation: "remove-background",
+      });
+      if (!busy) {
+        finish(nodeId);
         toast.error("Someone else is working on this image.");
         return;
       }
-      const { start, finish } = useProcessingImages.getState();
-      const job = {
-        nodeId,
-        label: "Removing background…",
-        operation: "remove-background",
-      };
-      if (!start(nodeId, job)) return;
 
       // the overlay on the image shows the progress, so only problems are told
       try {
@@ -99,6 +100,7 @@ export const useImageOperations = () => {
         );
       } finally {
         finish(nodeId);
+        busy.release();
       }
     },
     [instance, room, clientId, session, queryClient],
@@ -109,8 +111,9 @@ export const useImageOperations = () => {
       const nodeImage = nodes[0]?.instance as Konva.Group | undefined;
       if (!instance || !nodeImage) return;
 
-      nodeImage.closeCrop(WEAVE_IMAGE_CROP_END_TYPE.CANCEL);
       const nodeId = nodeImage.getAttrs().id ?? "";
+      if (instance.isNodeBusy(nodeId)) return;
+      nodeImage.closeCrop(WEAVE_IMAGE_CROP_END_TYPE.CANCEL);
       const copy = isCopying(altKey);
 
       if (operation.kind === "flip") {

@@ -11,6 +11,7 @@ const node = {
 };
 const instance = {
   flipImage: vi.fn(),
+  isNodeBusy: () => false,
   exportNodes: vi.fn(),
 };
 vi.mock("@inditextech/weave-react", () => ({

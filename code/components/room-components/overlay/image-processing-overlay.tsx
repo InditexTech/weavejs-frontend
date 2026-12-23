@@ -3,96 +3,13 @@
 // SPDX-License-Identifier: Apache-2.0
 
 import React from "react";
-import type Konva from "konva";
 import { LoaderCircle } from "lucide-react";
 import { useWeave } from "@inditextech/weave-react";
-import type { WeaveNodesSelectionPlugin } from "@inditextech/weave-sdk";
 import {
   useProcessingImages,
   type ProcessingJob,
 } from "../hooks/use-processing-images";
 import { COPY_GAP } from "@/lib/image-adjustments/copy";
-
-/** Keeps the images being processed out of reach, here and for collaborators. */
-const useBlockImages = (jobs: ProcessingJob[]) => {
-  const instance = useWeave((state) => state.instance);
-  const selected = useWeave((state) => state.selection.nodes);
-  const blocked = jobs.filter((job) => !job.copy);
-  const key = blocked.map((job) => job.nodeId).join();
-  const operation = blocked[0]?.operation;
-
-  React.useEffect(() => {
-    if (!instance || !key || !operation) return;
-    const ids = key.split(",");
-
-    let syncing = false;
-    // one lock per user: anything that releases it must not unblock the images
-    const lock = () => {
-      if (
-        syncing ||
-        ids.every(
-          (id) => instance.getNodeMutexLock(id)?.operation === operation,
-        )
-      ) {
-        return;
-      }
-      syncing = true;
-      instance.releaseMutexLock();
-      instance.setMutexLock({ nodeIds: ids, operation });
-      syncing = false;
-    };
-
-    lock();
-    instance.addEventListener("onMutexLockChange", lock);
-
-    return () => {
-      instance.removeEventListener("onMutexLockChange", lock);
-      syncing = true;
-      instance.releaseMutexLock();
-    };
-  }, [instance, key, operation]);
-
-  // while a new look is being saved the image stays selected, so its panel and
-  // preview stay, but it has no handles; other work deselects it
-  const held = new Set(
-    blocked.filter((job) => job.preview).map((job) => job.nodeId),
-  );
-  const dropped = blocked
-    .filter((job) => !job.preview)
-    .map((job) => job.nodeId)
-    .join();
-
-  React.useEffect(() => {
-    if (!instance || !dropped) return;
-    const ids = new Set(dropped.split(","));
-
-    const free = selected.filter(
-      (node) => !ids.has(node.instance?.getAttrs().id ?? ""),
-    );
-    if (free.length === selected.length) return;
-
-    instance
-      .getPlugin<WeaveNodesSelectionPlugin>("nodesSelection")
-      ?.setSelectedNodes(free.map((node) => node.instance as Konva.Group));
-  }, [instance, dropped, selected]);
-
-  const hideHandles = selected.some((node) =>
-    held.has(node.instance?.getAttrs().id ?? ""),
-  );
-
-  React.useEffect(() => {
-    if (!instance || !hideHandles) return;
-
-    const transformer = instance
-      .getPlugin<WeaveNodesSelectionPlugin>("nodesSelection")
-      ?.getTransformer();
-    transformer?.hide();
-
-    return () => {
-      transformer?.show();
-    };
-  }, [instance, hideHandles]);
-};
 
 /** Follows the image on screen, through pan, zoom and rotation. */
 const ProcessingVeil = ({ job }: Readonly<{ job: ProcessingJob }>) => {
@@ -115,9 +32,6 @@ const ProcessingVeil = ({ job }: Readonly<{ job: ProcessingJob }>) => {
       veil.style.display = node ? "" : "none";
       if (!node) return;
 
-      // a re-render after a remote change turns listening on again
-      if (!isCopy && node.listening()) node.listening(false);
-
       const canvas = stage.container().getBoundingClientRect();
       const origin = veil.parentElement.getBoundingClientRect();
       const transform = node.getAbsoluteTransform().copy();
@@ -129,11 +43,7 @@ const ProcessingVeil = ({ job }: Readonly<{ job: ProcessingJob }>) => {
     };
     place();
 
-    return () => {
-      cancelAnimationFrame(frame);
-      const node = instance.getStage().findOne(`#${nodeId}`);
-      if (!isCopy) node?.listening(!node.getAttrs().locked);
-    };
+    return () => cancelAnimationFrame(frame);
   }, [instance, nodeId, isCopy]);
 
   return (
@@ -167,7 +77,6 @@ const ProcessingVeil = ({ job }: Readonly<{ job: ProcessingJob }>) => {
 
 export function ImageProcessingOverlay() {
   const jobs = useProcessingImages((state) => state.jobs);
-  useBlockImages(Object.values(jobs));
 
   return (
     <output className="pointer-events-none absolute inset-0 overflow-hidden">
