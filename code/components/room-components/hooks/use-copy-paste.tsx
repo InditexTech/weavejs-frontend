@@ -9,28 +9,27 @@ import {
 import React from "react";
 import { useWeave } from "@inditextech/weave-react";
 import { toast } from "sonner";
+import { clipboardErrorMessage } from "@/lib/clipboard-errors";
+
+const COPY_TOAST_ID = "copy";
+const PASTE_TOAST_ID = "paste";
 
 function useCopyPaste() {
-  const copyingToastIdRef = React.useRef<string | number | null>(null);
-
   const instance = useWeave((state) => state.instance);
 
   const onPrepareCopyHandler = React.useCallback((): void => {
-    copyingToastIdRef.current = toast.loading("Copying…");
+    toast.loading("Copying…", { id: COPY_TOAST_ID });
   }, []);
 
   const onCopyHandler = React.useCallback(
     (copyInfo: WeaveCopyPasteNodesPluginOnCopyEvent): void => {
       if (copyInfo?.error) {
         console.error("onCopy", copyInfo.error);
-        toast.error("Couldn't copy to the clipboard. Try again.");
+        toast.error(clipboardErrorMessage(copyInfo.error, "copy"), {
+          id: COPY_TOAST_ID,
+        });
       } else {
-        toast.success("Copied");
-      }
-
-      if (copyingToastIdRef.current) {
-        toast.dismiss(copyingToastIdRef.current);
-        copyingToastIdRef.current = null;
+        toast.success("Copied", { id: COPY_TOAST_ID });
       }
     },
     [],
@@ -44,13 +43,16 @@ function useCopyPaste() {
         if (error.cause === "InvalidPasteTarget") {
           toast.warning(
             "Copied elements can't be pasted into the selected target",
+            { id: PASTE_TOAST_ID },
           );
         } else {
           console.error("onPaste", error);
-          toast.error("Couldn't read from the clipboard. Try again.");
+          toast.error(clipboardErrorMessage(error, "paste"), {
+            id: PASTE_TOAST_ID,
+          });
         }
       } else {
-        toast.success("Pasted");
+        toast.success("Pasted", { id: PASTE_TOAST_ID });
       }
     },
     [],
