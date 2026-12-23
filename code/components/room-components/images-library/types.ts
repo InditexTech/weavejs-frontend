@@ -4,7 +4,11 @@
 
 export type ImageStatus = "pending" | "working" | "completed" | "failed";
 export type ImageOperation =
-  "uploaded" | "background-removal" | "image-generation" | "image-edition";
+  | "uploaded"
+  | "background-removal"
+  | "image-generation"
+  | "image-edition"
+  | "image-adjustment";
 
 export type ImageEntity = {
   roomId: string;
@@ -19,6 +23,7 @@ export type ImageEntity = {
   jobId: string | null;
   removalJobId: string | null;
   removalStatus: ImageStatus | null;
+  parentImageId?: string | null;
   createdAt: Date;
   updatedAt: Date;
 };

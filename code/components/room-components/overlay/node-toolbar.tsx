@@ -3,7 +3,6 @@
 // SPDX-License-Identifier: Apache-2.0
 
 import { Hotkey } from "@/components/ui/hotkey";
-import { v4 as uuidv4 } from "uuid";
 import { toast } from "sonner";
 import { useWeave } from "@inditextech/weave-react";
 import React from "react";
@@ -15,8 +14,6 @@ import {
   WEAVE_EXPORT_RETURN_FORMAT,
   WeaveSelection,
 } from "@inditextech/weave-types";
-import { useMutation } from "@tanstack/react-query";
-import { postRemoveBackground } from "@/api/v2/post-remove-background";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -24,7 +21,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { ToolbarButton } from "../toolbar/toolbar-button";
 import { ToolbarMenuItem } from "../toolbar/toolbar-menu-item";
-import { SidebarActive, useCollaborationRoom } from "@/store/store";
+import { useCollaborationRoom } from "@/store/store";
 import {
   Group,
   Ungroup,
@@ -39,7 +36,6 @@ import {
   SendToBack,
   Trash,
   Crop,
-  BrushCleaning,
   AlignHorizontalJustifyStart,
   AlignHorizontalJustifyCenter,
   AlignHorizontalJustifyEnd,
@@ -51,24 +47,18 @@ import {
   Play,
   Pause,
   RotateCcw,
-  Minus,
-  FlipHorizontal,
-  FlipVertical,
-  PaintRoller,
   Unlink,
   Link,
   ImageUpscale,
   WandSparkles,
   FlipVertical2,
   Ruler,
-  Settings,
   Maximize,
   Minimize,
   Move,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import {
-  WEAVE_IMAGE_CROP_END_TYPE,
   WeaveCopyPasteNodesPlugin,
   WeaveAlignNodesToolActionTriggerParams,
   WeaveVideoNode,
@@ -79,16 +69,13 @@ import {
 import { ToolbarDivider } from "../toolbar/toolbar-divider";
 import { SIDEBAR_ELEMENTS } from "@/lib/constants";
 import { fileToDataURL } from "@/components/utils/images";
-import { postNegateImage } from "@/api/post-negate-image";
-import { postFlipImage } from "@/api/post-flip-image";
-import { postGrayscaleImage } from "@/api/post-grayscale-image";
+import { AdjustToolbarButton } from "./adjust-toolbar-button";
 import { useReferenceMeasure } from "../measures/use-reference-measure";
 import { ImageTemplateNode } from "@/components/nodes/image-template/image-template";
 import { IMAGE_TEMPLATE_FIT } from "@/components/nodes/image-template/constants";
 import { usePromptInputAttachments } from "@/components/ai-elements/prompt-input";
 import { useIAChat } from "@/store/ia-chat";
 import { SelectionBar } from "../context-bar/selection-bar";
-import { useGetSession } from "../hooks/use-get-session";
 
 const ZOOM_IDLE_MS = 150;
 
@@ -113,14 +100,6 @@ export const NodeToolbar = () => {
   const node = useWeave((state) => state.selection.node);
   const nodes = useWeave((state) => state.selection.nodes);
 
-  const setShowRightSidebar = useCollaborationRoom(
-    (state) => state.setShowRightSidebar,
-  );
-
-  const { session } = useGetSession();
-
-  const clientId = useCollaborationRoom((state) => state.clientId);
-  const room = useCollaborationRoom((state) => state.room);
   const nodePropertiesAction: "create" | "update" | undefined =
     useCollaborationRoom((state) => state.nodeProperties.action);
   const nodeCreateProps = useCollaborationRoom(
@@ -128,9 +107,6 @@ export const NodeToolbar = () => {
   );
   const setSidebarActive = useCollaborationRoom(
     (state) => state.setSidebarActive,
-  );
-  const workloadsEnabled = useCollaborationRoom(
-    (state) => state.features.workloads,
   );
   const imageCroppingEnabled = useCollaborationRoom(
     (state) => state.images.cropping.enabled,
@@ -140,6 +116,7 @@ export const NodeToolbar = () => {
   const linkedNode = useCollaborationRoom((state) => state.linkedNode);
   const setLinkedNode = useCollaborationRoom((state) => state.setLinkedNode);
 
+  const aiChatEnabled = useIAChat((state) => state.enabled);
   const imageModel = useIAChat((state) => state.imageOptions.model);
   const imageSamples = useIAChat((state) => state.imageOptions.samples);
   const imageAspectRatio = useIAChat((state) => state.imageOptions.aspectRatio);
@@ -302,104 +279,6 @@ export const NodeToolbar = () => {
       );
     };
   }, [instance, movingImageTemplate]);
-
-  const mutationRemoveBackground = useMutation({
-    mutationFn: async ({
-      userId,
-      clientId,
-      imageId,
-      image,
-    }: {
-      userId: string;
-      clientId: string;
-      imageId: string;
-      image: { dataBase64: string; contentType: string };
-    }) => {
-      return await postRemoveBackground(
-        userId,
-        clientId,
-        room ?? "",
-        imageId,
-        image,
-      );
-    },
-  });
-
-  const mutationNegate = useMutation({
-    mutationFn: async ({
-      userId,
-      clientId,
-      imageId,
-      image,
-    }: {
-      userId: string;
-      clientId: string;
-      imageId: string;
-      image: { dataBase64: string; contentType: string };
-    }) => {
-      return await postNegateImage(
-        userId,
-        clientId,
-        room ?? "",
-        imageId,
-        image,
-      );
-    },
-  });
-
-  const mutationFlip = useMutation({
-    mutationFn: async ({
-      userId,
-      clientId,
-      imageId,
-      image,
-      orientation,
-    }: {
-      userId: string;
-      clientId: string;
-      imageId: string;
-      image: { dataBase64: string; contentType: string };
-      orientation: "horizontal" | "vertical";
-    }) => {
-      return await postFlipImage(
-        userId,
-        clientId,
-        room ?? "",
-        imageId,
-        orientation,
-        image,
-      );
-    },
-  });
-
-  const mutationGrayscale = useMutation({
-    mutationFn: async ({
-      userId,
-      clientId,
-      imageId,
-      image,
-    }: {
-      userId: string;
-      clientId: string;
-      imageId: string;
-      image: { dataBase64: string; contentType: string };
-    }) => {
-      return await postGrayscaleImage(
-        userId,
-        clientId,
-        room ?? "",
-        imageId,
-        image,
-      );
-    },
-  });
-
-  const sidebarToggle = React.useCallback(
-    (element: SidebarActive) => {
-      setSidebarActive(element);
-    },
-    [setSidebarActive],
-  );
 
   const actualNode = React.useMemo(() => {
     if (!node && actualAction && nodePropertiesAction === "create") {
@@ -943,52 +822,54 @@ export const NodeToolbar = () => {
               )}
               {isImage && (
                 <>
-                  <ToolbarButton
-                    className="rounded-none"
-                    size="mini"
-                    tone="soft"
-                    icon={
-                      <Paperclip className="px-0" size={20} strokeWidth={1} />
-                    }
-                    disabled={
-                      weaveConnectionStatus !==
-                      WEAVE_STORE_CONNECTION_STATUS.CONNECTED
-                    }
-                    onClick={async () => {
-                      if (!instance) {
-                        return;
+                  {aiChatEnabled && (
+                    <ToolbarButton
+                      className="rounded-none"
+                      size="mini"
+                      tone="soft"
+                      icon={
+                        <Paperclip className="px-0" size={20} strokeWidth={1} />
                       }
+                      disabled={
+                        weaveConnectionStatus !==
+                        WEAVE_STORE_CONNECTION_STATUS.CONNECTED
+                      }
+                      onClick={async () => {
+                        if (!instance) {
+                          return;
+                        }
 
-                      const id = toast.loading("Generating attachment…");
+                        const id = toast.loading("Generating attachment…");
 
-                      const selectionImage = (await instance.exportNodes(
-                        nodes.map((n) => n.instance),
-                        (nodes: Konva.Node[]) => nodes,
-                        {
-                          format: "image/png",
-                          padding: 0,
-                          backgroundColor: "transparent",
-                          pixelRatio: 1,
-                        },
-                        WEAVE_EXPORT_RETURN_FORMAT.BLOB,
-                      )) as Blob;
+                        const selectionImage = (await instance.exportNodes(
+                          nodes.map((n) => n.instance),
+                          (nodes: Konva.Node[]) => nodes,
+                          {
+                            format: "image/png",
+                            padding: 0,
+                            backgroundColor: "transparent",
+                            pixelRatio: 1,
+                          },
+                          WEAVE_EXPORT_RETURN_FORMAT.BLOB,
+                        )) as Blob;
 
-                      const file = new File([selectionImage], "image.png", {
-                        type: "image/png",
-                      });
+                        const file = new File([selectionImage], "image.png", {
+                          type: "image/png",
+                        });
 
-                      promptInputAttachmentsController.add([file]);
+                        promptInputAttachmentsController.add([file]);
 
-                      toast.dismiss(id);
-                    }}
-                    label={
-                      <div className="flex gap-3 justify-start items-center">
-                        <p>Set as prompt attachment</p>
-                      </div>
-                    }
-                    tooltipSide="bottom"
-                    tooltipAlign="center"
-                  />
+                        toast.dismiss(id);
+                      }}
+                      label={
+                        <div className="flex gap-3 justify-start items-center">
+                          <p>Set as prompt attachment</p>
+                        </div>
+                      }
+                      tooltipSide="bottom"
+                      tooltipAlign="center"
+                    />
+                  )}
                   <ToolbarButton
                     className="rounded-none"
                     size="mini"
@@ -1020,467 +901,6 @@ export const NodeToolbar = () => {
                     tooltipAlign="center"
                   />
                   <ToolbarDivider orientation="vertical" compact />
-                  {workloadsEnabled && (
-                    <>
-                      <DropdownMenu
-                        modal={false}
-                        open={actualMenusOpen.includes("image-manipulation")}
-                      >
-                        <DropdownMenuTrigger
-                          disabled={
-                            weaveConnectionStatus !==
-                            WEAVE_STORE_CONNECTION_STATUS.CONNECTED
-                          }
-                          className={cn(
-                            "relative rounded-none cursor-pointer h-[26px] hover:text-[#666666] focus:outline-none",
-                            {
-                              ["disabled:cursor-default disabled:opacity-50"]:
-                                weaveConnectionStatus !==
-                                WEAVE_STORE_CONNECTION_STATUS.CONNECTED,
-                            },
-                          )}
-                          asChild
-                        >
-                          <ToolbarButton
-                            className="rounded-none"
-                            size="mini"
-                            tone="soft"
-                            icon={
-                              <Settings
-                                className="px-0"
-                                size={20}
-                                strokeWidth={1}
-                              />
-                            }
-                            disabled={
-                              weaveConnectionStatus !==
-                              WEAVE_STORE_CONNECTION_STATUS.CONNECTED
-                            }
-                            active={actualMenusOpen.includes(
-                              "image-manipulation",
-                            )}
-                            onClick={(e) => {
-                              e.preventDefault();
-                              setActualMenusOpen((prev) =>
-                                prev.length > 0 ? [] : ["image-manipulation"],
-                              );
-                            }}
-                            label={
-                              <div className="flex gap-3 justify-start items-center">
-                                <p>Image manipulation</p>
-                              </div>
-                            }
-                            tooltipSide="bottom"
-                            tooltipAlign="center"
-                          />
-                        </DropdownMenuTrigger>
-                        <DropdownMenuContent
-                          onCloseAutoFocus={(e) => {
-                            e.preventDefault();
-                          }}
-                          align="center"
-                          side="top"
-                          alignOffset={-4}
-                          sideOffset={4}
-                          className="min-w-[200px] font-inter"
-                        >
-                          <ToolbarMenuItem
-                            icon={<BrushCleaning />}
-                            label="Remove background"
-                            disabled={
-                              weaveConnectionStatus !==
-                              WEAVE_STORE_CONNECTION_STATUS.CONNECTED
-                            }
-                            onClick={async () => {
-                              setActualMenusOpen([]);
-
-                              if (!instance) {
-                                return;
-                              }
-
-                              const nodeImage = nodes[0].instance as
-                                Konva.Group | undefined;
-
-                              if (nodeImage) {
-                                nodeImage.closeCrop(
-                                  WEAVE_IMAGE_CROP_END_TYPE.CANCEL,
-                                );
-
-                                try {
-                                  setShowRightSidebar(true);
-
-                                  sidebarToggle(SIDEBAR_ELEMENTS.images);
-
-                                  const toastId = toast.loading(
-                                    "Requesting image background removal operation...",
-                                    {
-                                      duration: Infinity,
-                                    },
-                                  );
-
-                                  const url = (await instance.exportNodes(
-                                    nodes.map((n) => n.instance),
-                                    (nodes: Konva.Node[]) => nodes,
-                                    {
-                                      format: "image/png",
-                                      padding: 0,
-                                      backgroundColor: "#ffffff",
-                                      pixelRatio: 1,
-                                    },
-                                    WEAVE_EXPORT_RETURN_FORMAT.DATA_URL,
-                                  )) as string;
-
-                                  const dataBase64 = url.split(",")[1];
-
-                                  mutationRemoveBackground.mutate(
-                                    {
-                                      userId: session?.user.id ?? "",
-                                      clientId: clientId ?? "",
-                                      imageId: uuidv4(),
-                                      image: {
-                                        dataBase64,
-                                        contentType: "image/png",
-                                      },
-                                    },
-                                    {
-                                      onError: () => {
-                                        toast.error(
-                                          "Couldn't remove the image background. Try again.",
-                                        );
-                                      },
-                                      onSettled: () => {
-                                        toast.dismiss(toastId);
-                                      },
-                                    },
-                                  );
-                                } catch (error) {
-                                  console.error(error);
-                                  toast.error(
-                                    "Couldn't transform the image. Try again.",
-                                  );
-                                }
-                              }
-                            }}
-                          />
-                          <ToolbarMenuItem
-                            icon={<Minus />}
-                            label="Negate"
-                            disabled={
-                              weaveConnectionStatus !==
-                              WEAVE_STORE_CONNECTION_STATUS.CONNECTED
-                            }
-                            onClick={async () => {
-                              setActualMenusOpen([]);
-
-                              if (!instance) {
-                                return;
-                              }
-
-                              const nodeImage = nodes[0].instance as
-                                Konva.Group | undefined;
-
-                              if (nodeImage) {
-                                nodeImage.closeCrop(
-                                  WEAVE_IMAGE_CROP_END_TYPE.CANCEL,
-                                );
-
-                                try {
-                                  setShowRightSidebar(true);
-
-                                  sidebarToggle(SIDEBAR_ELEMENTS.images);
-
-                                  const toastId = toast.loading(
-                                    "Requesting image negation operation...",
-                                    {
-                                      duration: Infinity,
-                                    },
-                                  );
-
-                                  const url = (await instance.exportNodes(
-                                    nodes.map((n) => n.instance),
-                                    (nodes: Konva.Node[]) => nodes,
-                                    {
-                                      format: "image/png",
-                                      padding: 0,
-                                      backgroundColor: "#ffffff",
-                                      pixelRatio: 1,
-                                    },
-                                    WEAVE_EXPORT_RETURN_FORMAT.DATA_URL,
-                                  )) as string;
-
-                                  const dataBase64 = url.split(",")[1];
-
-                                  mutationNegate.mutate(
-                                    {
-                                      userId: session?.user.id ?? "",
-                                      clientId: clientId ?? "",
-                                      imageId: uuidv4(),
-                                      image: {
-                                        dataBase64,
-                                        contentType: "image/png",
-                                      },
-                                    },
-                                    {
-                                      onError: () => {
-                                        toast.error(
-                                          "Couldn't invert the image colors. Try again.",
-                                        );
-                                      },
-                                      onSettled: () => {
-                                        toast.dismiss(toastId);
-                                      },
-                                    },
-                                  );
-                                } catch (error) {
-                                  console.error(error);
-                                  toast.error(
-                                    "Couldn't transform the image. Try again.",
-                                  );
-                                }
-                              }
-                            }}
-                          />
-                          <ToolbarMenuItem
-                            icon={<FlipHorizontal />}
-                            label="Flip horizontally"
-                            disabled={
-                              weaveConnectionStatus !==
-                              WEAVE_STORE_CONNECTION_STATUS.CONNECTED
-                            }
-                            onClick={async () => {
-                              setActualMenusOpen([]);
-
-                              if (!instance) {
-                                return;
-                              }
-
-                              const nodeImage = nodes[0].instance as
-                                Konva.Group | undefined;
-
-                              if (nodeImage) {
-                                nodeImage.closeCrop(
-                                  WEAVE_IMAGE_CROP_END_TYPE.CANCEL,
-                                );
-
-                                try {
-                                  setShowRightSidebar(true);
-
-                                  sidebarToggle(SIDEBAR_ELEMENTS.images);
-
-                                  const toastId = toast.loading(
-                                    "Requesting image horizontal flip operation...",
-                                    {
-                                      duration: Infinity,
-                                    },
-                                  );
-
-                                  const url = (await instance.exportNodes(
-                                    nodes.map((n) => n.instance),
-                                    (nodes: Konva.Node[]) => nodes,
-                                    {
-                                      format: "image/png",
-                                      padding: 0,
-                                      backgroundColor: "#ffffff",
-                                      pixelRatio: 1,
-                                    },
-                                    WEAVE_EXPORT_RETURN_FORMAT.DATA_URL,
-                                  )) as string;
-
-                                  const dataBase64 = url.split(",")[1];
-
-                                  mutationFlip.mutate(
-                                    {
-                                      userId: session?.user.id ?? "",
-                                      clientId: clientId ?? "",
-                                      imageId: uuidv4(),
-                                      orientation: "horizontal",
-                                      image: {
-                                        dataBase64,
-                                        contentType: "image/png",
-                                      },
-                                    },
-                                    {
-                                      onError: () => {
-                                        toast.error(
-                                          "Error requesting image horizontal flip",
-                                        );
-                                      },
-                                      onSettled: () => {
-                                        toast.dismiss(toastId);
-                                      },
-                                    },
-                                  );
-                                } catch (error) {
-                                  console.error(error);
-                                  toast.error(
-                                    "Couldn't transform the image. Try again.",
-                                  );
-                                }
-                              }
-                            }}
-                          />
-                          <ToolbarMenuItem
-                            icon={<FlipVertical />}
-                            label="Flip vertically"
-                            disabled={
-                              weaveConnectionStatus !==
-                              WEAVE_STORE_CONNECTION_STATUS.CONNECTED
-                            }
-                            onClick={async () => {
-                              setActualMenusOpen([]);
-
-                              if (!instance) {
-                                return;
-                              }
-
-                              const nodeImage = nodes[0].instance as
-                                Konva.Group | undefined;
-
-                              if (nodeImage) {
-                                nodeImage.closeCrop(
-                                  WEAVE_IMAGE_CROP_END_TYPE.CANCEL,
-                                );
-
-                                try {
-                                  setShowRightSidebar(true);
-
-                                  sidebarToggle(SIDEBAR_ELEMENTS.images);
-
-                                  const toastId = toast.loading(
-                                    "Requesting image vertical flip operation...",
-                                    {
-                                      duration: Infinity,
-                                    },
-                                  );
-
-                                  const url = (await instance.exportNodes(
-                                    nodes.map((n) => n.instance),
-                                    (nodes: Konva.Node[]) => nodes,
-                                    {
-                                      format: "image/png",
-                                      padding: 0,
-                                      backgroundColor: "#ffffff",
-                                      pixelRatio: 1,
-                                    },
-                                    WEAVE_EXPORT_RETURN_FORMAT.DATA_URL,
-                                  )) as string;
-
-                                  const dataBase64 = url.split(",")[1];
-
-                                  mutationFlip.mutate(
-                                    {
-                                      userId: session?.user.id ?? "",
-                                      clientId: clientId ?? "",
-                                      imageId: uuidv4(),
-                                      orientation: "vertical",
-                                      image: {
-                                        dataBase64,
-                                        contentType: "image/png",
-                                      },
-                                    },
-                                    {
-                                      onError: () => {
-                                        toast.error(
-                                          "Error requesting image vertical flip.",
-                                        );
-                                      },
-                                      onSettled: () => {
-                                        toast.dismiss(toastId);
-                                      },
-                                    },
-                                  );
-                                } catch (error) {
-                                  console.error(error);
-                                  toast.error(
-                                    "Couldn't transform the image. Try again.",
-                                  );
-                                }
-                              }
-                            }}
-                          />
-                          <ToolbarMenuItem
-                            icon={<PaintRoller />}
-                            label="Graycale"
-                            disabled={
-                              weaveConnectionStatus !==
-                              WEAVE_STORE_CONNECTION_STATUS.CONNECTED
-                            }
-                            onClick={async () => {
-                              setActualMenusOpen([]);
-
-                              if (!instance) {
-                                return;
-                              }
-
-                              const nodeImage = nodes[0].instance as
-                                Konva.Group | undefined;
-
-                              if (nodeImage) {
-                                nodeImage.closeCrop(
-                                  WEAVE_IMAGE_CROP_END_TYPE.CANCEL,
-                                );
-
-                                try {
-                                  setShowRightSidebar(true);
-
-                                  sidebarToggle(SIDEBAR_ELEMENTS.images);
-
-                                  const toastId = toast.loading(
-                                    "Requesting image grayscale operation...",
-                                    {
-                                      duration: Infinity,
-                                    },
-                                  );
-
-                                  const url = (await instance.exportNodes(
-                                    nodes.map((n) => n.instance),
-                                    (nodes: Konva.Node[]) => nodes,
-                                    {
-                                      format: "image/png",
-                                      padding: 0,
-                                      backgroundColor: "#ffffff",
-                                      pixelRatio: 1,
-                                    },
-                                    WEAVE_EXPORT_RETURN_FORMAT.DATA_URL,
-                                  )) as string;
-
-                                  const dataBase64 = url.split(",")[1];
-
-                                  mutationGrayscale.mutate(
-                                    {
-                                      userId: session?.user.id ?? "",
-                                      clientId: clientId ?? "",
-                                      imageId: uuidv4(),
-                                      image: {
-                                        dataBase64,
-                                        contentType: "image/png",
-                                      },
-                                    },
-                                    {
-                                      onError: () => {
-                                        toast.error(
-                                          "Error requesting image grayscale.",
-                                        );
-                                      },
-                                      onSettled: () => {
-                                        toast.dismiss(toastId);
-                                      },
-                                    },
-                                  );
-                                } catch (error) {
-                                  console.error(error);
-                                  toast.error(
-                                    "Couldn't transform the image. Try again.",
-                                  );
-                                }
-                              }
-                            }}
-                          />
-                        </DropdownMenuContent>
-                      </DropdownMenu>
-                      <ToolbarDivider orientation="vertical" compact />
-                    </>
-                  )}
                   <ToolbarButton
                     className="rounded-none"
                     size="mini"
@@ -1511,38 +931,41 @@ export const NodeToolbar = () => {
                     tooltipSide="bottom"
                     tooltipAlign="center"
                   />
-                  <ToolbarButton
-                    className="rounded-none"
-                    size="mini"
-                    tone="soft"
-                    icon={
-                      <RotateCcw className="px-0" size={20} strokeWidth={1} />
-                    }
-                    disabled={
-                      weaveConnectionStatus !==
-                      WEAVE_STORE_CONNECTION_STATUS.CONNECTED
-                    }
-                    onClick={() => {
-                      if (!instance || !node) {
-                        return;
+                  {!!actualNode?.props.cropInfo && (
+                    <ToolbarButton
+                      className="rounded-none"
+                      size="mini"
+                      tone="soft"
+                      icon={
+                        <RotateCcw className="px-0" size={20} strokeWidth={1} />
                       }
-
-                      const nodeInstance = instance
-                        .getStage()
-                        .findOne(`#${node.key}`) as Konva.Group | undefined;
-
-                      if (nodeInstance) {
-                        nodeInstance.resetCrop();
+                      disabled={
+                        weaveConnectionStatus !==
+                        WEAVE_STORE_CONNECTION_STATUS.CONNECTED
                       }
-                    }}
-                    label={
-                      <div className="flex gap-3 justify-start items-center">
-                        <p>Reset crop</p>
-                      </div>
-                    }
-                    tooltipSide="bottom"
-                    tooltipAlign="center"
-                  />
+                      onClick={() => {
+                        if (!instance || !node) {
+                          return;
+                        }
+
+                        const nodeInstance = instance
+                          .getStage()
+                          .findOne(`#${node.key}`) as Konva.Group | undefined;
+
+                        if (nodeInstance) {
+                          nodeInstance.resetCrop();
+                        }
+                      }}
+                      label={
+                        <div className="flex gap-3 justify-start items-center">
+                          <p>Reset crop</p>
+                        </div>
+                      }
+                      tooltipSide="bottom"
+                      tooltipAlign="center"
+                    />
+                  )}
+                  <AdjustToolbarButton nodeId={actualNode?.key} />
                 </>
               )}
               {isMultiNodesSelected && (

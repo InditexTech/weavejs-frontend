@@ -4,19 +4,117 @@
 
 import React from "react";
 import { useWeave } from "@inditextech/weave-react";
-import { ToggleIconButton } from "../toggle-icon-button";
-import {
-  AlignHorizontalJustifyStart,
-  AlignHorizontalJustifyCenter,
-  AlignHorizontalJustifyEnd,
-  AlignVerticalJustifyStart,
-  AlignVerticalJustifyCenter,
-  AlignVerticalJustifyEnd,
-} from "lucide-react";
 import {
   WeaveAlignNodesToolAction,
   WeaveAlignNodesToolActionTriggerParams,
 } from "@inditextech/weave-sdk";
+import { PropertySection } from "./property-section";
+
+type AlignTo = WeaveAlignNodesToolActionTriggerParams["alignTo"];
+type Axis = "x" | "y";
+
+type Alignment = {
+  alignTo: AlignTo;
+  label: string;
+  /** The word under the icon. */
+  short: string;
+  axis: Axis;
+  guide: number;
+  // start of each bar along the axis, for a long (10) and a short (6) bar
+  bars: [number, number];
+  // how far from the guide each bar rests; hovering brings it there
+  rest: [number, number];
+};
+
+const HORIZONTAL: Alignment[] = [
+  {
+    alignTo: "left-horizontal",
+    label: "Align left",
+    short: "Left",
+    axis: "x",
+    guide: 3,
+    bars: [5, 5],
+    rest: [2.5, 2.5],
+  },
+  {
+    alignTo: "center-horizontal",
+    label: "Align horizontal centers",
+    short: "Center",
+    axis: "x",
+    guide: 10,
+    bars: [5, 7],
+    rest: [-2.5, 2.5],
+  },
+  {
+    alignTo: "right-horizontal",
+    label: "Align right",
+    short: "Right",
+    axis: "x",
+    guide: 17,
+    bars: [5, 9],
+    rest: [-2.5, -2.5],
+  },
+];
+
+const VERTICAL: Alignment[] = [
+  {
+    alignTo: "top-vertical",
+    label: "Align top",
+    short: "Top",
+    axis: "y",
+    guide: 3,
+    bars: [5, 5],
+    rest: [2.5, 2.5],
+  },
+  {
+    alignTo: "center-vertical",
+    label: "Align vertical centers",
+    short: "Middle",
+    axis: "y",
+    guide: 10,
+    bars: [5, 7],
+    rest: [-2.5, 2.5],
+  },
+  {
+    alignTo: "bottom-vertical",
+    label: "Align bottom",
+    short: "Bottom",
+    axis: "y",
+    guide: 17,
+    bars: [5, 9],
+    rest: [-2.5, -2.5],
+  },
+];
+
+function AlignIcon({ axis, guide, bars, rest }: Readonly<Alignment>) {
+  // drawn for the x axis; the y axis is the same drawing mirrored on the diagonal
+  const bar = (index: number) => ({
+    style: { "--rest": `${rest[index]}px` } as React.CSSProperties,
+    className:
+      "translate-x-[var(--rest)] transition-transform duration-[260ms] ease-[cubic-bezier(0.22,1,0.36,1)] group-enabled:group-hover:translate-x-0 group-focus-visible:translate-x-0 motion-reduce:transition-none",
+  });
+
+  return (
+    <svg
+      aria-hidden="true"
+      width={20}
+      height={20}
+      viewBox="0 0 20 20"
+      fill="currentColor"
+    >
+      <g transform={axis === "y" ? "matrix(0 1 1 0 0 0)" : undefined}>
+        <path
+          d={`M${guide} 2V18`}
+          fill="none"
+          strokeWidth={1}
+          className="stroke-[#8c8c8c] group-enabled:group-hover:stroke-[#0d99ff] group-focus-visible:stroke-[#0d99ff]"
+        />
+        <rect x={bars[0]} y={4.5} width={10} height={4} {...bar(0)} />
+        <rect x={bars[1]} y={11.5} width={6} height={4} {...bar(1)} />
+      </g>
+    </svg>
+  );
+}
 
 export function AlignProperties() {
   const [canAlign, setCanAlign] = React.useState(false);
@@ -41,132 +139,42 @@ export function AlignProperties() {
     return null;
 
   return (
-    <div className="border-b border-[#e5e5e5] p-[24px] flex flex-col gap-[16px]">
-      <div className="w-full flex justify-between items-center gap-3">
-        <div className="cursor-pointer hover:no-underline items-center py-0">
-          <span className="text-[13px] font-inter font-light">Alignment</span>
-        </div>
-      </div>
-      <div className="w-full grid grid-cols-2 gap-3 justify-center items-center">
-        <div className="text-xs text-[#757575] font-inter font-light text-nowrap">
-          Horizontally
-        </div>
-        <div className="flex gap-1 justify-end items-center">
-          <ToggleIconButton
-            kind="switch"
-            pressed={false}
-            disabled={!canAlign}
-            icon={<AlignHorizontalJustifyStart size={20} strokeWidth={1} />}
-            onClick={() => {
-              if (!instance) {
-                return;
-              }
-
-              instance.triggerAction<
-                WeaveAlignNodesToolActionTriggerParams,
-                void
-              >("alignNodesTool", {
-                alignTo: "left-horizontal",
-              });
-            }}
-          />
-          <ToggleIconButton
-            kind="switch"
-            pressed={false}
-            disabled={!canAlign}
-            icon={<AlignHorizontalJustifyCenter size={20} strokeWidth={1} />}
-            onClick={() => {
-              if (!instance) {
-                return;
-              }
-
-              instance.triggerAction<
-                WeaveAlignNodesToolActionTriggerParams,
-                void
-              >("alignNodesTool", {
-                alignTo: "center-horizontal",
-              });
-            }}
-          />
-          <ToggleIconButton
-            kind="switch"
-            pressed={false}
-            disabled={!canAlign}
-            icon={<AlignHorizontalJustifyEnd size={20} strokeWidth={1} />}
-            onClick={() => {
-              if (!instance) {
-                return;
-              }
-
-              instance.triggerAction<
-                WeaveAlignNodesToolActionTriggerParams,
-                void
-              >("alignNodesTool", {
-                alignTo: "right-horizontal",
-              });
-            }}
-          />
-        </div>
-        <div className="text-xs text-[#757575] font-inter font-light text-nowrap">
-          Vertically
-        </div>
-        <div className="flex gap-1 justify-end items-center">
-          <ToggleIconButton
-            kind="switch"
-            pressed={false}
-            disabled={!canAlign}
-            icon={<AlignVerticalJustifyStart size={20} strokeWidth={1} />}
-            onClick={() => {
-              if (!instance) {
-                return;
-              }
-
-              instance.triggerAction<
-                WeaveAlignNodesToolActionTriggerParams,
-                void
-              >("alignNodesTool", {
-                alignTo: "top-vertical",
-              });
-            }}
-          />
-          <ToggleIconButton
-            kind="switch"
-            pressed={false}
-            disabled={!canAlign}
-            icon={<AlignVerticalJustifyCenter size={20} strokeWidth={1} />}
-            onClick={() => {
-              if (!instance) {
-                return;
-              }
-
-              instance.triggerAction<
-                WeaveAlignNodesToolActionTriggerParams,
-                void
-              >("alignNodesTool", {
-                alignTo: "center-vertical",
-              });
-            }}
-          />
-          <ToggleIconButton
-            kind="switch"
-            pressed={false}
-            disabled={!canAlign}
-            icon={<AlignVerticalJustifyEnd size={20} strokeWidth={1} />}
-            onClick={() => {
-              if (!instance) {
-                return;
-              }
-
-              instance.triggerAction<
-                WeaveAlignNodesToolActionTriggerParams,
-                void
-              >("alignNodesTool", {
-                alignTo: "bottom-vertical",
-              });
-            }}
-          />
-        </div>
-      </div>
-    </div>
+    <PropertySection title="Alignment">
+      {[HORIZONTAL, VERTICAL].map((group) => (
+        <fieldset
+          key={group[0].axis}
+          aria-label={
+            group[0].axis === "x"
+              ? "Horizontal alignment"
+              : "Vertical alignment"
+          }
+          className="grid min-w-0 grid-cols-3 bg-[#f5f5f5]"
+        >
+          {group.map((alignment) => (
+            <button
+              key={alignment.alignTo}
+              type="button"
+              aria-label={alignment.label}
+              disabled={!canAlign}
+              className="group flex h-[46px] cursor-pointer flex-col items-center justify-center gap-0.5 rounded-none font-inter text-[10px] text-[#595959] transition-colors hover:bg-[#ebebeb] hover:text-black active:bg-[#e0e0e0] focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[#0d99ff] disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:bg-transparent motion-reduce:transition-none"
+              onClick={() => {
+                instance.triggerAction<
+                  WeaveAlignNodesToolActionTriggerParams,
+                  void
+                >("alignNodesTool", { alignTo: alignment.alignTo });
+              }}
+            >
+              <AlignIcon {...alignment} />
+              {alignment.short}
+            </button>
+          ))}
+        </fieldset>
+      ))}
+      {!canAlign && (
+        <p className="m-0 font-inter text-xs font-light text-[#757575]">
+          To align, select elements that share the same frame or group.
+        </p>
+      )}
+    </PropertySection>
   );
 }

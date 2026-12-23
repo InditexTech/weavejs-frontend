@@ -130,7 +130,10 @@ export const HELP_CATEGORIES: HelpCategory[] = [
     shortcuts: [
       { label: "Zen mode", hotkey: "Mod+\\" },
       { label: "Minimize interface", hotkey: "Mod+Shift+\\" },
-      { label: "Users cursors", hotkey: "Alt+Mod+U" },
+      { label: "Collaborator cursors", hotkey: "Alt+Mod+K" },
+      { label: "Show comments", hotkey: "Alt+Mod+O", requires: "threads" },
+      { label: "Page area", hotkey: "Alt+Mod+A" },
+      { label: "Show guides", hotkey: "Alt+Mod+G" },
     ],
   },
   zoomCategory("page"),
@@ -144,6 +147,20 @@ export const HELP_CATEGORIES: HelpCategory[] = [
       { label: "Paste at pointer", hotkey: "Alt+Mod+V" },
       ...UNDO_REDO_SHORTCUTS,
       { label: "Export selection", hotkey: "Shift+Mod+E" },
+    ],
+  },
+  {
+    id: "image",
+    label: "Image",
+    shortcuts: [
+      { label: "Flip horizontally", hotkey: "Shift+H" },
+      { label: "Flip vertically", hotkey: "Shift+V" },
+      { label: "Flip a copy horizontally", hotkey: "Alt+Shift+H" },
+      { label: "Flip a copy vertically", hotkey: "Alt+Shift+V" },
+      { label: "Adjust", hotkey: "Shift+A" },
+      { label: "Apply adjustments", hotkey: "Enter" },
+      { label: "Apply to a copy", hotkey: "Alt+Enter" },
+      { label: "Cancel adjustments", hotkey: "Escape" },
     ],
   },
   {

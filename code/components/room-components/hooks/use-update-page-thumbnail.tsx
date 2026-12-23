@@ -5,11 +5,11 @@
 import React from "react";
 import { useMutation } from "@tanstack/react-query";
 import { useWeave } from "@inditextech/weave-react";
+import { WEAVE_LOW_QUALITY_RENDER_ATTR } from "@inditextech/weave-sdk";
 import { useCollaborationRoom } from "@/store/store";
 import { ExportAreaReferencePlugin } from "@/components/plugins/export-area-reference/export-area-reference";
 import { EXPORT_AREA_REFERENCE_PLUGIN_KEY } from "@/components/plugins/export-area-reference/constants";
 import { putPageThumbnail } from "@/api/pages/put-page-thumbnail";
-import { sleep } from "@/lib/utils";
 import { getEmmiter } from "./use-tasks-events";
 import Konva from "konva";
 import { debounce } from "lodash";
@@ -39,6 +39,9 @@ export const useUpdatePageThumbnail = () => {
   const actualPageElement = useCollaborationRoom(
     (state) => state.pages.actualPageElement,
   );
+
+  // asked for and not taken yet, so it survives the effect running again
+  const thumbnailPendingRef = React.useRef(false);
 
   React.useEffect(() => {
     setRoomState("idle");
@@ -87,7 +90,7 @@ export const useUpdatePageThumbnail = () => {
     };
   }, [instance]);
 
-  const updatePageThumbnail = useMutation({
+  const { mutate: updatePageThumbnail } = useMutation({
     mutationFn: async (params: {
       roomId: string;
       pageId: string;
@@ -141,18 +144,29 @@ export const useUpdatePageThumbnail = () => {
         return;
       }
 
-      const clonedStage = stage.clone();
-      const mainLayer = clonedStage.findOne("#mainLayer") as
-        Konva.Layer | undefined;
-      clonedStage.getLayers().forEach((layer) => {
-        layer.visible(layer === mainLayer);
-      });
+      // drawing while images still arrive freezes panning and zooming
+      if (!instance.asyncElementsLoaded()) {
+        debouncedTakePageThumbnail();
+        return;
+      }
 
       const exportRect = exportAreaReferencePlugin.getExportRect();
 
       if (!exportRect) {
         return;
       }
+
+      thumbnailPendingRef.current = false;
+
+      // has to be passed to the clone, which draws while it is being made
+      const clonedStage = stage.clone({
+        [WEAVE_LOW_QUALITY_RENDER_ATTR]: true,
+      });
+      const mainLayer = clonedStage.findOne("#mainLayer") as
+        Konva.Layer | undefined;
+      clonedStage.getLayers().forEach((layer) => {
+        layer.visible(layer === mainLayer);
+      });
 
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       const blob: any = await clonedStage.toBlob({
@@ -188,7 +202,7 @@ export const useUpdatePageThumbnail = () => {
 
       if (leaderId === clientId && Date.now() > lastUpdate) {
         setLastUpdate(Date.now());
-        updatePageThumbnail.mutate({
+        updatePageThumbnail({
           roomId: roomId ?? "",
           pageId: actualPageId ?? "",
           thumbnail: blob,
@@ -198,15 +212,8 @@ export const useUpdatePageThumbnail = () => {
 
     const debouncedTakePageThumbnail = debounce(takePageThumbnail, 500);
 
-    const onRenderHandler = async () => {
-      if (!instance) {
-        return;
-      }
-
-      while (!instance.asyncElementsLoaded()) {
-        await sleep(100);
-      }
-
+    const onRenderHandler = () => {
+      thumbnailPendingRef.current = true;
       debouncedTakePageThumbnail();
     };
 
@@ -214,11 +221,16 @@ export const useUpdatePageThumbnail = () => {
 
     if (doUpdatePageThumbnail) {
       setDoUpdatePageThumbnail(false);
+      thumbnailPendingRef.current = true;
+    }
+
+    if (thumbnailPendingRef.current) {
       debouncedTakePageThumbnail();
     }
 
     return () => {
       instance.removeEventListener("onRender", onRenderHandler);
+      debouncedTakePageThumbnail.cancel();
     };
   }, [
     instance,

@@ -33,6 +33,8 @@ import { cn } from "@/lib/utils";
 import { ToolHint } from "../context-bar/tool-hint";
 import { MeasureProperties } from "../measures/measure-properties";
 import { ImageWithTitleProperties } from "../node-properties/image-with-title-properties";
+import { ImageToolsProperties } from "../node-properties/image-tools-properties";
+import { ImageAdjustProperties } from "../node-properties/image-adjust-properties";
 
 export const NodeProperties = () => {
   const instance = useWeave((state) => state.instance);
@@ -162,7 +164,11 @@ export const NodeProperties = () => {
           <SidebarSelector title={title} />
         )}
       </SidebarHeader>
-      <ScrollArea className="w-full h-[calc(100%-60px)]">
+      {/* Radix sizes the content as a table, which a sideways row would widen */}
+      <ScrollArea
+        className="w-full h-[calc(100%-60px)]"
+        viewportClassName="[&>div]:!block"
+      >
         <div className="w-full flex flex-col">
           {isMeasure && single ? (
             <MeasureProperties nodeInstance={single.instance} />
@@ -181,6 +187,8 @@ export const NodeProperties = () => {
               <PolygonProperties />
               <RegularPolygonProperties />
               <AppearanceProperties />
+              <ImageToolsProperties />
+              <ImageAdjustProperties />
               <TypographyProperties />
               <FillProperties />
               <StrokeProperties />

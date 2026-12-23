@@ -6,6 +6,7 @@ import React from "react";
 import { toast } from "sonner";
 import { LEFT_TABS, LEFT_TAB_ORDER, type LeftTab } from "@/lib/left-tabs";
 import { useChooseLayout } from "./use-choose-layout";
+import { useRoomView } from "./use-room-view";
 import { useHotkey } from "@tanstack/react-hotkeys";
 import { useWeave } from "@inditextech/weave-react";
 import { SidebarActive, useCollaborationRoom } from "@/store/store";
@@ -14,7 +15,6 @@ import {
   WEAVE_IMAGES_TOOL_ACTION_NAME,
   WEAVE_NODES_SELECTION_KEY,
   WeaveNodesSelectionPlugin,
-  WeaveUsersPointersPlugin,
   GUIDE_ORIENTATION,
   WEAVE_IMAGE_NODE_TYPE,
   WeaveImageNode,
@@ -23,6 +23,7 @@ import {
 } from "@inditextech/weave-sdk";
 import { getPastePoints, pasteAtPoint } from "@/lib/paste-at-pointer";
 import { SIDEBAR_ELEMENTS } from "@/lib/constants";
+import { useImageShortcuts } from "./use-image-shortcuts";
 import { useHandleGuides } from "./use-handle-guides";
 import Konva from "konva";
 import type { WeaveElementInstance } from "@inditextech/weave-types";
@@ -42,6 +43,8 @@ function useTabHotkey(key: string, tab: LeftTab) {
 }
 
 export function useKeyboardHandler() {
+  useImageShortcuts();
+
   const instance = useWeave((state) => state.instance);
   const selectedNodes = useWeave((state) => state.selection.nodes);
   const actualAction = useWeave((state) => state.actions.actual);
@@ -52,6 +55,12 @@ export function useKeyboardHandler() {
     (state) => state.setShowRightSidebar,
   );
   const chooseLayout = useChooseLayout();
+  const {
+    toggleUsersPointers,
+    toggleComments,
+    toggleReferenceArea,
+    toggleGuides,
+  } = useRoomView();
   const setSidebarActive = useCollaborationRoom(
     (state) => state.setSidebarActive,
   );
@@ -567,30 +576,21 @@ export function useKeyboardHandler() {
 
   // VISIBILITY HOTKEYS
 
-  useHotkey(
-    { key: "U", mod: true, alt: true },
-    () => {
-      if (!instance) {
-        return;
-      }
+  useHotkey({ key: "K", mod: true, alt: true }, toggleUsersPointers, {
+    enabled: keysEnabled,
+  });
 
-      const usersPointersPlugin =
-        instance.getPlugin<WeaveUsersPointersPlugin>("usersPointers");
+  useHotkey({ key: "O", mod: true, alt: true }, toggleComments, {
+    enabled: keysEnabled,
+  });
 
-      if (!usersPointersPlugin) {
-        return;
-      }
+  useHotkey({ key: "A", mod: true, alt: true }, toggleReferenceArea, {
+    enabled: keysEnabled,
+  });
 
-      if (usersPointersPlugin.isEnabled()) {
-        usersPointersPlugin.disable();
-      } else {
-        usersPointersPlugin.enable();
-      }
-    },
-    {
-      enabled: keysEnabled,
-    },
-  );
+  useHotkey({ key: "G", mod: true, alt: true }, toggleGuides, {
+    enabled: keysEnabled,
+  });
 
   // SELECTION HOTKEYS
 
@@ -730,6 +730,10 @@ export function useKeyboardHandler() {
   useHotkey(
     { key: "V", mod: false, alt: false, shift: true },
     () => {
+      // with an image selected, Shift+V flips it
+      const { nodes } = useWeave.getState().selection;
+      if (nodes.length === 1 && nodes[0].node?.type === "image") return;
+
       sidebarToggle(SIDEBAR_ELEMENTS.videos);
     },
     {
