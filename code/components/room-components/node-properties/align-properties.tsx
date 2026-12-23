@@ -141,15 +141,14 @@ export function AlignProperties() {
   return (
     <PropertySection title="Alignment">
       {[HORIZONTAL, VERTICAL].map((group) => (
-        <div
+        <fieldset
           key={group[0].axis}
-          role="group"
           aria-label={
             group[0].axis === "x"
               ? "Horizontal alignment"
               : "Vertical alignment"
           }
-          className="grid grid-cols-3 bg-[#f5f5f5]"
+          className="grid min-w-0 grid-cols-3 bg-[#f5f5f5]"
         >
           {group.map((alignment) => (
             <button
@@ -169,7 +168,7 @@ export function AlignProperties() {
               {alignment.short}
             </button>
           ))}
-        </div>
+        </fieldset>
       ))}
       {!canAlign && (
         <p className="m-0 font-inter text-xs font-light text-[#757575]">

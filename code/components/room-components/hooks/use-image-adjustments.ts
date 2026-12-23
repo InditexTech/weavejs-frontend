@@ -3,17 +3,17 @@
 // SPDX-License-Identifier: Apache-2.0
 
 import React from "react";
-import { areImageAdjustmentsEqual } from "@inditextech/weave-sdk";
 import { toast } from "sonner";
 import { useQueryClient } from "@tanstack/react-query";
 import { useWeave } from "@inditextech/weave-react";
-import type {
-  WeaveImageAdjustments,
-  WeaveImageNode,
+import {
+  areImageAdjustmentsEqual,
+  WEAVE_IMAGE_CROP_END_TYPE,
+  type WeaveImageAdjustments,
+  type WeaveImageNode,
 } from "@inditextech/weave-sdk";
 import { useCollaborationRoom } from "@/store/store";
 import { useProcessingImages } from "./use-processing-images";
-import { WEAVE_IMAGE_CROP_END_TYPE } from "@inditextech/weave-sdk";
 import {
   applyAdjustments,
   getAdjustTarget,
@@ -24,6 +24,19 @@ import { uploadTo } from "@/lib/image-adjustments/upload";
 import { NEUTRAL_ADJUSTMENTS } from "@/lib/image-adjustments/constants";
 
 export const IMAGE_ADJUST_OPERATION = "image-adjust";
+
+const reportApplyError = (error: unknown, retry: () => void) => {
+  if (error instanceof Error && error.cause === "ImageTooLarge") {
+    toast.error(
+      "This image is too large to adjust (the limit is 16.7 megapixels).",
+    );
+    return;
+  }
+
+  toast.error("Couldn't apply the adjustments. Try again.", {
+    action: { label: "Retry", onClick: retry },
+  });
+};
 
 /** The adjustments of one image: local preview, apply and reset. The image is
  * locked only while there are changes, so selecting it blocks nobody. */
@@ -171,24 +184,9 @@ export const useImageAdjustments = ({
         }
       } catch (error) {
         console.error(error);
-
-        const tooLarge =
-          error instanceof Error && error.cause === "ImageTooLarge";
-        toast.error(
-          tooLarge
-            ? "This image is too large to adjust (the limit is 16.7 megapixels)."
-            : "Couldn't apply the adjustments. Try again.",
-          tooLarge
-            ? undefined
-            : {
-                action: {
-                  label: "Retry",
-                  onClick: () => {
-                    if (mountedRef.current) run(copy);
-                  },
-                },
-              },
-        );
+        reportApplyError(error, () => {
+          if (mountedRef.current) void run(copy);
+        });
       } finally {
         finish(key);
         if (src) URL.revokeObjectURL(src);

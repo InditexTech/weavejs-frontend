@@ -54,7 +54,9 @@ const useBlockImages = (jobs: ProcessingJob[]) => {
 
   // while a new look is being saved the image stays selected, so its panel and
   // preview stay, but it has no handles; other work deselects it
-  const held = blocked.filter((job) => job.preview).map((job) => job.nodeId);
+  const held = new Set(
+    blocked.filter((job) => job.preview).map((job) => job.nodeId),
+  );
   const dropped = blocked
     .filter((job) => !job.preview)
     .map((job) => job.nodeId)
@@ -62,10 +64,10 @@ const useBlockImages = (jobs: ProcessingJob[]) => {
 
   React.useEffect(() => {
     if (!instance || !dropped) return;
-    const ids = dropped.split(",");
+    const ids = new Set(dropped.split(","));
 
     const free = selected.filter(
-      (node) => !ids.includes(node.instance?.getAttrs().id ?? ""),
+      (node) => !ids.has(node.instance?.getAttrs().id ?? ""),
     );
     if (free.length === selected.length) return;
 
@@ -75,7 +77,7 @@ const useBlockImages = (jobs: ProcessingJob[]) => {
   }, [instance, dropped, selected]);
 
   const hideHandles = selected.some((node) =>
-    held.includes(node.instance?.getAttrs().id ?? ""),
+    held.has(node.instance?.getAttrs().id ?? ""),
   );
 
   React.useEffect(() => {
