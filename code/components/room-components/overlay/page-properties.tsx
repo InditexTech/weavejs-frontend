@@ -13,6 +13,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Checkbox } from "@/components/ui/checkbox";
+import { Hotkey, hotkeyLabel } from "@/components/ui/hotkey";
 import {
   WEAVE_GRID_DOT_TYPES,
   WEAVE_GRID_TYPES,
@@ -54,22 +55,30 @@ const Toggle = ({
   checked,
   onChange,
   className = "",
+  shortcut,
 }: Readonly<{
   label: string;
   checked: boolean;
   onChange: () => void;
   className?: string;
+  shortcut?: string;
 }>) => (
   <label
     className={`${className} h-7 flex items-center min-w-0 gap-2 cursor-pointer select-none font-inter text-xs text-[#1a1a1a]`}
-    title={label}
+    title={shortcut ? `${label} (${hotkeyLabel(shortcut)})` : label}
   >
     <Checkbox
+      aria-label={label}
+      aria-keyshortcuts={
+        shortcut &&
+        ["Control", "Meta"].map((mod) => shortcut.replace("Mod", mod)).join(" ")
+      }
       checked={checked}
       onCheckedChange={onChange}
       className="size-3.5 rounded-none border-[#c9c9c9] bg-white shadow-none focus-visible:ring-0 focus-visible:border-[#1a1a1a] data-[state=checked]:bg-[#1a1a1a] data-[state=checked]:border-[#1a1a1a] data-[state=checked]:text-white"
     />
     <span className="truncate">{label}</span>
+    {shortcut && <Hotkey keys={shortcut} className="ml-auto shrink-0" />}
   </label>
 );
 
@@ -154,24 +163,28 @@ export const PageProperties = () => {
           </div>
         </PropertySection>
         <PropertySection title="Visibility">
-          <div className="grid grid-cols-2 gap-2">
+          <div className="grid grid-cols-1">
             <Toggle
               label="Collaborator cursors"
+              shortcut="Alt+Mod+U"
               checked={view.usersPointersVisible}
               onChange={view.toggleUsersPointers}
             />
             <Toggle
               label="Comments"
+              shortcut="Alt+Mod+O"
               checked={view.commentsVisible}
               onChange={view.toggleComments}
             />
             <Toggle
               label="Page area"
+              shortcut="Alt+Mod+A"
               checked={view.referenceAreaVisible}
               onChange={view.toggleReferenceArea}
             />
             <Toggle
               label="Guides"
+              shortcut="Alt+Mod+G"
               checked={view.guidesVisible}
               onChange={view.toggleGuides}
             />

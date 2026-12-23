@@ -372,6 +372,9 @@ export function RoomMenu() {
                 onCheckedChange={handleToggleGuides}
               >
                 Guides
+                <DropdownMenuShortcut>
+                  <Hotkey keys={"Alt+Mod+G"} />
+                </DropdownMenuShortcut>
               </DropdownMenuCheckboxItem>
               <DropdownMenuCheckboxItem
                 className={ITEM}
@@ -380,6 +383,9 @@ export function RoomMenu() {
                 onCheckedChange={() => view.toggleReferenceArea()}
               >
                 Page bounds
+                <DropdownMenuShortcut>
+                  <Hotkey keys={"Alt+Mod+A"} />
+                </DropdownMenuShortcut>
               </DropdownMenuCheckboxItem>
               <DropdownMenuSeparator />
               <DropdownMenuCheckboxItem
@@ -389,6 +395,9 @@ export function RoomMenu() {
                 onCheckedChange={() => view.toggleComments()}
               >
                 Comments
+                <DropdownMenuShortcut>
+                  <Hotkey keys={"Alt+Mod+O"} />
+                </DropdownMenuShortcut>
               </DropdownMenuCheckboxItem>
               <DropdownMenuCheckboxItem
                 className={ITEM}
@@ -398,7 +407,7 @@ export function RoomMenu() {
               >
                 Collaborator cursors
                 <DropdownMenuShortcut>
-                  <Hotkey keys={"Mod+Shift+U"} />
+                  <Hotkey keys={"Alt+Mod+U"} />
                 </DropdownMenuShortcut>
               </DropdownMenuCheckboxItem>
               <DropdownMenuCheckboxItem
