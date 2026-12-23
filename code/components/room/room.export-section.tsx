@@ -26,13 +26,15 @@ import { useIsRoomReady } from "../room-components/hooks/use-is-room-ready";
 import { useGetPageThumbnail } from "../room-components/hooks/use-get-page-thumbnail";
 import { useExportPageToImageServerSide } from "../room-components/hooks/use-export-page-to-image-server-side";
 import { useExportRoomToPDFServerSide } from "../room-components/hooks/use-export-room-to-pdf-server-side";
-import {
-  useExportItems,
-  useItemsPreview,
-} from "../room-components/hooks/use-export-items";
+import { useExportContent } from "../room-components/hooks/use-export-items";
 
 // the room as a PDF is a format too: each page of the room is a page of it
 const PDF = "application/pdf";
+const PREVIEW_STATUS = {
+  idle: "loading the page",
+  loading: "loading the page",
+  loaded: "preparing the preview",
+};
 const IMAGE_FORMATS = [
   { value: "image/png", name: "PNG" },
   { value: "image/jpeg", name: "JPEG" },
@@ -183,7 +185,6 @@ export const RoomExportSection = ({
   const [padding, setPadding] = React.useState("0");
   const [background, setBackground] = React.useState("#FFFFFF");
   const [scale, setScale] = React.useState("1");
-  const [content, setContent] = React.useState("page");
 
   const instance = useWeave((state) => state.instance);
   const isRoomSwitching = useWeave((state) => state.room.switching);
@@ -212,25 +213,7 @@ export const RoomExportSection = ({
     enabled: pdf && !!roomId,
   });
 
-  const { selected, all, revision } = useExportItems();
   const isPdf = format === PDF;
-  // a PDF is of the room and a standalone image is of its node: nothing to choose
-  const canChoose = !isPdf && !nodeId;
-  // with the selection gone, it is back to the page area
-  const scope =
-    !canChoose || (content === "selection" && selected.length === 0)
-      ? "page"
-      : content;
-  let items: typeof selected | null = null;
-  if (scope === "selection") items = selected;
-  if (scope === "all") items = all;
-
-  const itemsPreview = useItemsPreview({
-    items: previewing ? items : null,
-    padding: toInt(padding, 0),
-    backgroundColor: background,
-    revision,
-  });
 
   const busyNow = isExporting || isExportingPdf;
   React.useEffect(() => {
@@ -271,6 +254,15 @@ export const RoomExportSection = ({
     return plugin?.getExportRect({ relativeTo: instance.getStage() });
   }, [instance, nodeId]);
 
+  const content = useExportContent({
+    // a PDF is of the room and a standalone image is of its node: nothing to choose
+    canChoose: !isPdf && !nodeId,
+    previewing,
+    padding: toInt(padding, 0),
+    backgroundColor: background,
+  });
+  const { items } = content;
+
   if (!alwaysVisible && (!isRoomReady || isRoomSwitching)) {
     return null;
   }
@@ -284,10 +276,9 @@ export const RoomExportSection = ({
   const formatName =
     FORMATS.find((f) => f.value === format)?.name ?? format.toUpperCase();
 
-  let exportLabel = `Export page as ${formatName}`;
-  if (scope === "selection") exportLabel = `Export selection as ${formatName}`;
-  if (scope === "all") exportLabel = `Export all items as ${formatName}`;
-  if (isPdf) exportLabel = "Export room as PDF";
+  const exportLabel = isPdf
+    ? "Export room as PDF"
+    : `Export ${content.subject} as ${formatName}`;
 
   const imageOptions = () => ({
     format: format as WeaveExportFormats,
@@ -297,11 +288,9 @@ export const RoomExportSection = ({
   });
 
   const nothingToExport = items ? items.length === 0 : !exportRect();
-  const previewSrc = items ? itemsPreview : preview;
-  const previewReady = items ? !!itemsPreview : generationState === "generated";
-  let previewStatus =
-    roomState === "loaded" ? "preparing the preview" : "loading the page";
-  if (items?.length === 0) previewStatus = "no items on this page yet";
+  const previewSrc = items ? content.itemsPreview : preview;
+  const previewReady = items ? !!previewSrc : generationState === "generated";
+  const previewStatus = content.emptyStatus ?? PREVIEW_STATUS[roomState];
 
   const doExport = () => {
     if (items) {
@@ -344,23 +333,13 @@ export const RoomExportSection = ({
 
       <div className="flex flex-col gap-[8px]">
         <div className="grid grid-cols-2 gap-[8px]">
-          {canChoose && (
+          {content.canChoose && (
             <Choose
               label="Content"
-              value={scope}
-              onChange={setContent}
+              value={content.scope}
+              onChange={content.setContent}
               disabled={busy}
-              options={[
-                { value: "page", name: "Page area" },
-                {
-                  value: "selection",
-                  name: selected.length
-                    ? `Selection (${selected.length})`
-                    : "Selection",
-                  disabled: selected.length === 0,
-                },
-                { value: "all", name: `All items (${all.length})` },
-              ]}
+              options={content.options}
               className="col-span-2"
             />
           )}
@@ -415,8 +394,7 @@ export const RoomExportSection = ({
             aria-label="Preview of the export"
             className="aspect-video w-full border border-[#e0e0e0] flex justify-center items-center overflow-hidden"
             style={{
-              background:
-                isPdf || background === "transparent" ? "#FFFFFF" : background,
+              background: background === "transparent" ? "#FFFFFF" : background,
             }}
           >
             {previewSrc && previewReady ? (

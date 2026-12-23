@@ -8,7 +8,7 @@ import { WEAVE_EXPORT_RETURN_FORMAT } from "@inditextech/weave-types";
 import type { WeaveElementInstance } from "@inditextech/weave-types";
 
 /** What of the page can be exported besides its area: the selection or every item. */
-export const useExportItems = () => {
+const useExportItems = () => {
   const instance = useWeave((state) => state.instance);
   const selection = useWeave((state) => state.selection.nodes);
   const [revision, setRevision] = React.useState(0);
@@ -32,7 +32,7 @@ export const useExportItems = () => {
 };
 
 /** An image of the items alone, cropped to their edges, as the export will be. */
-export const useItemsPreview = ({
+const useItemsPreview = ({
   items,
   padding,
   backgroundColor,
@@ -86,4 +86,63 @@ export const useItemsPreview = ({
   );
 
   return key ? url : null;
+};
+
+/** What is exported as an image: the page area, the selection or all items. */
+export const useExportContent = ({
+  canChoose,
+  previewing,
+  padding,
+  backgroundColor,
+}: {
+  canChoose: boolean;
+  previewing: boolean;
+  padding: number;
+  backgroundColor: string;
+}) => {
+  const [content, setContent] = React.useState("page");
+  const { selected, all, revision } = useExportItems();
+
+  // with the selection gone, it is back to the page area
+  const gone = content === "selection" && selected.length === 0;
+  const scope = canChoose && !gone ? content : "page";
+
+  let items: WeaveElementInstance[] | null = null;
+  let subject = "page";
+  if (scope === "selection") {
+    items = selected;
+    subject = "selection";
+  }
+  if (scope === "all") {
+    items = all;
+    subject = "all items";
+  }
+
+  const itemsPreview = useItemsPreview({
+    items: previewing ? items : null,
+    padding,
+    backgroundColor,
+    revision,
+  });
+
+  const options = [
+    { value: "page", name: "Page area" },
+    {
+      value: "selection",
+      name: selected.length ? `Selection (${selected.length})` : "Selection",
+      disabled: selected.length === 0,
+    },
+    { value: "all", name: `All items (${all.length})` },
+  ];
+
+  return {
+    canChoose,
+    scope,
+    setContent,
+    options,
+    items,
+    subject,
+    itemsPreview,
+    emptyStatus: items?.length === 0 ? "no items on this page yet" : undefined,
+  };
 };
