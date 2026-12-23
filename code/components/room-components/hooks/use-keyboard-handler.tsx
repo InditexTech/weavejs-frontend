@@ -23,6 +23,7 @@ import {
 } from "@inditextech/weave-sdk";
 import { getPastePoints, pasteAtPoint } from "@/lib/paste-at-pointer";
 import { SIDEBAR_ELEMENTS } from "@/lib/constants";
+import { useImageShortcuts } from "./use-image-shortcuts";
 import { useHandleGuides } from "./use-handle-guides";
 import Konva from "konva";
 import type { WeaveElementInstance } from "@inditextech/weave-types";
@@ -42,6 +43,8 @@ function useTabHotkey(key: string, tab: LeftTab) {
 }
 
 export function useKeyboardHandler() {
+  useImageShortcuts();
+
   const instance = useWeave((state) => state.instance);
   const selectedNodes = useWeave((state) => state.selection.nodes);
   const actualAction = useWeave((state) => state.actions.actual);
@@ -730,6 +733,10 @@ export function useKeyboardHandler() {
   useHotkey(
     { key: "V", mod: false, alt: false, shift: true },
     () => {
+      // with an image selected, Shift+V flips it
+      const { nodes } = useWeave.getState().selection;
+      if (nodes.length === 1 && nodes[0].node?.type === "image") return;
+
       sidebarToggle(SIDEBAR_ELEMENTS.videos);
     },
     {

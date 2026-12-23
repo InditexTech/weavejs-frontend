@@ -6,10 +6,14 @@ export const postImage = async (
   roomId: string,
   imageId: string,
   file: File,
+  parentImageId?: string,
 ) => {
   const formData = new FormData();
   formData.append("file", file);
   formData.append("imageId", imageId);
+  if (parentImageId) {
+    formData.append("parentImageId", parentImageId);
+  }
 
   const apiEndpoint = import.meta.env.VITE_API_V2_ENDPOINT;
   const hubName = import.meta.env.VITE_API_ENDPOINT_HUB_NAME;
@@ -19,6 +23,10 @@ export const postImage = async (
     method: "POST",
     body: formData,
   });
+
+  if (!response.ok) {
+    throw new Error(`Image upload failed with status ${response.status}`);
+  }
 
   const data = await response.json();
 

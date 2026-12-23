@@ -2,7 +2,11 @@
 //
 // SPDX-License-Identifier: Apache-2.0
 
-import { WeaveNode, WeaveImageNode } from "@inditextech/weave-sdk";
+import {
+  WeaveNode,
+  WeaveImageNode,
+  WEAVE_IMAGE_ADJUSTMENT_PROPS,
+} from "@inditextech/weave-sdk";
 import {
   WeaveElementAttributes,
   WeaveElementInstance,
@@ -16,6 +20,16 @@ import {
   IMAGE_WITH_TITLE_TITLE_GAP,
 } from "./constants";
 import { GroupImageWithTitle } from "./group-image-with-title";
+
+// merging the new props over the old attributes would keep removed adjustments
+const removeDroppedAdjustments = (
+  node: Konva.Node,
+  nextProps: WeaveElementAttributes,
+) => {
+  for (const key of WEAVE_IMAGE_ADJUSTMENT_PROPS) {
+    if (nextProps[key] === undefined) delete node.attrs[key];
+  }
+};
 
 export class ImageWithTitleNode extends WeaveNode {
   protected nodeType = IMAGE_WITH_TITLE_NODE_TYPE;
@@ -339,6 +353,7 @@ export class ImageWithTitleNode extends WeaveNode {
       ...nextProps,
       zIndex: nodeInstanceZIndex,
     });
+    removeDroppedAdjustments(nodeInstance, nextProps);
 
     const group = nodeInstance as Konva.Group;
 
@@ -378,6 +393,7 @@ export class ImageWithTitleNode extends WeaveNode {
       const imageInstance = group.findOne(`#${nextProps.id}-img`) as
         Konva.Group | undefined;
       if (imageInstance) {
+        removeDroppedAdjustments(imageInstance, nextProps);
         imageHandler.onUpdate(imageInstance as WeaveElementInstance, {
           ...imageInstance.getAttrs(),
           ...nextProps,

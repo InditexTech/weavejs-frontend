@@ -8,7 +8,7 @@ import { toast } from "sonner";
 import { useOnInView } from "react-intersection-observer";
 import { Badge } from "@/components/ui/badge";
 import { Checkbox } from "@/components/ui/checkbox";
-import { useMutation, useInfiniteQuery } from "@tanstack/react-query";
+import { useMutation, useInfiniteQuery, useQuery } from "@tanstack/react-query";
 import { BrushCleaning, Trash2 } from "lucide-react";
 import {
   WeaveStateElement,
@@ -43,6 +43,11 @@ import { SelectAllToggle } from "../select-all-toggle";
 import { SidebarHeader } from "../sidebar-header";
 import { useIAChat } from "@/store/ia-chat";
 import { useGetSession } from "../hooks/use-get-session";
+import {
+  getImageUsage,
+  isImageProtected,
+  listedImages,
+} from "@/lib/image-adjustments/library";
 
 const IMAGES_LIMIT = 20;
 
@@ -211,7 +216,12 @@ export const ImagesLibrary = () => {
         return [];
       }
       if (workloadsEnabled) {
-        return await getImagesV2(room ?? "", pageParam as number, IMAGES_LIMIT);
+        return await getImagesV2(
+          room ?? "",
+          pageParam as number,
+          IMAGES_LIMIT,
+          true,
+        );
       }
       return await getImages(room ?? "", IMAGES_LIMIT, pageParam as string);
     },
@@ -285,7 +295,10 @@ export const ImagesLibrary = () => {
       images: WeaveStateElement[],
       node: WeaveStateElement,
     ) {
-      if (node.props && node.props.nodeType === "image" && node.props.imageId) {
+      if (
+        ["image", "image-with-title"].includes(node.props?.nodeType ?? "") &&
+        node.props.imageId
+      ) {
         images.push(node);
       }
       if (node.props && node.props.children) {
@@ -330,11 +343,17 @@ export const ImagesLibrary = () => {
   //   );
   // }, [query.data]);
 
-  const imagesTotalCount =
-    (query.data as { pages?: { total?: number }[] } | undefined)?.pages?.[0]
-      ?.total ?? 0;
+  // without the versions, so the count is of what the library lists
+  const originalsCount = useQuery({
+    queryKey: ["getImages", room, "originals"],
+    queryFn: async () => await getImagesV2(room ?? "", 0, 1),
+    refetchOnWindowFocus: false,
+    enabled: workloadsEnabled && !!room && sidebarActive === "images",
+  });
 
-  const imagesToRender = React.useMemo(() => {
+  const usage = React.useMemo(() => getImageUsage(appImages), [appImages]);
+
+  const allImages = React.useMemo(() => {
     const unsortedImages = [...Array.from(imageStoreRef.current.values())];
     const sortedImages = unsortedImages.toSorted((a, b) => {
       return new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime();
@@ -342,6 +361,23 @@ export const ImagesLibrary = () => {
     return sortedImages;
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [forceRender]);
+
+  const imagesToRender = React.useMemo(
+    () => listedImages(allImages, usage),
+    [allImages, usage],
+  );
+
+  const imagesTotalCount =
+    (originalsCount.data?.total ?? 0) +
+    imagesToRender.filter((image) => image.parentImageId).length;
+
+  // with nothing listed there is nothing to scroll, so ask for more
+  const { hasNextPage, isFetching, fetchNextPage } = query;
+  React.useEffect(() => {
+    if (imagesToRender.length === 0 && hasNextPage && !isFetching) {
+      fetchNextPage();
+    }
+  }, [imagesToRender.length, hasNextPage, isFetching, fetchNextPage]);
 
   React.useEffect(() => {
     if (viewportRef.current && !query.isFetching) {
@@ -579,6 +615,7 @@ export const ImagesLibrary = () => {
                           "background-removal",
                           "image-generation",
                           "image-edition",
+                          "image-adjustment",
                         ].includes(image.operation)
                       ) {
                         imageComponent = (
@@ -641,12 +678,15 @@ export const ImagesLibrary = () => {
                                 )}
                                 <TileAction
                                   label={
-                                    typeof appImage === "undefined"
-                                      ? "Delete"
-                                      : "In use, it cannot be deleted"
+                                    isImageProtected(image.imageId, usage)
+                                      ? "In use, it cannot be deleted"
+                                      : "Delete"
                                   }
                                   danger
-                                  disabled={typeof appImage !== "undefined"}
+                                  disabled={isImageProtected(
+                                    image.imageId,
+                                    usage,
+                                  )}
                                   onClick={() => handleDeleteImage(image)}
                                 >
                                   <Trash2 />

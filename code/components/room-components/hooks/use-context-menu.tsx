@@ -42,6 +42,7 @@ import {
   PanelLeftRightDashed,
   FlipHorizontal,
   FlipVertical,
+  SlidersHorizontal,
 } from "lucide-react";
 import { useExportPageToImageServerSide } from "./use-export-page-to-image-server-side";
 import { ImageTemplateNode } from "@/components/nodes/image-template/image-template";
@@ -53,6 +54,11 @@ import Konva from "konva";
 import { useHandleGuides } from "./use-handle-guides";
 import { useJsonTemplate } from "./use-json-template";
 import { addTemplateAtPosition } from "@/lib/utils";
+import { isGifImage } from "@/lib/image-adjustments/gif";
+import { ADJUSTABLE_NODE_TYPES } from "./use-adjust-availability";
+import { useOpenImageAdjust } from "./use-open-image-adjust";
+import { isCopying } from "./use-copy-mode";
+import { flipImage } from "@/lib/image-adjustments/copy";
 
 function useContextMenu() {
   const instance = useWeave((state) => state.instance);
@@ -81,6 +87,11 @@ function useContextMenu() {
   const activeTemplate = useCollaborationRoom(
     (state) => state.templates.active,
   );
+
+  const workloadsEnabled = useCollaborationRoom(
+    (state) => state.features.workloads,
+  );
+  const openImageAdjust = useOpenImageAdjust();
 
   const aiChatEnabled = useIAChat((state) => state.enabled);
   const addReference = useIAChat((state) => state.addReference);
@@ -143,6 +154,37 @@ function useContextMenu() {
       const hasLinkedImageNode =
         linkedNode !== null && linkedNode.getAttrs().nodeType === "image";
 
+      const adjustNodeType = nodes[0]?.instance.getAttrs().nodeType;
+      if (
+        workloadsEnabled &&
+        nodes.length === 1 &&
+        ADJUSTABLE_NODE_TYPES.includes(adjustNodeType)
+      ) {
+        const attrs = nodes[0].instance.getAttrs();
+        const nodeId = attrs.id ?? "";
+        const lock = instance.getNodeMutexLock(nodeId);
+        const lockedByOther =
+          !!lock && lock.user.id !== instance.getStore().getUser().id;
+        const url = attrs.originalImageURL ?? attrs.imageURL;
+        const isGif = !!url && (await isGifImage(url));
+
+        options.push({
+          id: "adjust-image",
+          type: "button",
+          label: (
+            <div className="w-full flex justify-between items-center">
+              <div>Adjust…</div>
+            </div>
+          ),
+          icon: <SlidersHorizontal size={16} />,
+          disabled: !!singleLocked || lockedByOther || isGif,
+          onClick: () => {
+            openImageAdjust(nodeId);
+            setContextMenuShow(false);
+          },
+        });
+      }
+
       if (isSingleImage) {
         // NATIVE IMAGE FLIP
         const flipAxes = [
@@ -167,7 +209,7 @@ function useContextMenu() {
             onClick: () => {
               const imageNode = nodes[0].instance as Konva.Group;
               imageNode.closeCrop(WEAVE_IMAGE_CROP_END_TYPE.CANCEL);
-              instance.flipImage(imageNode, { axis });
+              flipImage(instance, imageNode, axis, isCopying(false));
               setContextMenuShow(false);
             },
           });
@@ -888,6 +930,8 @@ function useContextMenu() {
       setContextMenuShow,
       room,
       linkedNode,
+      workloadsEnabled,
+      openImageAdjust,
     ],
   );
 

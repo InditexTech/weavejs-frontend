@@ -156,7 +156,7 @@ export const PageProperties = () => {
         <PropertySection title="Visibility">
           <div className="grid grid-cols-2 gap-2">
             <Toggle
-              label="Users pointers"
+              label="Collaborator cursors"
               checked={view.usersPointersVisible}
               onChange={view.toggleUsersPointers}
             />
@@ -217,7 +217,12 @@ export const PageProperties = () => {
           </div>
         </PropertySection>
         <PropertySection title="Units">
-          <InputText label="Measures unit" value={units} onChange={setUnits} />
+          <InputText
+            label="Measures unit"
+            align="right"
+            value={units}
+            onChange={setUnits}
+          />
         </PropertySection>
         <RoomExportSection />
       </ScrollArea>

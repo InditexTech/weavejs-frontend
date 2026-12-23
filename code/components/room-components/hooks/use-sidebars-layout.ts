@@ -4,7 +4,7 @@
 
 import { useCollaborationRoom } from "@/store/store";
 import { useRoomSidebars } from "@/store/room-sidebars";
-import { sidebarInsets } from "@/lib/room-layout";
+import { ROOM_RIGHT_WIDTH, sidebarInsets } from "@/lib/room-layout";
 
 /**
  * Where the sidebars stand. Docked, the strip and its panel at the left and the
@@ -21,7 +21,8 @@ export function useSidebarsLayout() {
     (state) => state.images.cropping.enabled,
   );
   const leftWidth = useRoomSidebars((state) => state.leftWidth);
-  const rightWidth = useRoomSidebars((state) => state.rightWidth);
+  // the properties are not resizable, so a width kept from before is not used
+  const rightWidth = ROOM_RIGHT_WIDTH;
 
   const docked = layoutMode === "docked";
   const shown = !uiHidden && (!imageCroppingEnabled || docked);

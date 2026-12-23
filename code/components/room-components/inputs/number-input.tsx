@@ -86,14 +86,16 @@ export const NumberInput = React.forwardRef<HTMLInputElement, NumberInputProps>(
           if (onValueChange) {
             onValueChange(min);
           }
-          (ref as React.RefObject<HTMLInputElement>).current!.value =
-            String(min);
+          const input = (ref as React.RefObject<HTMLInputElement> | null)
+            ?.current;
+          if (input) input.value = String(min);
         } else if (editedValue > max) {
           if (onValueChange) {
             onValueChange(max);
           }
-          (ref as React.RefObject<HTMLInputElement>).current!.value =
-            String(max);
+          const input = (ref as React.RefObject<HTMLInputElement> | null)
+            ?.current;
+          if (input) input.value = String(max);
         }
       }
     }, [editedValue, onValueChange, min, max, ref]);
@@ -128,6 +130,7 @@ export const NumberInput = React.forwardRef<HTMLInputElement, NumberInputProps>(
         <div className="h-full flex-1 min-w-0 flex items-center">
           {!editing && (
             <NumericFormat
+              aria-label={label}
               value={value}
               onValueChange={handleChange}
               thousandSeparator={thousandSeparator}
@@ -151,6 +154,7 @@ export const NumberInput = React.forwardRef<HTMLInputElement, NumberInputProps>(
           )}
           {editing && (
             <NumericFormat
+              aria-label={label}
               value={editedValue}
               onValueChange={handleChange}
               thousandSeparator={thousandSeparator}

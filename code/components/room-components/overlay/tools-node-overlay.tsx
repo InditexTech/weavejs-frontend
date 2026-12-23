@@ -3,8 +3,9 @@
 // SPDX-License-Identifier: Apache-2.0
 
 import React from "react";
-import { ToolbarButton } from "../toolbar/toolbar-button";
-import { X, Check } from "lucide-react";
+import { cn } from "@/lib/utils";
+import { SOFT } from "../toolbar/toolbar-button";
+import { ToolbarDivider } from "../toolbar/toolbar-divider";
 import { useWeave } from "@inditextech/weave-react";
 import { useCollaborationRoom } from "@/store/store";
 import { WEAVE_STORE_CONNECTION_STATUS } from "@inditextech/weave-types";
@@ -115,42 +116,37 @@ export function ToolsNodeOverlay() {
     return (
       <div className="pointer-events-auto flex gap-0 justify-center items-center bg-white border rounded-none border-zinc-200 shadow-[0_1px_4px_rgba(0,0,0,0.12)]">
         <div className="flex gap-[2px] h-[26px] justify-end items-center px-0.5 my-0.5">
-          <ToolbarButton
-            className="rounded-none"
-            size="mini"
-            tone="soft"
-            icon={<Check className="px-0" size={16} strokeWidth={1.25} />}
-            disabled={disabled}
-            onClick={() => {
-              if (!instance) return;
-              imageCroppingNode.closeCrop(WEAVE_IMAGE_CROP_END_TYPE.ACCEPT);
-            }}
-            label={
-              <div className="flex gap-3 justify-start items-center">
-                <p>Apply</p>
-              </div>
-            }
-            tooltipSide="top"
-            tooltipAlign="center"
-          />
-          <ToolbarButton
-            className="rounded-none"
-            size="mini"
-            tone="soft"
-            icon={<X className="px-0" size={16} strokeWidth={1.25} />}
+          <button
+            type="button"
+            className={cn(
+              SOFT,
+              "h-[26px] cursor-pointer rounded-none px-2.5 font-inter text-xs disabled:cursor-default disabled:opacity-50",
+              "text-[#757575] hover:text-[#1a1a1a]",
+            )}
             disabled={disabled}
             onClick={() => {
               if (!instance) return;
               imageCroppingNode.closeCrop(WEAVE_IMAGE_CROP_END_TYPE.CANCEL);
             }}
-            label={
-              <div className="flex gap-3 justify-start items-center">
-                <p>Cancel</p>
-              </div>
-            }
-            tooltipSide="top"
-            tooltipAlign="center"
-          />
+          >
+            Cancel
+          </button>
+          <ToolbarDivider orientation="vertical" compact />
+          <button
+            type="button"
+            className={cn(
+              SOFT,
+              "h-[26px] cursor-pointer rounded-none px-2.5 font-inter text-xs disabled:cursor-default disabled:opacity-50",
+              "font-semibold text-[#1a1a1a]",
+            )}
+            disabled={disabled}
+            onClick={() => {
+              if (!instance) return;
+              imageCroppingNode.closeCrop(WEAVE_IMAGE_CROP_END_TYPE.ACCEPT);
+            }}
+          >
+            Apply
+          </button>
         </div>
       </div>
     );

@@ -6,6 +6,7 @@ export const OPERATIONS_MAP: Record<string, string> = {
   ["node-transform"]: "transforming element",
   ["node-drag"]: "dragging element",
   ["image-crop"]: "cropping image",
+  ["image-adjust"]: "adjusting image",
   ["text-edit"]: "editing text",
   ["nodes-transform"]: "transforming selection",
   ["nodes-drag"]: "dragging selection",

@@ -16,6 +16,10 @@ import { HeaderAction } from "../header-action";
 import { ImageEntity } from "./types";
 import { useGetSession } from "../hooks/use-get-session";
 import { ImageInfo, useAddTemplateToRoom } from "@/store/add-template-to-room";
+import {
+  getImageUsage,
+  isImageProtected,
+} from "@/lib/image-adjustments/library";
 
 type ImagesLibraryActions = {
   images: ImageEntity[];
@@ -199,18 +203,11 @@ export const ImagesLibraryActions = ({
   }, [selectedImages, images]);
 
   const inUseSelectedImages = React.useMemo(() => {
-    const inUse = [];
+    const usage = getImageUsage(appImages);
 
-    for (const image of realSelectedImages) {
-      const appImage = appImages.find(
-        (appImage) => appImage.props.imageId === image.imageId,
-      );
-      if (typeof appImage !== "undefined") {
-        inUse.push(image);
-      }
-    }
-
-    return inUse;
+    return realSelectedImages.filter((image) =>
+      isImageProtected(image.imageId, usage),
+    );
   }, [realSelectedImages, appImages]);
 
   const allRealImages = React.useMemo(() => {
