@@ -149,6 +149,28 @@ test("shows a hidden sidebar when Adjust is asked for", async ({ room }) => {
   await expect(button(room, "Warm")).toBeVisible();
 });
 
+for (const target of ["This image", "A copy"]) {
+  test(`covers ${target.toLowerCase()} while it is saved`, async ({ room }) => {
+    await openWithImages(room);
+    let release = () => {};
+    const held = new Promise<void>((resolve) => (release = resolve));
+    await room.route("**/weavejs/rooms/*/images", async (route) => {
+      if (route.request().method() === "POST") await held;
+      await route.fallback();
+    });
+    await selectPhoto(room);
+    await button(room, target).click();
+    await brighten(room);
+    await room.getByRole("button", { name: /^Apply/ }).click();
+
+    await expect(room.getByText("Saving…")).toBeVisible();
+    release();
+    await expect(room.getByText("Saving…")).toHaveCount(0);
+    // and an image is still selected, ready to go on
+    await expect(button(room, "Remove background")).toBeVisible();
+  });
+}
+
 test("adjusts in the floating panel", async ({ room }) => {
   await openWithImages(room);
   await selectPhoto(room);

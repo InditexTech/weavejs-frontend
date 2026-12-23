@@ -3,6 +3,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 import React from "react";
+import { areImageAdjustmentsEqual } from "@inditextech/weave-sdk";
 import { toast } from "sonner";
 import { useQueryClient } from "@tanstack/react-query";
 import { useWeave } from "@inditextech/weave-react";
@@ -11,12 +12,12 @@ import type {
   WeaveImageNode,
 } from "@inditextech/weave-sdk";
 import { useCollaborationRoom } from "@/store/store";
+import { useProcessingImages } from "./use-processing-images";
 import { WEAVE_IMAGE_CROP_END_TYPE } from "@inditextech/weave-sdk";
 import {
   applyAdjustments,
   getAdjustTarget,
   resetAdjustments,
-  sameAdjustments,
   withDefaults,
 } from "@/lib/image-adjustments/adjustments";
 import { uploadTo } from "@/lib/image-adjustments/upload";
@@ -54,7 +55,7 @@ export const useImageAdjustments = ({
     setDraft({ imageURL, values: withDefaults(saved) });
   }
   const values = draft.values;
-  const changed = !sameAdjustments(values, saved);
+  const changed = !areImageAdjustmentsEqual(values, saved);
 
   const setValues = React.useCallback(
     (next: Partial<WeaveImageAdjustments>) => {
@@ -86,7 +87,7 @@ export const useImageAdjustments = ({
 
     return () => {
       mountedRef.current = false;
-      if (previewedRef.current) preview(null);
+      if (previewedRef.current && !applyingRef.current) preview(null);
     };
   }, [preview]);
 
@@ -128,8 +129,21 @@ export const useImageAdjustments = ({
     async function run(copy: boolean = false) {
       if (!instance || !room || applyingRef.current) return;
 
+      // the canvas shows the progress: over the image, or where its copy goes
+      const { start, update, finish } = useProcessingImages.getState();
+      const key = copy ? `copy:${nodeId}` : nodeId;
+      const job = {
+        nodeId,
+        label: "Saving…",
+        operation: IMAGE_ADJUST_OPERATION,
+        ...(copy ? { copy: {} } : { preview: values }),
+      };
+      if (!start(key, job)) return;
+
       applyingRef.current = true;
       setApplying(true);
+      let src: string | undefined;
+      let saved = false;
 
       try {
         const result = await applyAdjustments({
@@ -138,9 +152,16 @@ export const useImageAdjustments = ({
           values,
           upload: uploadTo(room),
           copy,
+          onRendered: (picture) => {
+            if (!copy) return;
+            src = URL.createObjectURL(picture);
+            update(key, { copy: { src } });
+            preview(null);
+          },
         });
+        saved = result.status === "applied";
 
-        queryClient.invalidateQueries({ queryKey: ["getImages", room] });
+        void queryClient.invalidateQueries({ queryKey: ["getImages", room] });
 
         // the button shows the progress and the canvas the result
         if (result.status === "discarded") {
@@ -169,15 +190,18 @@ export const useImageAdjustments = ({
               },
         );
       } finally {
+        finish(key);
+        if (src) URL.revokeObjectURL(src);
         applyingRef.current = false;
         if (mountedRef.current) {
           setApplying(false);
         } else {
           instance.releaseMutexLock();
+          if (!copy && !saved) preview(null);
         }
       }
     },
-    [instance, room, nodeId, values, queryClient],
+    [instance, room, nodeId, values, queryClient, preview],
   );
 
   const reset = React.useCallback(() => {
@@ -185,7 +209,7 @@ export const useImageAdjustments = ({
 
     preview(null);
     if (resetAdjustments(instance, nodeId)) {
-      queryClient.invalidateQueries({ queryKey: ["getImages", room] });
+      void queryClient.invalidateQueries({ queryKey: ["getImages", room] });
     }
   }, [instance, nodeId, preview, queryClient, room]);
 

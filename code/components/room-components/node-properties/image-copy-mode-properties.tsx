@@ -66,9 +66,8 @@ export function ImageCopyModeSwitch() {
   );
 
   return (
-    <div
-      className="flex flex-col gap-1 font-inter text-xs"
-      role="group"
+    <fieldset
+      className="flex min-w-0 flex-col gap-1 font-inter text-xs"
       aria-label="Apply to"
       title="For Apply, flip and background removal. Hold Alt to switch once. Flip: Shift+H, Shift+V."
     >
@@ -84,6 +83,6 @@ export function ImageCopyModeSwitch() {
         {option("This image", false)}
         {option("A copy", true)}
       </div>
-    </div>
+    </fieldset>
   );
 }

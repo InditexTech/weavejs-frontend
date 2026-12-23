@@ -407,7 +407,7 @@ export function RoomMenu() {
               >
                 Collaborator cursors
                 <DropdownMenuShortcut>
-                  <Hotkey keys={"Alt+Mod+U"} />
+                  <Hotkey keys={"Alt+Mod+K"} />
                 </DropdownMenuShortcut>
               </DropdownMenuCheckboxItem>
               <DropdownMenuCheckboxItem

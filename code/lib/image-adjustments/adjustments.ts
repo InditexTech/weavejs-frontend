@@ -2,8 +2,13 @@
 //
 // SPDX-License-Identifier: Apache-2.0
 
-import type { Weave, WeaveImageAdjustments } from "@inditextech/weave-sdk";
-import type { WeaveImageNode, WeaveNode } from "@inditextech/weave-sdk";
+import {
+  areImageAdjustmentsEqual,
+  type Weave,
+  type WeaveImageAdjustments,
+  type WeaveImageNode,
+  type WeaveNode,
+} from "@inditextech/weave-sdk";
 import type {
   WeaveElementInstance,
   WeaveStateElement,
@@ -11,7 +16,7 @@ import type {
 import type Konva from "konva";
 import { v4 as uuidv4 } from "uuid";
 import { NEUTRAL_ADJUSTMENTS } from "./constants";
-import { addImageCopy, keepSelectable } from "./copy";
+import { addImageCopy } from "./copy";
 
 const THUMBNAIL_WIDTH = 200;
 
@@ -43,28 +48,6 @@ export type ApplyResult =
 export const withDefaults = (
   values?: Partial<WeaveImageAdjustments> | null,
 ): WeaveImageAdjustments => ({ ...NEUTRAL_ADJUSTMENTS, ...values });
-
-export const sameAdjustments = (
-  a?: Partial<WeaveImageAdjustments> | null,
-  b?: Partial<WeaveImageAdjustments> | null,
-) => {
-  const first = withDefaults(a);
-  const second = withDefaults(b);
-  const recolorKey = ({ recolor }: WeaveImageAdjustments) =>
-    recolor?.type === "tint"
-      ? `tint:${recolor.color.toLowerCase()}`
-      : (recolor?.type ?? "none");
-
-  return (
-    first.sharpness === second.sharpness &&
-    first.brightness === second.brightness &&
-    first.contrast === second.contrast &&
-    first.saturation === second.saturation &&
-    first.temperature === second.temperature &&
-    !!first.negate === !!second.negate &&
-    recolorKey(first) === recolorKey(second)
-  );
-};
 
 /** The element on the canvas, and the image node the SDK works with. */
 export const getAdjustTarget = (instance: Weave, nodeId: string) => {
@@ -107,7 +90,6 @@ const writeImageProps = (
 
   const props: Record<string, unknown> = { ...state.props };
   setImageProps(props, next);
-  keepSelectable(props);
 
   instance.updateNode({ ...state, props } as WeaveStateElement);
 };
@@ -168,9 +150,10 @@ export const replaceImage = ({
   }
 
   if (copy) {
-    const copyId = addImageCopy(instance, current.node, (props) =>
-      setImageProps(props, next),
-    );
+    const copyId = addImageCopy(instance, current.node, {
+      imageURL: next.imageURL,
+      imageId: next.imageId,
+    });
     return copyId ? { status: "copied", copyId } : { status: "discarded" };
   }
 
@@ -185,6 +168,7 @@ export const applyAdjustments = async ({
   values,
   upload,
   copy = false,
+  onRendered,
 }: {
   instance: Weave;
   nodeId: string;
@@ -192,19 +176,21 @@ export const applyAdjustments = async ({
   upload: UploadAdjustedImage;
   /** Leaves the image as it is, and puts the result in a new one beside it. */
   copy?: boolean;
+  onRendered?: (picture: Blob) => void;
 }): Promise<ApplyResult> => {
   const target = getAdjustTarget(instance, nodeId);
   const imageHandler = instance.getNodeHandler<WeaveImageNode>("image");
   if (!target || !imageHandler) return { status: "discarded" };
 
   const copyWith = (node: Konva.Group, next: ImageSnapshot): ApplyResult => {
-    const copyId = addImageCopy(instance, node, (props) =>
-      setImageProps(props, next),
-    );
+    const copyId = addImageCopy(instance, node, {
+      imageURL: next.imageURL,
+      imageId: next.imageId,
+    });
     return copyId ? { status: "copied", copyId } : { status: "discarded" };
   };
 
-  if (sameAdjustments(values, NEUTRAL_ADJUSTMENTS)) {
+  if (areImageAdjustmentsEqual(values, NEUTRAL_ADJUSTMENTS)) {
     const attrs = target.node.getAttrs();
     if (copy) {
       return attrs.originalImageURL
@@ -227,6 +213,7 @@ export const applyAdjustments = async ({
     : ((previous.originalImageId ?? previous.imageId) as string | undefined);
 
   const blob = await imageHandler.renderAdjustedImage(target.imageNode, values);
+  onRendered?.(blob);
   const extension = blob.type.split("/")[1] ?? "png";
   const uploaded = await upload(
     uuidv4(),

@@ -576,7 +576,7 @@ export function useKeyboardHandler() {
 
   // VISIBILITY HOTKEYS
 
-  useHotkey({ key: "U", mod: true, alt: true }, toggleUsersPointers, {
+  useHotkey({ key: "K", mod: true, alt: true }, toggleUsersPointers, {
     enabled: keysEnabled,
   });
 

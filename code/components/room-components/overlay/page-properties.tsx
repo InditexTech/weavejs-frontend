@@ -166,7 +166,7 @@ export const PageProperties = () => {
           <div className="grid grid-cols-1">
             <Toggle
               label="Collaborator cursors"
-              shortcut="Alt+Mod+U"
+              shortcut="Alt+Mod+K"
               checked={view.usersPointersVisible}
               onChange={view.toggleUsersPointers}
             />

@@ -9,7 +9,8 @@ import {
   type WeaveStateElement,
 } from "@inditextech/weave-types";
 import { useCollaborationRoom } from "@/store/store";
-import { isGifImage } from "@/lib/image-adjustments/gif";
+import { getRefusal } from "@/lib/image-adjustments/refusal";
+import { getAdjustTarget } from "@/lib/image-adjustments/adjustments";
 
 export const ADJUSTABLE_NODE_TYPES = ["image", "image-with-title"];
 
@@ -73,23 +74,32 @@ const useLockedByOther = (nodeId: string | undefined) => {
   return locked;
 };
 
-const useIsGif = (url: string | undefined) => {
-  const [gifURL, setGifURL] = React.useState<string>();
+// a GIF, too many pixels or a file that cannot be loaded
+const useRefusal = (nodeId: string | undefined, url: string | undefined) => {
+  const instance = useWeave((state) => state.instance);
+  const [refusal, setRefusal] = React.useState<{
+    url: string;
+    reason: string;
+  }>();
 
   React.useEffect(() => {
-    if (!url) return;
+    if (!instance || !nodeId || !url) return;
+    const imageNode = getAdjustTarget(instance, nodeId)?.imageNode;
+    if (!imageNode) return;
 
     let active = true;
-    isGifImage(url).then((isGif) => {
-      if (active && isGif) setGifURL(url);
-    });
+    getRefusal(instance, imageNode)
+      .then((reason) => {
+        if (active && reason) setRefusal({ url, reason });
+      })
+      .catch(console.error);
 
     return () => {
       active = false;
     };
-  }, [url]);
+  }, [instance, nodeId, url]);
 
-  return !!url && gifURL === url;
+  return refusal && refusal.url === url ? refusal.reason : undefined;
 };
 
 /** Why the image cannot be adjusted now, if it cannot. */
@@ -100,7 +110,8 @@ export const useAdjustAvailability = (nodeId: string | undefined) => {
   const node = useStateNode(nodeId);
   const lockedByOther = useLockedByOther(nodeId);
   const imageURL = node?.props.imageURL as string | undefined;
-  const isGif = useIsGif(
+  const refusal = useRefusal(
+    nodeId,
     (node?.props.originalImageURL as string | undefined) ?? imageURL,
   );
 
@@ -117,8 +128,8 @@ export const useAdjustAvailability = (nodeId: string | undefined) => {
     reason = "Unlock the image to adjust it";
   } else if (lockedByOther) {
     reason = "Someone else is adjusting this image. Wait until they finish.";
-  } else if (isGif) {
-    reason = "Color adjustments don't work on animated GIFs";
+  } else {
+    reason = refusal;
   }
 
   return { adjustable, reason, node };

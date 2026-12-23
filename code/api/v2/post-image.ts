@@ -25,7 +25,9 @@ export const postImage = async (
   });
 
   if (!response.ok) {
-    throw new Error(`Image upload failed with status ${response.status}`);
+    throw new Error(`Image upload failed with status ${response.status}`, {
+      cause: response.status,
+    });
   }
 
   const data = await response.json();

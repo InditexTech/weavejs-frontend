@@ -130,7 +130,7 @@ export const HELP_CATEGORIES: HelpCategory[] = [
     shortcuts: [
       { label: "Zen mode", hotkey: "Mod+\\" },
       { label: "Minimize interface", hotkey: "Mod+Shift+\\" },
-      { label: "Collaborator cursors", hotkey: "Alt+Mod+U" },
+      { label: "Collaborator cursors", hotkey: "Alt+Mod+K" },
       { label: "Show comments", hotkey: "Alt+Mod+O", requires: "threads" },
       { label: "Page area", hotkey: "Alt+Mod+A" },
       { label: "Show guides", hotkey: "Alt+Mod+G" },

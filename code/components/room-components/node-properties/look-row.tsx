@@ -66,10 +66,9 @@ export const LookRow = ({
 
   return (
     // contained: the sidebar would otherwise grow to fit the whole row
-    <div
-      className="flex flex-col gap-1 [contain:inline-size]"
+    <fieldset
+      className="flex min-w-0 flex-col gap-1 [contain:inline-size]"
       aria-label={label}
-      role="group"
     >
       <div className="flex items-center justify-between gap-2">
         <span className="font-inter text-[11px] text-[#757575]">{label}</span>
@@ -98,6 +97,6 @@ export const LookRow = ({
       >
         {children}
       </div>
-    </div>
+    </fieldset>
   );
 };

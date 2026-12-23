@@ -22,7 +22,8 @@ const toDataURL = (blob: Blob) =>
   new Promise<string>((resolve, reject) => {
     const reader = new FileReader();
     reader.onload = () => resolve(reader.result as string);
-    reader.onerror = () => reject(reader.error);
+    reader.onerror = () =>
+      reject(reader.error ?? new Error("The image could not be read"));
     reader.readAsDataURL(blob);
   });
 
@@ -33,6 +34,10 @@ const sniffType = async (blob: Blob) => {
   if (first === 0x52 && second === 0x49) return "image/webp";
   return "image/png";
 };
+
+// the id of a picture stored in this room, if its address is one
+const storedImageId = (url: string, roomId: string) =>
+  new RegExp(`/rooms/${roomId}/images/([^/?#]+)$`).exec(url)?.[1];
 
 /** The whole picture, as PNG when the server can take it that large. */
 const readImage = async (url: string) => {
@@ -77,6 +82,33 @@ const waitForImage = async (roomId: string, jobId: string) => {
   throw new Error("Background removal did not finish");
 };
 
+// the server reads its own file; the picture is only sent when it has none, such
+// as one brought from another room
+const startRemoval = async (
+  userId: string,
+  clientId: string,
+  roomId: string,
+  url: string,
+) => {
+  const storedId = storedImageId(url, roomId);
+  if (storedId) {
+    try {
+      return await postRemoveBackground(userId, clientId, roomId, storedId);
+    } catch (error) {
+      const status = (error as Error).cause;
+      if (status !== 400 && status !== 404) throw error;
+    }
+  }
+
+  return postRemoveBackground(
+    userId,
+    clientId,
+    roomId,
+    uuidv4(),
+    await readImage(url),
+  );
+};
+
 /**
  * Removes the background of the picture and puts the result on the element, or
  * on a copy of it. Size, crop and flip stay; adjustments are part of the new
@@ -101,13 +133,7 @@ export const removeImageBackground = async ({
   if (!target) return { status: "discarded" };
 
   const startURL = target.node.getAttrs().imageURL as string;
-  const { jobId } = await postRemoveBackground(
-    userId,
-    clientId,
-    roomId,
-    uuidv4(),
-    await readImage(startURL),
-  );
+  const { jobId } = await startRemoval(userId, clientId, roomId, startURL);
 
   const imageId = await waitForImage(roomId, jobId);
   const imageURL = `${import.meta.env.VITE_API_V2_ENDPOINT}/weavejs/rooms/${roomId}/images/${imageId}`;

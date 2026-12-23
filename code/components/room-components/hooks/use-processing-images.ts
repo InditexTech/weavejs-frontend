@@ -3,18 +3,40 @@
 // SPDX-License-Identifier: Apache-2.0
 
 import { create } from "zustand";
+import type { WeaveImageAdjustments } from "@inditextech/weave-sdk";
 
-/** Images the server is working on for this user; they are blocked meanwhile. */
+export type ProcessingJob = {
+  /** The image; for a copy still to be made, the image it comes from. */
+  nodeId: string;
+  label: string;
+  /** What collaborators are told is happening. */
+  operation: string;
+  /** Keeps showing the new look while it is saved. */
+  preview?: WeaveImageAdjustments;
+  /** Drawn beside the image, which stays free; `src` is the result so far. */
+  copy?: { src?: string };
+};
+
+/** Images being worked on for this user; unless a copy, they are blocked. */
 export const useProcessingImages = create<{
-  ids: string[];
-  start: (id: string) => boolean;
-  finish: (id: string) => void;
+  jobs: Record<string, ProcessingJob>;
+  start: (key: string, job: ProcessingJob) => boolean;
+  update: (key: string, change: Partial<ProcessingJob>) => void;
+  finish: (key: string) => void;
 }>((set, get) => ({
-  ids: [],
-  start: (id) => {
-    if (get().ids.includes(id)) return false;
-    set({ ids: [...get().ids, id] });
+  jobs: {},
+  start: (key, job) => {
+    if (get().jobs[key]) return false;
+    set({ jobs: { ...get().jobs, [key]: job } });
     return true;
   },
-  finish: (id) => set({ ids: get().ids.filter((actual) => actual !== id) }),
+  update: (key, change) => {
+    const job = get().jobs[key];
+    if (job) set({ jobs: { ...get().jobs, [key]: { ...job, ...change } } });
+  },
+  finish: (key) => {
+    const jobs = { ...get().jobs };
+    delete jobs[key];
+    set({ jobs });
+  },
 }));

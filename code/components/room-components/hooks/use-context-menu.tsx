@@ -54,7 +54,8 @@ import Konva from "konva";
 import { useHandleGuides } from "./use-handle-guides";
 import { useJsonTemplate } from "./use-json-template";
 import { addTemplateAtPosition } from "@/lib/utils";
-import { isGifImage } from "@/lib/image-adjustments/gif";
+import { getRefusal } from "@/lib/image-adjustments/refusal";
+import { getAdjustTarget } from "@/lib/image-adjustments/adjustments";
 import { ADJUSTABLE_NODE_TYPES } from "./use-adjust-availability";
 import { useOpenImageAdjust } from "./use-open-image-adjust";
 import { isCopying } from "./use-copy-mode";
@@ -165,8 +166,9 @@ function useContextMenu() {
         const lock = instance.getNodeMutexLock(nodeId);
         const lockedByOther =
           !!lock && lock.user.id !== instance.getStore().getUser().id;
-        const url = attrs.originalImageURL ?? attrs.imageURL;
-        const isGif = !!url && (await isGifImage(url));
+        const imageNode = getAdjustTarget(instance, nodeId)?.imageNode;
+        const refused =
+          !!imageNode && !!(await getRefusal(instance, imageNode));
 
         options.push({
           id: "adjust-image",
@@ -177,7 +179,7 @@ function useContextMenu() {
             </div>
           ),
           icon: <SlidersHorizontal size={16} />,
-          disabled: !!singleLocked || lockedByOther || isGif,
+          disabled: !!singleLocked || lockedByOther || refused,
           onClick: () => {
             openImageAdjust(nodeId);
             setContextMenuShow(false);

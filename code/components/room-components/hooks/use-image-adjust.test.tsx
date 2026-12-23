@@ -48,8 +48,11 @@ vi.mock("@/store/store", () => ({
 vi.mock("@tanstack/react-query", () => ({
   useQueryClient: () => ({ invalidateQueries: vi.fn() }),
 }));
-vi.mock("@/lib/image-adjustments/gif", () => ({
-  isGifImage: async (url: string) => url.endsWith(".gif"),
+vi.mock("@/lib/image-adjustments/refusal", () => ({
+  getRefusal: async () =>
+    String(nodeProps.imageURL).endsWith(".gif")
+      ? "No animated images"
+      : undefined,
 }));
 
 const currentNode = () => ({ key: "n1", props: nodeProps });
@@ -101,11 +104,11 @@ describe("adjust availability", () => {
     expect(availability().result.current.reason).toContain(reason);
   });
 
-  it("is refused for a GIF", async () => {
+  it("is refused when the SDK refuses it", async () => {
     nodeProps = image({ imageURL: "/a.gif" });
     const { result } = availability();
 
-    await waitFor(() => expect(result.current.reason).toContain("GIF"));
+    await waitFor(() => expect(result.current.reason).toContain("animated"));
   });
 });
 

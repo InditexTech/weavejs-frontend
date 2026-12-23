@@ -3,6 +3,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 import React from "react";
+import { areImageAdjustmentsEqual } from "@inditextech/weave-sdk";
 import { useWeave } from "@inditextech/weave-react";
 import { WEAVE_STORE_CONNECTION_STATUS } from "@inditextech/weave-types";
 import type {
@@ -19,7 +20,6 @@ import {
   NEUTRAL_ADJUSTMENTS,
   RECOLOR_PRESETS,
 } from "@/lib/image-adjustments/constants";
-import { sameAdjustments } from "@/lib/image-adjustments/adjustments";
 import { InputColor } from "../inputs/input-color";
 import { InputNumber } from "../inputs/input-number";
 import { useAdjustAvailability } from "../hooks/use-adjust-availability";
@@ -174,6 +174,7 @@ const AdjustSession = ({
     cancel,
   } = useImageAdjustments({ nodeId, imageURL, saved });
   const copying = useCopying();
+  const applyLabel = copying ? "Apply to copy" : "Apply";
   useApplyShortcuts({ nodeId, changed: changed && !applying, apply, cancel });
 
   const recolorType = values.recolor?.type;
@@ -188,7 +189,7 @@ const AdjustSession = ({
   const recolorTiles = RECOLOR_PRESETS.map((preset) => ({
     label: preset.label,
     look: recolorLook(preset.recolor),
-    active: sameAdjustments(
+    active: areImageAdjustmentsEqual(
       { recolor: values.recolor },
       { recolor: preset.recolor },
     ),
@@ -242,7 +243,7 @@ const AdjustSession = ({
               label={preset.label}
               look={PRESET_LOOKS[preset.label] ?? {}}
               negate={!!values.negate}
-              active={sameAdjustments(values, next)}
+              active={areImageAdjustmentsEqual(values, next)}
               disabled={applying}
               onClick={() => setValues(next)}
             />
@@ -280,10 +281,9 @@ const AdjustSession = ({
         Invert colors
       </PanelAction>
 
-      <div
-        className="flex flex-col gap-2"
+      <fieldset
+        className="flex min-w-0 flex-col gap-2"
         aria-labelledby="fine-tune-title"
-        role="group"
       >
         <div className="flex h-6 items-center justify-between gap-2">
           <span
@@ -381,7 +381,7 @@ const AdjustSession = ({
             </div>
           );
         })}
-      </div>
+      </fieldset>
 
       {(changed || applying) && (
         <div className="sticky bottom-0 -mx-3 -mb-3 grid grid-cols-2 gap-2 border-t border-[#e5e5e5] bg-white px-3 py-2">
@@ -394,7 +394,7 @@ const AdjustSession = ({
             title={copying ? "Apply to a copy" : "Apply (Enter)"}
             onClick={(e) => apply(isCopying(e.altKey))}
           >
-            {applying ? "Applying…" : copying ? "Apply to copy" : "Apply"}
+            {applying ? "Applying…" : applyLabel}
           </PanelAction>
         </div>
       )}
@@ -424,9 +424,8 @@ export function ImageAdjustProperties() {
   const operations = node.props.nodeType === "image" && (
     <div className="flex flex-col gap-3">
       <ImageCopyModeSwitch />
-      <div
-        className="-mx-3 flex flex-col gap-1 border-t border-[#e5e5e5] px-3 pt-3"
-        role="group"
+      <fieldset
+        className="-mx-3 flex min-w-0 flex-col gap-1 border-t border-[#e5e5e5] px-3 pt-3"
         aria-label="Instant edits"
       >
         <ImageOperations
@@ -435,7 +434,7 @@ export function ImageAdjustProperties() {
             !!node.props.locked
           }
         />
-      </div>
+      </fieldset>
     </div>
   );
 

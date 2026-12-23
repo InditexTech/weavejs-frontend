@@ -7,7 +7,6 @@ import type { Weave } from "@inditextech/weave-sdk";
 import {
   applyAdjustments,
   resetAdjustments,
-  sameAdjustments,
   withDefaults,
 } from "./adjustments";
 
@@ -27,7 +26,9 @@ const node = {
   width: () => 10,
   scaleX: () => 1,
 };
-const addNode = vi.fn<(state: { props: Attrs }) => void>();
+const duplicateNode = vi.fn<(id: string, options: { props: Attrs }) => string>(
+  () => "copy",
+);
 const instance = {
   getStage: () => ({ findOne: () => (attrs ? node : undefined) }),
   getNodeHandler: () => ({
@@ -36,9 +37,7 @@ const instance = {
     serialize: () => ({ key: "n1", type: "image", props: { ...attrs } }),
   }),
   updateNode,
-  addNode,
-  getStore: () => ({ getState: () => ({}) }),
-  addEventListener: vi.fn(),
+  duplicateNode,
 } as unknown as Weave;
 
 const upload = vi.fn(async () => ({ imageId: "v1", imageURL: "/v1" }));
@@ -116,11 +115,11 @@ describe("image adjustments", () => {
       expect.any(File),
       undefined,
     );
-    const { props } = addNode.mock.calls[0][0];
+    const { props } = duplicateNode.mock.calls[0][1];
     expect(props).toMatchObject({ imageId: "v1", imageURL: "/v1" });
-    expect(props).not.toHaveProperty("adjustments");
-    expect(props).not.toHaveProperty("originalImageId");
-    expect(props).not.toHaveProperty("originalImageURL");
+    expect(props.adjustments).toBeUndefined();
+    expect(props.originalImageId).toBeUndefined();
+    expect(props.originalImageURL).toBeUndefined();
     expect(attrs).toEqual(before);
   });
 
@@ -155,25 +154,11 @@ describe("image adjustments", () => {
       nodeType: "image",
       imageId: "o1",
       imageURL: "/o1",
-      listening: true,
     });
   });
 
   it("does nothing to reset an image never adjusted", () => {
     expect(resetAdjustments(instance, "n1")).toBe(false);
     expect(updateNode).not.toHaveBeenCalled();
-  });
-
-  it("compares values ignoring what is left neutral", () => {
-    expect(sameAdjustments(undefined, withDefaults())).toBe(true);
-    expect(
-      sameAdjustments(
-        { recolor: { type: "tint", color: "#AABBCC" } },
-        { recolor: { type: "tint", color: "#aabbcc" } },
-      ),
-    ).toBe(true);
-    expect(sameAdjustments({ recolor: { type: "sepia" } }, {})).toBe(false);
-    expect(sameAdjustments({ negate: true }, {})).toBe(false);
-    expect(sameAdjustments({ negate: false }, {})).toBe(true);
   });
 });

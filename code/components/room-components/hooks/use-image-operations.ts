@@ -66,7 +66,12 @@ export const useImageOperations = () => {
         return;
       }
       const { start, finish } = useProcessingImages.getState();
-      if (!start(nodeId)) return;
+      const job = {
+        nodeId,
+        label: "Removing background…",
+        operation: "remove-background",
+      };
+      if (!start(nodeId, job)) return;
 
       // the overlay on the image shows the progress, so only problems are told
       try {

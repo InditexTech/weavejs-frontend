@@ -8,8 +8,12 @@ import { removeImageBackground } from "./remove-background";
 
 let status = "completed";
 
+const post = vi.fn<(...args: unknown[]) => Promise<{ jobId: string }>>(
+  async () => ({ jobId: "job-1" }),
+);
+
 vi.mock("@/api/v2/post-remove-background", () => ({
-  postRemoveBackground: async () => ({ jobId: "job-1" }),
+  postRemoveBackground: (...args: unknown[]) => post(...args),
 }));
 vi.mock("@/api/v2/get-task", () => ({
   getTask: async () => ({ status, metadata: { newImageId: "cut" } }),
@@ -51,8 +55,6 @@ describe("remove background", () => {
       imageURL: "/old",
       imageId: "old",
       flipX: true,
-      // as the overlay leaves it while the server works
-      listening: false,
       adjustments: { negate: true },
       originalImageURL: "/first",
     };
@@ -80,9 +82,32 @@ describe("remove background", () => {
     expect(attrs.imageId).toBe("cut");
     expect(attrs.imageURL).toContain("/rooms/room/images/cut");
     expect(attrs.flipX).toBe(true);
-    expect(attrs.listening).toBe(true);
     expect(attrs).not.toHaveProperty("adjustments");
     expect(attrs).not.toHaveProperty("originalImageURL");
+  });
+
+  it("sends only the id of a picture stored in the room", async () => {
+    attrs.imageURL = "/api/weavejs/rooms/room/images/stored";
+
+    await run();
+
+    expect(post).toHaveBeenCalledTimes(1);
+    expect(post).toHaveBeenCalledWith("user", "client", "room", "stored");
+  });
+
+  it("sends the picture when the server has no file for it", async () => {
+    attrs.imageURL = "/api/weavejs/rooms/room/images/stored";
+    post.mockRejectedValueOnce(new Error("gone", { cause: 404 }));
+
+    await run();
+
+    expect(post).toHaveBeenLastCalledWith(
+      "user",
+      "client",
+      "room",
+      expect.any(String),
+      { dataBase64: "AAAA", contentType: "image/png" },
+    );
   });
 
   it("leaves the image alone when the job fails", async () => {

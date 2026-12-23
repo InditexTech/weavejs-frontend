@@ -7,7 +7,8 @@ export const postRemoveBackground = async (
   clientId: string,
   roomId: string,
   imageId: string,
-  image: {
+  /** Without it, the server uses its stored file of `imageId`. */
+  image?: {
     dataBase64: string;
     contentType: string;
   },
@@ -27,7 +28,9 @@ export const postRemoveBackground = async (
   });
 
   if (!response.ok) {
-    throw new Error(`Error removing background: ${response.statusText}`);
+    throw new Error(`Error removing background: ${response.statusText}`, {
+      cause: response.status,
+    });
   }
 
   const data = await response.json();
