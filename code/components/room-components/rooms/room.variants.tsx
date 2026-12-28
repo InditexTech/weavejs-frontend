@@ -135,6 +135,7 @@ export function RoomCaptionCard({
     >
       <div className="room-thumb-shimmer relative aspect-video overflow-hidden border-[0.5px] border-[#c9c9c9] transition-colors duration-200 group-hover:border-black">
         <img
+          key={thumb}
           src={thumb}
           alt=""
           className="absolute inset-0 h-full w-full bg-white object-cover"
@@ -169,18 +170,21 @@ export function RoomCaptionCard({
 /** The picture of a room in the list; a room without one keeps a still, pale square. */
 function RoomRowThumb({ room }: { room: Room }) {
   const thumb = useHandleRoomThumbnailChange({ room });
-  const [noThumb, setNoThumb] = React.useState(false);
+  const [failed, setFailed] = React.useState("");
+  const noThumb = failed === thumb;
   return (
     <div
       className={`${noThumb ? "bg-neutral-50" : "room-thumb-shimmer"} relative aspect-video overflow-hidden border-[0.5px] border-[#c9c9c9]`}
     >
       <img
+        // a new element, so one hidden by an error shows again
+        key={thumb}
         src={thumb}
         alt=""
         className="absolute inset-0 h-full w-full bg-white object-cover"
         onError={(e) => {
           e.currentTarget.style.display = "none";
-          setNoThumb(true);
+          setFailed(thumb);
         }}
       />
     </div>

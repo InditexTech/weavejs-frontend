@@ -9,6 +9,8 @@ import { WEAVE_LOW_QUALITY_RENDER_ATTR } from "@inditextech/weave-sdk";
 import { useCollaborationRoom } from "@/store/store";
 import { ExportAreaReferencePlugin } from "@/components/plugins/export-area-reference/export-area-reference";
 import { EXPORT_AREA_REFERENCE_PLUGIN_KEY } from "@/components/plugins/export-area-reference/constants";
+import { encodeThumbnail, fixFrameTitles } from "@/lib/thumbnail";
+import { refreshRoomThumbnail } from "./use-handle-room-thumbnail-change";
 import { putPageThumbnail } from "@/api/pages/put-page-thumbnail";
 import { getEmmiter } from "./use-tasks-events";
 import Konva from "konva";
@@ -42,6 +44,17 @@ export const useUpdatePageThumbnail = () => {
 
   // asked for and not taken yet, so it survives the effect running again
   const thumbnailPendingRef = React.useRef(false);
+  const takeRef = React.useRef<() => unknown>(undefined);
+
+  // the list of rooms has to ask again for a room that has been open
+  React.useEffect(() => {
+    if (roomId) refreshRoomThumbnail(roomId);
+  }, [roomId]);
+
+  /** Takes now what is waiting, as before leaving the room. */
+  const flush = React.useCallback(async () => {
+    if (thumbnailPendingRef.current) await takeRef.current?.();
+  }, []);
 
   React.useEffect(() => {
     setRoomState("idle");
@@ -106,6 +119,7 @@ export const useUpdatePageThumbnail = () => {
         params.thumbnail,
       );
     },
+    onSuccess: (_data, params) => refreshRoomThumbnail(params.roomId),
     onError: (error) => {
       console.error("Error updating page", error);
     },
@@ -168,15 +182,17 @@ export const useUpdatePageThumbnail = () => {
         layer.visible(layer === mainLayer);
       });
 
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      const blob: any = await clonedStage.toBlob({
-        x: exportRect.x,
-        y: exportRect.y,
-        width: exportRect.width,
-        height: exportRect.height,
-        pixelRatio: (1 / stage.scaleX()) * 0.3,
-        mimeType: "image/png",
-      });
+      fixFrameTitles(clonedStage);
+
+      const blob = await encodeThumbnail(
+        clonedStage.toCanvas({
+          x: exportRect.x,
+          y: exportRect.y,
+          width: exportRect.width,
+          height: exportRect.height,
+          pixelRatio: (1 / stage.scaleX()) * 0.3,
+        }),
+      );
 
       clonedStage.destroy();
 
@@ -211,6 +227,7 @@ export const useUpdatePageThumbnail = () => {
     };
 
     const debouncedTakePageThumbnail = debounce(takePageThumbnail, 500);
+    takeRef.current = () => debouncedTakePageThumbnail.flush();
 
     const onRenderHandler = () => {
       thumbnailPendingRef.current = true;
@@ -244,4 +261,6 @@ export const useUpdatePageThumbnail = () => {
     actualPageElement,
     actualPageId,
   ]);
+
+  return { flush };
 };

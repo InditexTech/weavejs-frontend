@@ -147,6 +147,7 @@ const MiniRoomCard = ({ room }: { room: RecentRoom }) => {
     >
       <div className="room-thumb-shimmer relative aspect-video overflow-hidden border-[0.5px] border-[#c9c9c9] transition-colors duration-150 group-hover:border-black">
         <img
+          key={thumb}
           src={thumb}
           alt=""
           className="absolute inset-0 h-full w-full bg-white object-cover"
