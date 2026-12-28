@@ -28,8 +28,6 @@ import {
   WeaveImagesToolAction,
   WeaveImageToolAction,
   WeaveImagesURL,
-  type Weave,
-  type WeaveImageNode,
 } from "@inditextech/weave-sdk";
 import { getImages } from "@/api/get-images";
 import { getImages as getImagesV2 } from "@/api/v2/get-images";
@@ -52,23 +50,6 @@ import {
 } from "@/lib/image-adjustments/library";
 
 const IMAGES_LIMIT = 20;
-
-/**
- * Gives the image to be dropped the small picture of the list, so it is what
- * shows on the canvas until the real one arrives.
- */
-const showThumbnailWhileLoading = (
-  instance: Weave,
-  imageId: string | undefined,
-  dataURL: string,
-) => {
-  const imageNode = instance.getNodeHandler<WeaveImageNode>("image");
-  // one saved already is better than the one of the list
-  if (!imageId || imageNode?.getFallbackImageSourceURL(imageId)) return;
-
-  imageNode?.saveImageFallback({ imageId }, dataURL);
-  imageNode?.cacheImageFallbackURL({ imageId }, dataURL);
-};
 
 export const ImagesLibrary = () => {
   const viewportRef = React.useRef<HTMLDivElement>(null);
@@ -573,6 +554,7 @@ export const ImagesLibrary = () => {
                           width: imageSize.width,
                           height: imageSize.height,
                           imageId: image.imageId,
+                          thumbnail: imageDom.dataset.imageFallback,
                         });
                       }
 
@@ -598,17 +580,12 @@ export const ImagesLibrary = () => {
                         return;
                       }
 
-                      showThumbnailWhileLoading(
-                        instance,
-                        e.target.dataset.imageId,
-                        e.target.dataset.imageFallback,
-                      );
-
                       imageTool.setDragAndDropProperties({
                         imageURL: {
                           url: e.target.dataset.imageUrl,
                           width: e.target.naturalWidth,
                           height: e.target.naturalHeight,
+                          thumbnail: e.target.dataset.imageFallback,
                         },
                         imageId: e.target.dataset.imageId,
                       });
