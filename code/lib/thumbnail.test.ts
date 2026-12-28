@@ -2,23 +2,37 @@
 //
 // SPDX-License-Identifier: Apache-2.0
 
-import Konva from "konva";
-import { describe, expect, it } from "vitest";
-import { fixFrameTitles, THUMBNAIL_FRAME_TITLE_SIZE } from "./thumbnail";
+import type { Weave } from "@inditextech/weave-sdk";
+import { describe, expect, it, vi } from "vitest";
+import { exportPageThumbnail } from "./thumbnail";
 
-describe("fixFrameTitles", () => {
-  it("gives a zoomed frame title the same size in every thumbnail", () => {
-    const title = new Konva.Text({ id: "f1-title", fontSize: 140 });
-    const frame = new Konva.Group({ nodeType: "frame" });
-    const inner = new Konva.Group();
-    inner.add(title);
-    frame.add(inner);
-    const other = new Konva.Text({ id: "a-title", fontSize: 140 });
-    const stage = { find: () => [title, other] } as unknown as Konva.Stage;
+const AREA = { x: 0, y: 0, width: 100, height: 50 };
 
-    fixFrameTitles(stage);
+const instanceWriting = (supported: string[]) => {
+  const exportThumbnail = vi.fn(async ({ mimeType }) => ({
+    blob: new Blob([], {
+      type: supported.includes(mimeType) ? mimeType : "image/png",
+    }),
+  }));
+  return { exportThumbnail } as unknown as Weave;
+};
 
-    expect(title.fontSize()).toBe(THUMBNAIL_FRAME_TITLE_SIZE);
-    expect(other.fontSize()).toBe(140);
+describe("exportPageThumbnail", () => {
+  it("takes it as WebP", async () => {
+    const blob = await exportPageThumbnail(
+      instanceWriting(["image/webp"]),
+      AREA,
+    );
+
+    expect(blob?.type).toBe("image/webp");
+  });
+
+  it("takes JPEG where WebP cannot be written", async () => {
+    const blob = await exportPageThumbnail(
+      instanceWriting(["image/jpeg"]),
+      AREA,
+    );
+
+    expect(blob?.type).toBe("image/jpeg");
   });
 });

@@ -5,31 +5,17 @@
 import React from "react";
 import { useMutation } from "@tanstack/react-query";
 import { useWeave } from "@inditextech/weave-react";
-import { WEAVE_LOW_QUALITY_RENDER_ATTR } from "@inditextech/weave-sdk";
 import { useCollaborationRoom } from "@/store/store";
 import { ExportAreaReferencePlugin } from "@/components/plugins/export-area-reference/export-area-reference";
 import { EXPORT_AREA_REFERENCE_PLUGIN_KEY } from "@/components/plugins/export-area-reference/constants";
-import { encodeThumbnail, fixFrameTitles } from "@/lib/thumbnail";
 import { refreshRoomThumbnail } from "./use-handle-room-thumbnail-change";
 import { putPageThumbnail } from "@/api/pages/put-page-thumbnail";
+import { exportPageThumbnail } from "@/lib/thumbnail";
 import { getEmmiter } from "./use-tasks-events";
-import Konva from "konva";
-import { debounce } from "lodash";
 
 export const useUpdatePageThumbnail = () => {
-  const [roomState, setRoomState] = React.useState<
-    "idle" | "loading" | "loaded"
-  >("idle");
-
   const instance = useWeave((state) => state.instance);
   const isRoomSwitching = useWeave((state) => state.room.switching);
-
-  const [lastUpdate, setLastUpdate] = React.useState<number>(0);
-  const [doUpdatePageThumbnail, setDoUpdatePageThumbnail] =
-    React.useState<boolean>(false);
-  const [actualLeaderId, setActualLeaderId] = React.useState<string | null>(
-    null,
-  );
 
   const leaderId = useCollaborationRoom((state) => state.leaderId);
   const clientId = useCollaborationRoom((state) => state.clientId);
@@ -42,9 +28,10 @@ export const useUpdatePageThumbnail = () => {
     (state) => state.pages.actualPageElement,
   );
 
-  // asked for and not taken yet, so it survives the effect running again
+  // changed and not taken yet
   const thumbnailPendingRef = React.useRef(false);
-  const takeRef = React.useRef<() => unknown>(undefined);
+  const takeRef =
+    React.useRef<(timeoutMs?: number) => Promise<void>>(undefined);
 
   // the list of rooms has to ask again for a room that has been open
   React.useEffect(() => {
@@ -53,7 +40,8 @@ export const useUpdatePageThumbnail = () => {
 
   /** Takes now what is waiting, as before leaving the room. */
   const flush = React.useCallback(async () => {
-    if (thumbnailPendingRef.current) await takeRef.current?.();
+    // leaving must not wait long for a picture
+    if (thumbnailPendingRef.current) await takeRef.current?.(1000);
   }, []);
 
   // a hidden tab may be closed without another chance to take it
@@ -65,53 +53,6 @@ export const useUpdatePageThumbnail = () => {
     return () =>
       document.removeEventListener("visibilitychange", onVisibilityChange);
   }, [flush]);
-
-  React.useEffect(() => {
-    setRoomState("idle");
-  }, [actualPageId]);
-
-  React.useEffect(() => {
-    if (actualLeaderId !== leaderId) {
-      setActualLeaderId(leaderId);
-      if (leaderId === clientId) {
-        setDoUpdatePageThumbnail(true);
-      }
-    }
-  }, [clientId, leaderId, actualLeaderId]);
-
-  React.useEffect(() => {
-    if (!instance) {
-      return;
-    }
-
-    const onAsyncElementsLoadingHandler = () => {
-      setRoomState("loading");
-    };
-
-    const onAsyncElementsLoadedHandler = () => {
-      setRoomState("loaded");
-    };
-
-    instance.addEventListener(
-      "onAsyncElementsLoading",
-      onAsyncElementsLoadingHandler,
-    );
-    instance.addEventListener(
-      "onAsyncElementsLoaded",
-      onAsyncElementsLoadedHandler,
-    );
-
-    return () => {
-      instance.removeEventListener(
-        "onAsyncElementsLoading",
-        onAsyncElementsLoadingHandler,
-      );
-      instance.removeEventListener(
-        "onAsyncElementsLoaded",
-        onAsyncElementsLoadedHandler,
-      );
-    };
-  }, [instance]);
 
   const { mutate: updatePageThumbnail } = useMutation({
     mutationFn: async (params: {
@@ -140,71 +81,24 @@ export const useUpdatePageThumbnail = () => {
       return;
     }
 
-    const takePageThumbnail = async () => {
-      if (!instance) {
-        return;
-      }
+    const takePageThumbnail = async (timeoutMs?: number) => {
+      const exportArea = instance
+        .getPlugin<ExportAreaReferencePlugin>(EXPORT_AREA_REFERENCE_PLUGIN_KEY)
+        ?.getExportRect({ relativeTo: instance.getStage() });
 
-      if (isRoomSwitching) {
-        return;
-      }
-
-      const exportAreaReferencePlugin =
-        instance.getPlugin<ExportAreaReferencePlugin>(
-          EXPORT_AREA_REFERENCE_PLUGIN_KEY,
-        );
-
-      if (!exportAreaReferencePlugin) {
-        return;
-      }
-
-      if (!actualPageElement) {
-        return;
-      }
-
-      const stage = instance.getStage();
-
-      if (!stage) {
-        return;
-      }
-
-      // drawing while images still arrive freezes panning and zooming
-      if (!instance.asyncElementsLoaded()) {
-        debouncedTakePageThumbnail();
-        return;
-      }
-
-      const exportRect = exportAreaReferencePlugin.getExportRect();
-
-      if (!exportRect) {
+      // still loading: the document settles again once it has
+      if (
+        isRoomSwitching ||
+        !actualPageElement ||
+        !exportArea ||
+        !instance.asyncElementsLoaded()
+      ) {
         return;
       }
 
       thumbnailPendingRef.current = false;
 
-      // has to be passed to the clone, which draws while it is being made
-      const clonedStage = stage.clone({
-        [WEAVE_LOW_QUALITY_RENDER_ATTR]: true,
-      });
-      const mainLayer = clonedStage.findOne("#mainLayer") as
-        Konva.Layer | undefined;
-      clonedStage.getLayers().forEach((layer) => {
-        layer.visible(layer === mainLayer);
-      });
-
-      fixFrameTitles(clonedStage);
-
-      const blob = await encodeThumbnail(
-        clonedStage.toCanvas({
-          x: exportRect.x,
-          y: exportRect.y,
-          width: exportRect.width,
-          height: exportRect.height,
-          pixelRatio: (1 / stage.scaleX()) * 0.3,
-        }),
-      );
-
-      clonedStage.destroy();
+      const blob = await exportPageThumbnail(instance, exportArea, timeoutMs);
 
       if (!blob) {
         return;
@@ -220,14 +114,9 @@ export const useUpdatePageThumbnail = () => {
         });
       };
 
-      reader.onerror = () => {
-        console.error();
-      };
-
       reader.readAsDataURL(blob);
 
-      if (leaderId === clientId && Date.now() > lastUpdate) {
-        setLastUpdate(Date.now());
+      if (leaderId === clientId) {
         updatePageThumbnail({
           roomId: roomId ?? "",
           pageId: actualPageId ?? "",
@@ -236,41 +125,38 @@ export const useUpdatePageThumbnail = () => {
       }
     };
 
-    const debouncedTakePageThumbnail = debounce(takePageThumbnail, 500);
-    takeRef.current = () => debouncedTakePageThumbnail.flush();
+    takeRef.current = takePageThumbnail;
 
-    const onRenderHandler = () => {
+    const onStateChange = () => {
       thumbnailPendingRef.current = true;
-      debouncedTakePageThumbnail();
+    };
+    const onDocumentSettled = () => {
+      takePageThumbnail().catch(console.error);
     };
 
-    instance.addEventListener("onRender", onRenderHandler);
-
-    if (doUpdatePageThumbnail) {
-      setDoUpdatePageThumbnail(false);
-      thumbnailPendingRef.current = true;
-    }
-
-    if (thumbnailPendingRef.current) {
-      debouncedTakePageThumbnail();
-    }
+    instance.addEventListener("onStateChange", onStateChange);
+    instance.addEventListener("onDocumentSettled", onDocumentSettled);
 
     return () => {
-      instance.removeEventListener("onRender", onRenderHandler);
-      debouncedTakePageThumbnail.cancel();
+      instance.removeEventListener("onStateChange", onStateChange);
+      instance.removeEventListener("onDocumentSettled", onDocumentSettled);
     };
   }, [
     instance,
     roomId,
     updatePageThumbnail,
-    doUpdatePageThumbnail,
     leaderId,
     clientId,
-    roomState,
     isRoomSwitching,
     actualPageElement,
     actualPageId,
   ]);
+
+  // a new leader may find changes that nobody has saved
+  const isLeader = leaderId === clientId;
+  React.useEffect(() => {
+    if (isLeader) takeRef.current?.().catch(console.error);
+  }, [instance, isLeader, isRoomSwitching, actualPageElement]);
 
   return { flush };
 };
