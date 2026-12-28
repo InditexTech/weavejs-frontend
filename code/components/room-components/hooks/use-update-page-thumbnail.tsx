@@ -56,6 +56,16 @@ export const useUpdatePageThumbnail = () => {
     if (thumbnailPendingRef.current) await takeRef.current?.();
   }, []);
 
+  // a hidden tab may be closed without another chance to take it
+  React.useEffect(() => {
+    const onVisibilityChange = () => {
+      if (document.visibilityState === "hidden") flush().catch(console.error);
+    };
+    document.addEventListener("visibilitychange", onVisibilityChange);
+    return () =>
+      document.removeEventListener("visibilitychange", onVisibilityChange);
+  }, [flush]);
+
   React.useEffect(() => {
     setRoomState("idle");
   }, [actualPageId]);
