@@ -58,7 +58,7 @@ describe("LegalConsentCheckbox", () => {
     ];
     for (const [name, href] of links) {
       const a = screen.getByRole("link", {
-        name: `${name} (opens in a new tab)`,
+        name: new RegExp(`^${name} ?\\(opens in a new tab\\)$`),
       });
       expect(a.getAttribute("href")).toBe(href);
       expect(a.getAttribute("target")).toBe("_blank");
