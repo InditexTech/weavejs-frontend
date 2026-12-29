@@ -50,7 +50,7 @@
     "yjs": "13.6.27",
     "@azure/msal-node": "^7.1.1",
     "@typescript-eslint/typescript-estree": {
-      "minimatch": "^11.0.1"
+      "minimatch": "^11.0.10"
     }
   },
   "dependencies": {
@@ -202,7 +202,7 @@
     "eslint-plugin-import": "^2.32.0",
     "eslint-plugin-n": "^16.6.2",
     "eslint-plugin-promise": "^6.6.0",
-    "jsdom": "^26.0.0",
+    "jsdom": "^29.1.1",
     "lucide-react": "^1.16.0",
     "nitro": "^3.0.260429-beta",
     "npkill": "0.12.2",
@@ -212,7 +212,7 @@
     "tsx": "^4.20.3",
     "typescript": "^5",
     "typescript-eslint": "^8.58.2",
-    "vite": "^8.3.3",
+    "vite": "^8.4.6",
     "vite-tsconfig-paths": "^5.1.4",
     "vitest": "^4.1.12"
   }
