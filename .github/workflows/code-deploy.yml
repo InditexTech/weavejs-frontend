@@ -56,13 +56,13 @@ jobs:
       CDN_IP_LIST: ${{ secrets.CDN_IP_LIST }}
     steps:
       - name: Checkout merge commit
-        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v4
         with:
           fetch-depth: 0
           persist-credentials: false
 
       - name: Azure Login
-        uses: azure/login@514eba5804f0f7e4d1ff10eb33856fe14bc5f3f2 # v2.3.2
+        uses: azure/login@dd104cccd42cbd608de2c6d3d0c5822097a29b4e # v3.1.1
         with:
           client-id: ${{ env.AZURE_CLIENT_ID }}
           tenant-id: ${{ env.AZURE_TENANT_ID }}
@@ -97,7 +97,7 @@ jobs:
           echo "AZURE_ACR_PASSWORD=$(echo $ACR_PASSWORD)" >> $GITHUB_ENV
 
       - name: ACR Login
-        uses: docker/login-action@c94ce9fb468520275223c153574b00df6fe4bcc9 # v3.7.0
+        uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
         with:
           registry: ${{ env.AZURE_ACR_NAME }}.azurecr.io
           username: ${{ env.AZURE_ACR_USERNAME }}
@@ -107,7 +107,7 @@ jobs:
         run: echo "SHORT_SHA=${GITHUB_SHA::7}" >> $GITHUB_ENV
 
       - name: Build image and push it to ACR
-        uses: docker/build-push-action@10e90e3645eae34f1e60eeb005ba3a3d33f178e8 # v6.19.2
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
         env:
           GITHUB_BUILD: ${{ env.SHORT_SHA }}-${{ github.run_id }}-${{ github.run_attempt }}
         with:
@@ -124,7 +124,7 @@ jobs:
             GITHUB_RUN_ATTEMPT=${{ github.run_attempt }}
 
       - name: Deploy
-        uses: azure/cli@9f7ce6f37c31b777ec6c6b6d1dfe7db79f497956 # v2.2.0
+        uses: azure/cli@9eb25b8360668fb0ecbafa808d40e2197b2f5f52 # v3.0.0
         env:
           GITHUB_BUILD: ${{ env.SHORT_SHA }}-${{ github.run_id }}-${{ github.run_attempt }}
         with:
