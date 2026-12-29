@@ -4,6 +4,9 @@ updates:
     directory: /
     schedule:
       interval: weekly
+    ignore:
+      # Its version must match the gh-aw compiler of the *.lock.yml workflows.
+      - dependency-name: "github/gh-aw-actions*"
     groups:
       github-actions:
         patterns:
