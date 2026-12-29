@@ -27,13 +27,13 @@ jobs:
       ASDF_BRANCH_VERSION: 0.18.0
     steps:
       - name: Checkout / Branch Head
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           fetch-depth: 0
           ref: ${{ github.event.pull_request.head.sha }}
 
       - name: NPM / Setup Dependencies Cache
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: ~/.npm
           key: ${{ runner.os }}-node-${{ hashFiles('**/package-lock.json') }}
@@ -41,7 +41,7 @@ jobs:
             ${{ runner.os }}-node-
 
       - name: asdf / Setup Dependencies Cache
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         id: asdf-cache
         with:
           path: ~/.asdf/data
@@ -58,7 +58,7 @@ jobs:
           } >> "$GITHUB_ENV"
 
       - name: NPM / Setup asdf environment
-        uses: asdf-vm/actions/install@1902764435ca0dd2f3388eea723a4f92a4eb8302 # v4.0.0
+        uses: asdf-vm/actions/install@b7bcd026f18772e44fe1026d729e1611cc435d47 # v4.0.1
         # https://github.com/asdf-vm/actions/issues/356
         if: steps.asdf-cache.outputs.cache-hit != 'true'
         with:
