@@ -44,7 +44,7 @@ export const RoomConnectionRibbon = ({
       role="status"
       data-room-ui=""
       className={cn(
-        "conn-ribbon-in absolute left-1/2 top-[8px] z-[3] flex h-[44px] w-max max-w-[calc(100%-440px)] items-center gap-2 overflow-hidden border border-[#cfe4f7] bg-white pl-3 pr-2 font-inter text-[#0b2a45] shadow-[0_4px_16px_rgba(13,60,110,0.14),0_1px_3px_rgba(13,60,110,0.1)]",
+        "conn-ribbon-in absolute left-1/2 top-[calc(8px+var(--room-ruler,0px))] z-[3] flex h-[44px] w-max max-w-[calc(100%-440px)] items-center gap-2 overflow-hidden border border-[#cfe4f7] bg-white pl-3 pr-2 font-inter text-[#0b2a45] shadow-[0_4px_16px_rgba(13,60,110,0.14),0_1px_3px_rgba(13,60,110,0.1)]",
         className,
       )}
     >

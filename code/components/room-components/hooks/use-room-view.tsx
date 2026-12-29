@@ -20,7 +20,7 @@ import {
 import { EXPORT_AREA_REFERENCE_PLUGIN_KEY } from "@/components/plugins/export-area-reference/constants";
 
 /**
- * What of the canvas is shown (the grid, the pointers of the others, the
+ * What of the canvas is shown (the grid, the rulers, the pointers of the others, the
  * comments, the area of the page, the background) and how to change it. Every
  * change is kept for the room, for the session.
  */
@@ -46,6 +46,13 @@ export function useRoomView() {
     (state) => state.ui.referenceArea.visible,
   );
 
+  const rulersVisible = useCollaborationRoom(
+    (state) => state.ui.rulers.visible,
+  );
+
+  const setUIRulersVisible = useCollaborationRoom(
+    (state) => state.setUIRulersVisible,
+  );
   const setGridEnabled = useCollaborationRoom((state) => state.setGridEnabled);
   const setGridType = useCollaborationRoom((state) => state.setGridType);
   const setGridDotsKind = useCollaborationRoom(
@@ -177,6 +184,17 @@ export function useRoomView() {
     setUIReferenceAreaVisible,
   ]);
 
+  const toggleRulers = React.useCallback(() => {
+    if (!instance || !roomId) return;
+    const visible = !rulersVisible;
+    remember((config) => {
+      config.ui.rulers.visible = visible;
+    });
+    setUIRulersVisible(visible);
+    if (visible) instance.enablePlugin("stageRulers");
+    else instance.disablePlugin("stageRulers");
+  }, [instance, roomId, rulersVisible, remember, setUIRulersVisible]);
+
   const toggleGrid = React.useCallback(() => {
     if (!instance || !roomId) return;
     const enabled = !gridEnabled;
@@ -234,6 +252,8 @@ export function useRoomView() {
     commentsVisible,
     referenceAreaVisible,
     guidesVisible,
+    rulersVisible,
+    toggleRulers,
     toggleGuides,
     toggleUsersPointers,
     toggleComments,

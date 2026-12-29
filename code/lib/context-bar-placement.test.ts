@@ -14,6 +14,17 @@ import {
 const canvas = { x: 0, y: 0, width: 1600, height: 900 };
 
 describe("contextBarArea", () => {
+  it("stays inside the rulers", () => {
+    const plain = contextBarArea({ canvas });
+    const area = contextBarArea({ canvas, rulerSize: 20 });
+    expect(area).toEqual({
+      x: plain.x + 20,
+      y: plain.y + 20,
+      width: plain.width - 20,
+      height: plain.height - 20,
+    });
+  });
+
   it("is the canvas without the bar of tools and a gap", () => {
     expect(contextBarArea({ canvas })).toEqual({
       x: 8,

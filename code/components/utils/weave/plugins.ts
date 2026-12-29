@@ -5,6 +5,7 @@
 import Konva from "konva";
 import {
   WeaveStageGridPlugin,
+  WeaveStageRulersPlugin,
   WeaveNodesSelectionPlugin,
   WeaveStagePanningPlugin,
   WeaveStageResizePlugin,
@@ -40,6 +41,7 @@ import { OPERATIONS_MAP } from "./constants";
 import { ExportAreaReferencePlugin } from "@/components/plugins/export-area-reference/export-area-reference";
 import { EXPORT_AREA_SIZES } from "@/components/room-components/reference-area-size-selector";
 import { WeaveBrushLabPlugin } from "@inditextech/weave-sdk/lab";
+import { ROOM_RULER_SIZE } from "@/lib/room-layout";
 import { EXPORT_AREA_REFERENCE_PLUGIN_KEY } from "@/components/plugins/export-area-reference/constants";
 
 export const PLUGINS = (getUser: () => WeaveUser) => [
@@ -49,6 +51,9 @@ export const PLUGINS = (getUser: () => WeaveUser) => [
       gridMajorColor: "#b3b3b3",
       gridOriginColor: "#ff746c",
     },
+  }),
+  new WeaveStageRulersPlugin({
+    config: { style: { strip: { size: ROOM_RULER_SIZE } } },
   }),
   new WeaveStagePanningPlugin(),
   new WeaveStageResizePlugin(),

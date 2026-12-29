@@ -36,8 +36,8 @@ export const RoomFloatingChrome = () => {
         aria-label="Room"
         role="group"
         style={{
-          top: ROOM_FLOAT_GAP,
-          left: ROOM_FLOAT_GAP,
+          top: `calc(${ROOM_FLOAT_GAP}px + var(--room-ruler, 0px))`,
+          left: `calc(${ROOM_FLOAT_GAP}px + var(--room-ruler, 0px))`,
           width: "max-content",
           maxWidth: 320,
         }}

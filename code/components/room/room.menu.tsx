@@ -378,6 +378,14 @@ export function RoomMenu() {
               <DropdownMenuCheckboxItem
                 className={ITEM}
                 disabled={!isRoomReady}
+                checked={view.rulersVisible}
+                onCheckedChange={() => view.toggleRulers()}
+              >
+                Rulers
+              </DropdownMenuCheckboxItem>
+              <DropdownMenuCheckboxItem
+                className={ITEM}
+                disabled={!isRoomReady}
                 checked={guidesVisible}
                 onCheckedChange={handleToggleGuides}
               >

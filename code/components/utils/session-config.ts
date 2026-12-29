@@ -27,6 +27,9 @@ type WeaveSessionConfig = {
     diagnostics: {
       visible: boolean;
     };
+    rulers: {
+      visible: boolean;
+    };
   };
   grid: {
     enabled: boolean;
@@ -56,6 +59,9 @@ const defaultSessionConfig: WeaveSessionConfig = {
     },
     diagnostics: {
       visible: false,
+    },
+    rulers: {
+      visible: true,
     },
   },
   grid: {

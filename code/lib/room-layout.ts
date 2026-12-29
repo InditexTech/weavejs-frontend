@@ -28,6 +28,9 @@ export const ROOM_TOOLS_HEIGHT = 44;
 /** What floats over the canvas sits this far from the edges and from each other. */
 export const ROOM_FLOAT_GAP = 8;
 
+/** The strips of the rulers along the top and left edges of the canvas. */
+export const ROOM_RULER_SIZE = 20;
+
 /** What the bar of tools takes from the bottom of the canvas, with its gap. */
 export const ROOM_TOOLS_RESERVE = ROOM_TOOLS_HEIGHT + ROOM_FLOAT_GAP;
 

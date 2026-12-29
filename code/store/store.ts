@@ -142,6 +142,9 @@ interface CollaborationRoomState {
     diagnostics: {
       visible: boolean;
     };
+    rulers: {
+      visible: boolean;
+    };
     minimap: boolean;
   };
   presentation: {
@@ -394,6 +397,7 @@ interface CollaborationRoomState {
   setUICommentsVisible: (newVisible: boolean) => void;
   setUIReferenceAreaVisible: (newVisible: boolean) => void;
   setUIDiagnosticsVisible: (newVisible: boolean) => void;
+  setUIRulersVisible: (newVisible: boolean) => void;
   setSelectedGuide: (newSelectedGuide: Guide | null) => void;
   setActiveTemplate: (newActiveTemplate: TemplateEntity | null) => void;
   setRoomImageFallback: (imageFallback: Record<string, string>) => void;
@@ -490,6 +494,9 @@ export const useCollaborationRoom = create<CollaborationRoomState>()((set) => {
       },
       diagnostics: {
         visible: false,
+      },
+      rulers: {
+        visible: true,
       },
       minimap: false,
     },
@@ -1361,6 +1368,16 @@ export const useCollaborationRoom = create<CollaborationRoomState>()((set) => {
         ui: {
           ...state.ui,
           referenceArea: {
+            visible: newVisible,
+          },
+        },
+      })),
+    setUIRulersVisible: (newVisible) =>
+      set((state) => ({
+        ...state,
+        ui: {
+          ...state.ui,
+          rulers: {
             visible: newVisible,
           },
         },

@@ -35,6 +35,9 @@ export const useLoadRoomUserConfig = () => {
   const setUIDiagnosticsVisible = useCollaborationRoom(
     (state) => state.setUIDiagnosticsVisible,
   );
+  const setUIRulersVisible = useCollaborationRoom(
+    (state) => state.setUIRulersVisible,
+  );
 
   const setLayoutMode = useCollaborationRoom((state) => state.setLayoutMode);
   const setMinimalUi = useCollaborationRoom((state) => state.setMinimalUi);
@@ -99,6 +102,14 @@ export const useLoadRoomUserConfig = () => {
     // Set the diagnostics visibility
     setUIDiagnosticsVisible(sessionConfig.ui.diagnostics.visible);
 
+    // Set the rulers visibility
+    setUIRulersVisible(sessionConfig.ui.rulers.visible);
+    if (sessionConfig.ui.rulers.visible) {
+      instance.enablePlugin("stageRulers");
+    } else {
+      instance.disablePlugin("stageRulers");
+    }
+
     // Set stage grid plugin config
     const stageGridPlugin = instance.getPlugin(
       "stageGrid",
@@ -126,6 +137,7 @@ export const useLoadRoomUserConfig = () => {
     setUICommentsVisible,
     setUIReferenceAreaVisible,
     setUIDiagnosticsVisible,
+    setUIRulersVisible,
     setGridEnabled,
     setGridType,
     setBackgroundColor,

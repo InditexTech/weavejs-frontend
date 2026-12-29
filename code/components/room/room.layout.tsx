@@ -39,6 +39,7 @@ import { WeaveContextMenuPlugin } from "@inditextech/weave-sdk";
 import { useIAChat } from "@/store/ia-chat";
 import { useHandleStageResize } from "../room-components/hooks/use-handle-stage-resize";
 import { useHandleFontsLoaded } from "../room-components/hooks/use-handle-fonts-loaded";
+import { ROOM_RULER_SIZE } from "@/lib/room-layout";
 import { useHandleRoomEvents } from "../room-components/hooks/use-handle-room-events";
 import { ExportFramesToPDFConfigDialog } from "../room-components/overlay/export-frames-to-pdf-config";
 import { PresentationMode } from "./presentation-mode/presentation-mode";
@@ -60,6 +61,9 @@ export const RoomLayout = React.memo(() => {
   const roomInfo = useCollaborationRoom((state) => state.roomInfo.data);
   const sidebars = useSidebarsLayout();
   const minimalUi = useCollaborationRoom((state) => state.minimalUi);
+  const rulersVisible = useCollaborationRoom(
+    (state) => state.ui.rulers.visible,
+  );
   const addingImages = useCollaborationRoom((state) => state.images.adding);
   const uploadingVideo = useCollaborationRoom(
     (state) => state.videos.uploading,
@@ -108,6 +112,8 @@ export const RoomLayout = React.memo(() => {
             "--room-left-i": `${sidebars.insets.left}px`,
             // minimal, the properties are a card at the top: the bottom is free
             "--room-right-i": `${!sidebars.docked && minimalUi ? 0 : sidebars.insets.right}px`,
+            // floating cards stand inside the rulers, not over them
+            "--room-ruler": `${!sidebars.docked && rulersVisible ? ROOM_RULER_SIZE : 0}px`,
           } as React.CSSProperties
         }
         className="absolute top-0 left-0 right-0 bottom-0 w-full h-full flex flex-col relative overflow-hidden"

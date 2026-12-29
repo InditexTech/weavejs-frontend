@@ -189,6 +189,11 @@ export const PageProperties = () => {
               onChange={view.toggleGuides}
             />
             <Toggle
+              label="Rulers"
+              checked={view.rulersVisible}
+              onChange={view.toggleRulers}
+            />
+            <Toggle
               label="Show tool hints"
               checked={!hintsMuted}
               onChange={() => setHintsMuted(!hintsMuted)}
