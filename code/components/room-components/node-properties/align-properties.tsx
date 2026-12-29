@@ -172,7 +172,9 @@ export function AlignProperties() {
       ))}
       {!canAlign && (
         <p className="m-0 font-inter text-xs font-light text-[#757575]">
-          To align, select elements that share the same frame or group.
+          To align, select two or more movable elements in the same frame or
+          group. Connectors, measures, comments, locked and hidden elements stay
+          in place.
         </p>
       )}
     </PropertySection>
