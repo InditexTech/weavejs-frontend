@@ -16,6 +16,7 @@ import {
 } from "lucide-react";
 import { SidebarActive, useCollaborationRoom } from "@/store/store";
 import { SIDEBAR_ELEMENTS } from "@/lib/constants";
+import { useStartMeasure } from "../../measures/use-start-measure";
 
 export const useOtherTools = () => {
   const instance = useWeave((state) => state.instance);
@@ -23,15 +24,6 @@ export const useOtherTools = () => {
 
   const nodeCreateProps = useCollaborationRoom(
     (state) => state.nodeProperties.createProps,
-  );
-  const measurementUnits = useCollaborationRoom(
-    (state) => state.measurement.units,
-  );
-  const measurementReferenceMeasureUnits = useCollaborationRoom(
-    (state) => state.measurement.referenceMeasureUnits,
-  );
-  const measurementReferenceMeasurePixels = useCollaborationRoom(
-    (state) => state.measurement.referenceMeasurePixels,
   );
   const setShowSelectFileVideo = useCollaborationRoom(
     (state) => state.setShowSelectFileVideo,
@@ -52,6 +44,8 @@ export const useOtherTools = () => {
     },
     [instance, actualAction],
   );
+
+  const startMeasure = useStartMeasure();
 
   const sidebarToggle = React.useCallback(
     (element: SidebarActive) => {
@@ -149,19 +143,11 @@ export const useOtherTools = () => {
           </div>
         ),
         onClick: () => {
-          if (!instance) {
+          if (actualAction === "measureTool") {
+            instance?.cancelAction("measureTool");
             return;
           }
-          triggerTool("measureTool", nodeCreateProps);
-          const scale = measurementReferenceMeasurePixels
-            ? measurementReferenceMeasurePixels /
-              measurementReferenceMeasureUnits
-            : 1;
-          instance.updatePropsAction("measureTool", {
-            color: "#FF3366",
-            unit: measurementUnits,
-            unitPerPixel: scale,
-          });
+          startMeasure();
         },
         active: () => actualAction === "measureTool",
       },
@@ -180,9 +166,7 @@ export const useOtherTools = () => {
     [
       instance,
       actualAction,
-      measurementReferenceMeasurePixels,
-      measurementReferenceMeasureUnits,
-      measurementUnits,
+      startMeasure,
       nodeCreateProps,
       triggerTool,
       sidebarToggle,

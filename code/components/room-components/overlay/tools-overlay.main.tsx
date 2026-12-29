@@ -18,6 +18,7 @@ import {
   WEAVE_IMAGES_TOOL_ACTION_NAME,
 } from "@inditextech/weave-sdk";
 import { useOtherTools } from "./hooks/use-other-tools";
+import { MeasureDirectionBar } from "../measures/measure-direction-bar";
 import { useTextTools } from "./hooks/use-text-tools";
 import { ToolGroup, type ToolGroupItem } from "./tool-group";
 import { useTextToolPref } from "@/store/text-tool-pref";
@@ -175,6 +176,7 @@ export function ToolsOverlayMain() {
         "absolute left-0 right-0 flex justify-center items-end bottom-[8px] pointer-events-none z-[10]",
       )}
     >
+      <MeasureDirectionBar />
       <motion.div
         data-main-toolbar=""
         initial={false}

@@ -4,6 +4,7 @@
 
 import React from "react";
 import { selectMeasure } from "./select-measure";
+import { useStartMeasure } from "./use-start-measure";
 import type Konva from "konva";
 import { Ruler, X } from "lucide-react";
 import { useWeave } from "@inditextech/weave-react";
@@ -61,6 +62,8 @@ export const Measures = () => {
     wasSet.current = scaleSet;
   }, [scaleSet]);
 
+  const startMeasure = useStartMeasure();
+
   if (sidebarActive !== SIDEBAR_ELEMENTS.measures) {
     return null;
   }
@@ -68,7 +71,7 @@ export const Measures = () => {
   const select = (measure: Konva.Group) =>
     selectMeasure(instance, measure.getAttr("id") as string);
 
-  const startMeasuring = () => instance?.triggerAction("measureTool", {});
+  const startMeasuring = () => startMeasure();
 
   const header = (
     <SidebarHeader>
