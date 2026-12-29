@@ -64,6 +64,10 @@ interface CollaborationRoomState {
   minimalUi: boolean;
   /** Every bar and panel is out of the way, to leave the canvas alone. */
   uiHidden: boolean;
+  /** The image node whose Adjust section has to be scrolled into view. */
+  adjustingNodeId: string | null;
+  /** Flips and adjustments go to a copy, leaving the image as it is. */
+  copyMode: boolean;
   /** The user pressed "Back to rooms": the connection is closed on purpose, and the room must not look disconnected. */
   leavingRoom: boolean;
   showLeftSidebar: boolean;
@@ -345,6 +349,8 @@ interface CollaborationRoomState {
   setLayoutMode: (layoutMode: LayoutMode) => void;
   setMinimalUi: (minimalUi: boolean) => void;
   setUiHidden: (uiHidden: boolean) => void;
+  setAdjustingNodeId: (adjustingNodeId: string | null) => void;
+  setCopyMode: (copyMode: boolean) => void;
   setLeavingRoom: (leavingRoom: boolean) => void;
   setShowLeftSidebar: (newShowLeftSidebar: boolean) => void;
   setShowRightSidebar: (newShowRightSidebar: boolean) => void;
@@ -433,6 +439,8 @@ export const useCollaborationRoom = create<CollaborationRoomState>()((set) => {
     layoutMode: "docked",
     minimalUi: false,
     uiHidden: false,
+    adjustingNodeId: null,
+    copyMode: false,
     leavingRoom: false,
     showLeftSidebar: false,
     showRightSidebar: true,
@@ -1010,6 +1018,16 @@ export const useCollaborationRoom = create<CollaborationRoomState>()((set) => {
       set((state) => ({
         ...state,
         uiHidden: newUiHidden,
+      })),
+    setAdjustingNodeId: (newAdjustingNodeId) =>
+      set((state) => ({
+        ...state,
+        adjustingNodeId: newAdjustingNodeId,
+      })),
+    setCopyMode: (newCopyMode) =>
+      set((state) => ({
+        ...state,
+        copyMode: newCopyMode,
       })),
     setLeavingRoom: (newLeavingRoom) =>
       set((state) => ({

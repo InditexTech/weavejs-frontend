@@ -210,7 +210,10 @@ export const RoomCanvas = React.memo(() => {
       style={{
         background: settledBackground.current,
       }}
-      className="absolute top-0 bottom-0 left-[var(--room-left-w)] right-[var(--room-right-w)] flex z-0 overflow-hidden"
+      className={cn(
+        "absolute top-0 bottom-0 left-[var(--room-left-w)] right-[var(--room-right-w)] flex z-0 overflow-hidden",
+        leaving && "pointer-events-none",
+      )}
     >
       <div
         id="weave"

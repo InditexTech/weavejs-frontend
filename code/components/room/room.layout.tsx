@@ -13,6 +13,7 @@ import useContextMenu from "../room-components/hooks/use-context-menu";
 import useCopyPaste from "../room-components/hooks/use-copy-paste";
 import { MaskSlider } from "../room-components/overlay/mask-slider";
 import { useToolsEvents } from "../room-components/hooks/use-tools-events";
+import { ImageProcessingOverlay } from "../room-components/overlay/image-processing-overlay";
 import { RemoveBackgroundActionPopup } from "../room-components/overlay/remove-background-action-popup";
 import { ManageIdleDisconnection } from "../room-components/manage-idle-disconnection";
 import { useKeyboardHandler } from "../room-components/hooks/use-keyboard-handler";
@@ -115,6 +116,7 @@ export const RoomLayout = React.memo(() => {
         {roomLoaded && <ContextBar />}
         {roomLoaded && <NodeToolbar />}
         {<ToolsOverlay />}
+        <ImageProcessingOverlay />
         {roomFullyLoaded && (
           <>
             {aiChatEnabled &&

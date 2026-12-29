@@ -13,7 +13,6 @@ import { PageProperties } from "../room-components/overlay/page-properties";
 import { useSidebarsLayout } from "../room-components/hooks/use-sidebars-layout";
 import { RoomAccountBar, RoomViewControls } from "./room.controls";
 import { LibraryPanels, PropertiesPanel } from "./room.panels";
-import { SidebarResizeHandle } from "./room.sidebar-resize-handle";
 
 /**
  * The sidebar at the right, over the whole height, with who is in the room, the
@@ -109,7 +108,6 @@ export const RoomRightSidebar = () => {
           {!library && (ofShape ? <PropertiesPanel /> : <PageProperties />)}
         </div>
       )}
-      {docked && <SidebarResizeHandle side="right" />}
     </aside>
   );
 };

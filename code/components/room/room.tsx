@@ -5,7 +5,7 @@
 import React from "react";
 import { createPortal } from "react-dom";
 import { Toaster } from "@/components/ui/sonner";
-import { useNavigate } from "@tanstack/react-router";
+import { useNavigate, useBlocker } from "@tanstack/react-router";
 import { WeaveUser, WEAVE_INSTANCE_STATUS } from "@inditextech/weave-types";
 import { useCollaborationRoom } from "@/store/store";
 import { useWeave, WeaveProvider } from "@inditextech/weave-react";
@@ -326,7 +326,15 @@ const RoomInternal = React.memo(() => {
   useTasksEvents();
   useCommentsHandler();
   useLoadPage();
-  useUpdatePageThumbnail();
+  const { flush: flushThumbnail } = useUpdatePageThumbnail();
+  useBlocker({
+    // never blocks: it only takes the pending thumbnail while the room is there
+    shouldBlockFn: async () => {
+      await flushThumbnail().catch(console.error);
+      return false;
+    },
+    enableBeforeUnload: false,
+  });
   useChangePage();
 
   const isBrowser =

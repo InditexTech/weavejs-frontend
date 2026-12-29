@@ -2,6 +2,7 @@
 //
 // SPDX-License-Identifier: Apache-2.0
 
+import { PanelAction } from "@/components/room-components/panel-action";
 import React from "react";
 import { Download, Eye, Image as ImageIcon } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
@@ -25,9 +26,15 @@ import { useIsRoomReady } from "../room-components/hooks/use-is-room-ready";
 import { useGetPageThumbnail } from "../room-components/hooks/use-get-page-thumbnail";
 import { useExportPageToImageServerSide } from "../room-components/hooks/use-export-page-to-image-server-side";
 import { useExportRoomToPDFServerSide } from "../room-components/hooks/use-export-room-to-pdf-server-side";
+import { useExportContent } from "../room-components/hooks/use-export-items";
 
 // the room as a PDF is a format too: each page of the room is a page of it
 const PDF = "application/pdf";
+const PREVIEW_STATUS = {
+  idle: "loading the page",
+  loading: "loading the page",
+  loaded: "preparing the preview",
+};
 const IMAGE_FORMATS = [
   { value: "image/png", name: "PNG" },
   { value: "image/jpeg", name: "JPEG" },
@@ -87,7 +94,7 @@ const Choose = ({
   value: string;
   onChange: (value: string) => void;
   disabled?: boolean;
-  options: { value: string; name: string }[];
+  options: { value: string; name: string; disabled?: boolean }[];
   className?: string;
   swatches?: boolean;
 }>) => (
@@ -103,6 +110,7 @@ const Choose = ({
             <SelectItem
               key={option.value}
               value={option.value}
+              disabled={option.disabled}
               className="font-inter text-xs rounded-none"
             >
               {swatches ? (
@@ -152,36 +160,10 @@ const Padding = ({
   </div>
 );
 
-const Action = ({
-  children,
-  primary = false,
-  className,
-  ...props
-}: Readonly<
-  React.ButtonHTMLAttributes<HTMLButtonElement> & { primary?: boolean }
->) => (
-  <button
-    type="button"
-    {...props}
-    className={cn(
-      "h-7 w-full flex items-center justify-center gap-2 px-2 rounded-none border border-transparent font-inter text-xs cursor-pointer transition-colors focus-visible:outline-none focus-visible:border-[#0d99ff] disabled:cursor-default disabled:opacity-50 [&_svg]:size-[14px]",
-      {
-        ["bg-[#2d2d2d] text-white hover:bg-black focus-visible:ring-1 focus-visible:ring-[#0d99ff] focus-visible:ring-offset-1"]:
-          primary,
-        ["bg-white text-[#1a1a1a] font-medium border-[#1a1a1a] hover:bg-[#f5f5f5]"]:
-          !primary,
-      },
-      className,
-    )}
-  >
-    {children}
-  </button>
-);
-
 /**
  * What can be taken out of the room, the last section of the properties as in
- * Figma: the page as an image, with a preview of what will be exported, and the
- * whole room as a PDF. It is all here, with nothing to open.
+ * Figma: the page area, the selection or all items as an image, with a preview of
+ * what will be exported, and the whole room as a PDF. It is all here, with nothing to open.
  */
 export const RoomExportSection = ({
   pdf = true,
@@ -231,6 +213,8 @@ export const RoomExportSection = ({
     enabled: pdf && !!roomId,
   });
 
+  const isPdf = format === PDF;
+
   const busyNow = isExporting || isExportingPdf;
   React.useEffect(() => {
     onExportingChange?.(busyNow);
@@ -270,11 +254,19 @@ export const RoomExportSection = ({
     return plugin?.getExportRect({ relativeTo: instance.getStage() });
   }, [instance, nodeId]);
 
+  const content = useExportContent({
+    // a PDF is of the room and a standalone image is of its node: nothing to choose
+    canChoose: !isPdf && !nodeId,
+    previewing,
+    padding: toInt(padding, 0),
+    backgroundColor: background,
+  });
+  const { items } = content;
+
   if (!alwaysVisible && (!isRoomReady || isRoomSwitching)) {
     return null;
   }
 
-  const isPdf = format === PDF;
   const busy =
     disabled ||
     (alwaysVisible && (!isRoomReady || isRoomSwitching)) ||
@@ -284,7 +276,33 @@ export const RoomExportSection = ({
   const formatName =
     FORMATS.find((f) => f.value === format)?.name ?? format.toUpperCase();
 
+  const exportLabel = isPdf
+    ? "Export room as PDF"
+    : `Export ${content.subject} as ${formatName}`;
+
+  const imageOptions = () => ({
+    format: format as WeaveExportFormats,
+    padding: toInt(padding, 0),
+    backgroundColor: background,
+    pixelRatio: toInt(scale, 1),
+  });
+
+  const nothingToExport = items ? items.length === 0 : !exportRect();
+  const previewSrc = items ? content.itemsPreview : preview;
+  const previewReady = items ? !!previewSrc : generationState === "generated";
+  const previewStatus = content.emptyStatus ?? PREVIEW_STATUS[roomState];
+
   const doExport = () => {
+    if (items) {
+      if (items.length === 0) return;
+      handleExportPageToImageServerSide({
+        type: "nodes",
+        nodes: items.map((node) => node.getAttrs().id ?? ""),
+        ...imageOptions(),
+      });
+      return;
+    }
+
     const area = exportRect();
     if (!area) return;
 
@@ -301,10 +319,7 @@ export const RoomExportSection = ({
     handleExportPageToImageServerSide({
       type: "area",
       area,
-      format: format as WeaveExportFormats,
-      padding: toInt(padding, 0),
-      backgroundColor: background,
-      pixelRatio: toInt(scale, 1),
+      ...imageOptions(),
     });
   };
 
@@ -318,6 +333,16 @@ export const RoomExportSection = ({
 
       <div className="flex flex-col gap-[8px]">
         <div className="grid grid-cols-2 gap-[8px]">
+          {content.canChoose && (
+            <Choose
+              label="Content"
+              value={content.scope}
+              onChange={content.setContent}
+              disabled={busy}
+              options={content.options}
+              className="col-span-2"
+            />
+          )}
           <Choose
             label="Format"
             value={format}
@@ -369,36 +394,33 @@ export const RoomExportSection = ({
             aria-label="Preview of the export"
             className="aspect-video w-full border border-[#e0e0e0] flex justify-center items-center overflow-hidden"
             style={{
-              background:
-                isPdf || background === "transparent" ? "#FFFFFF" : background,
+              background: background === "transparent" ? "#FFFFFF" : background,
             }}
           >
-            {preview && generationState === "generated" ? (
+            {previewSrc && previewReady ? (
               <img
-                src={preview}
+                src={previewSrc}
                 alt="What will be exported"
                 className="w-full h-full object-contain"
               />
             ) : (
               <div className="flex flex-col gap-1 items-center text-xs text-[#757575]">
                 <ImageIcon size={18} strokeWidth={1} />
-                {roomState === "loaded"
-                  ? "preparing the preview"
-                  : "loading the page"}
+                {previewStatus}
               </div>
             )}
           </div>
         )}
 
-        <Action
+        <PanelAction
           primary
           className="mt-[8px]"
-          disabled={busy || !exportRect()}
+          disabled={busy || nothingToExport}
           onClick={doExport}
         >
           <Download strokeWidth={1} />
-          {isPdf ? "Export room as PDF" : `Export page as ${formatName}`}
-        </Action>
+          {exportLabel}
+        </PanelAction>
       </div>
     </section>
   );

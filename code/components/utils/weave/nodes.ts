@@ -2,6 +2,7 @@
 //
 // SPDX-License-Identifier: Apache-2.0
 
+import { IMAGE_LOADING_STYLE } from "@/lib/image-loading-style";
 import { createStrokeNode } from "@/lib/pens-eraser/stroke-node";
 import Konva from "konva";
 import { STICKY_NOTE_ENABLED } from "@/lib/sticky-note";
@@ -107,8 +108,10 @@ export const NODES = (
     config: {
       style: {
         cursor: {
-          loading: "url(/cursors/cloud-sync.svg) 16 16, wait",
+          loading: "url(/cursors/cloud-sync.svg) 12 12, wait",
         },
+        // skeleton, spinner over the thumbnail and broken-picture card
+        loading: IMAGE_LOADING_STYLE,
       },
       performance: {
         cache: {

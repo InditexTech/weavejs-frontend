@@ -2,6 +2,7 @@
 //
 // SPDX-License-Identifier: Apache-2.0
 
+import { markRoomLeft } from "@/lib/just-left";
 import { Hotkey } from "@/components/ui/hotkey";
 import React from "react";
 import { cn } from "@/lib/utils";
@@ -59,6 +60,7 @@ const SUB = MENU_ITEM;
 
 export function RoomMenu() {
   const setLeavingRoom = useCollaborationRoom((state) => state.setLeavingRoom);
+  const leaving = useCollaborationRoom((state) => state.leavingRoom);
   const navigate = useNavigate();
 
   const instance = useWeave((state) => state.instance);
@@ -154,7 +156,7 @@ export function RoomMenu() {
 
   const handleExitRoom = React.useCallback(async () => {
     sessionStorage.removeItem(`weave.js_${room}`);
-    setMenuOpen(false);
+    markRoomLeft(room);
     // the connection is closed on purpose: the room must not draw itself as disconnected
     setLeavingRoom(true);
     const disconnecting = instance?.getStore().disconnect();
@@ -276,8 +278,16 @@ export function RoomMenu() {
         sideOffset={anchor.side}
         className={SURFACE}
       >
-        <DropdownMenuItem className={ITEM} onSelect={handleExitRoom}>
-          Back to rooms
+        <DropdownMenuItem
+          className={ITEM}
+          disabled={leaving}
+          onSelect={(e) => {
+            // the menu stays, to say that it is happening
+            e.preventDefault();
+            handleExitRoom();
+          }}
+        >
+          {leaving ? "Leaving…" : "Back to rooms"}
         </DropdownMenuItem>
         <DropdownMenuSeparator />
         <DropdownMenuSub>
@@ -372,6 +382,9 @@ export function RoomMenu() {
                 onCheckedChange={handleToggleGuides}
               >
                 Guides
+                <DropdownMenuShortcut>
+                  <Hotkey keys={"Alt+Mod+G"} />
+                </DropdownMenuShortcut>
               </DropdownMenuCheckboxItem>
               <DropdownMenuCheckboxItem
                 className={ITEM}
@@ -380,6 +393,9 @@ export function RoomMenu() {
                 onCheckedChange={() => view.toggleReferenceArea()}
               >
                 Page bounds
+                <DropdownMenuShortcut>
+                  <Hotkey keys={"Alt+Mod+A"} />
+                </DropdownMenuShortcut>
               </DropdownMenuCheckboxItem>
               <DropdownMenuSeparator />
               <DropdownMenuCheckboxItem
@@ -389,6 +405,9 @@ export function RoomMenu() {
                 onCheckedChange={() => view.toggleComments()}
               >
                 Comments
+                <DropdownMenuShortcut>
+                  <Hotkey keys={"Alt+Mod+O"} />
+                </DropdownMenuShortcut>
               </DropdownMenuCheckboxItem>
               <DropdownMenuCheckboxItem
                 className={ITEM}
@@ -398,7 +417,7 @@ export function RoomMenu() {
               >
                 Collaborator cursors
                 <DropdownMenuShortcut>
-                  <Hotkey keys={"Mod+Shift+U"} />
+                  <Hotkey keys={"Alt+Mod+K"} />
                 </DropdownMenuShortcut>
               </DropdownMenuCheckboxItem>
               <DropdownMenuCheckboxItem

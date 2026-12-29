@@ -2,6 +2,7 @@
 //
 // SPDX-License-Identifier: Apache-2.0
 
+import { useJustLeft } from "@/lib/just-left";
 import { CardTitle } from "./card-title";
 import React from "react";
 import { useNavigate } from "@tanstack/react-router";
@@ -113,6 +114,14 @@ const open = (a: { open: () => void }) => ({
 const FOCUS =
   "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black";
 
+const JustLeftTag = ({ className }: { className?: string }) => (
+  <span
+    className={`room-fade-in shrink-0 bg-[#1a1a1a] px-2 py-0.5 font-inter text-[10px] text-white ${className ?? ""}`}
+  >
+    Just left
+  </span>
+);
+
 /** Grid view: thumbnail with its caption underneath; nothing hides behind hover. */
 export function RoomCaptionCard({
   room,
@@ -125,6 +134,7 @@ export function RoomCaptionCard({
 }) {
   const a = useRoomActions(room);
   const thumb = useHandleRoomThumbnailChange({ room });
+  const justLeft = useJustLeft(room.roomId);
   const created = timeAgo(room.createdAt);
   return (
     <div
@@ -135,11 +145,13 @@ export function RoomCaptionCard({
     >
       <div className="room-thumb-shimmer relative aspect-video overflow-hidden border-[0.5px] border-[#c9c9c9] transition-colors duration-200 group-hover:border-black">
         <img
+          key={thumb}
           src={thumb}
           alt=""
           className="absolute inset-0 h-full w-full bg-white object-cover"
           onError={(e) => (e.currentTarget.style.display = "none")}
         />
+        {justLeft && <JustLeftTag className="absolute right-3 top-3" />}
         {room.status === "archived" && (
           <Badge
             variant="destructive"
@@ -169,18 +181,21 @@ export function RoomCaptionCard({
 /** The picture of a room in the list; a room without one keeps a still, pale square. */
 function RoomRowThumb({ room }: { room: Room }) {
   const thumb = useHandleRoomThumbnailChange({ room });
-  const [noThumb, setNoThumb] = React.useState(false);
+  const [failed, setFailed] = React.useState("");
+  const noThumb = failed === thumb;
   return (
     <div
       className={`${noThumb ? "bg-neutral-50" : "room-thumb-shimmer"} relative aspect-video overflow-hidden border-[0.5px] border-[#c9c9c9]`}
     >
       <img
+        // a new element, so one hidden by an error shows again
+        key={thumb}
         src={thumb}
         alt=""
         className="absolute inset-0 h-full w-full bg-white object-cover"
         onError={(e) => {
           e.currentTarget.style.display = "none";
-          setNoThumb(true);
+          setFailed(thumb);
         }}
       />
     </div>
@@ -205,13 +220,14 @@ export function RoomRow({
 }) {
   const a = useRoomActions(room, kind);
   const showcase = kind === "showcase";
+  const justLeft = useJustLeft(room.roomId);
   const created = timeAgo(room.createdAt);
   return (
     <div
       {...open(a)}
       aria-label={`Open room ${room.name}`}
       style={{ "--room-i": index } as React.CSSProperties}
-      className={`${animate ? "room-card-in " : ""}group grid cursor-pointer items-center gap-5 border-b-[0.5px] border-[#c9c9c9] px-8 transition-colors duration-150 hover:bg-neutral-50 ${
+      className={`${animate ? "room-card-in " : ""}group grid cursor-pointer items-center gap-5 border-b-[0.5px] border-[#c9c9c9] px-8 transition-colors duration-700 hover:bg-neutral-50 ${justLeft ? "bg-neutral-100 " : ""}${
         showcase
           ? "grid-cols-[160px_1fr_96px_160px_96px] py-3"
           : "grid-cols-[1fr_160px_96px] py-5"
@@ -222,6 +238,7 @@ export function RoomRow({
         <span className="truncate font-inter text-base font-normal">
           {room.name}
         </span>
+        {justLeft && <JustLeftTag />}
         {room.status === "archived" && (
           <Badge variant="destructive" className="text-xs">
             archived

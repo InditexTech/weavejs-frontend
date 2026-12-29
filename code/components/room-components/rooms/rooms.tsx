@@ -133,9 +133,9 @@ export const Rooms = ({ kind }: Readonly<RoomsProps>) => {
     },
     initialData: undefined,
     staleTime: 0,
-    gcTime: 0,
     retry: false,
-    refetchOnMount: false,
+    // the last count shows at once while it is asked again
+    refetchOnMount: "always",
     refetchOnWindowFocus: false,
     enabled: !isPending && !!session?.user,
   });
@@ -214,7 +214,7 @@ export const Rooms = ({ kind }: Readonly<RoomsProps>) => {
   // Until the count of rooms is known, or has failed, nothing is said about
   // there being none: no empty screen while the session or the count is on its way.
   const settled = availableRooms !== undefined || availableRoomsError;
-  const loading = availableRoomsFetching || !settled;
+  const loading = !settled;
   // The header keeps its controls, visible or not, so it never changes height.
   // Known only once the count of rooms is: nothing is promised before that.
   const showControls = hasRooms;

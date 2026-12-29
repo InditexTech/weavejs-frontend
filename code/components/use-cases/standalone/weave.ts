@@ -2,6 +2,7 @@
 //
 // SPDX-License-Identifier: Apache-2.0
 
+import { IMAGE_LOADING_STYLE } from "@/lib/image-loading-style";
 import { createStrokeNode } from "@/lib/pens-eraser/stroke-node";
 import Konva from "konva";
 import { formatDistanceToNow } from "date-fns";
@@ -228,6 +229,9 @@ const NODES = () => [
   } as ConstructorParameters<typeof WeaveTextV2Node>[0]),
   new WeaveImageNode({
     config: {
+      style: {
+        loading: IMAGE_LOADING_STYLE,
+      },
       transform: {
         enabledAnchors: [
           WEAVE_TRANSFORMER_ANCHORS.TOP_LEFT,
@@ -336,6 +340,8 @@ const PLUGINS = (getUser: () => WeaveUser) => [
   new WeaveStageResizePlugin(),
   new WeaveStageZoomPlugin({
     config: {
+      // leaves room for the selection toolbars and the floating room chrome
+      fitToSelection: { padding: 120 },
       zoomSteps: [
         0.01, 0.05, 0.1, 0.25, 0.5, 0.75, 0.9, 1, 1.25, 1.5, 1.75, 2, 3, 4, 6,
         8, 10,

@@ -30,6 +30,12 @@ function buildThumbnailURL(room: { roomId: string }, refresh = false) {
   return `${getImageURL(room)}?t=${thumbnailTokens.get(room.roomId)}`;
 }
 
+/** Makes the room thumbnail be asked for again, shown or not. */
+export const refreshRoomThumbnail = (roomId: string) => {
+  thumbnailTokens.delete(roomId);
+  getGlobalEmmiter().emit("roomThumbnailUpdated", { roomId, dataURL: "" });
+};
+
 export const useHandleRoomThumbnailChange = ({
   room,
 }: Readonly<UseHandleRoomThumbnailChangeProps>) => {

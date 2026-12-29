@@ -373,7 +373,7 @@ test("the zoom menu zooms and fits, and the panel of the page has what is shown 
   await expect(grid).toBeChecked();
   await expect(room.getByRole("checkbox", { name: "Comments" })).toBeChecked();
   await expect(
-    room.getByRole("checkbox", { name: "Users pointers" }),
+    room.getByRole("checkbox", { name: "Collaborator cursors" }),
   ).toBeVisible();
   await expect(room.getByRole("checkbox", { name: "Page area" })).toBeVisible();
 });

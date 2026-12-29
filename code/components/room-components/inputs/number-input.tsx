@@ -80,22 +80,14 @@ export const NumberInput = React.forwardRef<HTMLInputElement, NumberInputProps>(
 
     const handleBlur = React.useCallback(() => {
       onValueChange?.(editedValue);
+      if (editedValue === undefined) return;
 
-      if (editedValue !== undefined) {
-        if (editedValue < min) {
-          if (onValueChange) {
-            onValueChange(min);
-          }
-          (ref as React.RefObject<HTMLInputElement>).current!.value =
-            String(min);
-        } else if (editedValue > max) {
-          if (onValueChange) {
-            onValueChange(max);
-          }
-          (ref as React.RefObject<HTMLInputElement>).current!.value =
-            String(max);
-        }
-      }
+      const clamped = Math.min(max, Math.max(min, editedValue));
+      if (clamped === editedValue) return;
+
+      onValueChange?.(clamped);
+      const input = (ref as React.RefObject<HTMLInputElement> | null)?.current;
+      if (input) input.value = String(clamped);
     }, [editedValue, onValueChange, min, max, ref]);
 
     React.useEffect(() => {
@@ -128,6 +120,7 @@ export const NumberInput = React.forwardRef<HTMLInputElement, NumberInputProps>(
         <div className="h-full flex-1 min-w-0 flex items-center">
           {!editing && (
             <NumericFormat
+              aria-label={label}
               value={value}
               onValueChange={handleChange}
               thousandSeparator={thousandSeparator}
@@ -151,6 +144,7 @@ export const NumberInput = React.forwardRef<HTMLInputElement, NumberInputProps>(
           )}
           {editing && (
             <NumericFormat
+              aria-label={label}
               value={editedValue}
               onValueChange={handleChange}
               thousandSeparator={thousandSeparator}

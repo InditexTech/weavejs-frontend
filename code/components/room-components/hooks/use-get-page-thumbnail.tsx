@@ -4,6 +4,7 @@
 
 import React from "react";
 import { useWeave } from "@inditextech/weave-react";
+import { WEAVE_LOW_QUALITY_RENDER_ATTR } from "@inditextech/weave-sdk";
 import { useCollaborationRoom } from "@/store/store";
 import { ExportAreaReferencePlugin } from "@/components/plugins/export-area-reference/export-area-reference";
 import { EXPORT_AREA_REFERENCE_PLUGIN_KEY } from "@/components/plugins/export-area-reference/constants";
@@ -103,7 +104,10 @@ export const useGetPageThumbnail = (nodeId?: string | null) => {
 
       const stage = instance.getStage();
 
-      const clonedStage = stage.clone();
+      // only a preview, and it has to be passed to the clone itself
+      const clonedStage = stage.clone({
+        [WEAVE_LOW_QUALITY_RENDER_ATTR]: true,
+      });
       const mainLayer = clonedStage.findOne("#mainLayer") as
         Konva.Layer | undefined;
       clonedStage.getLayers().forEach((layer) => {
