@@ -27,6 +27,7 @@ permissions:
 jobs:
   deploy:
     name: Deploy to Container Apps
+    if: github.event_name == 'workflow_dispatch' || github.event.pull_request.merged == true
     runs-on: ubuntu-24.04
     environment: ${{ github.event.inputs.ENVIRONMENT &&
       github.event.inputs.ENVIRONMENT || 'azure-develop' }}
