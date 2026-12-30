@@ -13,6 +13,7 @@ import { PageProperties } from "../room-components/overlay/page-properties";
 import { useSidebarsLayout } from "../room-components/hooks/use-sidebars-layout";
 import { RoomAccountBar, RoomViewControls } from "./room.controls";
 import { LibraryPanels, PropertiesPanel } from "./room.panels";
+import { MinimapSection } from "@/components/room-components/minimap/minimap";
 
 /**
  * The sidebar at the right, over the whole height, with who is in the room, the
@@ -108,6 +109,7 @@ export const RoomRightSidebar = () => {
           {!library && (ofShape ? <PropertiesPanel /> : <PageProperties />)}
         </div>
       )}
+      {!minimal && !library && rightOpen && <MinimapSection />}
     </aside>
   );
 };

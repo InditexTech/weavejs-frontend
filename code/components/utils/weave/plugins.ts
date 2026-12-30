@@ -19,7 +19,7 @@ import {
   WeaveContextMenuPlugin,
   WeaveNodesSnappingPlugin,
   WeaveCommentsRendererPlugin,
-  // WeaveStageMinimapPlugin,
+  WeaveStageMinimapPlugin,
   WeaveNodesMultiSelectionFeedbackPlugin,
   WeaveStageKeyboardMovePlugin,
   WEAVE_FRAME_NODE_TYPE,
@@ -29,6 +29,10 @@ import {
   GUIDE_KIND,
   GUIDE_ORIENTATION,
 } from "@inditextech/weave-sdk";
+import {
+  getMinimapElement,
+  MINIMAP_SIZES,
+} from "@/components/room-components/minimap/minimap-element";
 import {
   WEAVE_EXPORT_RETURN_FORMAT,
   WeaveElementInstance,
@@ -345,16 +349,14 @@ export const PLUGINS = (getUser: () => WeaveUser) => [
     },
   }),
   new WeaveNodesMultiSelectionFeedbackPlugin(),
-  // new WeaveStageMinimapPlugin({
-  //   config: {
-  //     getContainer: () => {
-  //       return document?.getElementById("minimap") as HTMLElement;
-  //     },
-  //     id: "weave_stage_minimap",
-  //     width: 300,
-  //     fitToContentPadding: 5,
-  //   },
-  // }),
+  new WeaveStageMinimapPlugin({
+    config: {
+      getContainer: getMinimapElement,
+      id: "weave_stage_minimap",
+      ...MINIMAP_SIZES.sidebar,
+      fitToContentPadding: 5,
+    },
+  }),
   new WeaveStageKeyboardMovePlugin({
     config: {
       movementDelta: 0.5,

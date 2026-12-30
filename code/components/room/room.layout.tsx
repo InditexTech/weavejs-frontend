@@ -45,6 +45,7 @@ import { useHandleRoomEvents } from "../room-components/hooks/use-handle-room-ev
 import { ExportFramesToPDFConfigDialog } from "../room-components/overlay/export-frames-to-pdf-config";
 import { PresentationMode } from "./presentation-mode/presentation-mode";
 import { AddToRoomDialog } from "../room-components/add-template-to-room/add-to-room.dialog";
+import { MinimapCorner } from "../room-components/minimap/minimap";
 
 export const RoomLayout = React.memo(() => {
   useWeaveEvents();
@@ -154,11 +155,9 @@ export const RoomLayout = React.memo(() => {
             <AddToRoomDialog />
           </>
         )}
-        {/* <div className="absolute right-[420px] bottom-[60px] z-[100] bg-white border-[0.5px] border-[#c9c9c9]">
-          <div id="weave_stage_minimap" className="w-full h-full"></div>
-        </div> */}
         <RoomLeftSidebar />
         <RoomRightSidebar />
+        {roomLoaded && <MinimapCorner />}
         <RoomFloatingChrome />
         {WEAVE_STORE_CONNECTION_STATUS.CONNECTED === weaveConnectionStatus &&
           !isRoomSwitching && (

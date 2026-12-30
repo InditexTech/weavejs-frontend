@@ -148,7 +148,6 @@ interface CollaborationRoomState {
     staticGuides: {
       always: boolean;
     };
-    minimap: boolean;
   };
   presentation: {
     instanceId: string | null;
@@ -280,7 +279,6 @@ interface CollaborationRoomState {
     active: TemplateEntity | null;
   };
   setSigningIn: (newSigningIn: boolean) => void;
-  setShowMinimap: (newShowMinimap: boolean) => void;
   setFetchConnectionUrlLoading: (newLoading: boolean) => void;
   setFetchConnectionUrlError: (
     newFetchConnectionUrlError: Error | null,
@@ -505,7 +503,6 @@ export const useCollaborationRoom = create<CollaborationRoomState>()((set) => {
       staticGuides: {
         always: true,
       },
-      minimap: false,
     },
     fetchConnectionUrl: {
       loading: false,
@@ -658,11 +655,6 @@ export const useCollaborationRoom = create<CollaborationRoomState>()((set) => {
       set((state) => ({
         ...state,
         signingIn: newSigningIn,
-      })),
-    setShowMinimap: (newShowMinimap) =>
-      set((state) => ({
-        ...state,
-        ui: { ...state.ui, minimap: newShowMinimap },
       })),
     setFetchConnectionUrlLoading: (newLoading) =>
       set((state) => ({
