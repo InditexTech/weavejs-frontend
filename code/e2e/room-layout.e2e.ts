@@ -614,36 +614,6 @@ test("Mod+\\ hides everything and brings it back, and Mod+Shift+\\ minimizes", a
   await expect(room.getByRole("button", { name: "Expand UI" })).toBeVisible();
 });
 
-test("a sidebar is as wide as it is dragged, within limits, and keeps it", async ({
-  room,
-}) => {
-  const handle = room.getByRole("separator", { name: "Resize layers" });
-  const at = await box(handle);
-  await room.mouse.move(at.x + at.width / 2, 400);
-  await room.mouse.down();
-  await room.mouse.move(56 + 380, 400, { steps: 4 });
-  await room.mouse.up();
-  await expect
-    .poll(async () => (await box(sidebar(room, "Layers"))).width)
-    .toBe(380);
-  expect((await canvasBox(room)).x).toBe(56 + 380);
-
-  // not wider than the most
-  await room.mouse.move(56 + 380, 400);
-  await room.mouse.down();
-  await room.mouse.move(900, 400, { steps: 4 });
-  await room.mouse.up();
-  await expect
-    .poll(async () => (await box(sidebar(room, "Layers"))).width)
-    .toBe(480);
-
-  // and back to the first width with a double click
-  await handle.dblclick();
-  await expect
-    .poll(async () => (await box(sidebar(room, "Layers"))).width)
-    .toBe(400);
-});
-
 test("a page the server has no data for opens from the list, and the canvas is not left waiting", async ({
   room,
 }) => {

@@ -6,13 +6,10 @@ import { readFileSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 import {
-  clampSidebarWidth,
   ROOM_FLOAT_GAP,
   ROOM_LEFT_WIDTH,
   ROOM_RAIL_WIDTH,
   ROOM_RIGHT_WIDTH,
-  ROOM_SIDEBAR_MAX_WIDTH,
-  ROOM_SIDEBAR_MIN_WIDTH,
   ROOM_TOOLS_HEIGHT,
   ROOM_TOOLS_RESERVE,
   sidebarInsets,
@@ -93,19 +90,5 @@ describe("the sidebars that are open", () => {
       left: 0,
       right: 0,
     });
-  });
-});
-
-describe("the width of a sidebar", () => {
-  it("is kept between the least and the most", () => {
-    expect(clampSidebarWidth(100)).toBe(ROOM_SIDEBAR_MIN_WIDTH);
-    expect(clampSidebarWidth(9999)).toBe(ROOM_SIDEBAR_MAX_WIDTH);
-    expect(clampSidebarWidth(300)).toBe(300);
-  });
-
-  it("starts within those limits", () => {
-    for (const width of [ROOM_LEFT_WIDTH, ROOM_RIGHT_WIDTH]) {
-      expect(clampSidebarWidth(width)).toBe(width);
-    }
   });
 });

@@ -6,21 +6,16 @@
  * The measures of the room page, in px, for what has to do arithmetic with
  * them. The CSS variables of `globals.css` (`--room-tools-h` and the rest) hold
  * the same numbers for the classes, and `room-layout.test.ts` keeps both in step.
- * The widths of the sidebars are the user's to change, within these limits.
  */
 
 /** The strip of tabs at the far left, with an icon and a label each. */
 export const ROOM_RAIL_WIDTH = 56;
 
-/** The panel of the content of the tab, next to the strip; its width is the user's. */
+/** The panel of the content of the tab, next to the strip. */
 export const ROOM_LEFT_WIDTH = 400;
 
 /** The sidebar of the properties, at the right. */
 export const ROOM_RIGHT_WIDTH = 340;
-
-/** How narrow and how wide a sidebar can be made. */
-export const ROOM_SIDEBAR_MIN_WIDTH = 240;
-export const ROOM_SIDEBAR_MAX_WIDTH = 480;
 
 /** The bar of tools at the bottom centre of the canvas. */
 export const ROOM_TOOLS_HEIGHT = 44;
@@ -33,9 +28,6 @@ export const ROOM_RULER_SIZE = 20;
 
 /** What the bar of tools takes from the bottom of the canvas, with its gap. */
 export const ROOM_TOOLS_RESERVE = ROOM_TOOLS_HEIGHT + ROOM_FLOAT_GAP;
-
-export const clampSidebarWidth = (width: number) =>
-  Math.min(ROOM_SIDEBAR_MAX_WIDTH, Math.max(ROOM_SIDEBAR_MIN_WIDTH, width));
 
 /**
  * How much room the sidebars that are open take from each edge, docked or
