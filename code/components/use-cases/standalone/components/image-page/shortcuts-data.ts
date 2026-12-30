@@ -32,6 +32,7 @@ export const STANDALONE_HELP_CATEGORIES: HelpCategory[] = [
     label: "Annotate",
     shortcuts: [
       { label: "Measure tool", hotkey: TOOLBAR_SHORTCUTS.measureTool },
+      { label: "Linear measure, other side", hotkey: "Alt+Click" },
       { label: "Comment tool", hotkey: TOOLBAR_SHORTCUTS.commentTool },
     ],
   },

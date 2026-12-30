@@ -146,6 +146,7 @@ export const HELP_CATEGORIES: HelpCategory[] = [
       { label: "Paste", hotkey: "Mod+V" },
       { label: "Paste at pointer", hotkey: "Alt+Mod+V" },
       ...UNDO_REDO_SHORTCUTS,
+      { label: "Copy a guide, with rulers on", hotkey: "Alt+Drag" },
       { label: "Export selection", hotkey: "Shift+Mod+E" },
     ],
   },
