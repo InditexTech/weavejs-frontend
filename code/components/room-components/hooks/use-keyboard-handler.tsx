@@ -24,6 +24,7 @@ import {
 import { getPastePoints, pasteAtPoint } from "@/lib/paste-at-pointer";
 import { SIDEBAR_ELEMENTS } from "@/lib/constants";
 import { useImageShortcuts } from "./use-image-shortcuts";
+import { useGuidesLock } from "./guides-lock";
 import { useHandleGuides } from "./use-handle-guides";
 import Konva from "konva";
 import type { WeaveElementInstance } from "@inditextech/weave-types";
@@ -125,6 +126,7 @@ export function useKeyboardHandler() {
     return isZoomingAllowedFor(actualAction);
   }, [actualAction]);
 
+  const { toggleLock: toggleGuidesLock } = useGuidesLock();
   const { copyGuides, pasteGuides, toggleContainerGuides } = useHandleGuides();
 
   // GUIDES HOTKEYS
@@ -589,6 +591,10 @@ export function useKeyboardHandler() {
   });
 
   useHotkey({ key: "G", mod: true, alt: true }, toggleGuides, {
+    enabled: keysEnabled,
+  });
+
+  useHotkey({ key: "L", mod: true, alt: true }, toggleGuidesLock, {
     enabled: keysEnabled,
   });
 

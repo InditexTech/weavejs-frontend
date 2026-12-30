@@ -41,8 +41,13 @@ const VerticalIcon = ({ className }: { className?: string }) => (
 /** The position of a guide, always a text box: Enter or leaving it sets it, Escape puts it back. */
 const GuideValue = ({
   guide,
+  locked,
   onSet,
-}: Readonly<{ guide: Guide; onSet: (value: number) => void }>) => {
+}: Readonly<{
+  guide: Guide;
+  locked: boolean;
+  onSet: (value: number) => void;
+}>) => {
   const current = `${guide.value ?? ""}`;
   const [value, setValue] = React.useState(current);
 
@@ -55,13 +60,14 @@ const GuideValue = ({
       setValue(current);
       return;
     }
-    if (value !== current) onSet(Number(value));
+    if (!locked && value !== current) onSet(Number(value));
   };
 
   return (
     <input
       aria-label={`Position of the ${guide.orientation === "H" ? "horizontal" : "vertical"} guide`}
       inputMode="numeric"
+      readOnly={locked}
       value={value}
       onClick={(e) => e.stopPropagation()}
       onFocus={(e) => e.target.select()}
@@ -77,7 +83,12 @@ const GuideValue = ({
           e.currentTarget.blur();
         }
       }}
-      className="mr-[26px] h-[22px] w-[64px] border-[0.5px] border-[#c9c9c9] bg-white px-[6px] text-right font-mono text-[11px] outline-none transition-colors duration-100 hover:border-[#8c8c8c] focus-visible:border-black motion-reduce:transition-none"
+      className={cn(
+        "mr-[26px] h-[22px] w-[64px] border-[0.5px] px-[6px] text-right font-mono text-[11px] outline-none transition-colors duration-100 focus-visible:border-black motion-reduce:transition-none",
+        locked
+          ? "cursor-default border-transparent bg-transparent text-[#555]"
+          : "border-[#c9c9c9] bg-white hover:border-[#8c8c8c]",
+      )}
     />
   );
 };
@@ -87,7 +98,10 @@ const GuideValue = ({
  * the guides of each as its leaves. A guide can be moved to a position or deleted from
  * its row, and a group can be shown or hidden.
  */
-export const GuidesTree = ({ groups }: Readonly<{ groups: GuidesGroup[] }>) => {
+export const GuidesTree = ({
+  groups,
+  locked,
+}: Readonly<{ groups: GuidesGroup[]; locked: boolean }>) => {
   const instance = useWeave((state) => state.instance);
   const selectedGuide = useCollaborationRoom((state) => state.guides.selected);
 
@@ -113,25 +127,28 @@ export const GuidesTree = ({ groups }: Readonly<{ groups: GuidesGroup[] }>) => {
         <GuideValue
           key="value"
           guide={guide}
+          locked={locked}
           onSet={(value) => {
             manager?.editCustomGuide({ ...guide, value });
             manager?.renderCustomGuides(guide.containerId);
           }}
         />,
       ],
-      actions: [
-        <TreeAction
-          key="delete"
-          label="Delete the guide"
-          danger
-          onClick={(e) => {
-            e.stopPropagation();
-            manager?.deleteGuide(guide);
-          }}
-        >
-          <Trash />
-        </TreeAction>,
-      ],
+      actions: locked
+        ? []
+        : [
+            <TreeAction
+              key="delete"
+              label="Delete the guide"
+              danger
+              onClick={(e) => {
+                e.stopPropagation();
+                manager?.deleteGuide(guide);
+              }}
+            >
+              <Trash />
+            </TreeAction>,
+          ],
     });
 
     // the guides of the room are at the first level, and each frame is a group of its own
@@ -169,7 +186,7 @@ export const GuidesTree = ({ groups }: Readonly<{ groups: GuidesGroup[] }>) => {
         children: group.guides.map(leaf),
       })),
     ];
-  }, [groups, manager, selectedGuide]);
+  }, [groups, locked, manager, selectedGuide]);
 
   const selected = React.useMemo(
     () => (selectedGuide ? [selectedGuide.guideId] : []),
@@ -182,6 +199,8 @@ export const GuidesTree = ({ groups }: Readonly<{ groups: GuidesGroup[] }>) => {
       expandAll
       initialSelectedItems={selected}
       onSelectedItemsChange={(items: string[]) => {
+        // a selected guide could be changed with the keyboard
+        if (locked) return;
         const guide = groups
           .flatMap((group) => group.guides)
           .find((candidate) => candidate.guideId === items[0]);

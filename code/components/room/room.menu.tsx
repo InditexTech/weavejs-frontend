@@ -3,6 +3,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 import { changeGuides } from "../room-components/hooks/guides-preference";
+import { useGuidesLock } from "../room-components/hooks/guides-lock";
 import { markRoomLeft } from "@/lib/just-left";
 import { Hotkey } from "@/components/ui/hotkey";
 import React from "react";
@@ -183,6 +184,8 @@ export function RoomMenu() {
       ?.getPlugin<WeaveNodesSelectionPlugin>(WEAVE_NODES_SELECTION_KEY)
       ?.selectAll();
   }, [instance]);
+
+  const guidesLock = useGuidesLock();
 
   const getGuidesManager = () =>
     instance
@@ -395,6 +398,17 @@ export function RoomMenu() {
                 Guides
                 <DropdownMenuShortcut>
                   <Hotkey keys={"Alt+Mod+G"} />
+                </DropdownMenuShortcut>
+              </DropdownMenuCheckboxItem>
+              <DropdownMenuCheckboxItem
+                className={ITEM}
+                disabled={!isRoomReady}
+                checked={guidesLock.locked}
+                onCheckedChange={guidesLock.toggleLock}
+              >
+                Lock guides
+                <DropdownMenuShortcut>
+                  <Hotkey keys={"Alt+Mod+L"} />
                 </DropdownMenuShortcut>
               </DropdownMenuCheckboxItem>
               <DropdownMenuCheckboxItem

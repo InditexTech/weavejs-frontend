@@ -35,6 +35,7 @@ type WeaveSessionConfig = {
     };
     guides: {
       visible: boolean;
+      locked: boolean;
     };
   };
   grid: {
@@ -74,6 +75,7 @@ const defaultSessionConfig: WeaveSessionConfig = {
     },
     guides: {
       visible: true,
+      locked: false,
     },
   },
   grid: {

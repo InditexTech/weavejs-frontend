@@ -3,6 +3,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 import { useKeepGuidesHidden } from "./guides-preference";
+import { useKeepGuidesLocked } from "./guides-lock";
 import { setStaticGuidesAlways } from "@/lib/static-guides";
 import { getSessionConfig } from "@/components/utils/session-config";
 import { useCollaborationRoom } from "@/store/store";
@@ -53,6 +54,7 @@ export const useLoadRoomUserConfig = () => {
   const setAiChatHidden = useIAChat((state) => state.setHidden);
 
   useKeepGuidesHidden();
+  useKeepGuidesLocked();
 
   React.useEffect(() => {
     if (!instance) {

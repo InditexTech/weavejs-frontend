@@ -2,6 +2,7 @@
 //
 // SPDX-License-Identifier: Apache-2.0
 
+import { LockedGuideOffer } from "../room-components/overlay/locked-guide-offer";
 import React from "react";
 import { useCollaborationRoom } from "@/store/store";
 import {
@@ -158,6 +159,7 @@ export const RoomLayout = React.memo(() => {
         <RoomLeftSidebar />
         <RoomRightSidebar />
         {roomLoaded && <MinimapCorner />}
+        {roomLoaded && <LockedGuideOffer />}
         <RoomFloatingChrome />
         {WEAVE_STORE_CONNECTION_STATUS.CONNECTED === weaveConnectionStatus &&
           !isRoomSwitching && (

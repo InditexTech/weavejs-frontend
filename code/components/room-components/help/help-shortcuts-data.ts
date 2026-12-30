@@ -134,6 +134,7 @@ export const HELP_CATEGORIES: HelpCategory[] = [
       { label: "Show comments", hotkey: "Alt+Mod+O", requires: "threads" },
       { label: "Page area", hotkey: "Alt+Mod+A" },
       { label: "Show guides", hotkey: "Alt+Mod+G" },
+      { label: "Lock guides", hotkey: "Alt+Mod+L" },
     ],
   },
   zoomCategory("page"),
