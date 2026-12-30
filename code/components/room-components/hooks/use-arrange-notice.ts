@@ -15,8 +15,8 @@ export const useArrangeNotice = () => {
   React.useEffect(() => {
     if (!instance) return;
 
-    const notify = ({ skipped }: WeaveNodesArrangedEvent) => {
-      const message = describeSkipped(skipped);
+    const notify = ({ skipped, operation }: WeaveNodesArrangedEvent) => {
+      const message = describeSkipped(skipped, operation);
       if (message) toast.info(message, { id: "nodes-arranged" });
     };
 

@@ -6,6 +6,7 @@ import type {
   WeaveArrangeRefusal,
   WeaveArrangeSkipReason,
   WeaveArrangeSkipped,
+  WeaveNodesArrangedEvent,
 } from "@inditextech/weave-sdk";
 
 const SKIPPED: Record<WeaveArrangeSkipReason, [string, string]> = {
@@ -19,6 +20,10 @@ const SKIPPED: Record<WeaveArrangeSkipReason, [string, string]> = {
   "held-by-user": [
     "element in use by someone else",
     "elements in use by others",
+  ],
+  "not-resizable": [
+    "element that can't be resized",
+    "elements that can't be resized",
   ],
 };
 
@@ -35,10 +40,15 @@ export const ARRANGE_REFUSALS: Record<WeaveArrangeRefusal, string> = {
   "not-in-frame": "Every element must be directly inside a frame.",
   "no-direction": "These elements can't be arranged in that direction.",
   "invalid-gap": "Enter a number for the space between elements.",
+  "invalid-size": "Enter a width or height above zero.",
+  "no-dimension": "Choose width, height or both.",
 };
 
 /** What stayed in place after an arrange, or null when everything took part. */
-export function describeSkipped(skipped: WeaveArrangeSkipped[]): string | null {
+export function describeSkipped(
+  skipped: WeaveArrangeSkipped[],
+  operation?: WeaveNodesArrangedEvent["operation"],
+): string | null {
   if (skipped.length === 0) return null;
 
   const counts = new Map<WeaveArrangeSkipReason, number>();
@@ -50,5 +60,8 @@ export function describeSkipped(skipped: WeaveArrangeSkipped[]): string | null {
     ([reason, count]) => `${count} ${SKIPPED[reason][count === 1 ? 0 : 1]}`,
   );
 
-  return `Stayed in place: ${parts.join(", ")}.`;
+  const kept =
+    operation === "match-size" ? "Kept their size" : "Stayed in place";
+
+  return `${kept}: ${parts.join(", ")}.`;
 }

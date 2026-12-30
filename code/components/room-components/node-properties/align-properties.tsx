@@ -17,6 +17,7 @@ import { MousePointerClick } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { PropertySection } from "./property-section";
 import { SpacingProperties } from "./spacing-properties";
+import { MatchSizeProperties } from "./match-size-properties";
 
 type AlignTo = WeaveAlignNodesToolActionTriggerParams["alignTo"];
 type Axis = "x" | "y";
@@ -340,6 +341,7 @@ export function AlignProperties() {
         ))}
       </PropertySection>
       {several && <SpacingProperties ids={ids} target={target} />}
+      {several && <MatchSizeProperties ids={ids} />}
     </>
   );
 }

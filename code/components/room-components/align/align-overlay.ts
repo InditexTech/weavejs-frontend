@@ -18,6 +18,9 @@ export type AlignOverlay = {
   /** The distances a distribute makes equal. */
   spans?: SpacingSpan[];
   skippedIds: string[];
+  skippedLabel?: string;
+  /** Writes the size each element would end with. */
+  sizeLabels?: boolean;
   /** Set while an element is being picked: those that can be chosen. */
   pickIds: string[];
   onPick: (id: string) => void;
@@ -49,7 +52,16 @@ function cornersOf(instance: Weave, id: string): Point[] | null {
  */
 export function drawAlignOverlay(
   instance: Weave,
-  { targets, moves, spans = [], skippedIds, pickIds, onPick }: AlignOverlay,
+  {
+    targets,
+    moves,
+    spans = [],
+    skippedIds,
+    skippedLabel = "Won't move",
+    sizeLabels = false,
+    pickIds,
+    onPick,
+  }: AlignOverlay,
 ): () => void {
   const stage = instance.getStage();
   const scale = stage.scaleX();
@@ -104,6 +116,21 @@ export function drawAlignOverlay(
       dash,
       fill: "rgba(13, 153, 255, 0.12)",
     });
+
+    if (!sizeLabels) continue;
+    const [origin, right, , bottom] = to;
+    const width = Math.hypot(right.x - origin.x, right.y - origin.y);
+    const height = Math.hypot(bottom.x - origin.x, bottom.y - origin.y);
+    const below = {
+      x: to.reduce((sum, { x }) => sum + x, 0) / to.length,
+      y: Math.max(...to.map(({ y }) => y)) + 3 / scale,
+    };
+    const label = tag(
+      below,
+      `${Math.round(width)} × ${Math.round(height)}`,
+      TARGET,
+    );
+    label.offsetX(label.width() / 2);
   }
 
   const line = (from: Point, to: Point, config?: Konva.LineConfig) => {
@@ -133,7 +160,7 @@ export function drawAlignOverlay(
 
   for (const id of skippedIds) {
     const corners = cornersOf(instance, id);
-    if (corners) tag(corners[0], "Won't move", "#595959");
+    if (corners) tag(corners[0], skippedLabel, "#595959");
   }
 
   for (const id of pickIds) {
