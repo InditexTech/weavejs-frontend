@@ -85,17 +85,3 @@ export function getSpacingSpans(
     };
   });
 }
-
-/** Whether a point is inside the box of four corners. */
-export function isInside(point: Point, corners: Corners) {
-  const sides = corners.map((corner, index) => {
-    const next = corners[(index + 1) % corners.length];
-    return (
-      (next.x - corner.x) * (point.y - corner.y) -
-      (next.y - corner.y) * (point.x - corner.x)
-    );
-  });
-  return (
-    sides.every((side) => side >= -0.01) || sides.every((side) => side <= 0.01)
-  );
-}

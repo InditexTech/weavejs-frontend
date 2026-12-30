@@ -3,7 +3,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 import { describe, expect, it } from "vitest";
-import { getSpacingSpans, isInside } from "./spacing-measures";
+import { getSpacingSpans } from "./spacing-measures";
 
 const box = (x: number, y: number, width: number, height: number) => [
   { x, y },
@@ -46,12 +46,5 @@ describe("getSpacingSpans", () => {
 
   it("has nothing to show for one box", () => {
     expect(getSpacingSpans([BOXES[0]], "horizontal", "gaps", 5)).toEqual([]);
-  });
-});
-
-describe("isInside", () => {
-  it("tells whether a point is in a box", () => {
-    expect(isInside({ x: 5, y: 5 }, box(0, 0, 10, 10))).toBe(true);
-    expect(isInside({ x: 15, y: 5 }, box(0, 0, 10, 10))).toBe(false);
   });
 });

@@ -14,11 +14,7 @@ import type {
 } from "@inditextech/weave-sdk";
 import type { AlignTarget } from "@/lib/align-target";
 import { ARRANGE_REFUSALS } from "@/lib/arrange-notice";
-import {
-  getSpacingSpans,
-  isInside,
-  type Corners,
-} from "@/lib/spacing-measures";
+import { getSpacingSpans, type Corners } from "@/lib/spacing-measures";
 import { drawAlignOverlay } from "../align/align-overlay";
 import { AlignChoice } from "../align/align-choice";
 import { PropertySection } from "./property-section";
@@ -127,46 +123,50 @@ function cornersOf(instance: Weave, id: string): Corners | null {
   return node?.getSnapPoints() ?? null;
 }
 
+/** The boxes of the elements that share a container. */
+function groupByContainer(
+  instance: Weave,
+  ids: string[],
+  boxOf: (id: string) => Corners | null,
+) {
+  const groups = new Map<Konva.Node | null, Corners[]>();
+  for (const id of ids) {
+    const node = instance.getStage().findOne(`#${id}`);
+    const box = boxOf(id);
+    if (!node || !box) continue;
+    const parent = node.getParent();
+    groups.set(parent, [...(groups.get(parent) ?? []), box]);
+  }
+  return [...groups.values()];
+}
+
 /** The distances between the boxes of each group the preview arranges. */
 function previewSpans(
   instance: Weave,
   ids: string[],
-  { targets, moves, skipped }: WeaveAlignPreview,
+  { moves, skipped }: WeaveAlignPreview,
   axis: Axis,
   mode: Mode,
+  needed: number,
 ) {
   const offset = LINE_OFFSET / instance.getStage().scaleX();
   const landing = new Map(moves.map(({ id, to }) => [id, to]));
   const staying = new Set(skipped.map(({ id }) => id));
-  const boxes = ids.flatMap((id) => {
-    if (staying.has(id)) return [];
-    const corners = landing.get(id) ?? cornersOf(instance, id);
-    return corners ? [corners] : [];
-  });
 
-  return targets.flatMap(({ corners }) => {
-    const group = boxes.filter((box) =>
-      isInside(
-        { x: (box[0].x + box[2].x) / 2, y: (box[0].y + box[2].y) / 2 },
-        corners,
-      ),
-    );
-    return getSpacingSpans(group, axis, mode, offset);
-  });
+  return groupByContainer(
+    instance,
+    ids.filter((id) => !staying.has(id)),
+    (id) => landing.get(id) ?? cornersOf(instance, id),
+  )
+    .filter((boxes) => boxes.length >= needed)
+    .flatMap((boxes) => getSpacingSpans(boxes, axis, mode, offset));
 }
 
 /** The space between the elements now, or nothing when it is not the same. */
 function currentGap(instance: Weave, ids: string[], axis: Axis) {
-  const groups = new Map<Konva.Node | null, Corners[]>();
-  for (const id of ids) {
-    const node = instance.getStage().findOne(`#${id}`);
-    const corners = cornersOf(instance, id);
-    if (!node || !corners) continue;
-    const parent = node.getParent();
-    groups.set(parent, [...(groups.get(parent) ?? []), corners]);
-  }
-
-  const gaps = [...groups.values()].flatMap((boxes) =>
+  const gaps = groupByContainer(instance, ids, (id) =>
+    cornersOf(instance, id),
+  ).flatMap((boxes) =>
     getSpacingSpans(boxes, axis, "gaps", 0).map((span) =>
       Math.round(span.distance),
     ),
@@ -182,7 +182,7 @@ export function SpacingProperties({
 }: Readonly<{ ids: string[]; target: AlignTarget }>) {
   const [axis, setAxis] = React.useState<Axis>("horizontal");
   const [hovered, setHovered] = React.useState<Hovered | null>(null);
-  const [draft, setDraft] = React.useState<string | null>(null);
+  const [gapInput, setGapInput] = React.useState("");
   const [revision, setRevision] = React.useState(0);
 
   const instance = useWeave((state) => state.instance);
@@ -212,7 +212,14 @@ export function SpacingProperties({
     return drawAlignOverlay(instance, {
       targets: preview.targets,
       moves: preview.moves,
-      spans: previewSpans(instance, ids, preview, axis, hovered.mode),
+      spans: previewSpans(
+        instance,
+        ids,
+        preview,
+        axis,
+        hovered.mode,
+        reference === "parent" || hovered.gap !== undefined ? 2 : 3,
+      ),
       skippedIds: preview.skipped.map(({ id }) => id),
       pickIds: [],
       onPick: () => {},
@@ -226,10 +233,15 @@ export function SpacingProperties({
   const exact = instance.canDistributeNodes(ids, { reference, gap: 0 });
   const enoughForGap = exact.ok && !unavailable;
 
+  // without an exact gap the elements share the space they already take
+  const typed = Number.parseFloat(gapInput);
+  const gap = Number.isFinite(typed) ? typed : undefined;
+  const enabled = !unavailable && (gap === undefined ? spread.ok : exact.ok);
+
   const refusal = () => {
     if (unavailable)
       return "To space elements, align to each other or a frame.";
-    if (spread.ok || !spread.reason) return null;
+    if (enabled || !spread.reason) return null;
     if (spread.reason !== "not-enough-nodes") {
       return ARRANGE_REFUSALS[spread.reason];
     }
@@ -239,18 +251,18 @@ export function SpacingProperties({
   };
   const message = refusal();
 
-  const distribute = (mode: Mode, gap?: number) => {
-    instance.distributeNodes(ids, { axis, mode, gap, reference });
+  const distribute = (mode: Mode) => {
+    instance.distributeNodes(ids, {
+      axis,
+      mode,
+      gap,
+      reference,
+    });
     setHovered(null);
     setRevision((count) => count + 1);
   };
 
-  const commitGap = () => {
-    const gap = Number.parseFloat(draft ?? "");
-    if (Number.isFinite(gap)) distribute("gaps", gap);
-    setDraft(null);
-    setHovered(null);
-  };
+  const now = currentGap(instance, ids, axis);
 
   return (
     <PropertySection title="Spacing">
@@ -276,16 +288,17 @@ export function SpacingProperties({
           <button
             key={mode}
             type="button"
-            disabled={!spread.ok || unavailable}
-            onPointerEnter={() => setHovered({ mode })}
+            disabled={!enabled}
+            onPointerEnter={() => setHovered({ mode, gap })}
             onPointerLeave={() => setHovered(null)}
-            onFocus={() => setHovered({ mode })}
+            onFocus={() => setHovered({ mode, gap })}
             onBlur={() => setHovered(null)}
             onClick={() => distribute(mode)}
             className="flex cursor-pointer flex-col items-center justify-end gap-0.5 rounded-none bg-[#f5f5f5] px-1.5 pb-1 pt-1.5 font-inter text-[11px] text-[#1a1a1a] transition-colors hover:bg-[#ebebeb] active:bg-[#e0e0e0] focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[#0d99ff] disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-[#f5f5f5] motion-reduce:transition-none"
           >
             <CardPicture axis={axis} starts={starts} marks={marks} />
             {label[axis]}
+            {gap !== undefined && ` · ${gap}`}
           </button>
         ))}
       </div>
@@ -294,22 +307,10 @@ export function SpacingProperties({
         <input
           type="number"
           disabled={!enoughForGap}
-          value={draft ?? currentGap(instance, ids, axis)}
-          placeholder="Mixed"
-          onChange={(event) => {
-            setDraft(event.target.value);
-            const gap = Number.parseFloat(event.target.value);
-            setHovered(Number.isFinite(gap) ? { mode: "gaps", gap } : null);
-          }}
-          onBlur={() => draft !== null && commitGap()}
-          onKeyDown={(event) => {
-            event.stopPropagation();
-            if (event.key === "Enter") commitGap();
-            if (event.key === "Escape") {
-              setDraft(null);
-              setHovered(null);
-            }
-          }}
+          value={gapInput}
+          placeholder={now ? `Auto (now ${now})` : "Auto"}
+          onChange={(event) => setGapInput(event.target.value)}
+          onKeyDown={(event) => event.stopPropagation()}
           className="min-w-0 flex-1 border-0 bg-transparent text-right text-xs tabular-nums text-[#1a1a1a] outline-none disabled:cursor-not-allowed disabled:opacity-40"
         />
       </label>
