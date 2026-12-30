@@ -18,6 +18,8 @@ import {
   WEAVE_IMAGES_TOOL_ACTION_NAME,
 } from "@inditextech/weave-sdk";
 import { useOtherTools } from "./hooks/use-other-tools";
+import { FrameWalkBar } from "../frame-walk/frame-walk-bar";
+import { MeasureDirectionBar } from "../measures/measure-direction-bar";
 import { useTextTools } from "./hooks/use-text-tools";
 import { ToolGroup, type ToolGroupItem } from "./tool-group";
 import { useTextToolPref } from "@/store/text-tool-pref";
@@ -58,9 +60,6 @@ export function ToolsOverlayMain() {
       afterLoadFit && !roomPageFetching && !roomPageAdding && !roomPageRemoving
     );
   }, [afterLoadFit, roomPageFetching, roomPageAdding, roomPageRemoving]);
-
-  // const showMinimap = useCollaborationRoom((state) => state.ui.minimap);
-  // const setShowMinimap = useCollaborationRoom((state) => state.setShowMinimap);
 
   const triggerTool = React.useCallback(
     (toolName: string, params?: unknown) => {
@@ -175,6 +174,8 @@ export function ToolsOverlayMain() {
         "absolute left-0 right-0 flex justify-center items-end bottom-[8px] pointer-events-none z-[10]",
       )}
     >
+      <MeasureDirectionBar />
+      <FrameWalkBar />
       <motion.div
         data-main-toolbar=""
         initial={false}
@@ -318,25 +319,6 @@ export function ToolsOverlayMain() {
             tooltipAlign="center"
             size="compact"
           />
-          {/* <ToolbarButton
-          className="rounded-none !w-[44px]"
-          icon={<MapPinned className="px-2" size={44} strokeWidth={1} />}
-          disabled={
-            weaveConnectionStatus !== WEAVE_STORE_CONNECTION_STATUS.CONNECTED
-          }
-          active={showMinimap}
-          onClick={() => {
-            setShowMinimap(!showMinimap);
-          }}
-          label={
-            <div className="flex gap-3 justify-start items-center">
-              <p>Minimap</p>
-            </div>
-          }
-          tooltipSide={barOrientation === "horizontal" ? "top" : "right"}
-          tooltipAlign="center"
-        />
-        <ToolbarDivider orientation={barOrientation === "horizontal" ? "vertical" : "horizontal"} /> */}
           <ToolbarDivider
             full
             orientation={

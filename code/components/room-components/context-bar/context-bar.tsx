@@ -6,6 +6,7 @@ import React from "react";
 import { useIAChat } from "@/store/ia-chat";
 import { useSidebarsLayout } from "@/components/room-components/hooks/use-sidebars-layout";
 import { useContextBar } from "@/store/context-bar";
+import { useCollaborationRoom } from "@/store/store";
 import {
   contextBarArea,
   placeContextBar,
@@ -13,6 +14,7 @@ import {
 } from "@/lib/context-bar-placement";
 import {
   ROOM_FLOAT_GAP,
+  ROOM_RULER_SIZE,
   ROOM_TOOLS_RESERVE,
   stackedAbove,
 } from "@/lib/room-layout";
@@ -33,6 +35,9 @@ export function ContextBar() {
 
   const { layoutMode, insets, leftWidth, rightWidth } = useSidebarsLayout();
   const promptHeight = useIAChat((state) => state.promptHeight);
+  const rulersVisible = useCollaborationRoom(
+    (state) => state.ui.rulers.visible,
+  );
 
   const setRow = useContextBar((state) => state.setRow);
   const occupied = useContextBar(
@@ -89,6 +94,7 @@ export function ContextBar() {
         insetLeft: layoutMode === "floating" ? insets.left : 0,
         insetRight: layoutMode === "floating" ? insets.right : 0,
         promptHeight,
+        rulerSize: rulersVisible ? ROOM_RULER_SIZE : 0,
       })
     : null;
   const placed =

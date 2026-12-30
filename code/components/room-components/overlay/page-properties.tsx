@@ -18,7 +18,6 @@ import {
   WEAVE_GRID_DOT_TYPES,
   WEAVE_GRID_TYPES,
   type WeaveStageGridDotType,
-  type WeaveStageGridType,
 } from "@inditextech/weave-sdk";
 import { BACKGROUND_COLOR, type BackgroundColor } from "@/store/store";
 import { useToolHintPrefs } from "@/store/tool-hint";
@@ -26,6 +25,7 @@ import { RoomExportSection } from "@/components/room/room.export-section";
 import { PropertySection } from "../node-properties/property-section";
 import { useRoomView } from "../hooks/use-room-view";
 import { InputText } from "../inputs/input-text";
+import { GridSpacing, GridTypeButtons } from "./reference-grid-controls";
 import { useMeasureUnits } from "../measures/use-reference-measure";
 
 const BACKGROUNDS: { color: BackgroundColor; name: string }[] = [
@@ -127,8 +127,6 @@ export const PageProperties = () => {
   const { units, setUnits } = useMeasureUnits();
   const hintsMuted = useToolHintPrefs((state) => state.muted);
   const setHintsMuted = useToolHintPrefs((state) => state.setMuted);
-  const dotsDisabled =
-    !view.gridEnabled || view.gridType !== WEAVE_GRID_TYPES.DOTS;
 
   return (
     <div className="w-full h-full flex flex-col">
@@ -189,6 +187,16 @@ export const PageProperties = () => {
               onChange={view.toggleGuides}
             />
             <Toggle
+              label="Always show static guides"
+              checked={view.staticGuidesAlways}
+              onChange={view.toggleStaticGuides}
+            />
+            <Toggle
+              label="Rulers"
+              checked={view.rulersVisible}
+              onChange={view.toggleRulers}
+            />
+            <Toggle
               label="Show tool hints"
               checked={!hintsMuted}
               onChange={() => setHintsMuted(!hintsMuted)}
@@ -203,29 +211,33 @@ export const PageProperties = () => {
               checked={view.gridEnabled}
               onChange={view.toggleGrid}
             />
-            <Choice
-              label="Type"
+            <GridTypeButtons
               value={view.gridType}
               disabled={!view.gridEnabled}
-              options={[
-                { value: WEAVE_GRID_TYPES.LINES, name: "Lines" },
-                { value: WEAVE_GRID_TYPES.DOTS, name: "Dots" },
-              ]}
-              onChange={(type) =>
-                view.changeGridType(type as WeaveStageGridType)
-              }
+              onChange={view.changeGridType}
             />
-            <Choice
-              label="Dots"
-              value={view.gridDotsKind}
-              disabled={dotsDisabled}
-              options={[
-                { value: WEAVE_GRID_DOT_TYPES.CIRCLE, name: "Circle" },
-                { value: WEAVE_GRID_DOT_TYPES.SQUARE, name: "Square" },
-              ]}
-              onChange={(kind) =>
-                view.changeGridDotsKind(kind as WeaveStageGridDotType)
-              }
+            {view.gridType === WEAVE_GRID_TYPES.DOTS && (
+              <div className="col-span-2">
+                <Choice
+                  label="Dot shape"
+                  value={view.gridDotsKind}
+                  disabled={!view.gridEnabled}
+                  options={[
+                    { value: WEAVE_GRID_DOT_TYPES.CIRCLE, name: "Circle" },
+                    { value: WEAVE_GRID_DOT_TYPES.SQUARE, name: "Square" },
+                  ]}
+                  onChange={(kind) =>
+                    view.changeGridDotsKind(kind as WeaveStageGridDotType)
+                  }
+                />
+              </div>
+            )}
+            <GridSpacing
+              mode={view.gridSpacingMode}
+              size={view.gridSize}
+              disabled={!view.gridEnabled}
+              onModeChange={view.changeGridSpacingMode}
+              onSizeChange={view.changeGridSize}
             />
           </div>
         </PropertySection>

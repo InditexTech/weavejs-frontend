@@ -2,6 +2,8 @@
 //
 // SPDX-License-Identifier: Apache-2.0
 
+import { changeGuides } from "../hooks/guides-preference";
+import { useGuidesLock } from "../hooks/guides-lock";
 import { Hotkey } from "@/components/ui/hotkey";
 import { toast } from "sonner";
 import React from "react";
@@ -18,7 +20,7 @@ import {
   WEAVE_NODES_SNAPPING_PLUGIN_KEY,
 } from "@inditextech/weave-sdk";
 import { ScrollArea } from "@/components/ui/scroll-area";
-import { Clipboard, Eye, EyeOff, Trash } from "lucide-react";
+import { Clipboard, Eye, EyeOff, Lock, LockOpen, Trash } from "lucide-react";
 import { GuidesTree, type GuidesGroup } from "./guides-tree";
 
 type GuidesRenderData = {
@@ -28,6 +30,8 @@ type GuidesRenderData = {
 
 export const GuidesLibrary = () => {
   const instance = useWeave((state) => state.instance);
+
+  const { locked, toggleLock } = useGuidesLock();
 
   const sidebarActive = useCollaborationRoom((state) => state.sidebar.active);
   const setSidebarActive = useCollaborationRoom(
@@ -140,6 +144,29 @@ export const GuidesLibrary = () => {
     [],
   );
 
+  // selecting a shape, hiding or deleting drops the selected guide without saying so
+  React.useEffect(() => {
+    if (!instance) return;
+
+    const sync = () =>
+      queueMicrotask(() => {
+        const manager = instance
+          .getPlugin<WeaveNodesSnappingPlugin>(WEAVE_NODES_SNAPPING_PLUGIN_KEY)
+          ?.getGuidesManager();
+        if (manager) setSelectedGuide(manager.getSelectedGuide());
+      });
+
+    instance.addEventListener("onNodesChange", sync);
+    instance.addEventListener("snappingManager:onCustomGuidesChange", sync);
+    return () => {
+      instance.removeEventListener("onNodesChange", sync);
+      instance.removeEventListener(
+        "snappingManager:onCustomGuidesChange",
+        sync,
+      );
+    };
+  }, [instance, setSelectedGuide]);
+
   React.useEffect(() => {
     if (!instance) {
       return;
@@ -216,11 +243,13 @@ export const GuidesLibrary = () => {
   const handleToggleAll = () => {
     if (!snappingManager) return;
     const manager = snappingManager.getGuidesManager();
-    for (const [containerId, containerGuides] of Object.entries(guides)) {
-      if (containerGuides.visible === anyGuidesVisible) {
-        manager.toggleCustomGuides(containerId);
+    changeGuides(manager, () => {
+      for (const [containerId, containerGuides] of Object.entries(guides)) {
+        if (containerGuides.visible === anyGuidesVisible) {
+          manager.toggleCustomGuides(containerId);
+        }
       }
-    }
+    });
   };
 
   const handleCopyAll = async () => {
@@ -330,6 +359,14 @@ export const GuidesLibrary = () => {
           actions={
             <>
               <HeaderAction
+                icon={locked ? <Lock /> : <LockOpen />}
+                ariaLabel="Lock guides"
+                label={locked ? "Unlock guides" : "Lock guides"}
+                pressed={locked}
+                aria-pressed={locked}
+                onClick={toggleLock}
+              />
+              <HeaderAction
                 icon={anyGuidesVisible ? <EyeOff /> : <Eye />}
                 ariaLabel={
                   anyGuidesVisible ? "Hide all guides" : "Show all guides"
@@ -349,7 +386,8 @@ export const GuidesLibrary = () => {
                 icon={<Trash />}
                 ariaLabel="Delete all guides"
                 label="Delete all guides"
-                disabled={guidesToRender.length === 0}
+                // the library still deletes what the application asks it to
+                disabled={locked || guidesToRender.length === 0}
                 onClick={handleDeleteAll}
               />
             </>
@@ -372,9 +410,14 @@ export const GuidesLibrary = () => {
         {guidesToRender.length > 0 && (
           <ScrollArea className="w-full flex-1 min-h-0">
             <div className="w-full py-[4px]">
-              <GuidesTree groups={treeGroups} />
+              <GuidesTree groups={treeGroups} locked={locked} />
             </div>
           </ScrollArea>
+        )}
+        {locked && guidesToRender.length > 0 && (
+          <p className="border-t border-[#e5e5e5] px-[12px] py-[10px] font-inter text-xs text-[#555]">
+            Guides are locked. You can read them, not change them.
+          </p>
         )}
       </div>
     </>

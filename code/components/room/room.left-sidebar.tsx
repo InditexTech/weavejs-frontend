@@ -4,7 +4,7 @@
 
 import React from "react";
 import { useCollaborationRoom } from "@/store/store";
-import { ROOM_RAIL_WIDTH } from "@/lib/room-layout";
+import { ROOM_LEFT_WIDTH, ROOM_RAIL_WIDTH } from "@/lib/room-layout";
 import { LEFT_TAB_LABELS, leftTabOf } from "@/lib/left-tabs";
 import { useWeave } from "@inditextech/weave-react";
 import { WEAVE_STORE_CONNECTION_STATUS } from "@inditextech/weave-types";
@@ -17,7 +17,6 @@ import { SidebarHeader } from "../room-components/sidebar-header";
 import { RoomRail } from "./room.rail";
 import { RoomLayoutButton } from "./room.layout-button";
 import { LibraryPanels } from "./room.panels";
-import { SidebarResizeHandle } from "./room.sidebar-resize-handle";
 
 /**
  * What is at the left when docked, over the whole height of the room: the strip
@@ -29,7 +28,7 @@ export const RoomLeftSidebar = () => {
   const weaveConnectionStatus = useWeave((state) => state.connection.status);
   const isRoomSwitching = useWeave((state) => state.room.switching);
 
-  const { leftOpen, leftWidth } = useSidebarsLayout();
+  const { leftOpen } = useSidebarsLayout();
   const sidebarActive = useCollaborationRoom((state) => state.sidebar.active);
   const afterLoadFit = useCollaborationRoom((state) => state.afterLoadFit);
   const roomPageFetching = useCollaborationRoom(
@@ -87,7 +86,7 @@ export const RoomLeftSidebar = () => {
       <aside
         data-room-ui=""
         aria-label={tab === "room" ? "Layers" : "Library"}
-        style={{ width: leftWidth, left: ROOM_RAIL_WIDTH }}
+        style={{ width: ROOM_LEFT_WIDTH, left: ROOM_RAIL_WIDTH }}
         className={cn(
           "absolute z-[2] top-0 bottom-0 bg-white border-r-[0.5px] border-r-[#c9c9c9] flex flex-col pointer-events-auto *:transition-opacity *:duration-200",
           { ["hidden pointer-events-none"]: hidden },
@@ -122,7 +121,6 @@ export const RoomLeftSidebar = () => {
             </div>
           </>
         )}
-        <SidebarResizeHandle side="left" />
       </aside>
     </>
   );

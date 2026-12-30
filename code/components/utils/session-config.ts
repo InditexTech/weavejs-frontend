@@ -2,7 +2,11 @@
 //
 // SPDX-License-Identifier: Apache-2.0
 
-import { mergeExceptArrays } from "@inditextech/weave-sdk";
+import {
+  mergeExceptArrays,
+  type WeaveStageGridSpacingMode,
+  type WeaveStageGridType,
+} from "@inditextech/weave-sdk";
 import { BACKGROUND_COLOR, BackgroundColor, LayoutMode } from "@/store/store";
 
 type WeaveSessionConfig = {
@@ -27,11 +31,23 @@ type WeaveSessionConfig = {
     diagnostics: {
       visible: boolean;
     };
+    rulers: {
+      visible: boolean;
+    };
+    staticGuides: {
+      always: boolean;
+    };
+    guides: {
+      visible: boolean;
+      locked: boolean;
+    };
   };
   grid: {
     enabled: boolean;
-    type: "lines" | "dots";
+    type: WeaveStageGridType;
     dotsKind: "square" | "circle";
+    spacingMode: WeaveStageGridSpacingMode;
+    size: number;
   };
   backgroundColor: BackgroundColor;
 };
@@ -57,17 +73,29 @@ const defaultSessionConfig: WeaveSessionConfig = {
     diagnostics: {
       visible: false,
     },
+    rulers: {
+      visible: true,
+    },
+    staticGuides: {
+      always: true,
+    },
+    guides: {
+      visible: true,
+      locked: false,
+    },
   },
   grid: {
     enabled: false,
     type: "lines",
-    dotsKind: "square",
+    dotsKind: "circle",
+    spacingMode: "adaptive",
+    size: 20,
   },
   backgroundColor: BACKGROUND_COLOR.GRAY,
 };
 
 export const getSessionConfig = (room: string): WeaveSessionConfig => {
-  const configJson = sessionStorage.getItem(`weave.js_${room}_config`);
+  const configJson = localStorage.getItem(`weave.js_${room}_config`);
 
   if (!configJson) {
     // A copy: what a room changes must not be what the next one starts from.
@@ -83,5 +111,5 @@ export const getSessionConfig = (room: string): WeaveSessionConfig => {
 };
 
 export const setSessionConfig = (room: string, config: WeaveSessionConfig) => {
-  sessionStorage.setItem(`weave.js_${room}_config`, JSON.stringify(config));
+  localStorage.setItem(`weave.js_${room}_config`, JSON.stringify(config));
 };

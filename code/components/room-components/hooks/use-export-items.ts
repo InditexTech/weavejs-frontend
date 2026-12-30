@@ -24,7 +24,9 @@ const useExportItems = () => {
   const selected = (selection ?? []).map(
     (node) => node.instance as WeaveElementInstance,
   );
-  const all = (instance?.getMainLayer()?.getChildren() ?? []).filter(
+  // the properties can show before the canvas is there, or after it is gone
+  const layer = instance?.getStage() ? instance.getMainLayer() : undefined;
+  const all = (layer?.getChildren() ?? []).filter(
     (node) => node.getAttrs().nodeType && node.visible(),
   ) as WeaveElementInstance[];
 

@@ -2,6 +2,8 @@
 //
 // SPDX-License-Identifier: Apache-2.0
 
+import { changeGuides } from "../room-components/hooks/guides-preference";
+import { useGuidesLock } from "../room-components/hooks/guides-lock";
 import { markRoomLeft } from "@/lib/just-left";
 import { Hotkey } from "@/components/ui/hotkey";
 import React from "react";
@@ -183,6 +185,8 @@ export function RoomMenu() {
       ?.selectAll();
   }, [instance]);
 
+  const guidesLock = useGuidesLock();
+
   const getGuidesManager = () =>
     instance
       ?.getPlugin<WeaveNodesSnappingPlugin>(WEAVE_NODES_SNAPPING_PLUGIN_KEY)
@@ -197,7 +201,9 @@ export function RoomMenu() {
       ?.getPlugin<WeaveNodesSnappingPlugin>(WEAVE_NODES_SNAPPING_PLUGIN_KEY)
       ?.getGuidesManager();
     if (!manager) return;
-    if (instance) toggleAllGuides(instance, manager);
+    if (instance) {
+      changeGuides(manager, () => toggleAllGuides(instance, manager));
+    }
   }, [instance]);
 
   const handlePrintToConsoleState = React.useCallback(() => {
@@ -378,6 +384,14 @@ export function RoomMenu() {
               <DropdownMenuCheckboxItem
                 className={ITEM}
                 disabled={!isRoomReady}
+                checked={view.rulersVisible}
+                onCheckedChange={() => view.toggleRulers()}
+              >
+                Rulers
+              </DropdownMenuCheckboxItem>
+              <DropdownMenuCheckboxItem
+                className={ITEM}
+                disabled={!isRoomReady}
                 checked={guidesVisible}
                 onCheckedChange={handleToggleGuides}
               >
@@ -385,6 +399,25 @@ export function RoomMenu() {
                 <DropdownMenuShortcut>
                   <Hotkey keys={"Alt+Mod+G"} />
                 </DropdownMenuShortcut>
+              </DropdownMenuCheckboxItem>
+              <DropdownMenuCheckboxItem
+                className={ITEM}
+                disabled={!isRoomReady}
+                checked={guidesLock.locked}
+                onCheckedChange={guidesLock.toggleLock}
+              >
+                Lock guides
+                <DropdownMenuShortcut>
+                  <Hotkey keys={"Alt+Mod+L"} />
+                </DropdownMenuShortcut>
+              </DropdownMenuCheckboxItem>
+              <DropdownMenuCheckboxItem
+                className={ITEM}
+                disabled={!isRoomReady}
+                checked={view.staticGuidesAlways}
+                onCheckedChange={() => view.toggleStaticGuides()}
+              >
+                Always show static guides
               </DropdownMenuCheckboxItem>
               <DropdownMenuCheckboxItem
                 className={ITEM}

@@ -10,6 +10,7 @@ import { WeaveElementAttributes, WeaveFont } from "@inditextech/weave-types";
 import {
   WEAVE_GRID_TYPES,
   WeaveStageGridType,
+  WeaveStageGridSpacingMode,
   WEAVE_GRID_DOT_TYPES,
   WeaveStageGridDotType,
   Guide,
@@ -78,6 +79,8 @@ interface CollaborationRoomState {
     dots: {
       kind: WeaveStageGridDotType;
     };
+    spacingMode: WeaveStageGridSpacingMode;
+    size: number;
   };
   backgroundColor: BackgroundColor;
   configuration: {
@@ -142,7 +145,12 @@ interface CollaborationRoomState {
     diagnostics: {
       visible: boolean;
     };
-    minimap: boolean;
+    rulers: {
+      visible: boolean;
+    };
+    staticGuides: {
+      always: boolean;
+    };
   };
   presentation: {
     instanceId: string | null;
@@ -274,7 +282,6 @@ interface CollaborationRoomState {
     active: TemplateEntity | null;
   };
   setSigningIn: (newSigningIn: boolean) => void;
-  setShowMinimap: (newShowMinimap: boolean) => void;
   setFetchConnectionUrlLoading: (newLoading: boolean) => void;
   setFetchConnectionUrlError: (
     newFetchConnectionUrlError: Error | null,
@@ -390,10 +397,14 @@ interface CollaborationRoomState {
   setGridEnabled: (newEnabled: boolean) => void;
   setGridType: (newType: WeaveStageGridType) => void;
   setGridDotsKind: (newDotsKind: WeaveStageGridDotType) => void;
+  setGridSpacingMode: (newMode: WeaveStageGridSpacingMode) => void;
+  setGridSize: (newSize: number) => void;
   setUIUsersPointersVisible: (newVisible: boolean) => void;
   setUICommentsVisible: (newVisible: boolean) => void;
   setUIReferenceAreaVisible: (newVisible: boolean) => void;
   setUIDiagnosticsVisible: (newVisible: boolean) => void;
+  setUIRulersVisible: (newVisible: boolean) => void;
+  setUIStaticGuidesAlways: (always: boolean) => void;
   setSelectedGuide: (newSelectedGuide: Guide | null) => void;
   setActiveTemplate: (newActiveTemplate: TemplateEntity | null) => void;
   setRoomImageFallback: (imageFallback: Record<string, string>) => void;
@@ -450,6 +461,8 @@ export const useCollaborationRoom = create<CollaborationRoomState>()((set) => {
       dots: {
         kind: WEAVE_GRID_DOT_TYPES.CIRCLE,
       },
+      spacingMode: "adaptive",
+      size: 20,
     },
     backgroundColor: BACKGROUND_COLOR.GRAY,
     measurement: {
@@ -491,7 +504,12 @@ export const useCollaborationRoom = create<CollaborationRoomState>()((set) => {
       diagnostics: {
         visible: false,
       },
-      minimap: false,
+      rulers: {
+        visible: true,
+      },
+      staticGuides: {
+        always: true,
+      },
     },
     fetchConnectionUrl: {
       loading: false,
@@ -644,11 +662,6 @@ export const useCollaborationRoom = create<CollaborationRoomState>()((set) => {
       set((state) => ({
         ...state,
         signingIn: newSigningIn,
-      })),
-    setShowMinimap: (newShowMinimap) =>
-      set((state) => ({
-        ...state,
-        ui: { ...state.ui, minimap: newShowMinimap },
       })),
     setFetchConnectionUrlLoading: (newLoading) =>
       set((state) => ({
@@ -1335,6 +1348,10 @@ export const useCollaborationRoom = create<CollaborationRoomState>()((set) => {
         },
       }));
     },
+    setGridSpacingMode: (spacingMode) =>
+      set((state) => ({ ...state, grid: { ...state.grid, spacingMode } })),
+    setGridSize: (size) =>
+      set((state) => ({ ...state, grid: { ...state.grid, size } })),
     setUIUsersPointersVisible: (newVisible) =>
       set((state) => ({
         ...state,
@@ -1362,6 +1379,26 @@ export const useCollaborationRoom = create<CollaborationRoomState>()((set) => {
           ...state.ui,
           referenceArea: {
             visible: newVisible,
+          },
+        },
+      })),
+    setUIRulersVisible: (newVisible) =>
+      set((state) => ({
+        ...state,
+        ui: {
+          ...state.ui,
+          rulers: {
+            visible: newVisible,
+          },
+        },
+      })),
+    setUIStaticGuidesAlways: (always) =>
+      set((state) => ({
+        ...state,
+        ui: {
+          ...state.ui,
+          staticGuides: {
+            always,
           },
         },
       })),

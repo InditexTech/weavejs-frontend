@@ -23,6 +23,8 @@ type AreaInput = {
   /** What the floating sidebars cover of the canvas at each side; docked ones are not in it. */
   insetLeft?: number;
   insetRight?: number;
+  /** What the rulers cover of the canvas at the top and at the left. */
+  rulerSize?: number;
   /** Height of the AI prompt that stands over the bottom of the canvas, 0 if it is not there. */
   promptHeight?: number;
 };
@@ -36,10 +38,11 @@ export function contextBarArea({
   insetLeft = 0,
   insetRight = 0,
   promptHeight = 0,
+  rulerSize = 0,
 }: AreaInput): Rect {
-  const left = Math.max(ROOM_FLOAT_GAP, insetLeft);
+  const left = Math.max(ROOM_FLOAT_GAP + rulerSize, insetLeft);
   const right = Math.max(ROOM_FLOAT_GAP, insetRight);
-  const top = ROOM_FLOAT_GAP;
+  const top = ROOM_FLOAT_GAP + rulerSize;
   const bottom = ROOM_TOOLS_RESERVE + stackedAbove(promptHeight);
 
   return {

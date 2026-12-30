@@ -47,6 +47,9 @@ import {
   WeaveStageKeyboardMovePlugin,
   WeaveCommentNodeCreateAction,
   WeaveCommentNodeViewAction,
+  WeaveMeasureNode,
+  WeaveMeasureToolAction,
+  WeaveNodesSnappingPlugin,
 } from "@inditextech/weave-sdk";
 import {
   WEAVE_EXPORT_RETURN_FORMAT,
@@ -65,9 +68,8 @@ import {
   createCommentDOM,
   viewCommentDOM,
 } from "./components/comment/comment-dom";
-import { MeasureNode } from "./nodes/measure/measure";
+import { LegacyMeasureNode } from "./utils/measure";
 import { strokeEraserActions } from "@/lib/pens-eraser/actions";
-import { MeasureToolAction } from "./actions/measure-tool/measure-tool";
 
 const FONTS = async (): Promise<WeaveFont[]> => {
   const interRegular = new FontFace("Inter", "url(/fonts/inter-regular.ttf)", {
@@ -332,12 +334,14 @@ const NODES = () => [
   new ColorTokenNode(),
   new ImageTemplateNode(),
   new PantoneNode(),
-  new MeasureNode(),
+  new WeaveMeasureNode(),
+  new LegacyMeasureNode(),
 ];
 
 const PLUGINS = (getUser: () => WeaveUser) => [
   new WeaveStagePanningPlugin(),
   new WeaveStageResizePlugin(),
+  new WeaveNodesSnappingPlugin({}),
   new WeaveStageZoomPlugin({
     config: {
       // leaves room for the selection toolbars and the floating room chrome
@@ -551,7 +555,7 @@ const ACTIONS = (getUser: () => WeaveUser) => [
       },
     },
   }),
-  new MeasureToolAction(),
+  new WeaveMeasureToolAction(),
 ];
 
 export { FONTS, NODES, ACTIONS, PLUGINS };

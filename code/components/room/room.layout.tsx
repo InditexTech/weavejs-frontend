@@ -2,6 +2,7 @@
 //
 // SPDX-License-Identifier: Apache-2.0
 
+import { LockedGuideOffer } from "../room-components/overlay/locked-guide-offer";
 import React from "react";
 import { useCollaborationRoom } from "@/store/store";
 import {
@@ -39,15 +40,19 @@ import { WeaveContextMenuPlugin } from "@inditextech/weave-sdk";
 import { useIAChat } from "@/store/ia-chat";
 import { useHandleStageResize } from "../room-components/hooks/use-handle-stage-resize";
 import { useHandleFontsLoaded } from "../room-components/hooks/use-handle-fonts-loaded";
+import { ROOM_RULER_SIZE } from "@/lib/room-layout";
+import { useArrangeNotice } from "../room-components/hooks/use-arrange-notice";
 import { useHandleRoomEvents } from "../room-components/hooks/use-handle-room-events";
 import { ExportFramesToPDFConfigDialog } from "../room-components/overlay/export-frames-to-pdf-config";
 import { PresentationMode } from "./presentation-mode/presentation-mode";
 import { AddToRoomDialog } from "../room-components/add-template-to-room/add-to-room.dialog";
+import { MinimapCorner } from "../room-components/minimap/minimap";
 
 export const RoomLayout = React.memo(() => {
   useWeaveEvents();
   useUserChanges();
   useContextMenu();
+  useArrangeNotice();
   useCopyPaste();
   useHandleRoomEvents();
 
@@ -60,6 +65,9 @@ export const RoomLayout = React.memo(() => {
   const roomInfo = useCollaborationRoom((state) => state.roomInfo.data);
   const sidebars = useSidebarsLayout();
   const minimalUi = useCollaborationRoom((state) => state.minimalUi);
+  const rulersVisible = useCollaborationRoom(
+    (state) => state.ui.rulers.visible,
+  );
   const addingImages = useCollaborationRoom((state) => state.images.adding);
   const uploadingVideo = useCollaborationRoom(
     (state) => state.videos.uploading,
@@ -108,6 +116,8 @@ export const RoomLayout = React.memo(() => {
             "--room-left-i": `${sidebars.insets.left}px`,
             // minimal, the properties are a card at the top: the bottom is free
             "--room-right-i": `${!sidebars.docked && minimalUi ? 0 : sidebars.insets.right}px`,
+            // floating cards stand inside the rulers, not over them
+            "--room-ruler": `${!sidebars.docked && rulersVisible ? ROOM_RULER_SIZE : 0}px`,
           } as React.CSSProperties
         }
         className="absolute top-0 left-0 right-0 bottom-0 w-full h-full flex flex-col relative overflow-hidden"
@@ -146,11 +156,10 @@ export const RoomLayout = React.memo(() => {
             <AddToRoomDialog />
           </>
         )}
-        {/* <div className="absolute right-[420px] bottom-[60px] z-[100] bg-white border-[0.5px] border-[#c9c9c9]">
-          <div id="weave_stage_minimap" className="w-full h-full"></div>
-        </div> */}
         <RoomLeftSidebar />
         <RoomRightSidebar />
+        {roomLoaded && <MinimapCorner />}
+        {roomLoaded && <LockedGuideOffer />}
         <RoomFloatingChrome />
         {WEAVE_STORE_CONNECTION_STATUS.CONNECTED === weaveConnectionStatus &&
           !isRoomSwitching && (

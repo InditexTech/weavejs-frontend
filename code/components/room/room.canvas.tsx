@@ -52,7 +52,6 @@ export const RoomCanvas = React.memo(() => {
   const actualPageElement = useCollaborationRoom(
     (state) => state.pages.actualPageElement,
   );
-  const showMinimap = useCollaborationRoom((state) => state.ui.minimap);
   const backgroundColor = useCollaborationRoom(
     (state) => state.backgroundColor,
   );
@@ -297,16 +296,6 @@ export const RoomCanvas = React.memo(() => {
               <BrushLabOverlay />
             </>
           )}
-          <div
-            id="minimap"
-            className={cn(
-              "absolute bottom-[16px] right-[16px] border border-[#c9c9c9] w-[460px] w-auto bg-white z-[11]",
-              {
-                ["visible"]: showMinimap,
-                ["invisible"]: !showMinimap,
-              },
-            )}
-          ></div>
         </>
       )}
     </section>

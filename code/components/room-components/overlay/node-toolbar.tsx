@@ -315,6 +315,12 @@ export const NodeToolbar = () => {
     return nodes.length > 1;
   }, [nodes]);
 
+  // checked on every render, as a node may get locked or busy while selected
+  const canAlign =
+    instance?.canAlignNodes(
+      nodes.flatMap(({ node }) => (node ? [node.key] : [])),
+    ).ok ?? false;
+
   const isGroup = React.useMemo(
     () => actualNode && (actualNode.type ?? "") === "group",
     [actualNode],
@@ -1048,6 +1054,11 @@ export const NodeToolbar = () => {
                     tooltipSide="bottom"
                     tooltipAlign="center"
                   />
+                </>
+              )}
+              {/* one element inside a frame can be aligned to it */}
+              {(isMultiNodesSelected || canAlign) && (
+                <>
                   <ToolbarDivider orientation="vertical" compact />
                   <DropdownMenu
                     modal={false}
@@ -1055,15 +1066,17 @@ export const NodeToolbar = () => {
                   >
                     <DropdownMenuTrigger
                       disabled={
+                        !canAlign ||
                         weaveConnectionStatus !==
-                        WEAVE_STORE_CONNECTION_STATUS.CONNECTED
+                          WEAVE_STORE_CONNECTION_STATUS.CONNECTED
                       }
                       className={cn(
                         "relative rounded-none cursor-pointer h-[26px] hover:text-[#666666] focus:outline-none",
                         {
                           ["disabled:cursor-default disabled:opacity-50"]:
+                            !canAlign ||
                             weaveConnectionStatus !==
-                            WEAVE_STORE_CONNECTION_STATUS.CONNECTED,
+                              WEAVE_STORE_CONNECTION_STATUS.CONNECTED,
                         },
                       )}
                       asChild
@@ -1080,8 +1093,9 @@ export const NodeToolbar = () => {
                           />
                         }
                         disabled={
+                          !canAlign ||
                           weaveConnectionStatus !==
-                          WEAVE_STORE_CONNECTION_STATUS.CONNECTED
+                            WEAVE_STORE_CONNECTION_STATUS.CONNECTED
                         }
                         active={actualMenusOpen.includes(
                           "nodesAlignmentHorizontal",
@@ -1149,7 +1163,7 @@ export const NodeToolbar = () => {
                             WeaveAlignNodesToolActionTriggerParams,
                             void
                           >("alignNodesTool", {
-                            alignTo: "right-horizontal",
+                            alignTo: "center-horizontal",
                           });
                         }}
                       />
@@ -1183,15 +1197,17 @@ export const NodeToolbar = () => {
                   >
                     <DropdownMenuTrigger
                       disabled={
+                        !canAlign ||
                         weaveConnectionStatus !==
-                        WEAVE_STORE_CONNECTION_STATUS.CONNECTED
+                          WEAVE_STORE_CONNECTION_STATUS.CONNECTED
                       }
                       className={cn(
                         "relative rounded-none cursor-pointer h-[26px] hover:text-[#666666] focus:outline-none",
                         {
                           ["disabled:cursor-default disabled:opacity-50"]:
+                            !canAlign ||
                             weaveConnectionStatus !==
-                            WEAVE_STORE_CONNECTION_STATUS.CONNECTED,
+                              WEAVE_STORE_CONNECTION_STATUS.CONNECTED,
                         },
                       )}
                       asChild
@@ -1208,8 +1224,9 @@ export const NodeToolbar = () => {
                           />
                         }
                         disabled={
+                          !canAlign ||
                           weaveConnectionStatus !==
-                          WEAVE_STORE_CONNECTION_STATUS.CONNECTED
+                            WEAVE_STORE_CONNECTION_STATUS.CONNECTED
                         }
                         active={actualMenusOpen.includes(
                           "nodesAlignmentVertical",
@@ -1239,7 +1256,7 @@ export const NodeToolbar = () => {
                     >
                       <ToolbarMenuItem
                         icon={<AlignVerticalJustifyStart />}
-                        label="Align to left"
+                        label="Align to top"
                         disabled={
                           weaveConnectionStatus !==
                           WEAVE_STORE_CONNECTION_STATUS.CONNECTED

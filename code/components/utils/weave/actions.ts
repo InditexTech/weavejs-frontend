@@ -71,7 +71,8 @@ export const ACTIONS = (getUser: () => WeaveUser) => [
   new WeaveFitToSelectionToolAction(),
   new WeaveAlignNodesToolAction(),
   new WeaveExportNodesToolAction(),
-  new WeaveMeasureToolAction(),
+  // the third click places the measure line
+  new WeaveMeasureToolAction({ config: { mode: "three-click" } }),
   new MaskToolAction(),
   new FuzzyMaskToolAction(),
   new MaskEraserToolAction(),

@@ -2,6 +2,9 @@
 //
 // SPDX-License-Identifier: Apache-2.0
 
+import { useKeepGuidesHidden } from "./guides-preference";
+import { useKeepGuidesLocked } from "./guides-lock";
+import { setStaticGuidesAlways } from "@/lib/static-guides";
 import { getSessionConfig } from "@/components/utils/session-config";
 import { useCollaborationRoom } from "@/store/store";
 import { useWeave } from "@inditextech/weave-react";
@@ -20,6 +23,13 @@ export const useLoadRoomUserConfig = () => {
   const roomInfo = useCollaborationRoom((state) => state.roomInfo.data);
   const setGridEnabled = useCollaborationRoom((state) => state.setGridEnabled);
   const setGridType = useCollaborationRoom((state) => state.setGridType);
+  const setGridSpacingMode = useCollaborationRoom(
+    (state) => state.setGridSpacingMode,
+  );
+  const setGridSize = useCollaborationRoom((state) => state.setGridSize);
+  const setGridDotsKind = useCollaborationRoom(
+    (state) => state.setGridDotsKind,
+  );
   const setBackgroundColor = useCollaborationRoom(
     (state) => state.setBackgroundColor,
   );
@@ -35,10 +45,20 @@ export const useLoadRoomUserConfig = () => {
   const setUIDiagnosticsVisible = useCollaborationRoom(
     (state) => state.setUIDiagnosticsVisible,
   );
+  const setUIRulersVisible = useCollaborationRoom(
+    (state) => state.setUIRulersVisible,
+  );
+
+  const setUIStaticGuidesAlways = useCollaborationRoom(
+    (state) => state.setUIStaticGuidesAlways,
+  );
 
   const setLayoutMode = useCollaborationRoom((state) => state.setLayoutMode);
   const setMinimalUi = useCollaborationRoom((state) => state.setMinimalUi);
   const setAiChatHidden = useIAChat((state) => state.setHidden);
+
+  useKeepGuidesHidden();
+  useKeepGuidesLocked();
 
   React.useEffect(() => {
     if (!instance) {
@@ -99,6 +119,17 @@ export const useLoadRoomUserConfig = () => {
     // Set the diagnostics visibility
     setUIDiagnosticsVisible(sessionConfig.ui.diagnostics.visible);
 
+    setUIStaticGuidesAlways(sessionConfig.ui.staticGuides.always);
+    setStaticGuidesAlways(instance, sessionConfig.ui.staticGuides.always);
+
+    // Set the rulers visibility
+    setUIRulersVisible(sessionConfig.ui.rulers.visible);
+    if (sessionConfig.ui.rulers.visible) {
+      instance.enablePlugin("stageRulers");
+    } else {
+      instance.disablePlugin("stageRulers");
+    }
+
     // Set stage grid plugin config
     const stageGridPlugin = instance.getPlugin(
       "stageGrid",
@@ -106,6 +137,12 @@ export const useLoadRoomUserConfig = () => {
 
     stageGridPlugin?.setType(sessionConfig.grid.type);
     setGridType(sessionConfig.grid.type);
+    stageGridPlugin?.setDotsType(sessionConfig.grid.dotsKind);
+    setGridDotsKind(sessionConfig.grid.dotsKind);
+    stageGridPlugin?.setSpacingMode(sessionConfig.grid.spacingMode);
+    setGridSpacingMode(sessionConfig.grid.spacingMode);
+    stageGridPlugin?.setGridSize(sessionConfig.grid.size);
+    setGridSize(sessionConfig.grid.size);
 
     if (sessionConfig.grid.enabled) {
       instance.enablePlugin("stageGrid");
@@ -126,8 +163,13 @@ export const useLoadRoomUserConfig = () => {
     setUICommentsVisible,
     setUIReferenceAreaVisible,
     setUIDiagnosticsVisible,
+    setUIRulersVisible,
+    setUIStaticGuidesAlways,
     setGridEnabled,
     setGridType,
+    setGridSpacingMode,
+    setGridSize,
+    setGridDotsKind,
     setBackgroundColor,
   ]);
 };

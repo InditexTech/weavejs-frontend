@@ -11,6 +11,9 @@ type FrameCardProps = {
   size?: string;
   selected: boolean;
   onToggle: () => void;
+  /** The frame last gone to. */
+  current: boolean;
+  onGoTo: () => void;
 };
 
 /**
@@ -23,24 +26,26 @@ export const FrameCard = ({
   size,
   selected,
   onToggle,
+  current,
+  onGoTo,
 }: Readonly<FrameCardProps>) => (
   <div
     role="button"
     tabIndex={0}
-    aria-pressed={selected}
-    aria-label={`${selected ? "Unselect" : "Select"} frame ${title}`}
-    onClick={onToggle}
+    aria-current={current || undefined}
+    aria-label={`Go to frame ${title}`}
+    onClick={onGoTo}
     onKeyDown={(e) => {
       if (e.target !== e.currentTarget) return;
       if (e.key === "Enter" || e.key === " ") {
         e.preventDefault();
-        onToggle();
+        onGoTo();
       }
     }}
     className="group flex w-full cursor-pointer flex-col gap-2 outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black"
   >
     <div
-      className={`relative aspect-video overflow-hidden border-[0.5px] bg-[#fafafa] transition-colors duration-200 motion-reduce:transition-none ${selected ? "border-black" : "border-[#c9c9c9] group-hover:border-black"}`}
+      className={`relative aspect-video overflow-hidden border-[0.5px] bg-[#fafafa] transition-colors duration-200 motion-reduce:transition-none ${selected || current ? "border-black" : "border-[#c9c9c9] group-hover:border-black"}`}
     >
       <img
         src={image.src}

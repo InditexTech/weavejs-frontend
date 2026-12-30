@@ -3,8 +3,11 @@
 // SPDX-License-Identifier: Apache-2.0
 
 import { useCollaborationRoom } from "@/store/store";
-import { useRoomSidebars } from "@/store/room-sidebars";
-import { ROOM_RIGHT_WIDTH, sidebarInsets } from "@/lib/room-layout";
+import {
+  ROOM_LEFT_WIDTH,
+  ROOM_RIGHT_WIDTH,
+  sidebarInsets,
+} from "@/lib/room-layout";
 
 /**
  * Where the sidebars stand. Docked, the strip and its panel at the left and the
@@ -20,8 +23,8 @@ export function useSidebarsLayout() {
   const imageCroppingEnabled = useCollaborationRoom(
     (state) => state.images.cropping.enabled,
   );
-  const leftWidth = useRoomSidebars((state) => state.leftWidth);
-  // the properties are not resizable, so a width kept from before is not used
+  const leftWidth = ROOM_LEFT_WIDTH;
+  // neither sidebar is resizable
   const rightWidth = ROOM_RIGHT_WIDTH;
 
   const docked = layoutMode === "docked";

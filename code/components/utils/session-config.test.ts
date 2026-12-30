@@ -30,7 +30,7 @@ vi.mock("@/store/store", () => ({
 import { getSessionConfig, setSessionConfig } from "./session-config";
 
 describe("getSessionConfig", () => {
-  beforeEach(() => sessionStorage.clear());
+  beforeEach(() => localStorage.clear());
 
   it("starts a room from the defaults", () => {
     const config = getSessionConfig("a");
@@ -39,12 +39,18 @@ describe("getSessionConfig", () => {
     expect(config.ui.usersPointers.visible).toBe(true);
   });
 
+  it("starts with the guides shown and round grid dots", () => {
+    const config = getSessionConfig("a");
+    expect(config.ui.guides.visible).toBe(true);
+    expect(config.grid.dotsKind).toBe("circle");
+  });
+
   it("starts with the prompt of the AI chat hidden", () => {
     expect(getSessionConfig("a").ai.prompt.hidden).toBe(true);
   });
 
   it("keeps the prompt shown or hidden as the room left it", () => {
-    sessionStorage.setItem(
+    localStorage.setItem(
       "weave.js_a_config",
       JSON.stringify({ ai: { prompt: { hidden: false } } }),
     );
@@ -52,7 +58,7 @@ describe("getSessionConfig", () => {
   });
 
   it("does not read the old name, which said the opposite", () => {
-    sessionStorage.setItem(
+    localStorage.setItem(
       "weave.js_a_config",
       JSON.stringify({ ai: { prompt: { visible: false } } }),
     );
@@ -71,7 +77,7 @@ describe("getSessionConfig", () => {
   });
 
   it("keeps what a room changed, with the keys it did not have filled in", () => {
-    sessionStorage.setItem(
+    localStorage.setItem(
       "weave.js_a_config",
       JSON.stringify({ grid: { enabled: true } }),
     );

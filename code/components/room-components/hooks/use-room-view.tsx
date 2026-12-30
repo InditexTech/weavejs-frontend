@@ -2,11 +2,13 @@
 //
 // SPDX-License-Identifier: Apache-2.0
 
+import { changeGuides } from "./guides-preference";
 import React from "react";
 import { useWeave } from "@inditextech/weave-react";
 import {
   WeaveStageGridDotType,
   WeaveStageGridPlugin,
+  WeaveStageGridSpacingMode,
   WeaveStageGridType,
   WeaveUsersPointersPlugin,
   WEAVE_NODES_SNAPPING_PLUGIN_KEY,
@@ -20,10 +22,11 @@ import {
 import { EXPORT_AREA_REFERENCE_PLUGIN_KEY } from "@/components/plugins/export-area-reference/constants";
 
 /**
- * What of the canvas is shown (the grid, the pointers of the others, the
+ * What of the canvas is shown (the grid, the rulers, the pointers of the others, the
  * comments, the area of the page, the background) and how to change it. Every
- * change is kept for the room, for the session.
+ * change is kept for the room, in this browser.
  */
+import { setStaticGuidesAlways } from "@/lib/static-guides";
 import { toggleAllGuides } from "./toggle-all-guides";
 
 export function useRoomView() {
@@ -46,8 +49,29 @@ export function useRoomView() {
     (state) => state.ui.referenceArea.visible,
   );
 
+  const staticGuidesAlways = useCollaborationRoom(
+    (state) => state.ui.staticGuides.always,
+  );
+  const setUIStaticGuidesAlways = useCollaborationRoom(
+    (state) => state.setUIStaticGuidesAlways,
+  );
+  const rulersVisible = useCollaborationRoom(
+    (state) => state.ui.rulers.visible,
+  );
+
+  const setUIRulersVisible = useCollaborationRoom(
+    (state) => state.setUIRulersVisible,
+  );
   const setGridEnabled = useCollaborationRoom((state) => state.setGridEnabled);
   const setGridType = useCollaborationRoom((state) => state.setGridType);
+  const gridSpacingMode = useCollaborationRoom(
+    (state) => state.grid.spacingMode,
+  );
+  const gridSize = useCollaborationRoom((state) => state.grid.size);
+  const setGridSpacingMode = useCollaborationRoom(
+    (state) => state.setGridSpacingMode,
+  );
+  const setGridSize = useCollaborationRoom((state) => state.setGridSize);
   const setGridDotsKind = useCollaborationRoom(
     (state) => state.setGridDotsKind,
   );
@@ -127,7 +151,9 @@ export function useRoomView() {
   const toggleGuides = React.useCallback(() => {
     const manager = getGuidesManager();
     if (!manager) return;
-    if (instance) toggleAllGuides(instance, manager);
+    if (instance) {
+      changeGuides(manager, () => toggleAllGuides(instance, manager));
+    }
   }, [instance, getGuidesManager]);
 
   const toggleUsersPointers = React.useCallback(() => {
@@ -177,6 +203,27 @@ export function useRoomView() {
     setUIReferenceAreaVisible,
   ]);
 
+  const toggleRulers = React.useCallback(() => {
+    if (!instance || !roomId) return;
+    const visible = !rulersVisible;
+    remember((config) => {
+      config.ui.rulers.visible = visible;
+    });
+    setUIRulersVisible(visible);
+    if (visible) instance.enablePlugin("stageRulers");
+    else instance.disablePlugin("stageRulers");
+  }, [instance, roomId, rulersVisible, remember, setUIRulersVisible]);
+
+  const toggleStaticGuides = React.useCallback(() => {
+    if (!instance || !roomId) return;
+    const always = !staticGuidesAlways;
+    remember((config) => {
+      config.ui.staticGuides.always = always;
+    });
+    setUIStaticGuidesAlways(always);
+    setStaticGuidesAlways(instance, always);
+  }, [instance, roomId, staticGuidesAlways, remember, setUIStaticGuidesAlways]);
+
   const toggleGrid = React.useCallback(() => {
     if (!instance || !roomId) return;
     const enabled = !gridEnabled;
@@ -214,6 +261,34 @@ export function useRoomView() {
     [instance, roomId, remember, setGridDotsKind],
   );
 
+  const changeGridSpacingMode = React.useCallback(
+    (mode: WeaveStageGridSpacingMode) => {
+      if (!instance || !roomId) return;
+      (instance.getPlugin("stageGrid") as WeaveStageGridPlugin)?.setSpacingMode(
+        mode,
+      );
+      setGridSpacingMode(mode);
+      remember((config) => {
+        config.grid.spacingMode = mode;
+      });
+    },
+    [instance, roomId, remember, setGridSpacingMode],
+  );
+
+  const changeGridSize = React.useCallback(
+    (size: number) => {
+      if (!instance || !roomId) return;
+      (instance.getPlugin("stageGrid") as WeaveStageGridPlugin)?.setGridSize(
+        size,
+      );
+      setGridSize(size);
+      remember((config) => {
+        config.grid.size = size;
+      });
+    },
+    [instance, roomId, remember, setGridSize],
+  );
+
   const changeBackgroundColor = React.useCallback(
     (color: BackgroundColor) => {
       if (!instance || !roomId) return;
@@ -229,11 +304,17 @@ export function useRoomView() {
     gridEnabled,
     gridType,
     gridDotsKind,
+    gridSpacingMode,
+    gridSize,
     backgroundColor,
     usersPointersVisible,
     commentsVisible,
     referenceAreaVisible,
     guidesVisible,
+    rulersVisible,
+    toggleRulers,
+    staticGuidesAlways,
+    toggleStaticGuides,
     toggleGuides,
     toggleUsersPointers,
     toggleComments,
@@ -241,6 +322,8 @@ export function useRoomView() {
     toggleGrid,
     changeGridType,
     changeGridDotsKind,
+    changeGridSpacingMode,
+    changeGridSize,
     changeBackgroundColor,
   };
 }

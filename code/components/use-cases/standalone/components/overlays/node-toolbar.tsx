@@ -36,14 +36,15 @@ import { cn } from "@/lib/utils";
 import {
   WEAVE_IMAGE_TOOL_ACTION_NAME,
   WeaveCopyPasteNodesPlugin,
+  WeaveMeasureNode,
+  WEAVE_MEASURE_NODE_TYPE,
 } from "@inditextech/weave-sdk";
 import { ToolbarButton } from "@/components/room-components/toolbar/toolbar-button";
 import { ToolbarDivider } from "@/components/room-components/toolbar/toolbar-divider";
 import { ToolbarMenuItem } from "@/components/room-components/toolbar/toolbar-menu-item";
 import { SelectionBar } from "@/components/room-components/context-bar/selection-bar";
 import { useStandaloneUseCase } from "../../store/store";
-import { MeasureNode } from "../../nodes/measure/measure";
-import { MEASURE_NODE_TYPE } from "../../nodes/measure/constants";
+import { isMeasureType, setRealMeasure } from "../../utils/measure";
 
 export const NodeToolbar = () => {
   const actualNodeRef = React.useRef<WeaveStateElement | undefined>(undefined);
@@ -63,10 +64,6 @@ export const NodeToolbar = () => {
   const node = useWeave((state) => state.selection.node);
   const nodes = useWeave((state) => state.selection.nodes);
 
-  const instanceId = useStandaloneUseCase((state) => state.instanceId);
-  const managingImageId = useStandaloneUseCase(
-    (state) => state.managing.imageId,
-  );
   const nodePropertiesAction: "create" | "update" | undefined =
     useStandaloneUseCase((state) => state.nodeProperties.action);
   const setNodePropertiesAction = useStandaloneUseCase(
@@ -243,7 +240,7 @@ export const NodeToolbar = () => {
   }, [nodes]);
 
   const isMeasureNode = React.useMemo(
-    () => actualNode && (actualNode.type ?? "") === MEASURE_NODE_TYPE,
+    () => actualNode && isMeasureType(actualNode.type),
     [actualNode],
   );
 
@@ -297,7 +294,9 @@ export const NodeToolbar = () => {
                       .findOne(`#${node?.key}`);
 
                     const measureHandler =
-                      instance.getNodeHandler<MeasureNode>(MEASURE_NODE_TYPE);
+                      instance.getNodeHandler<WeaveMeasureNode>(
+                        WEAVE_MEASURE_NODE_TYPE,
+                      );
                     if (nodeInstance && measureHandler) {
                       measureHandler.flipOrientation(
                         nodeInstance as Konva.Group,
@@ -337,7 +336,9 @@ export const NodeToolbar = () => {
                       .findOne(`#${node?.key}`);
 
                     const measureHandler =
-                      instance.getNodeHandler<MeasureNode>(MEASURE_NODE_TYPE);
+                      instance.getNodeHandler<WeaveMeasureNode>(
+                        WEAVE_MEASURE_NODE_TYPE,
+                      );
 
                     if (nodeInstance && measureHandler) {
                       setMeasureId(nodeInstance.getAttrs().id as string);
@@ -377,20 +378,12 @@ export const NodeToolbar = () => {
                         .getStage()
                         .findOne(`#${node?.key}`);
 
-                      const measureHandler =
-                        instance.getNodeHandler<MeasureNode>(MEASURE_NODE_TYPE);
-
-                      if (nodeInstance && measureHandler) {
-                        const actualSavedConfig = JSON.parse(
-                          sessionStorage.getItem(
-                            `weave.js_standalone_${instanceId}_${managingImageId}_config`,
-                          ) || "{}",
+                      if (nodeInstance) {
+                        setRealMeasure(
+                          instance,
+                          nodeInstance.getAttrs().id as string,
+                          undefined,
                         );
-
-                        instance.emitEvent("onMeasureChange", {
-                          nodeId: nodeInstance.getAttrs().id,
-                          unit: actualSavedConfig.measurement.unit,
-                        });
                       }
                     }}
                     label={

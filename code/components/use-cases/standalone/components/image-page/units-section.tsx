@@ -10,7 +10,6 @@ import { Button } from "@/components/ui/button";
 import { PropertySection } from "@/components/room-components/node-properties/property-section";
 import { InputText } from "@/components/room-components/inputs/input-text";
 import { useStandaloneUseCase } from "../../store/store";
-import { useMeasuresInfo } from "../../hooks/use-measures-info";
 import { putStandaloneInstanceImageData } from "@/api/standalone/put-standalone-instance-image-data";
 import { uint8ToBase64 } from "../../utils/utils";
 
@@ -33,7 +32,6 @@ export const useUnitsConfig = () => {
   const saving = useStandaloneUseCase((state) => state.actions.saving);
   const setSaving = useStandaloneUseCase((state) => state.setSaving);
   const setMeasureUnit = useStandaloneUseCase((state) => state.setMeasureUnit);
-  const { scale } = useMeasuresInfo();
 
   const saved = measurementUnit || "cms";
   const [unit, setUnit] = React.useState<string>(saved);
@@ -125,18 +123,12 @@ export const useUnitsConfig = () => {
 
     sessionStorage.setItem(key, JSON.stringify(finalConfiguration));
 
-    instance.emitEvent("onMeasureReferenceChange", {
-      unit: finalConfiguration.measurement.unit,
-      unitPerPixel: scale,
-    });
-
     setMeasureUnit(trimmed);
     setUnit(trimmed);
   }, [
     instance,
     instanceId,
     managingImageId,
-    scale,
     setMeasureUnit,
     trimmed,
     canvasChanged,

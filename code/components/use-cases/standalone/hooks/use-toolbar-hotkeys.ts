@@ -4,6 +4,7 @@
 
 import { useHotkey } from "@tanstack/react-hotkeys";
 import { WEAVE_IMAGE_TOOL_ACTION_NAME } from "@inditextech/weave-sdk";
+import { useMeasureToolPref } from "@/store/measure-tool-pref";
 
 /** The tools of the main toolbar and the key of each: the one source of the keys and of their labels. */
 export const TOOLBAR_SHORTCUTS = {
@@ -14,7 +15,7 @@ export const TOOLBAR_SHORTCUTS = {
   brushTool: "B",
   [WEAVE_IMAGE_TOOL_ACTION_NAME]: "I",
   richTextTool: "Shift+T",
-  customMeasureTool: "A",
+  measureTool: "A",
   commentTool: "H",
   eraserTool: "D",
 } as const;
@@ -46,6 +47,7 @@ export function useToolbarHotkeys(
   { connected, actualAction }: { connected: boolean; actualAction?: string },
 ) {
   const enabled = connected && actualAction === "selectionTool";
+  const direction = useMeasureToolPref((state) => state.direction);
 
   useToolHotkey("moveTool", triggerTool, enabled);
   useToolHotkey("selectionTool", triggerTool, enabled);
@@ -54,7 +56,7 @@ export function useToolbarHotkeys(
   useToolHotkey("brushTool", triggerTool, enabled);
   useToolHotkey(WEAVE_IMAGE_TOOL_ACTION_NAME, triggerTool, enabled);
   useToolHotkey("richTextTool", triggerTool, enabled);
-  useToolHotkey("customMeasureTool", triggerTool, enabled, {});
+  useToolHotkey("measureTool", triggerTool, enabled, { direction });
   useToolHotkey("commentTool", triggerTool, enabled, {});
   useToolHotkey("eraserTool", triggerTool, enabled);
 }
