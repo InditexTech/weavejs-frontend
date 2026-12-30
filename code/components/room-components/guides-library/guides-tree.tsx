@@ -2,6 +2,7 @@
 //
 // SPDX-License-Identifier: Apache-2.0
 
+import { changeGuides } from "../hooks/guides-preference";
 import React from "react";
 import {
   Guide,
@@ -156,7 +157,10 @@ export const GuidesTree = ({ groups }: Readonly<{ groups: GuidesGroup[] }>) => {
             label={group.isVisible ? "Hide the guides" : "Show the guides"}
             onClick={(e) => {
               e.stopPropagation();
-              manager?.toggleCustomGuides(group.containerId);
+              if (!manager) return;
+              changeGuides(manager, () =>
+                manager.toggleCustomGuides(group.containerId),
+              );
             }}
           >
             {group.isVisible ? <EyeOff /> : <Eye />}

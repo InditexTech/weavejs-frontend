@@ -2,6 +2,7 @@
 //
 // SPDX-License-Identifier: Apache-2.0
 
+import { changeGuides } from "./guides-preference";
 import { toast } from "sonner";
 import { useWeave } from "@inditextech/weave-react";
 import React from "react";
@@ -192,9 +193,10 @@ export const useHandleGuides = () => {
             .getGuidesManager()
             .isCustomGuidesVisible(selectedContainerId)
         ) {
-          snappingManagerPlugin
-            .getGuidesManager()
-            .toggleCustomGuides(selectedContainerId);
+          const manager = snappingManagerPlugin.getGuidesManager();
+          changeGuides(manager, () =>
+            manager.toggleCustomGuides(selectedContainerId),
+          );
         }
 
         sidebarToggle(SIDEBAR_ELEMENTS.guides);
@@ -254,7 +256,8 @@ export const useHandleGuides = () => {
         return;
       }
 
-      snappingManagerPlugin.getGuidesManager().toggleCustomGuides(containerId);
+      const manager = snappingManagerPlugin.getGuidesManager();
+      changeGuides(manager, () => manager.toggleCustomGuides(containerId));
       sidebarToggle(SIDEBAR_ELEMENTS.guides);
     },
     [instance],

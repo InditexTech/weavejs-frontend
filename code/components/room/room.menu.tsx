@@ -2,6 +2,7 @@
 //
 // SPDX-License-Identifier: Apache-2.0
 
+import { changeGuides } from "../room-components/hooks/guides-preference";
 import { markRoomLeft } from "@/lib/just-left";
 import { Hotkey } from "@/components/ui/hotkey";
 import React from "react";
@@ -197,7 +198,9 @@ export function RoomMenu() {
       ?.getPlugin<WeaveNodesSnappingPlugin>(WEAVE_NODES_SNAPPING_PLUGIN_KEY)
       ?.getGuidesManager();
     if (!manager) return;
-    if (instance) toggleAllGuides(instance, manager);
+    if (instance) {
+      changeGuides(manager, () => toggleAllGuides(instance, manager));
+    }
   }, [instance]);
 
   const handlePrintToConsoleState = React.useCallback(() => {

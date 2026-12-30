@@ -2,6 +2,7 @@
 //
 // SPDX-License-Identifier: Apache-2.0
 
+import { changeGuides } from "./guides-preference";
 import React from "react";
 import { useWeave } from "@inditextech/weave-react";
 import {
@@ -22,7 +23,7 @@ import { EXPORT_AREA_REFERENCE_PLUGIN_KEY } from "@/components/plugins/export-ar
 /**
  * What of the canvas is shown (the grid, the rulers, the pointers of the others, the
  * comments, the area of the page, the background) and how to change it. Every
- * change is kept for the room, for the session.
+ * change is kept for the room, in this browser.
  */
 import { setStaticGuidesAlways } from "@/lib/static-guides";
 import { toggleAllGuides } from "./toggle-all-guides";
@@ -141,7 +142,9 @@ export function useRoomView() {
   const toggleGuides = React.useCallback(() => {
     const manager = getGuidesManager();
     if (!manager) return;
-    if (instance) toggleAllGuides(instance, manager);
+    if (instance) {
+      changeGuides(manager, () => toggleAllGuides(instance, manager));
+    }
   }, [instance, getGuidesManager]);
 
   const toggleUsersPointers = React.useCallback(() => {

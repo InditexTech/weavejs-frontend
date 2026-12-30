@@ -2,6 +2,7 @@
 //
 // SPDX-License-Identifier: Apache-2.0
 
+import { useKeepGuidesHidden } from "./guides-preference";
 import { setStaticGuidesAlways } from "@/lib/static-guides";
 import { getSessionConfig } from "@/components/utils/session-config";
 import { useCollaborationRoom } from "@/store/store";
@@ -21,6 +22,9 @@ export const useLoadRoomUserConfig = () => {
   const roomInfo = useCollaborationRoom((state) => state.roomInfo.data);
   const setGridEnabled = useCollaborationRoom((state) => state.setGridEnabled);
   const setGridType = useCollaborationRoom((state) => state.setGridType);
+  const setGridDotsKind = useCollaborationRoom(
+    (state) => state.setGridDotsKind,
+  );
   const setBackgroundColor = useCollaborationRoom(
     (state) => state.setBackgroundColor,
   );
@@ -47,6 +51,8 @@ export const useLoadRoomUserConfig = () => {
   const setLayoutMode = useCollaborationRoom((state) => state.setLayoutMode);
   const setMinimalUi = useCollaborationRoom((state) => state.setMinimalUi);
   const setAiChatHidden = useIAChat((state) => state.setHidden);
+
+  useKeepGuidesHidden();
 
   React.useEffect(() => {
     if (!instance) {
@@ -125,6 +131,8 @@ export const useLoadRoomUserConfig = () => {
 
     stageGridPlugin?.setType(sessionConfig.grid.type);
     setGridType(sessionConfig.grid.type);
+    stageGridPlugin?.setDotsType(sessionConfig.grid.dotsKind);
+    setGridDotsKind(sessionConfig.grid.dotsKind);
 
     if (sessionConfig.grid.enabled) {
       instance.enablePlugin("stageGrid");
@@ -149,6 +157,7 @@ export const useLoadRoomUserConfig = () => {
     setUIStaticGuidesAlways,
     setGridEnabled,
     setGridType,
+    setGridDotsKind,
     setBackgroundColor,
   ]);
 };

@@ -33,6 +33,9 @@ type WeaveSessionConfig = {
     staticGuides: {
       always: boolean;
     };
+    guides: {
+      visible: boolean;
+    };
   };
   grid: {
     enabled: boolean;
@@ -69,17 +72,20 @@ const defaultSessionConfig: WeaveSessionConfig = {
     staticGuides: {
       always: true,
     },
+    guides: {
+      visible: true,
+    },
   },
   grid: {
     enabled: false,
     type: "lines",
-    dotsKind: "square",
+    dotsKind: "circle",
   },
   backgroundColor: BACKGROUND_COLOR.GRAY,
 };
 
 export const getSessionConfig = (room: string): WeaveSessionConfig => {
-  const configJson = sessionStorage.getItem(`weave.js_${room}_config`);
+  const configJson = localStorage.getItem(`weave.js_${room}_config`);
 
   if (!configJson) {
     // A copy: what a room changes must not be what the next one starts from.
@@ -95,5 +101,5 @@ export const getSessionConfig = (room: string): WeaveSessionConfig => {
 };
 
 export const setSessionConfig = (room: string, config: WeaveSessionConfig) => {
-  sessionStorage.setItem(`weave.js_${room}_config`, JSON.stringify(config));
+  localStorage.setItem(`weave.js_${room}_config`, JSON.stringify(config));
 };

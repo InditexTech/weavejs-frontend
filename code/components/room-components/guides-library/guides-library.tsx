@@ -2,6 +2,7 @@
 //
 // SPDX-License-Identifier: Apache-2.0
 
+import { changeGuides } from "../hooks/guides-preference";
 import { Hotkey } from "@/components/ui/hotkey";
 import { toast } from "sonner";
 import React from "react";
@@ -239,11 +240,13 @@ export const GuidesLibrary = () => {
   const handleToggleAll = () => {
     if (!snappingManager) return;
     const manager = snappingManager.getGuidesManager();
-    for (const [containerId, containerGuides] of Object.entries(guides)) {
-      if (containerGuides.visible === anyGuidesVisible) {
-        manager.toggleCustomGuides(containerId);
+    changeGuides(manager, () => {
+      for (const [containerId, containerGuides] of Object.entries(guides)) {
+        if (containerGuides.visible === anyGuidesVisible) {
+          manager.toggleCustomGuides(containerId);
+        }
       }
-    }
+    });
   };
 
   const handleCopyAll = async () => {
