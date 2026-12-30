@@ -239,10 +239,11 @@ export const RoomExportSection = ({
   }, [previewing]);
 
   const exportRect = React.useCallback(() => {
-    if (!instance) return undefined;
+    // the canvas of the next image may not be there yet
+    const stage = instance?.getStage();
+    if (!instance || !stage) return undefined;
 
     if (nodeId) {
-      const stage = instance.getStage();
       return stage
         .findOne(`#${nodeId}`)
         ?.getClientRect({ relativeTo: stage, skipStroke: true });
@@ -251,7 +252,7 @@ export const RoomExportSection = ({
     const plugin = instance.getPlugin<ExportAreaReferencePlugin>(
       EXPORT_AREA_REFERENCE_PLUGIN_KEY,
     );
-    return plugin?.getExportRect({ relativeTo: instance.getStage() });
+    return plugin?.getExportRect({ relativeTo: stage });
   }, [instance, nodeId]);
 
   const content = useExportContent({
