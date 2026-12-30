@@ -189,6 +189,11 @@ export const PageProperties = () => {
               onChange={view.toggleGuides}
             />
             <Toggle
+              label="Always show static guides"
+              checked={view.staticGuidesAlways}
+              onChange={view.toggleStaticGuides}
+            />
+            <Toggle
               label="Rulers"
               checked={view.rulersVisible}
               onChange={view.toggleRulers}

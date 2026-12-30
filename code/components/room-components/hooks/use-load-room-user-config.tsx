@@ -2,6 +2,7 @@
 //
 // SPDX-License-Identifier: Apache-2.0
 
+import { setStaticGuidesAlways } from "@/lib/static-guides";
 import { getSessionConfig } from "@/components/utils/session-config";
 import { useCollaborationRoom } from "@/store/store";
 import { useWeave } from "@inditextech/weave-react";
@@ -37,6 +38,10 @@ export const useLoadRoomUserConfig = () => {
   );
   const setUIRulersVisible = useCollaborationRoom(
     (state) => state.setUIRulersVisible,
+  );
+
+  const setUIStaticGuidesAlways = useCollaborationRoom(
+    (state) => state.setUIStaticGuidesAlways,
   );
 
   const setLayoutMode = useCollaborationRoom((state) => state.setLayoutMode);
@@ -102,6 +107,9 @@ export const useLoadRoomUserConfig = () => {
     // Set the diagnostics visibility
     setUIDiagnosticsVisible(sessionConfig.ui.diagnostics.visible);
 
+    setUIStaticGuidesAlways(sessionConfig.ui.staticGuides.always);
+    setStaticGuidesAlways(instance, sessionConfig.ui.staticGuides.always);
+
     // Set the rulers visibility
     setUIRulersVisible(sessionConfig.ui.rulers.visible);
     if (sessionConfig.ui.rulers.visible) {
@@ -138,6 +146,7 @@ export const useLoadRoomUserConfig = () => {
     setUIReferenceAreaVisible,
     setUIDiagnosticsVisible,
     setUIRulersVisible,
+    setUIStaticGuidesAlways,
     setGridEnabled,
     setGridType,
     setBackgroundColor,

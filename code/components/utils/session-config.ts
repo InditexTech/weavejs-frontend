@@ -30,6 +30,9 @@ type WeaveSessionConfig = {
     rulers: {
       visible: boolean;
     };
+    staticGuides: {
+      always: boolean;
+    };
   };
   grid: {
     enabled: boolean;
@@ -62,6 +65,9 @@ const defaultSessionConfig: WeaveSessionConfig = {
     },
     rulers: {
       visible: true,
+    },
+    staticGuides: {
+      always: true,
     },
   },
   grid: {

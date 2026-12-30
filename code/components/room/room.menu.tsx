@@ -397,6 +397,14 @@ export function RoomMenu() {
               <DropdownMenuCheckboxItem
                 className={ITEM}
                 disabled={!isRoomReady}
+                checked={view.staticGuidesAlways}
+                onCheckedChange={() => view.toggleStaticGuides()}
+              >
+                Always show static guides
+              </DropdownMenuCheckboxItem>
+              <DropdownMenuCheckboxItem
+                className={ITEM}
+                disabled={!isRoomReady}
                 checked={view.referenceAreaVisible}
                 onCheckedChange={() => view.toggleReferenceArea()}
               >

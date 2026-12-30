@@ -24,6 +24,7 @@ import { EXPORT_AREA_REFERENCE_PLUGIN_KEY } from "@/components/plugins/export-ar
  * comments, the area of the page, the background) and how to change it. Every
  * change is kept for the room, for the session.
  */
+import { setStaticGuidesAlways } from "@/lib/static-guides";
 import { toggleAllGuides } from "./toggle-all-guides";
 
 export function useRoomView() {
@@ -46,6 +47,12 @@ export function useRoomView() {
     (state) => state.ui.referenceArea.visible,
   );
 
+  const staticGuidesAlways = useCollaborationRoom(
+    (state) => state.ui.staticGuides.always,
+  );
+  const setUIStaticGuidesAlways = useCollaborationRoom(
+    (state) => state.setUIStaticGuidesAlways,
+  );
   const rulersVisible = useCollaborationRoom(
     (state) => state.ui.rulers.visible,
   );
@@ -195,6 +202,16 @@ export function useRoomView() {
     else instance.disablePlugin("stageRulers");
   }, [instance, roomId, rulersVisible, remember, setUIRulersVisible]);
 
+  const toggleStaticGuides = React.useCallback(() => {
+    if (!instance || !roomId) return;
+    const always = !staticGuidesAlways;
+    remember((config) => {
+      config.ui.staticGuides.always = always;
+    });
+    setUIStaticGuidesAlways(always);
+    setStaticGuidesAlways(instance, always);
+  }, [instance, roomId, staticGuidesAlways, remember, setUIStaticGuidesAlways]);
+
   const toggleGrid = React.useCallback(() => {
     if (!instance || !roomId) return;
     const enabled = !gridEnabled;
@@ -254,6 +271,8 @@ export function useRoomView() {
     guidesVisible,
     rulersVisible,
     toggleRulers,
+    staticGuidesAlways,
+    toggleStaticGuides,
     toggleGuides,
     toggleUsersPointers,
     toggleComments,
