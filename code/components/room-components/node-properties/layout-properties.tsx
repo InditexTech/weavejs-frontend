@@ -14,6 +14,7 @@ import {
 } from "@/lib/arrange-layout";
 import { ARRANGE_REFUSALS } from "@/lib/arrange-notice";
 import { drawAlignOverlay } from "../align/align-overlay";
+import { AlignChoice } from "../align/align-choice";
 import { PropertySection } from "./property-section";
 
 const DEFAULT_GAP = 20;
@@ -21,8 +22,11 @@ const DEFAULT_GAP = 20;
 const KINDS: {
   kind: LayoutKind;
   label: string;
+  /** Marked, as it changes the size of the elements and not only their place. */
+  resizes?: boolean;
   hint: Record<"selection" | "parent", string>;
-  rects: [number, number, number][];
+  /** x, y, width and, when it is not the usual one, height. */
+  rects: [number, number, number, number?][];
 }[] = [
   {
     kind: "grid",
@@ -53,6 +57,38 @@ const KINDS: {
       [28, 3, 14],
       [2, 14, 9],
       [13, 14, 20],
+    ],
+  },
+  {
+    kind: "masonry",
+    label: "Masonry",
+    resizes: true,
+    hint: {
+      selection: "Same width for all, stacked in columns. Resizes them.",
+      parent: "Columns of one width that fill the frame. Resizes them.",
+    },
+    rects: [
+      [8, 2, 8, 13],
+      [18, 2, 8, 7],
+      [28, 2, 8, 10],
+      [18, 11, 8, 11],
+      [28, 14, 8, 8],
+      [8, 17, 8, 5],
+    ],
+  },
+  {
+    kind: "justified",
+    label: "Justified",
+    resizes: true,
+    hint: {
+      selection: "Rows of equal height filling the width. Resizes them.",
+      parent: "Rows of equal height filling the frame. Resizes them.",
+    },
+    rects: [
+      [6, 2, 12, 10],
+      [20, 2, 18, 10],
+      [6, 14, 20, 8],
+      [28, 14, 10, 8],
     ],
   },
 ];
@@ -94,10 +130,10 @@ const toNumber = (value: string) => {
   return value.trim() !== "" && Number.isFinite(number) ? number : undefined;
 };
 
-export function LayoutProperties({
-  ids,
-  reference,
-}: Readonly<{ ids: string[]; reference: "selection" | "parent" }>) {
+export function LayoutProperties({ ids }: Readonly<{ ids: string[] }>) {
+  const [arrangeIn, setArrangeIn] = React.useState<"selection" | "parent">(
+    "selection",
+  );
   const [columns, setColumns] = React.useState("");
   const [gap, setGap] = React.useState("");
   const [hovered, setHovered] = React.useState<LayoutKind | null>(null);
@@ -105,6 +141,13 @@ export function LayoutProperties({
 
   const instance = useWeave((state) => state.instance);
   const nodes = useWeave((state) => state.selection.nodes);
+
+  // checked on every render, as elements may move in or out of a frame
+  const frameRefusal = instance?.canArrangeNodes(ids, {
+    layout: "grid",
+    reference: "parent",
+  }).reason;
+  const reference = frameRefusal ? "selection" : arrangeIn;
 
   const optionsOf = (weave: Weave, kind: LayoutKind) =>
     getLayoutOptions({
@@ -169,6 +212,19 @@ export function LayoutProperties({
 
   return (
     <PropertySection title="Layout">
+      <AlignChoice
+        label="Arrange in"
+        value={reference}
+        onChange={(next) => setArrangeIn(next as "selection" | "parent")}
+        options={[
+          { value: "selection", label: "Selection" },
+          {
+            value: "parent",
+            label: "Frame",
+            disabled: frameRefusal ? ARRANGE_REFUSALS[frameRefusal] : undefined,
+          },
+        ]}
+      />
       {reason && (
         <p
           aria-live="polite"
@@ -177,8 +233,8 @@ export function LayoutProperties({
           {ARRANGE_REFUSALS[reason]}
         </p>
       )}
-      <div className="grid min-w-0 grid-cols-2 bg-[#f5f5f5]">
-        {checks.map(({ kind, label, rects, check }) => (
+      <div className="grid min-w-0 grid-cols-4 bg-[#f5f5f5]">
+        {checks.map(({ kind, label, resizes, rects, check }) => (
           <button
             key={kind}
             type="button"
@@ -188,16 +244,24 @@ export function LayoutProperties({
             onFocus={() => setHovered(kind)}
             onBlur={() => setHovered(null)}
             onClick={() => arrange(kind)}
-            className="flex h-[52px] cursor-pointer flex-col items-center justify-center gap-0.5 rounded-none font-inter text-[11px] text-[#1a1a1a] transition-colors hover:bg-[#ebebeb] active:bg-[#e0e0e0] focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[#0d99ff] disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-transparent motion-reduce:transition-none"
+            className="relative flex h-[52px] cursor-pointer flex-col items-center justify-center gap-0.5 rounded-none font-inter text-[11px] text-[#1a1a1a] transition-colors hover:bg-[#ebebeb] active:bg-[#e0e0e0] focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[#0d99ff] disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-transparent motion-reduce:transition-none"
           >
+            {resizes && (
+              <span
+                aria-hidden="true"
+                className="absolute right-1 top-0.5 text-[#757575]"
+              >
+                ⤢
+              </span>
+            )}
             <svg aria-hidden="true" width={44} height={24} viewBox="0 0 44 24">
-              {rects.map(([x, y, width]) => (
+              {rects.map(([x, y, width, height = 9]) => (
                 <rect
                   key={`${x}-${y}`}
                   x={x}
                   y={y}
                   width={width}
-                  height={9}
+                  height={height}
                   fill="#8c8c8c"
                 />
               ))}
@@ -228,7 +292,7 @@ export function LayoutProperties({
         className="m-0 h-7 font-inter text-[11px] leading-[14px] text-[#757575]"
       >
         {KINDS.find(({ kind }) => kind === hovered)?.hint[reference] ??
-          "Hover Grid or Rows to see what it does."}
+          "Hover a layout to see what it does."}
       </p>
     </PropertySection>
   );

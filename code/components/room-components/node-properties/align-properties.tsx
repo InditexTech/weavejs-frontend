@@ -342,12 +342,7 @@ export function AlignProperties() {
         ))}
       </PropertySection>
       {several && <SpacingProperties ids={ids} target={target} />}
-      {several && (
-        <LayoutProperties
-          ids={ids}
-          reference={target === "parent" ? "parent" : "selection"}
-        />
-      )}
+      {several && <LayoutProperties ids={ids} />}
       {several && <MatchSizeProperties ids={ids} />}
     </>
   );

@@ -76,4 +76,36 @@ describe("getLayoutOptions", () => {
     expect(options.maxWidth).toBeUndefined();
     expect(options.columns).toBeUndefined();
   });
+
+  it("gives masonry the typed columns and gap, and no widths", () => {
+    const options = getLayoutOptions({
+      kind: "masonry",
+      reference: "selection",
+      groups,
+      columns: 2,
+      gap: 8,
+    });
+
+    expect(options).toEqual({
+      layout: "masonry",
+      reference: "selection",
+      columns: 2,
+      gap: 8,
+    });
+  });
+
+  it("leaves justified rows without columns", () => {
+    const options = getLayoutOptions({
+      kind: "justified",
+      reference: "parent",
+      groups,
+      columns: 2,
+    });
+
+    expect(options).toEqual({
+      layout: "justified",
+      reference: "parent",
+      gap: undefined,
+    });
+  });
 });

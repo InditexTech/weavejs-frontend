@@ -4,7 +4,7 @@
 
 import type { WeaveArrangeNodesOptions } from "@inditextech/weave-sdk";
 
-export type LayoutKind = "grid" | "rows";
+export type LayoutKind = "grid" | "rows" | "masonry" | "justified";
 
 /** The elements that share a container: how many, and the width they span. */
 export type LayoutGroup = { count: number; width: number };
@@ -29,6 +29,12 @@ export function getLayoutOptions({
   columns,
   gap,
 }: LayoutSettings): WeaveArrangeNodesOptions {
+  // the library takes the column width, or the row height, from the elements
+  if (kind === "masonry") {
+    return { layout: "masonry", reference, gap, columns };
+  }
+  if (kind === "justified") return { layout: "justified", reference, gap };
+
   const options: WeaveArrangeNodesOptions = {
     layout: "grid",
     reference,
