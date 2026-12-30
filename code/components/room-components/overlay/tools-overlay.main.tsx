@@ -18,6 +18,7 @@ import {
   WEAVE_IMAGES_TOOL_ACTION_NAME,
 } from "@inditextech/weave-sdk";
 import { useOtherTools } from "./hooks/use-other-tools";
+import { FrameWalkBar } from "../frame-walk/frame-walk-bar";
 import { MeasureDirectionBar } from "../measures/measure-direction-bar";
 import { useTextTools } from "./hooks/use-text-tools";
 import { ToolGroup, type ToolGroupItem } from "./tool-group";
@@ -177,6 +178,7 @@ export function ToolsOverlayMain() {
       )}
     >
       <MeasureDirectionBar />
+      <FrameWalkBar />
       <motion.div
         data-main-toolbar=""
         initial={false}

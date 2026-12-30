@@ -8,6 +8,8 @@ import Konva from "konva";
 import { useCollaborationRoom } from "@/store/store";
 import { useWeave } from "@inditextech/weave-react";
 import {
+  ArrowUpDown,
+  Check,
   Loader2Icon,
   SkipBack,
   SkipForward,
@@ -18,6 +20,11 @@ import {
   FileDown,
 } from "lucide-react";
 import { generatePresentation, PresentationImage, toImageAsync } from "./utils";
+import { useFrameWalk } from "@/store/frame-walk";
+import { useGoToFrame } from "../frame-walk/use-go-to-frame";
+import { orderFrames } from "@/lib/frame-order";
+import { readFramesOrder, saveFramesOrder } from "./frames-order";
+import { FramesArrange } from "./frames-library.arrange";
 import { FrameCard } from "./frames-library.card";
 import { FramePresentationImage } from "./frames-library.presentation-image";
 import { SIDEBAR_ELEMENTS } from "@/lib/constants";
@@ -31,6 +38,8 @@ export const FramesLibrary = () => {
   const instance = useWeave((state) => state.instance);
   const appState = useWeave((state) => state.appState);
 
+  const goToFrame = useGoToFrame();
+  const currentFrame = useFrameWalk((state) => state.frameId);
   const sidebarActive = useCollaborationRoom((state) => state.sidebar.active);
   const setFramePages = useCollaborationRoom((state) => state.setFramesPages);
   const setFramesExportVisible = useCollaborationRoom(
@@ -55,6 +64,24 @@ export const FramesLibrary = () => {
   >([]);
   const [actualFrame, setActualFrame] = React.useState<number>(0);
   const [selectedFrames, setSelectedFrames] = React.useState<string[]>([]);
+  const [arranging, setArranging] = React.useState<boolean>(false);
+
+  const framesOrder = readFramesOrder(appState);
+  const orderedFrames = orderFrames(
+    framesAvailable,
+    framesOrder,
+    (frame) => frame.getAttrs().id ?? "",
+  );
+  const orderedIds = orderedFrames.map((frame) => frame.getAttrs().id ?? "");
+  // the pictures are taken again on every change: keep showing the old ones
+  const hasImages = orderedIds.some((id) => framesImages[id]);
+  const sizeOf = (attrs: Konva.NodeConfig) => {
+    const width = attrs.frameWidth ?? attrs.width;
+    const height = attrs.frameHeight ?? attrs.height;
+    return width && height
+      ? `${Math.round(width)} × ${Math.round(height)}`
+      : undefined;
+  };
 
   React.useEffect(() => {
     const handleFrames = () => {
@@ -168,7 +195,9 @@ export const FramesLibrary = () => {
     }
 
     const pdfPages: { title: string; nodes: string[] }[] = [];
-    for (const frameId of selectedFrames) {
+    for (const frameId of orderedIds.filter((id) =>
+      selectedFrames.includes(id),
+    )) {
       const node = stage.findOne(`#${frameId}`) as Konva.Group | undefined;
       if (node) {
         const containerId = node.getAttrs().containerId;
@@ -187,6 +216,7 @@ export const FramesLibrary = () => {
     instance,
     selectedFrames,
     framesAvailable,
+    orderedIds,
     setFramePages,
     setFramesExportVisible,
   ]);
@@ -235,6 +265,25 @@ export const FramesLibrary = () => {
         <SidebarHeader
           actions={
             <>
+              <HeaderAction
+                icon={
+                  arranging ? (
+                    <Check size={20} strokeWidth={1} />
+                  ) : (
+                    <ArrowUpDown
+                      size={20}
+                      className="group-disabled:text-[#cccccc]"
+                      strokeWidth={1}
+                    />
+                  )
+                }
+                disabled={!arranging && framesAvailable.length < 2}
+                onClick={() => setArranging((value) => !value)}
+                label={arranging ? "Done arranging" : "Arrange frames"}
+                tooltipSideOffset={4}
+                tooltipSide="bottom"
+                tooltipAlign="end"
+              />
               {/* <HeaderAction
                 icon={
                   <Presentation
@@ -302,54 +351,59 @@ export const FramesLibrary = () => {
             <span className="text-xs">Add a frame to the whiteboard</span>
           </div>
         )}
-        {loadingFrames && (
+        {loadingFrames && !hasImages && (
           <div className="w-full py-[32px] px-[24px] flex flex-col justify-center items-center text-sm text-center font-inter font-light">
             <b className="font-normal text-sm">Loading frames</b>
             <span className="text-xs">Loading…</span>
           </div>
         )}
-        {!loadingFrames && framesAvailable.length > 0 && (
+        {(!loadingFrames || hasImages) && framesAvailable.length > 0 && (
           <ScrollArea className="w-full flex-1 min-h-0 [&_[data-radix-scroll-area-viewport]>div]:!block">
-            <div
-              className={cn("flex flex-col gap-4 w-full", {
-                ["p-0"]:
-                  loadingFrames ||
-                  (!loadingFrames && framesAvailable.length === 0),
-                ["p-[12px]"]: !loadingFrames && framesAvailable.length > 0,
-              })}
-            >
-              {framesAvailable.map((node, index) => {
-                const attrs = node.getAttrs();
+            {arranging ? (
+              <FramesArrange
+                frames={orderedFrames.map((node) => {
+                  const attrs = node.getAttrs();
+                  return {
+                    id: attrs.id ?? "",
+                    title: attrs.title,
+                    size: sizeOf(attrs),
+                    image: framesImages[attrs.id ?? ""],
+                  };
+                })}
+                onReorder={(ids) => saveFramesOrder(instance, ids)}
+              />
+            ) : (
+              <div className="flex w-full flex-col gap-4 p-[12px]">
+                {orderedFrames.map((node, index) => {
+                  const attrs = node.getAttrs();
 
-                return (
-                  framesImages[attrs.id ?? ""] && (
-                    <FrameCard
-                      key={attrs.id}
-                      image={framesImages[attrs.id ?? ""]}
-                      title={`${index + 1}. ${attrs.title}`}
-                      size={
-                        (attrs.frameWidth ?? attrs.width) &&
-                        (attrs.frameHeight ?? attrs.height)
-                          ? `${Math.round(attrs.frameWidth ?? attrs.width)} × ${Math.round(attrs.frameHeight ?? attrs.height)}`
-                          : undefined
-                      }
-                      selected={selectedFrames.includes(attrs.id ?? "")}
-                      onToggle={() => {
-                        setSelectedFrames((prev) => {
-                          const next = new Set(prev);
-                          if (next.has(attrs.id ?? "")) {
-                            next.delete(attrs.id ?? "");
-                          } else {
-                            next.add(attrs.id ?? "");
-                          }
-                          return Array.from(next);
-                        });
-                      }}
-                    />
-                  )
-                );
-              })}
-            </div>
+                  return (
+                    framesImages[attrs.id ?? ""] && (
+                      <FrameCard
+                        key={attrs.id}
+                        image={framesImages[attrs.id ?? ""]}
+                        title={`${index + 1}. ${attrs.title}`}
+                        size={sizeOf(attrs)}
+                        current={currentFrame === attrs.id}
+                        onGoTo={() => goToFrame(attrs.id ?? "")}
+                        selected={selectedFrames.includes(attrs.id ?? "")}
+                        onToggle={() => {
+                          setSelectedFrames((prev) => {
+                            const next = new Set(prev);
+                            if (next.has(attrs.id ?? "")) {
+                              next.delete(attrs.id ?? "");
+                            } else {
+                              next.add(attrs.id ?? "");
+                            }
+                            return Array.from(next);
+                          });
+                        }}
+                      />
+                    )
+                  );
+                })}
+              </div>
+            )}
           </ScrollArea>
         )}
       </div>
