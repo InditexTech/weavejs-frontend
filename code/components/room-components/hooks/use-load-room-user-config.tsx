@@ -23,6 +23,10 @@ export const useLoadRoomUserConfig = () => {
   const roomInfo = useCollaborationRoom((state) => state.roomInfo.data);
   const setGridEnabled = useCollaborationRoom((state) => state.setGridEnabled);
   const setGridType = useCollaborationRoom((state) => state.setGridType);
+  const setGridSpacingMode = useCollaborationRoom(
+    (state) => state.setGridSpacingMode,
+  );
+  const setGridSize = useCollaborationRoom((state) => state.setGridSize);
   const setGridDotsKind = useCollaborationRoom(
     (state) => state.setGridDotsKind,
   );
@@ -135,6 +139,10 @@ export const useLoadRoomUserConfig = () => {
     setGridType(sessionConfig.grid.type);
     stageGridPlugin?.setDotsType(sessionConfig.grid.dotsKind);
     setGridDotsKind(sessionConfig.grid.dotsKind);
+    stageGridPlugin?.setSpacingMode(sessionConfig.grid.spacingMode);
+    setGridSpacingMode(sessionConfig.grid.spacingMode);
+    stageGridPlugin?.setGridSize(sessionConfig.grid.size);
+    setGridSize(sessionConfig.grid.size);
 
     if (sessionConfig.grid.enabled) {
       instance.enablePlugin("stageGrid");
@@ -159,6 +167,8 @@ export const useLoadRoomUserConfig = () => {
     setUIStaticGuidesAlways,
     setGridEnabled,
     setGridType,
+    setGridSpacingMode,
+    setGridSize,
     setGridDotsKind,
     setBackgroundColor,
   ]);

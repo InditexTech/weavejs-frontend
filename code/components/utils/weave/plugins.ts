@@ -49,13 +49,7 @@ import { ROOM_RULER_SIZE } from "@/lib/room-layout";
 import { EXPORT_AREA_REFERENCE_PLUGIN_KEY } from "@/components/plugins/export-area-reference/constants";
 
 export const PLUGINS = (getUser: () => WeaveUser) => [
-  new WeaveStageGridPlugin({
-    config: {
-      gridColor: "#b3b3b3",
-      gridMajorColor: "#b3b3b3",
-      gridOriginColor: "#ff746c",
-    },
-  }),
+  new WeaveStageGridPlugin(),
   new WeaveStageRulersPlugin({
     config: { style: { strip: { size: ROOM_RULER_SIZE } } },
   }),

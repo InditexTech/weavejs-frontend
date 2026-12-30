@@ -10,6 +10,7 @@ import { WeaveElementAttributes, WeaveFont } from "@inditextech/weave-types";
 import {
   WEAVE_GRID_TYPES,
   WeaveStageGridType,
+  WeaveStageGridSpacingMode,
   WEAVE_GRID_DOT_TYPES,
   WeaveStageGridDotType,
   Guide,
@@ -78,6 +79,8 @@ interface CollaborationRoomState {
     dots: {
       kind: WeaveStageGridDotType;
     };
+    spacingMode: WeaveStageGridSpacingMode;
+    size: number;
   };
   backgroundColor: BackgroundColor;
   configuration: {
@@ -394,6 +397,8 @@ interface CollaborationRoomState {
   setGridEnabled: (newEnabled: boolean) => void;
   setGridType: (newType: WeaveStageGridType) => void;
   setGridDotsKind: (newDotsKind: WeaveStageGridDotType) => void;
+  setGridSpacingMode: (newMode: WeaveStageGridSpacingMode) => void;
+  setGridSize: (newSize: number) => void;
   setUIUsersPointersVisible: (newVisible: boolean) => void;
   setUICommentsVisible: (newVisible: boolean) => void;
   setUIReferenceAreaVisible: (newVisible: boolean) => void;
@@ -456,6 +461,8 @@ export const useCollaborationRoom = create<CollaborationRoomState>()((set) => {
       dots: {
         kind: WEAVE_GRID_DOT_TYPES.CIRCLE,
       },
+      spacingMode: "adaptive",
+      size: 20,
     },
     backgroundColor: BACKGROUND_COLOR.GRAY,
     measurement: {
@@ -1341,6 +1348,10 @@ export const useCollaborationRoom = create<CollaborationRoomState>()((set) => {
         },
       }));
     },
+    setGridSpacingMode: (spacingMode) =>
+      set((state) => ({ ...state, grid: { ...state.grid, spacingMode } })),
+    setGridSize: (size) =>
+      set((state) => ({ ...state, grid: { ...state.grid, size } })),
     setUIUsersPointersVisible: (newVisible) =>
       set((state) => ({
         ...state,

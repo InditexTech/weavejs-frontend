@@ -2,7 +2,11 @@
 //
 // SPDX-License-Identifier: Apache-2.0
 
-import { mergeExceptArrays } from "@inditextech/weave-sdk";
+import {
+  mergeExceptArrays,
+  type WeaveStageGridSpacingMode,
+  type WeaveStageGridType,
+} from "@inditextech/weave-sdk";
 import { BACKGROUND_COLOR, BackgroundColor, LayoutMode } from "@/store/store";
 
 type WeaveSessionConfig = {
@@ -40,8 +44,10 @@ type WeaveSessionConfig = {
   };
   grid: {
     enabled: boolean;
-    type: "lines" | "dots";
+    type: WeaveStageGridType;
     dotsKind: "square" | "circle";
+    spacingMode: WeaveStageGridSpacingMode;
+    size: number;
   };
   backgroundColor: BackgroundColor;
 };
@@ -82,6 +88,8 @@ const defaultSessionConfig: WeaveSessionConfig = {
     enabled: false,
     type: "lines",
     dotsKind: "circle",
+    spacingMode: "adaptive",
+    size: 20,
   },
   backgroundColor: BACKGROUND_COLOR.GRAY,
 };

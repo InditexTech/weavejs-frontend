@@ -8,6 +8,7 @@ import { useWeave } from "@inditextech/weave-react";
 import {
   WeaveStageGridDotType,
   WeaveStageGridPlugin,
+  WeaveStageGridSpacingMode,
   WeaveStageGridType,
   WeaveUsersPointersPlugin,
   WEAVE_NODES_SNAPPING_PLUGIN_KEY,
@@ -63,6 +64,14 @@ export function useRoomView() {
   );
   const setGridEnabled = useCollaborationRoom((state) => state.setGridEnabled);
   const setGridType = useCollaborationRoom((state) => state.setGridType);
+  const gridSpacingMode = useCollaborationRoom(
+    (state) => state.grid.spacingMode,
+  );
+  const gridSize = useCollaborationRoom((state) => state.grid.size);
+  const setGridSpacingMode = useCollaborationRoom(
+    (state) => state.setGridSpacingMode,
+  );
+  const setGridSize = useCollaborationRoom((state) => state.setGridSize);
   const setGridDotsKind = useCollaborationRoom(
     (state) => state.setGridDotsKind,
   );
@@ -252,6 +261,34 @@ export function useRoomView() {
     [instance, roomId, remember, setGridDotsKind],
   );
 
+  const changeGridSpacingMode = React.useCallback(
+    (mode: WeaveStageGridSpacingMode) => {
+      if (!instance || !roomId) return;
+      (instance.getPlugin("stageGrid") as WeaveStageGridPlugin)?.setSpacingMode(
+        mode,
+      );
+      setGridSpacingMode(mode);
+      remember((config) => {
+        config.grid.spacingMode = mode;
+      });
+    },
+    [instance, roomId, remember, setGridSpacingMode],
+  );
+
+  const changeGridSize = React.useCallback(
+    (size: number) => {
+      if (!instance || !roomId) return;
+      (instance.getPlugin("stageGrid") as WeaveStageGridPlugin)?.setGridSize(
+        size,
+      );
+      setGridSize(size);
+      remember((config) => {
+        config.grid.size = size;
+      });
+    },
+    [instance, roomId, remember, setGridSize],
+  );
+
   const changeBackgroundColor = React.useCallback(
     (color: BackgroundColor) => {
       if (!instance || !roomId) return;
@@ -267,6 +304,8 @@ export function useRoomView() {
     gridEnabled,
     gridType,
     gridDotsKind,
+    gridSpacingMode,
+    gridSize,
     backgroundColor,
     usersPointersVisible,
     commentsVisible,
@@ -283,6 +322,8 @@ export function useRoomView() {
     toggleGrid,
     changeGridType,
     changeGridDotsKind,
+    changeGridSpacingMode,
+    changeGridSize,
     changeBackgroundColor,
   };
 }
