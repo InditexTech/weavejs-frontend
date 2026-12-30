@@ -42,6 +42,9 @@ export const ARRANGE_REFUSALS: Record<WeaveArrangeRefusal, string> = {
   "invalid-gap": "Enter a number for the space between elements.",
   "invalid-size": "Enter a width or height above zero.",
   "no-dimension": "Choose width, height or both.",
+  "no-layout": "Choose how to arrange the elements.",
+  "invalid-columns": "Enter a whole number of columns, 1 or more.",
+  "invalid-order": "These elements can't be arranged in that order.",
 };
 
 /** What stayed in place after an arrange, or null when everything took part. */

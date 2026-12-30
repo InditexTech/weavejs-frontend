@@ -18,6 +18,7 @@ import { Button } from "@/components/ui/button";
 import { PropertySection } from "./property-section";
 import { SpacingProperties } from "./spacing-properties";
 import { MatchSizeProperties } from "./match-size-properties";
+import { LayoutProperties } from "./layout-properties";
 
 type AlignTo = WeaveAlignNodesToolActionTriggerParams["alignTo"];
 type Axis = "x" | "y";
@@ -341,6 +342,12 @@ export function AlignProperties() {
         ))}
       </PropertySection>
       {several && <SpacingProperties ids={ids} target={target} />}
+      {several && (
+        <LayoutProperties
+          ids={ids}
+          reference={target === "parent" ? "parent" : "selection"}
+        />
+      )}
       {several && <MatchSizeProperties ids={ids} />}
     </>
   );
