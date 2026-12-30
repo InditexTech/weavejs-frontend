@@ -78,12 +78,18 @@ function DirectionDrawing({
 }
 
 /** Option of the measure tool, shown while it is in use. */
-export function MeasureDirectionBar() {
+export function MeasureDirectionBar({
+  onStart,
+}: Readonly<{
+  /** Starts the tool where there is no room to take the scale from. */
+  onStart?: (direction: WeaveMeasureToolDirection) => void;
+}>) {
   const instance = useWeave((state) => state.instance);
   const actualAction = useWeave((state) => state.actions.actual);
   const direction = useMeasureToolPref((state) => state.direction);
   const setDirection = useMeasureToolPref((state) => state.setDirection);
-  const startMeasure = useStartMeasure();
+  const startRoomMeasure = useStartMeasure();
+  const startMeasure = onStart ?? startRoomMeasure;
 
   if (!instance || actualAction !== "measureTool") return null;
 

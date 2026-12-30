@@ -4,9 +4,8 @@
 
 import React from "react";
 import { useWeave } from "@inditextech/weave-react";
-import Konva from "konva";
-import { MEASURE_NODE_TYPE } from "../nodes/measure/constants";
-import { MeasureNode } from "../nodes/measure/measure";
+import type Konva from "konva";
+import { getMeasurePixels, getMeasures, getScale } from "../utils/measure";
 
 export const useMeasuresInfo = () => {
   const instance = useWeave((state) => state.instance);
@@ -25,15 +24,16 @@ export const useMeasuresInfo = () => {
         return;
       }
 
-      const measures = stage.find<Konva.Group>(`.${MEASURE_NODE_TYPE}`);
+      const measures = getMeasures(stage);
       setMeasures(measures);
-
-      const measureHandler =
-        instance.getNodeHandler<MeasureNode>(MEASURE_NODE_TYPE);
-
-      if (measureHandler) {
-        setScale(measureHandler.calculateUnitPerPixel());
-      }
+      setScale(
+        getScale(
+          measures.map((measure) => ({
+            pixels: getMeasurePixels(instance, measure),
+            real: measure.getAttr("realMeasure") as number | undefined,
+          })),
+        ),
+      );
     };
 
     handleUpdateNodes();
@@ -49,5 +49,11 @@ export const useMeasuresInfo = () => {
     };
   }, [instance]);
 
-  return { scale, measures };
+  const distanceOf = React.useCallback(
+    (measure: Konva.Node) =>
+      instance ? getMeasurePixels(instance, measure) : 0,
+    [instance],
+  );
+
+  return { scale, measures, distanceOf };
 };

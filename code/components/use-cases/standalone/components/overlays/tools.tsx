@@ -17,6 +17,7 @@ import {
   Image,
 } from "lucide-react";
 import { useWeave } from "@inditextech/weave-react";
+import { useMeasureToolPref } from "@/store/measure-tool-pref";
 import { Toolbar } from "@/components/room-components/toolbar/toolbar";
 import { ToolbarDivider } from "@/components/room-components/toolbar/toolbar-divider";
 import { WEAVE_STORE_CONNECTION_STATUS } from "@inditextech/weave-types";
@@ -216,21 +217,23 @@ export function Tools() {
             disabled={
               weaveConnectionStatus !== WEAVE_STORE_CONNECTION_STATUS.CONNECTED
             }
-            active={actualAction === "customMeasureTool"}
-            pressed={actualAction === "customMeasureTool"}
+            active={actualAction === "measureTool"}
+            pressed={actualAction === "measureTool"}
             onClick={() => {
               if (!instance) {
                 return;
               }
-              if (actualAction === "customMeasureTool") {
+              if (actualAction === "measureTool") {
                 return;
               }
-              triggerTool("customMeasureTool", {});
+              triggerTool("measureTool", {
+                direction: useMeasureToolPref.getState().direction,
+              });
             }}
             label={
               <div className="flex gap-3 justify-start items-center">
                 <p>Measure</p>
-                <Hotkey keys={TOOLBAR_SHORTCUTS.customMeasureTool} />
+                <Hotkey keys={TOOLBAR_SHORTCUTS.measureTool} />
               </div>
             }
             tooltipSide="top"

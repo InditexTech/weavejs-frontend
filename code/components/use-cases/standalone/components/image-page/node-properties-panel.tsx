@@ -28,8 +28,7 @@ import {
 import { useTextNodeEditing } from "@/components/room-components/overlay/text-toolbar/use-text-node-editing";
 import { useStandaloneUseCase } from "../../store/store";
 import { useMeasuresInfo } from "../../hooks/use-measures-info";
-import { MEASURE_NODE_TYPE } from "../../nodes/measure/constants";
-import type { MeasureNode } from "../../nodes/measure/measure";
+import { isMeasureType, setRealMeasure } from "../../utils/measure";
 
 /** The tools of the canvas that draw a node whose properties are set before it is drawn. */
 const CREATE_ACTIONS = [
@@ -65,22 +64,17 @@ export function useNodePropertiesTarget() {
 const MeasureProperties = ({ nodeInstance }: { nodeInstance: Konva.Node }) => {
   const instance = useWeave((state) => state.instance);
   const unit = useStandaloneUseCase((state) => state.measurement.unit) ?? "";
-  const instanceId = useStandaloneUseCase((state) => state.instanceId);
-  const managingImageId = useStandaloneUseCase(
-    (state) => state.managing.imageId,
-  );
   const setMeasureId = useStandaloneUseCase((state) => state.setMeasureId);
   const setMeasurementDefinitionOpen = useStandaloneUseCase(
     (state) => state.setMeasurementDefinitionOpen,
   );
-  const { scale, measures } = useMeasuresInfo();
+  const { scale, measures, distanceOf } = useMeasuresInfo();
 
-  const handler = instance?.getNodeHandler<MeasureNode>(MEASURE_NODE_TYPE);
-  const px = handler?.getDistance(nodeInstance as Konva.Group) ?? 0;
+  const px = distanceOf(nodeInstance);
   const real = nodeInstance.getAttr("realMeasure");
   const isReference = real !== undefined;
   const unitPerPixel = parseFloat(nodeInstance.getAttr("unitPerPixel"));
-  const scaled = !isReference && !Number.isNaN(unitPerPixel);
+  const scaled = !isReference && nodeInstance.getAttr("unit") !== "px";
 
   const references = measures.filter(
     (measure) => measure.getAttr("realMeasure") !== undefined,
@@ -98,15 +92,7 @@ const MeasureProperties = ({ nodeInstance }: { nodeInstance: Konva.Node }) => {
 
   const clearReference = () => {
     if (!instance) return;
-    const config = JSON.parse(
-      sessionStorage.getItem(
-        `weave.js_standalone_${instanceId}_${managingImageId}_config`,
-      ) || "{}",
-    );
-    instance.emitEvent("onMeasureChange", {
-      nodeId: nodeInstance.getAttr("id"),
-      unit: config.measurement?.unit,
-    });
+    setRealMeasure(instance, nodeInstance.getAttr("id") as string, undefined);
   };
 
   return (
@@ -220,7 +206,7 @@ export const StandaloneNodeProperties = ({
   const imageId = useStandaloneUseCase((state) => state.managing.imageId);
 
   const single = !creating && nodes.length === 1 ? nodes[0] : undefined;
-  const isMeasure = node?.type === MEASURE_NODE_TYPE && !creating;
+  const isMeasure = isMeasureType(node?.type) && !creating;
 
   return (
     <>

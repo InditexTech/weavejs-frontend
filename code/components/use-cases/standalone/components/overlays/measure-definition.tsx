@@ -17,6 +17,7 @@ import { useWeave } from "@inditextech/weave-react";
 import { useStandaloneUseCase } from "../../store/store";
 import Konva from "konva";
 import { useMeasuresInfo } from "../../hooks/use-measures-info";
+import { setRealMeasure } from "../../utils/measure";
 
 export function MeasureDefinitionDialog() {
   const clickedOutsideRef = React.useRef(false);
@@ -81,10 +82,7 @@ export function MeasureDefinitionDialog() {
       return;
     }
 
-    instance.emitEvent("onMeasureChange", {
-      nodeId: measureId,
-      realMeasure: Number.parseFloat(inputMeasure),
-    });
+    setRealMeasure(instance, measureId, Number.parseFloat(inputMeasure));
 
     setMeasurementDefinitionOpen(false);
   };

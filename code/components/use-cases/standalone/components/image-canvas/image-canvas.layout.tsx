@@ -11,13 +11,17 @@ import {
   WEAVE_STORE_CONNECTION_STATUS,
 } from "@inditextech/weave-types";
 import { Tools } from "../overlays/tools";
-import { WeaveStageZoomPlugin } from "@inditextech/weave-sdk";
+import {
+  WeaveStageZoomPlugin,
+  WEAVE_MEASURE_NODE_TYPE,
+} from "@inditextech/weave-sdk";
+import type Konva from "konva";
 import { useStandaloneUseCase } from "../../store/store";
 import { NodeToolbar } from "../overlays/node-toolbar";
 import { MeasureDefinitionDialog } from "../overlays/measure-definition";
-import { MeasureNode } from "../../nodes/measure/measure";
-import { useMeasuresInfo } from "../../hooks/use-measures-info";
-import { MEASURE_NODE_TYPE } from "../../nodes/measure/constants";
+import { MeasureDirectionBar } from "@/components/room-components/measures/measure-direction-bar";
+import { useMeasureScale } from "../../hooks/use-measure-scale";
+import { getMeasures } from "../../utils/measure";
 
 export const ImageCanvasLayout = () => {
   const instance = useWeave((state) => state.instance);
@@ -44,7 +48,8 @@ export const ImageCanvasLayout = () => {
 
   const [loaded, setLoaded] = React.useState(false);
 
-  const { scale } = useMeasuresInfo();
+  const measureUnit = useStandaloneUseCase((state) => state.measurement.unit);
+  useMeasureScale(loaded ? (measureUnit ?? "") : "");
 
   React.useEffect(() => {
     setSidebarVisible(false);
@@ -110,36 +115,34 @@ export const ImageCanvasLayout = () => {
     );
 
     setMeasureUnit(actualSavedConfig.measurement.unit || "cms");
-
-    instance.emitEvent("onMeasureReferenceChange", {
-      unit: actualSavedConfig.measurement.unit,
-      unitPerPixel: scale,
-    });
-  }, [instance, instanceId, managingImageId, loaded, scale, setMeasureUnit]);
+  }, [instance, instanceId, managingImageId, loaded, setMeasureUnit]);
 
   React.useEffect(() => {
     if (!instance) return;
 
-    const defineMeasureHandler = (data: { nodeId: string }) => {
-      const measureHandler =
-        instance.getNodeHandler<MeasureNode>(MEASURE_NODE_TYPE);
-
-      if (!measureHandler) {
+    // a line drawn while there is no reference asks for its real length
+    const defineMeasureHandler = (node: Konva.Node) => {
+      if (
+        node.getAttrs().nodeType !== WEAVE_MEASURE_NODE_TYPE ||
+        instance.getActiveAction() !== "measureTool"
+      ) {
         return;
       }
 
-      const hasUnitPerPixelDefined = measureHandler.hasUnitPerPixelDefined();
+      const hasReference = getMeasures(instance.getStage()).some(
+        (measure) => measure.getAttr("realMeasure") !== undefined,
+      );
 
-      if (!hasUnitPerPixelDefined) {
-        setMeasureId(data.nodeId);
+      if (!hasReference) {
+        setMeasureId(node.getAttrs().id as string);
         setMeasurementDefinitionOpen(true);
       }
     };
 
-    instance.addEventListener("onCreateMeasure", defineMeasureHandler);
+    instance.addEventListener("onNodeRenderedAdded", defineMeasureHandler);
 
     return () => {
-      instance.removeEventListener("onCreateMeasure", defineMeasureHandler);
+      instance.removeEventListener("onNodeRenderedAdded", defineMeasureHandler);
     };
   }, [
     instance,
@@ -172,6 +175,13 @@ export const ImageCanvasLayout = () => {
         <>
           <Tools />
           <PenBar />
+          <div className="absolute left-0 right-0 bottom-[8px] z-[11] pointer-events-none">
+            <MeasureDirectionBar
+              onStart={(direction) =>
+                instance?.triggerAction("measureTool", { direction })
+              }
+            />
+          </div>
           {exporting && (
             <div className="absolute top-0 left-0 right-0 bottom-0 w-full h-full bg-black/20 flex flex-col justify-center items-center">
               <div className="flex flex-col gap-1 justify-center items-center bg-white p-5">

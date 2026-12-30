@@ -21,17 +21,15 @@ import {
 } from "@/components/room-components/measures/measures-parts";
 import { HeaderAction } from "@/components/room-components/header-action";
 import { RightSidebarTitle } from "../page/right-sidebar-title";
-import { MeasureNode } from "../../nodes/measure/measure";
+import { setRealMeasure } from "../../utils/measure";
 import { useMeasuresInfo } from "../../hooks/use-measures-info";
-import { MEASURE_NODE_TYPE } from "../../nodes/measure/constants";
+import { useMeasureToolPref } from "@/store/measure-tool-pref";
 
 type Kind = "reference" | "derived" | "pending";
 
 const kindOf = (measure: Konva.Group): Kind => {
   if (measure.getAttr("realMeasure") !== undefined) return "reference";
-  return Number.isNaN(parseFloat(measure.getAttr("unitPerPixel")))
-    ? "pending"
-    : "derived";
+  return measure.getAttr("unit") === "px" ? "pending" : "derived";
 };
 
 /**
@@ -41,10 +39,6 @@ const kindOf = (measure: Konva.Group): Kind => {
  */
 export const Measures = () => {
   const instance = useWeave((state) => state.instance);
-  const instanceId = useStandaloneUseCase((state) => state.instanceId);
-  const managingImageId = useStandaloneUseCase(
-    (state) => state.managing.imageId,
-  );
   const activeSidebar = useStandaloneUseCase((state) => state.sidebar.active);
   const measureUnit = useStandaloneUseCase((state) => state.measurement.unit);
   const setMeasureId = useStandaloneUseCase((state) => state.setMeasureId);
@@ -52,7 +46,7 @@ export const Measures = () => {
     (state) => state.setMeasurementDefinitionOpen,
   );
 
-  const { scale, measures } = useMeasuresInfo();
+  const { scale, measures, distanceOf: px } = useMeasuresInfo();
 
   const references = measures.filter((m) => kindOf(m) === "reference");
   const others = measures.filter((m) => kindOf(m) !== "reference");
@@ -75,8 +69,6 @@ export const Measures = () => {
     return null;
   }
 
-  const handler = instance?.getNodeHandler<MeasureNode>(MEASURE_NODE_TYPE);
-
   const define = (measure: Konva.Group) => {
     setMeasureId(measure.getAttr("id") as string);
     setMeasurementDefinitionOpen(true);
@@ -84,24 +76,16 @@ export const Measures = () => {
 
   const clear = (measure: Konva.Group) => {
     if (!instance) return;
-    const config = JSON.parse(
-      sessionStorage.getItem(
-        `weave.js_standalone_${instanceId}_${managingImageId}_config`,
-      ) || "{}",
-    );
-    instance.emitEvent("onMeasureChange", {
-      nodeId: measure.getAttr("id"),
-      unit: config.measurement?.unit,
-    });
+    setRealMeasure(instance, measure.getAttr("id") as string, undefined);
   };
 
   const select = (measure: Konva.Group) =>
     selectMeasure(instance, measure.getAttr("id") as string);
 
-  const startMeasuring = () => instance?.triggerAction("customMeasureTool", {});
-
-  const px = (measure: Konva.Group) =>
-    handler ? handler.getDistance(measure) : 0;
+  const startMeasuring = () =>
+    instance?.triggerAction("measureTool", {
+      direction: useMeasureToolPref.getState().direction,
+    });
 
   const header = (
     <div className="flex h-[44px] shrink-0 items-center border-b border-[#e5e5e5] px-[12px]">
