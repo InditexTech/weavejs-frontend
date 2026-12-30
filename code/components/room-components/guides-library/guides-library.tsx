@@ -140,6 +140,29 @@ export const GuidesLibrary = () => {
     [],
   );
 
+  // selecting a shape, hiding or deleting drops the selected guide without saying so
+  React.useEffect(() => {
+    if (!instance) return;
+
+    const sync = () =>
+      queueMicrotask(() => {
+        const manager = instance
+          .getPlugin<WeaveNodesSnappingPlugin>(WEAVE_NODES_SNAPPING_PLUGIN_KEY)
+          ?.getGuidesManager();
+        if (manager) setSelectedGuide(manager.getSelectedGuide());
+      });
+
+    instance.addEventListener("onNodesChange", sync);
+    instance.addEventListener("snappingManager:onCustomGuidesChange", sync);
+    return () => {
+      instance.removeEventListener("onNodesChange", sync);
+      instance.removeEventListener(
+        "snappingManager:onCustomGuidesChange",
+        sync,
+      );
+    };
+  }, [instance, setSelectedGuide]);
+
   React.useEffect(() => {
     if (!instance) {
       return;

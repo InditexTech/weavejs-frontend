@@ -38,6 +38,8 @@ interface TreeDataItem {
   onClick?: () => void;
   draggable?: boolean;
   droppable?: boolean;
+  /** Added to the row of a leaf. */
+  className?: string;
   lockInfo?: { user: WeaveUser; operation: string };
   editing?: boolean;
   onStartEdit?: () => void;
@@ -469,6 +471,7 @@ const TreeLeaf = React.forwardRef<
             ["disabled:opacity-50 pointer-events-none cursor-default"]:
               item.disabled,
           },
+          item.className,
         )}
         onClick={(e) => {
           if (item.disabled) {
@@ -665,6 +668,7 @@ const TreeActions = ({
   return (
     <div className="relative min-h-[16px] mr-[6px]">
       <div
+        data-slot="tree-actions"
         className={cn(
           "absolute top-1/2 -translate-y-1/2 right-0 z-[1] hidden group-hover:block group-focus-within:block",
           selected ? "bg-[#f2f2f2]" : "bg-[#f7f7f7]",

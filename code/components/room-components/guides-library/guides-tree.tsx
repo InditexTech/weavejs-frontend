@@ -23,6 +23,13 @@ export type GuidesGroup = {
   guides: Guide[];
 };
 
+// painted on the row itself: what the tree draws behind it is hidden by the sidebar
+const ROW =
+  "transition-colors duration-100 motion-reduce:transition-none [&_[data-slot=tree-actions]]:bg-transparent";
+const IDLE_ROW = "hover:bg-[#f2f2f2]";
+const SELECTED_ROW =
+  "bg-[#dff0ff] [&>svg]:stroke-2 [&>svg]:text-[#006bbd] [&_input]:border-[#0d99ff]";
+
 const HorizontalIcon = ({ className }: { className?: string }) => (
   <Minus className={className} />
 );
@@ -97,6 +104,10 @@ export const GuidesTree = ({ groups }: Readonly<{ groups: GuidesGroup[] }>) => {
       id: guide.guideId,
       name: guide.orientation === "H" ? "Horizontal" : "Vertical",
       icon: guide.orientation === "H" ? HorizontalIcon : VerticalIcon,
+      className: cn(
+        ROW,
+        guide.guideId === selectedGuide?.guideId ? SELECTED_ROW : IDLE_ROW,
+      ),
       status: [
         <GuideValue
           key="value"
@@ -154,7 +165,7 @@ export const GuidesTree = ({ groups }: Readonly<{ groups: GuidesGroup[] }>) => {
         children: group.guides.map(leaf),
       })),
     ];
-  }, [groups, manager]);
+  }, [groups, manager, selectedGuide]);
 
   const selected = React.useMemo(
     () => (selectedGuide ? [selectedGuide.guideId] : []),
@@ -170,7 +181,8 @@ export const GuidesTree = ({ groups }: Readonly<{ groups: GuidesGroup[] }>) => {
         const guide = groups
           .flatMap((group) => group.guides)
           .find((candidate) => candidate.guideId === items[0]);
-        if (guide) manager?.selectGuide(guide);
+        // nothing left selected: the row of the selected guide was clicked again
+        manager?.selectGuide(guide ?? null);
       }}
     />
   );
