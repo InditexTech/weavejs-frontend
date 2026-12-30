@@ -16,6 +16,7 @@ import { ARRANGE_REFUSALS } from "@/lib/arrange-notice";
 import { MousePointerClick } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { PropertySection } from "./property-section";
+import { SpacingProperties } from "./spacing-properties";
 
 type AlignTo = WeaveAlignNodesToolActionTriggerParams["alignTo"];
 type Axis = "x" | "y";
@@ -237,105 +238,108 @@ export function AlignProperties() {
   };
 
   return (
-    <PropertySection title="Alignment">
-      {several && (
-        <AlignChoice
-          label="Align to"
-          value={target}
-          onChange={chooseTarget}
-          options={[
-            {
-              value: "selection",
-              label: frames > 1 ? "Same spot" : "Each other",
-            },
-            {
-              value: "parent",
-              label: frames > 1 ? "Their frames" : "Frame",
-              disabled: inFrames.refusal
-                ? ARRANGE_REFUSALS[inFrames.refusal]
-                : undefined,
-            },
-            { value: "element", label: "Element" },
-          ]}
-        />
-      )}
-      {target === "element" && (!anchorId || picking) && (
-        <p
-          aria-live="polite"
-          className="m-0 font-inter text-xs font-light text-[#757575]"
-        >
-          {picking
-            ? "Click a selected element on the canvas to use it as reference. It stays put. Press Esc to cancel."
-            : "Pick a reference element to enable alignment."}
-        </p>
-      )}
-      {target === "element" && !picking && (
-        <Button
-          type="button"
-          className="h-7 w-full cursor-pointer rounded-none font-inter text-[11px]"
-          onClick={() => setPicking(true)}
-        >
-          <MousePointerClick className="size-3.5" strokeWidth={1.5} />
-          {anchorId ? "Pick another element" : "Pick on canvas"}
-        </Button>
-      )}
-      {several && (
-        <AlignChoice
-          label="Move"
-          value={moveAs}
-          onChange={(next) => setMoveAs(next as WeaveArrangeMoveAs)}
-          options={[
-            { value: "each", label: "Each on its own" },
-            { value: "block", label: "Together" },
-          ].map((option) => ({
-            ...option,
-            // together has nothing to go to unless there is a reference
-            disabled:
-              target === "selection"
-                ? "Align to a frame or an element to choose how they move."
-                : undefined,
-          }))}
-        />
-      )}
-      {[HORIZONTAL, VERTICAL].map((group) => (
-        <fieldset
-          key={group[0].axis}
-          aria-label={
-            group[0].axis === "x"
-              ? "Horizontal alignment"
-              : "Vertical alignment"
-          }
-          className="grid min-w-0 grid-cols-3 bg-[#f5f5f5]"
-        >
-          {group.map((alignment) => (
-            <button
-              key={alignment.alignTo}
-              type="button"
-              aria-label={alignment.label}
-              disabled={!canAlign}
-              onPointerEnter={() => setHovered(alignment.alignTo)}
-              onPointerLeave={() => setHovered(null)}
-              onFocus={() => setHovered(alignment.alignTo)}
-              onBlur={() => setHovered(null)}
-              className="group flex h-[46px] cursor-pointer flex-col items-center justify-center gap-0.5 rounded-none font-inter text-[10px] text-[#595959] transition-colors hover:bg-[#ebebeb] hover:text-black active:bg-[#e0e0e0] focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[#0d99ff] disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:bg-transparent motion-reduce:transition-none"
-              onClick={() => {
-                instance.triggerAction<
-                  WeaveAlignNodesToolActionTriggerParams,
-                  void
-                >("alignNodesTool", {
-                  alignTo: alignment.alignTo,
-                  reference,
-                  moveAs,
-                });
-                setHovered(null);
-              }}
-            >
-              <AlignIcon {...alignment} />
-              {alignment.short}
-            </button>
-          ))}
-        </fieldset>
-      ))}
-    </PropertySection>
+    <>
+      <PropertySection title="Alignment">
+        {several && (
+          <AlignChoice
+            label="Align to"
+            value={target}
+            onChange={chooseTarget}
+            options={[
+              {
+                value: "selection",
+                label: frames > 1 ? "Same spot" : "Each other",
+              },
+              {
+                value: "parent",
+                label: frames > 1 ? "Their frames" : "Frame",
+                disabled: inFrames.refusal
+                  ? ARRANGE_REFUSALS[inFrames.refusal]
+                  : undefined,
+              },
+              { value: "element", label: "Element" },
+            ]}
+          />
+        )}
+        {target === "element" && (!anchorId || picking) && (
+          <p
+            aria-live="polite"
+            className="m-0 font-inter text-xs font-light text-[#757575]"
+          >
+            {picking
+              ? "Click a selected element on the canvas to use it as reference. It stays put. Press Esc to cancel."
+              : "Pick a reference element to enable alignment."}
+          </p>
+        )}
+        {target === "element" && !picking && (
+          <Button
+            type="button"
+            className="h-7 w-full cursor-pointer rounded-none font-inter text-[11px]"
+            onClick={() => setPicking(true)}
+          >
+            <MousePointerClick className="size-3.5" strokeWidth={1.5} />
+            {anchorId ? "Pick another element" : "Pick on canvas"}
+          </Button>
+        )}
+        {several && (
+          <AlignChoice
+            label="Move"
+            value={moveAs}
+            onChange={(next) => setMoveAs(next as WeaveArrangeMoveAs)}
+            options={[
+              { value: "each", label: "Each on its own" },
+              { value: "block", label: "Together" },
+            ].map((option) => ({
+              ...option,
+              // together has nothing to go to unless there is a reference
+              disabled:
+                target === "selection"
+                  ? "Align to a frame or an element to choose how they move."
+                  : undefined,
+            }))}
+          />
+        )}
+        {[HORIZONTAL, VERTICAL].map((group) => (
+          <fieldset
+            key={group[0].axis}
+            aria-label={
+              group[0].axis === "x"
+                ? "Horizontal alignment"
+                : "Vertical alignment"
+            }
+            className="grid min-w-0 grid-cols-3 bg-[#f5f5f5]"
+          >
+            {group.map((alignment) => (
+              <button
+                key={alignment.alignTo}
+                type="button"
+                aria-label={alignment.label}
+                disabled={!canAlign}
+                onPointerEnter={() => setHovered(alignment.alignTo)}
+                onPointerLeave={() => setHovered(null)}
+                onFocus={() => setHovered(alignment.alignTo)}
+                onBlur={() => setHovered(null)}
+                className="group flex h-[46px] cursor-pointer flex-col items-center justify-center gap-0.5 rounded-none font-inter text-[10px] text-[#595959] transition-colors hover:bg-[#ebebeb] hover:text-black active:bg-[#e0e0e0] focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[#0d99ff] disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:bg-transparent motion-reduce:transition-none"
+                onClick={() => {
+                  instance.triggerAction<
+                    WeaveAlignNodesToolActionTriggerParams,
+                    void
+                  >("alignNodesTool", {
+                    alignTo: alignment.alignTo,
+                    reference,
+                    moveAs,
+                  });
+                  setHovered(null);
+                }}
+              >
+                <AlignIcon {...alignment} />
+                {alignment.short}
+              </button>
+            ))}
+          </fieldset>
+        ))}
+      </PropertySection>
+      {several && <SpacingProperties ids={ids} target={target} />}
+    </>
   );
 }

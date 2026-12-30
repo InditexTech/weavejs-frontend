@@ -4,6 +4,7 @@
 
 import Konva from "konva";
 import type { Weave, WeaveAlignPreview } from "@inditextech/weave-sdk";
+import type { SpacingSpan } from "@/lib/spacing-measures";
 
 type Point = { x: number; y: number };
 
@@ -14,6 +15,8 @@ export type AlignOverlay = {
   /** What is aligned to, the landing places and what stays where it is. */
   targets: WeaveAlignPreview["targets"];
   moves: WeaveAlignPreview["moves"];
+  /** The distances a distribute makes equal. */
+  spans?: SpacingSpan[];
   skippedIds: string[];
   /** Set while an element is being picked: those that can be chosen. */
   pickIds: string[];
@@ -46,7 +49,7 @@ function cornersOf(instance: Weave, id: string): Point[] | null {
  */
 export function drawAlignOverlay(
   instance: Weave,
-  { targets, moves, skippedIds, pickIds, onPick }: AlignOverlay,
+  { targets, moves, spans = [], skippedIds, pickIds, onPick }: AlignOverlay,
 ): () => void {
   const stage = instance.getStage();
   const scale = stage.scaleX();
@@ -81,6 +84,7 @@ export function drawAlignOverlay(
       }),
     );
     layer.add(label);
+    return label;
   };
 
   const dash = [6 / scale, 4 / scale];
@@ -100,6 +104,31 @@ export function drawAlignOverlay(
       dash,
       fill: "rgba(13, 153, 255, 0.12)",
     });
+  }
+
+  const line = (from: Point, to: Point, config?: Konva.LineConfig) => {
+    layer.add(
+      new Konva.Line({
+        points: [from.x, from.y, to.x, to.y],
+        stroke: TARGET,
+        strokeWidth: 1.25 / scale,
+        listening: false,
+        ...config,
+      }),
+    );
+  };
+
+  for (const { from, to, leaders, distance } of spans) {
+    for (const [start, end] of leaders) {
+      line(start, end, {
+        strokeWidth: 0.75 / scale,
+        dash: [2 / scale, 2 / scale],
+      });
+    }
+    line(from, to);
+    const middle = { x: (from.x + to.x) / 2, y: (from.y + to.y) / 2 };
+    const label = tag(middle, String(Math.round(distance)), TARGET);
+    label.offset({ x: label.width() / 2, y: label.height() / 2 });
   }
 
   for (const id of skippedIds) {

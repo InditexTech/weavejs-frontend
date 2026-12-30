@@ -34,9 +34,10 @@ export const ARRANGE_REFUSALS: Record<WeaveArrangeRefusal, string> = {
     "Elements must share a frame or group, or each be directly inside a frame.",
   "not-in-frame": "Every element must be directly inside a frame.",
   "no-direction": "These elements can't be arranged in that direction.",
+  "invalid-gap": "Enter a number for the space between elements.",
 };
 
-/** What stayed in place after an align, or null when everything took part. */
+/** What stayed in place after an arrange, or null when everything took part. */
 export function describeSkipped(skipped: WeaveArrangeSkipped[]): string | null {
   if (skipped.length === 0) return null;
 

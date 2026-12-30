@@ -8,7 +8,7 @@ import { useWeave } from "@inditextech/weave-react";
 import type { WeaveNodesArrangedEvent } from "@inditextech/weave-sdk";
 import { describeSkipped } from "@/lib/arrange-notice";
 
-/** Tells which of the selected elements an align left where they were. */
+/** Tells which of the selected elements an arrange left where they were. */
 export const useArrangeNotice = () => {
   const instance = useWeave((state) => state.instance);
 
