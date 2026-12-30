@@ -40,6 +40,7 @@ import { useIAChat } from "@/store/ia-chat";
 import { useHandleStageResize } from "../room-components/hooks/use-handle-stage-resize";
 import { useHandleFontsLoaded } from "../room-components/hooks/use-handle-fonts-loaded";
 import { ROOM_RULER_SIZE } from "@/lib/room-layout";
+import { useArrangeNotice } from "../room-components/hooks/use-arrange-notice";
 import { useHandleRoomEvents } from "../room-components/hooks/use-handle-room-events";
 import { ExportFramesToPDFConfigDialog } from "../room-components/overlay/export-frames-to-pdf-config";
 import { PresentationMode } from "./presentation-mode/presentation-mode";
@@ -49,6 +50,7 @@ export const RoomLayout = React.memo(() => {
   useWeaveEvents();
   useUserChanges();
   useContextMenu();
+  useArrangeNotice();
   useCopyPaste();
   useHandleRoomEvents();
 

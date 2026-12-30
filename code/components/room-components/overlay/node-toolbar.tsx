@@ -60,7 +60,6 @@ import {
 import { cn } from "@/lib/utils";
 import {
   WeaveCopyPasteNodesPlugin,
-  WeaveAlignNodesToolAction,
   WeaveAlignNodesToolActionTriggerParams,
   WeaveVideoNode,
   WeaveMeasureNode,
@@ -318,11 +317,9 @@ export const NodeToolbar = () => {
 
   // checked on every render, as a node may get locked or busy while selected
   const canAlign =
-    isMultiNodesSelected &&
-    (instance
-      ?.getActionHandler<WeaveAlignNodesToolAction>("alignNodesTool")
-      ?.canAlignSelectedNodes() ??
-      false);
+    instance?.canAlignNodes(
+      nodes.flatMap(({ node }) => (node ? [node.key] : [])),
+    ).ok ?? false;
 
   const isGroup = React.useMemo(
     () => actualNode && (actualNode.type ?? "") === "group",
@@ -1057,6 +1054,11 @@ export const NodeToolbar = () => {
                     tooltipSide="bottom"
                     tooltipAlign="center"
                   />
+                </>
+              )}
+              {/* one element inside a frame can be aligned to it */}
+              {(isMultiNodesSelected || canAlign) && (
+                <>
                   <ToolbarDivider orientation="vertical" compact />
                   <DropdownMenu
                     modal={false}
