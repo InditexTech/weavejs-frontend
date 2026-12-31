@@ -11,12 +11,11 @@ export const LEGAL_PAGES = [
 export const LEGAL_PATHS: string[] = LEGAL_PAGES.map((p) => p.to);
 
 /**
- * Pages that are read without a session and that a person who has not yet
- * accepted new legal documents can still open: the three documents and their
- * archived versions, and the help.
+ * Pages that are read more than they are used: the three documents and their
+ * archived versions, and the help (see docs/reading-pages.md).
  */
-const OPEN_WHILE_PENDING =
+const READING_PAGE =
   /^\/(?:(?:legal-notice|privacy-policy|cookies-policy)(?:\/[\w.-]+)?|help)\/?$/;
 
-export const isOpenWhileLegalPending = (pathname: string): boolean =>
-  OPEN_WHILE_PENDING.test(pathname);
+export const isReadingPage = (pathname: string): boolean =>
+  READING_PAGE.test(pathname);

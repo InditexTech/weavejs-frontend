@@ -11,6 +11,12 @@ Legal Notice, Privacy Policy) and Help. They share one layout, one type scale
 and one table of contents, so a new page of this kind should reuse them and not
 invent its own.
 
+The intro video never opens on them by itself, even on a first visit: a policy
+opened from the cookie settings is there to be read. It is still played when it
+is asked for ("Watch the intro video" on Help, "Replay intro" in the sidebar).
+`isReadingPage()` in `lib/legal-pages.ts` is the single list of these paths, and
+it also decides which pages a person with legal documents pending can open.
+
 ## Anatomy
 
 ```
@@ -111,8 +117,8 @@ On Help each section is a `<section>`, and the 56px above an `h2` comes from the
    });
    ```
 
-3. Add it to `LEGAL_PAGES` in `lib/legal-pages.ts` so the sidebar links to it
-   and the sidebar knows it is a reading page.
+3. Add it to `LEGAL_PAGES` in `lib/legal-pages.ts` so the sidebar links to it,
+   and to `READING_PAGE` in the same file so that it counts as a reading page.
 
 **A page written in code (like Help)**
 
