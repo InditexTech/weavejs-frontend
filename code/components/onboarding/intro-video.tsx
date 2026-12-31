@@ -3,11 +3,13 @@
 // SPDX-License-Identifier: Apache-2.0
 
 import React from "react";
+import { useLocation } from "@tanstack/react-router";
 import { Hotkey } from "@/components/ui/hotkey";
 import {
   INTRO_REPLAY_EVENT,
   INTRO_VIDEO_URL,
   introAvailable,
+  introPlaysOnLoad,
   introSeen,
   markIntroSeen,
 } from "@/lib/intro-video";
@@ -37,8 +39,14 @@ export function IntroVideo() {
   const [loaded, setLoaded] = React.useState(0);
   const videoRef = React.useRef<HTMLVideoElement>(null);
   const canPlayRef = React.useRef(false);
+  // set when the visitor asked for it: that one is not cut by a change of page
+  const askedRef = React.useRef(false);
+  const { pathname } = useLocation();
+  // the page the visitor landed on, kept: the intro opens for that one, not for the next
+  const landingPath = React.useRef(pathname).current;
 
-  const begin = React.useCallback(() => {
+  const begin = React.useCallback((asked = false) => {
+    askedRef.current = asked;
     canPlayRef.current = false;
     setCanSkip(false);
     setProgress(0);
@@ -48,15 +56,25 @@ export function IntroVideo() {
 
   // a first visit plays it; the automated browsers of the tests do not see it
   React.useEffect(() => {
-    if (navigator.webdriver || !introAvailable()) return;
+    if (navigator.webdriver || !introPlaysOnLoad(landingPath)) return;
     if (!introSeen()) begin();
-  }, [begin]);
+  }, [begin, landingPath]);
 
   React.useEffect(() => {
     if (!introAvailable()) return;
-    window.addEventListener(INTRO_REPLAY_EVENT, begin);
-    return () => window.removeEventListener(INTRO_REPLAY_EVENT, begin);
+    const onReplay = () => begin(true);
+    window.addEventListener(INTRO_REPLAY_EVENT, onReplay);
+    return () => window.removeEventListener(INTRO_REPLAY_EVENT, onReplay);
   }, [begin]);
+
+  // a policy opened from the cookie settings is read, not watched: one that opens
+  // while the intro is still on closes it, and it is not marked as seen, so the
+  // visitor still gets it the next time the app opens
+  React.useEffect(() => {
+    if (askedRef.current) return;
+    if (phase !== "loading" && phase !== "playing") return;
+    if (!introPlaysOnLoad(pathname)) setPhase("leaving");
+  }, [pathname, phase]);
 
   // the curtain waits for the video with a bar; a slow video is started anyway after a while,
   // and one that does not come is given up on, without marking the intro as seen

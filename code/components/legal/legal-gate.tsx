@@ -6,7 +6,7 @@ import React from "react";
 import { useLocation } from "@tanstack/react-router";
 import { ShowcaseShell } from "@/components/showcase/showcase-shell";
 import { useGetSession } from "@/components/room-components/hooks/use-get-session";
-import { isOpenWhileLegalPending } from "@/lib/legal-pages";
+import { isReadingPage } from "@/lib/legal-pages";
 import { useLegalStatus } from "@/store/legal-status";
 import { LegalReacceptance } from "./legal-reacceptance";
 import { useLegalStatusCheck } from "./use-legal-status-check";
@@ -26,7 +26,7 @@ export function LegalGate({
   const pending = useLegalStatus((s) => s.pending);
 
   if (!session?.user || pending.length === 0) return <>{children}</>;
-  if (isOpenWhileLegalPending(pathname)) return <>{children}</>;
+  if (isReadingPage(pathname)) return <>{children}</>;
 
   return (
     <ShowcaseShell>

@@ -3,10 +3,10 @@
 // SPDX-License-Identifier: Apache-2.0
 
 import { describe, expect, it } from "vitest";
-import { isOpenWhileLegalPending } from "./legal-pages";
+import { isReadingPage } from "./legal-pages";
 
-describe("isOpenWhileLegalPending", () => {
-  it("lets the legal documents, their versions and the help through", () => {
+describe("isReadingPage", () => {
+  it("is true for the legal documents, their versions and the help", () => {
     for (const path of [
       "/legal-notice",
       "/legal-notice/",
@@ -14,11 +14,11 @@ describe("isOpenWhileLegalPending", () => {
       "/cookies-policy",
       "/help",
     ]) {
-      expect(isOpenWhileLegalPending(path)).toBe(true);
+      expect(isReadingPage(path)).toBe(true);
     }
   });
 
-  it("keeps everything that needs a session behind the review", () => {
+  it("is false for everything else", () => {
     for (const path of [
       "/",
       "/rooms",
@@ -30,7 +30,7 @@ describe("isOpenWhileLegalPending", () => {
       "/help/more",
       "/privacy-policy-evil",
     ]) {
-      expect(isOpenWhileLegalPending(path)).toBe(false);
+      expect(isReadingPage(path)).toBe(false);
     }
   });
 });
